@@ -1,0 +1,13 @@
+{
+ "_name": "Keysanity",
+ "_order": 3,
+ "_about": "Every dungeon key can be anywhere in the world, boss keys and Ganon's too. You start with the maps and compasses.",
+ "base": "config/rando_settings.json",
+ "settings": {
+  "shuffle_smallkeys": "keysanity",
+  "shuffle_bosskeys": "keysanity",
+  "shuffle_ganon_bosskey": "keysanity",
+  "shuffle_map": "startwith",
+  "shuffle_compass": "startwith"
+ }
+}

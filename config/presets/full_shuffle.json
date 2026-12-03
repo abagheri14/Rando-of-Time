@@ -1,0 +1,23 @@
+{
+ "_name": "Full shuffle",
+ "_order": 4,
+ "_about": "Pots, crates, scrubs, Skulltulas, shops, cows, beehives and freestanding items are all shuffled, and keys can be in any dungeon. The bridge needs all nine rewards. Long and demanding.",
+ "base": "config/rando_settings.json",
+ "settings": {
+  "shuffle_pots": "all",
+  "shuffle_crates": "all",
+  "shuffle_scrubs": "low",
+  "shuffle_freestanding_items": "all",
+  "tokensanity": "all",
+  "shopsanity": "4",
+  "shuffle_cows": true,
+  "shuffle_beehives": true,
+  "shuffle_smallkeys": "any_dungeon",
+  "shuffle_bosskeys": "any_dungeon",
+  "shuffle_ganon_bosskey": "any_dungeon",
+  "shuffle_map": "any_dungeon",
+  "shuffle_compass": "any_dungeon",
+  "bridge": "dungeons",
+  "bridge_rewards": 9
+ }
+}
