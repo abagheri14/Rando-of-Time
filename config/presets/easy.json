@@ -1,0 +1,22 @@
+{
+ "_name": "Easy",
+ "_order": 1,
+ "_about": "A good first seed. Boss keys are gone, the world is mostly open and the bridge only needs three dungeons. You start with the maps and compasses and Zelda's Letter.",
+ "base": "config/rando_settings.json",
+ "settings": {
+  "shuffle_bosskeys": "remove",
+  "shuffle_ganon_bosskey": "remove",
+  "shuffle_map": "startwith",
+  "shuffle_compass": "startwith",
+  "open_forest": "open",
+  "open_kakariko": "open",
+  "zora_fountain": "open",
+  "gerudo_fortress": "fast",
+  "bridge": "dungeons",
+  "bridge_rewards": 3,
+  "trials": 0,
+  "starting_inventory": [
+   "zeldas_letter"
+  ]
+ }
+}

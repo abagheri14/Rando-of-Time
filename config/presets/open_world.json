@@ -1,0 +1,19 @@
+{
+ "_name": "Open world",
+ "_order": 2,
+ "_about": "Nothing blocks your way: the forest, Kakariko, the Door of Time, the fountain and the fortress are open, the bridge is down and Ganon's Castle has no trials or boss key.",
+ "base": "config/rando_settings.json",
+ "settings": {
+  "open_forest": "open",
+  "open_kakariko": "open",
+  "open_door_of_time": "open",
+  "zora_fountain": "open",
+  "gerudo_fortress": "open",
+  "bridge": "open",
+  "shuffle_ganon_bosskey": "remove",
+  "trials": 0,
+  "starting_inventory": [
+   "zeldas_letter"
+  ]
+ }
+}
