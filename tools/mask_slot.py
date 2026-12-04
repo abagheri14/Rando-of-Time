@@ -682,6 +682,9 @@ def walk_masks(m, sp, spoiler, sale_files):
             walked.append(f"{name}: {mask.rsplit('_', 1)[1]} on the button with no picker")
             return True
         k, n = 0, len(owned())
+        if n == 1 and button(sp, state["pouch"]) == mask:  # the only mask: it's on the button, and the switch
+            walked.append(f"{name}: {mask.rsplit('_', 1)[1]} on the button, the only mask owned")  # leaves it be
+            return True
         while not (state["equip"] == (mask, True) and button(sp, state["pouch"]) == mask):
             if k > 2 * n + 1:
                 bad.append(f"{name}: {mask} never comes onto the button (owning {sorted(owned())})")
