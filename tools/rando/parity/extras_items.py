@@ -16,8 +16,9 @@ changes nothing (no item, rule, random draw or plan section).
   knife's MaxLife (RSDB/GameActorInfo, its actor pack) and the save's PlayerStatus.WeaponSwordGiantLife default.
 - remake_remove_double_defense (OoT3DR "Remove Double Defense"): OoTR's Double Defense becomes junk.
 - remake_shuffle_deku_stick_bag / remake_shuffle_deku_nut_bag (SoH): the game gives the small stick and nut bags by
-  itself on the first stick or nut (PouchActorInfo IsAbleToGetBagIfGet). We turn that off, so with no bag the capacity
-  is 0 (like bombs with no bomb bag), and the bag becomes the first of three "Deku Stick Bag" / "Deku Nut Bag" (10/20/30
+  itself on the first stick or nut, in two places: the pouch's IsAbleToGetBagIfGet switch (BAG_SWITCH) and the pouch
+  AI's "first get" step (BAG_AI). We turn both off, so with no bag the capacity is 0 (like bombs with no bomb bag) and a
+  stick or nut adds nothing, like in SoH. The bag becomes the first of three "Deku Stick Bag" / "Deku Nut Bag" (10/20/30
   sticks, 20/30/40 nuts). Logic: Sticks / Nuts also need one.
 - remake_shuffle_child_wallet (SoH): a new file starts with no wallet (the game-start sequence pushes zero Kokiri
   Wallets), so no rupee can be held. OoTR's Progressive Wallet gets a third copy and its first tier is the Kokiri Wallet
@@ -82,6 +83,22 @@ BAG_SWITCH = {
               "file": "Component/PouchContentParam/Item_DekuNut.game__component__PouchContentParam.bgyml",
               "packs": ["Item_DekuNut", "Obj_DekuNut", "Pouch_DekuNut", "Shootable_ScrubBusinessSees"]},
 }
+# The pouch's AI hands out the small bag too, whatever the switch above says. Every copy of its "first get" step is a
+# StringSelector on the item's name, then a BoolSelector on IsGet.<name> whose False branch adds Item_StickBag_Small or
+# Item_NutBag_Small. These are the copies you can reach with no bag:
+#   - PouchSystemActor's OneShotSettingBagOnFirstGet, run by every pouch add
+#   - AI.Global's PouchContent.event.root and EquipmentCommon.event.root (EventTriggerGetFirstExpansionMaxNumActor, the
+#     step a held-up stick or nut runs right before it adds itself), the chest module _LocalModule_f62224b7f673 (run
+#     when a chest opens) and NpcCommon.event.root (EventTriggerGetItemAtShop)
+# We point each BoolSelector's False branch at its True branch, a DoNothing. The other copies are in NPC roots (a shop
+# purchase, which the pouch turns down with no bag, and a small bag added on top of a bigger one changes nothing) or
+# key on the actor's own name, which is never a stick or a nut.
+BAG_AI = (("Pack/Actor/PouchSystemActor.pack.zs", "AI/OneShotSettingBagOnFirstGet.module.ainb"),
+          ("Pack/AI.Global.Product.111.pack.zs", "AI/PouchContent.event.root.ainb"),
+          ("Pack/AI.Global.Product.111.pack.zs", "AI/EquipmentCommon.event.root.ainb"),
+          ("Pack/AI.Global.Product.111.pack.zs", "AI/NpcCommon.event.root.ainb"),
+          ("Pack/AI.Global.Product.111.pack.zs", "AI/_LocalModule_f62224b7f673.module.ainb"))
+BAG_ACTOR = {STICK_BAG: "Item_StickBag_Small", NUT_BAG: "Item_NutBag_Small"}
 POUCH_INFO = "RSDB/PouchActorInfo.Product.111.rstbl.byml.zs"
 GAME_ACTOR_INFO = "RSDB/GameActorInfo.Product.111.rstbl.byml.zs"
 GK_LIFE = {"pack": "Pack/Actor/Weapon_Sword_Giant.pack.zs",
@@ -107,7 +124,7 @@ FEE_MASK_EVENTS = ("Mask of Truth Access",)
 FEE_EXIT_TARGET = "Gerudo Training Ground Lobby"  # the 30-rupee entry fee (Npc_Gerudo_004)
 
 _state = {}  # id(world) -> {"patchable", "pool", "to_junk", "pool_notes"}
-_orig_aliases = {}  # rule name -> OoTR's own alias (or None), kept so each attempt rewrites from the original
+_aliases = {}  # rule name -> fn(OoTR's helper text, or None) -> ours, put in at every helper load
 _hint_texts = {}  # new item -> (vague, clear) hint texts for every language
 
 
@@ -222,39 +239,49 @@ def _register_item(name):
         Language.Language.__init__ = init
 
 
-def _set_alias(name, repl):
-    """Makes OoTR's rule parser read `name` as `repl` (a helper override, or an item name read as a count)."""
+def _install_alias_hook():
+    """OoTR reads its helpers (LogicHelpers.json) into RuleParser.rule_aliases once, and other plugins empty that
+    table so it reloads through their own logic rewrites. So our rule changes go in every time it loads, from
+    _aliases. Setting them in the table once would be lost at the next reload, and the seed and the tracker would
+    then count Sticks and Nuts without their bag."""
     import RuleParser
-    if not RuleParser.rule_aliases:
-        RuleParser.load_aliases()
-    if name not in _orig_aliases:
-        _orig_aliases[name] = RuleParser.rule_aliases.get(name)
-    RuleParser.rule_aliases[name] = ([], repl)
-    RuleParser.nonaliases.discard(name)
+    if getattr(RuleParser.load_aliases, "remake_extras_items", False):
+        return
+    original = RuleParser.load_aliases
+
+    def load_aliases(_original=original):
+        _original()
+        for name, make in _aliases.items():
+            old = RuleParser.rule_aliases.get(name)
+            RuleParser.rule_aliases[name] = ([], make(old[1] if old else None))
+            RuleParser.nonaliases.discard(name)
+    load_aliases.remake_extras_items = True
+    RuleParser.load_aliases = load_aliases
 
 
 def before_build(settings):
-    if not any_on(settings):
-        return
-    sword = _sword_item(settings)
-    if sword:
-        _register_item(sword)
-        esc = sword.replace(" ", "_")
-        for rule_name, count in SWORD_RULES[sword].items():
-            _set_alias(rule_name, f"({esc}, {count})")
-    for bag in _bags(settings):
-        _, cap, helper = BAGS[bag]
-        _register_item(bag)
-        import Item
-        # A capacity item OoTR left vanilla where the patcher can't change it gives that bag in game, so count it.
-        Item.ItemInfo.items[cap].advancement = True
-        Item.ItemInfo.items[cap].priority = False
-        import RuleParser
-        if not RuleParser.rule_aliases:
-            RuleParser.load_aliases()
-        orig = _orig_aliases.get(helper) or RuleParser.rule_aliases[helper]
-        _orig_aliases.setdefault(helper, orig)
-        _set_alias(helper, f"({orig[1]}) and ({bag.replace(' ', '_')} or {cap.replace(' ', '_')})")
+    _aliases.clear()  # this seed's rule changes only
+    if any_on(settings):
+        sword = _sword_item(settings)
+        if sword:
+            _register_item(sword)
+            esc = sword.replace(" ", "_")
+            for rule_name, count in SWORD_RULES[sword].items():  # a rule naming the item counts the progressive copies
+                _aliases[rule_name] = lambda _old, r=f"({esc}, {count})": r
+        for bag in _bags(settings):
+            _, cap, helper = BAGS[bag]
+            _register_item(bag)
+            import Item
+            # A capacity item OoTR left vanilla where the patcher can't change it gives that bag in game, so count it.
+            Item.ItemInfo.items[cap].advancement = True
+            Item.ItemInfo.items[cap].priority = False
+            need = f"({bag.replace(' ', '_')} or {cap.replace(' ', '_')})"
+            _aliases[helper] = lambda old, n=need: f"({old}) and {n}"  # Sticks / Nuts also need a bag
+    import RuleParser
+    if _aliases or getattr(RuleParser.load_aliases, "remake_extras_items", False):
+        _install_alias_hook()
+        RuleParser.rule_aliases.clear()  # helpers reload through the hook on the next parse
+        RuleParser.nonaliases.clear()
     if any_on(settings):
         _install_pool_hook()
 
@@ -464,8 +491,44 @@ BAG_TEXT = {STICK_BAG: ("Item_StickBag_Small", "You got a Deku-stick bag!",
                       "Now you can carry Deku nuts!\nThis bag fits up to 20 of them!")}
 
 
+_bag_ai_cache = {}  # (romfs, bag) -> [(pack, file, BoolSelector, its True child)]
+
+
+def _bag_ai_steps(bag, romfs=None):
+    """[(pack, file, selector, do_nothing)] for every BAG_AI copy of the "first get" add of `bag`'s small bag: the
+    BoolSelector whose False branch adds it and the DoNothing on its True branch. Read from the game's files."""
+    import ainb
+    import drops
+    from romtools import Romfs, sarc_files
+    romfs = romfs or drops.DEFAULT_ROMFS
+    if (romfs, bag) in _bag_ai_cache:
+        return _bag_ai_cache[(romfs, bag)]
+    fs, packs, out = Romfs(romfs, os.path.join(HERE, "original")), {}, []
+    work = f"Work/Actor/{BAG_ACTOR[bag]}.engine__actor__ActorParam.gyml"
+    for pack, f in BAG_AI:
+        if pack not in packs:
+            packs[pack] = sarc_files(fs.read(pack))
+        a = ainb.Ainb(packs[pack][f])
+        adds = [n["index"] for n in a.nodes if n["name"] == "OneShotAddOrRemovePouchContent"
+                and any(e["name"] == "Actor" and e.get("value") == work for e in n["inputs"].get("string", []))]
+        if len(adds) != 1:
+            raise ValueError(f"{pack} {f}: {len(adds)} adds of {BAG_ACTOR[bag]} (game update?)")
+        links = [(n, pl) for n in a.nodes if len(n["plugs"]) > ainb.PLUG_CHILD
+                 for pl in n["plugs"][ainb.PLUG_CHILD] if pl["node"] == adds[0]]
+        if len(links) != 1 or links[0][0]["type"] != 7 or links[0][1]["name"] != "False":  # type 7: BoolSelector
+            raise ValueError(f"{pack} {f}: the {BAG_ACTOR[bag]} add is not one BoolSelector's False branch")
+        sel = links[0][0]
+        yes = [pl["node"] for pl in sel["plugs"][ainb.PLUG_CHILD] if pl["name"] == "True"]
+        if len(yes) != 1 or a.nodes[yes[0]]["name"] != "OneshotDoNothing":
+            raise ValueError(f"{pack} {f}: BoolSelector {sel['index']}'s True branch is not a DoNothing")
+        out.append((pack, f, sel["index"], yes[0]))
+    _bag_ai_cache[(romfs, bag)] = out
+    return out
+
+
 def _bag_plan(settings):
-    plan, notes = {"byml": [], "packs": [], "text": []}, []
+    plan, notes = {"byml": [], "packs": [], "text": [], "ainb": []}, []
+    edits = {}  # (pack, file) -> set_child edits
     for bag in _bags(settings):
         sw = BAG_SWITCH[bag]
         plan["byml"].append({"file": POUCH_INFO, "set": {f"[__RowId={r}].IsAbleToGetBagIfGet": False
@@ -473,11 +536,37 @@ def _bag_plan(settings):
         for p in sw["packs"]:
             plan["packs"].append({"pack": f"Pack/Actor/{p}.pack.zs", "file": sw["file"],
                                   "set": {"IsAbleToGetBagIfGet": False}})
+        for pack, f, sel, nothing in _bag_ai_steps(bag):
+            edits.setdefault((pack, f), []).append({"set_child": {"parent": sel, "which": "False", "child": nothing}})
         actor, msg, cap = BAG_TEXT[bag]
         plan["text"] += [_text(f"{actor}_GetMessage", msg), _text(f"{actor}_GetCaption", cap)]
-        notes.append(f"{bag}: the first stick/nut no longer brings the small bag; the bag is the first of three "
-                     f"{bag} copies")
+        notes.append(f"{bag}: no small bag with the first stick/nut (pouch rows, pouch parameters and the pouch AI's "
+                     f"first-get step, {len(BAG_AI)} files); the bag is the first of three {bag} copies")
+    plan["ainb"] = [{"pack": pack, "file": f, "edits": e} for (pack, f), e in edits.items()]
+    if edits:
+        plan["_extras_items"] = {"bag_ai": [[pack, f, x["set_child"]["parent"], x["set_child"]["child"]]
+                                            for (pack, f), e in edits.items() for x in e]}
+        plan["_verify_plugins"] = ["extras_items"]
     return plan, notes
+
+
+def verify(patch, plan, romfs):
+    """Reads the bag edits back from a built patch (in_game_check, plan "_verify_plugins"): in every BAG_AI copy the
+    BoolSelector's False branch is now its DoNothing, so no first stick or nut adds a small bag."""
+    import ainb
+    from romtools import Romfs, sarc_files
+    fs, bad, packs = Romfs(romfs, os.path.join(HERE, "original"), [patch]), [], {}
+    for pack, f, sel, nothing in (plan.get("_extras_items") or {}).get("bag_ai", []):
+        if not os.path.exists(os.path.join(patch, pack)):
+            bad.append(f"extras_items: {pack} is not in the patch")
+            continue
+        if pack not in packs:
+            packs[pack] = sarc_files(fs.read(pack))
+        a = ainb.Ainb(packs[pack][f])
+        kids = {pl["name"]: pl["node"] for pl in a.nodes[sel]["plugs"][ainb.PLUG_CHILD]}
+        if kids.get("False") != nothing or kids.get("True") != nothing:
+            bad.append(f"extras_items: {pack} {f}: BoolSelector {sel} still adds a bag ({kids})")
+    return bad
 
 
 def wallet_graph():
