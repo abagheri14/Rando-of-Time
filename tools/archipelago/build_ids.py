@@ -72,6 +72,7 @@ def names():
     items |= set(extras_items.SWORD_ITEMS) | set(extras_items.BAGS)
     items.add(extras_npcs.SPEC["pole"]["item"])
     items |= set(extras_souls.items(on))
+    items |= {e["item"] for e in extras_souls.enemy_data().values() if e.get("item")}  # both enemy soul modes
     items |= set(chests.TRAP_NAMES.values())
     return locs, items
 

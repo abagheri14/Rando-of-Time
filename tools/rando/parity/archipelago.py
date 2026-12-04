@@ -163,6 +163,8 @@ def _plugin_items():
     logic = extras_souls.logic()
     out += [v["item"] for v in logic["bosses"].values()] + [logic["ganon"]["item"]]
     out += [b["item"] for b in logic["beans"]] + [extras_souls.SKELETON]
+    # every enemy soul, of both remake_shuffle_enemy_souls modes ("all" has one per family, "regional" one per area)
+    out += sorted(e["item"] for e in extras_souls.enemy_data().values() if e.get("item"))
     from parity import chests  # remake_trap_weights' kinds, as the spoiler (and ids.json) name them
     out += [name for k, name in chests.TRAP_NAMES.items() if k != "ice"]
     return out
