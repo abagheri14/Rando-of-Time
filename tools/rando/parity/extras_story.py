@@ -23,7 +23,7 @@ Settings (value: default first):
   visited, and the rest runs as before. Intros that move a quest themselves keep playing. See
   _extras_story_build.py INTRO_NEW_FILE / INTRO_EDITS.
 - remake_jabu_mouth "closed" | "open" (SoH/OoT3DR Jabu-Jabu Open): Jabu-Jabu opens his mouth for a child who
-  reaches him (a level-logic word patch) and the mouth's doorway plays the first-arrival scene. No fish needed.
+  reaches him (an edit to the fountain's level logic) and the mouth's doorway plays the first-arrival scene. No fish needed.
 - remake_medallion_trials False | True (SoH Medallion-Locked Trials): each trial's barrier room only opens if you
   have its medallion (the doors' own scenes check IsGet.Item_Medal_*).
 - remake_ganons_soul "off" | "stones" | "medallions" | "dungeons" | "tokens" | "hearts", remake_ganons_soul_count
@@ -537,7 +537,7 @@ def world_plan(settings, world):
         return {}
     d = data()
     h = Hooks()
-    events, msgs, placements, binary, defaults, boolexp = [], [], [], [], {}, {}
+    events, msgs, placements, ainb_edits, defaults, boolexp = [], [], [], {}, {}, {}
 
     if value(settings, "remake_sleeping_waterfall") == "open":
         defaults["Zorariver_TheWaterfallsplits"] = True
@@ -575,7 +575,7 @@ def world_plan(settings, world):
 
     if value(settings, "remake_jabu_mouth") == "open":
         for w in d["ainb"]["jabu_open_mouth"]:
-            binary.append(dict(w, note="remake_jabu_mouth"))
+            ainb_edits.setdefault(w["file"], []).append({"feed": w["feed"]})
         if not _moved(world, "Zoras Fountain -> Jabu Jabus Belly Beginning"):
             # the first entry through the mouth plays Jabu-Jabu's first-arrival scene, like the fish's swallow does. A
             # moved doorway that leads to Jabu-Jabu gets the same two settings from the entrances plugin.
@@ -609,8 +609,8 @@ def world_plan(settings, world):
         plan["events"] = events
     if placements:
         plan["placements"] = placements
-    if binary:
-        plan["binary"] = binary
+    if ainb_edits:
+        plan["ainb"] = [{"file": f, "edits": e} for f, e in sorted(ainb_edits.items())]
     if msgs:
         plan["text"] = msgs
     if defaults or boolexp:

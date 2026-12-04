@@ -2192,15 +2192,21 @@
   "jabu_open_mouth": [
    {
     "file": "Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb",
-    "offset": 6088,
-    "i32": 6,
-    "expect": 18
+    "feed": {
+     "from": 6,
+     "output": "IsAfter",
+     "to": 8,
+     "input": "Logic_Create"
+    }
    },
    {
     "file": "Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb",
-    "offset": 6136,
-    "i32": 6,
-    "expect": 18
+    "feed": {
+     "from": 6,
+     "output": "IsAfter",
+     "to": 9,
+     "input": "Logic_Create"
+    }
    }
   ]
  },

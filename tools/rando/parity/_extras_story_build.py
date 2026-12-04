@@ -17,7 +17,6 @@ What it records and checks (the build stops when a file differs from what the pl
 """
 import json
 import os
-import struct
 import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -277,13 +276,14 @@ PLACEMENTS = {  # name -> (level file, hash, Gyaml, settings that must be absent
                         "OpenChainEvent": "Common_Dungeon_OpenDoorChainLock_UnlockGanonBossRoomMoveTo0"}),
 }
 # Jabu-Jabu. The open-mouth areas (nodes 8 and 9) only get created after Get_StoneOfWater Step08 (node 18).
-# Node 6 checks Step07, and its IsEqual is what sets Step08 when the player reaches Jabu-Jabu. So we switch their source
-# to node 6, output IsAfter.
-AINB = {
-    "jabu_open_mouth": [("Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb", 0x17C8, 6, 18),
-                        ("Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb", 0x17F8, 6, 18)],
+# Node 6 checks Step07, and its IsEqual is what sets Step08 when the player reaches Jabu-Jabu. So their Logic_Create
+# reads node 6's IsAfter instead. That's make_patch's "feed" edit, which also flags the output "Is Output": node 6
+# never computes IsAfter on its own, and an input reading it would stay false forever.
+AINB = {  # [(file, source node, its output, reading node, its input, the node it reads now)]
+    "jabu_open_mouth": [("Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb", 6, "IsAfter", 8, "Logic_Create", 18),
+                        ("Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb", 6, "IsAfter", 9, "Logic_Create", 18)],
 }
-AINB_NODES = {  # what the rewritten words point at (file, node index, node type, string parameter)
+AINB_NODES = {  # the nodes those edits read (file, node index, node type, string parameter)
     "jabu_open_mouth": [("Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb", 6,
                          "HoldChallengeCurrentStepCheckOrder", "Step07"),
                         ("Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb", 18,
@@ -390,12 +390,12 @@ def _ainb(fs):
     out = {}
     for key, edits in AINB.items():
         rows = []
-        for rel, off, new, old in edits:
-            data = fs.raw(rel)
-            got = struct.unpack_from("<i", data, off)[0]
-            if got != old:
-                raise SystemExit(f"{rel} @0x{off:x}: {got}, expected {old}")
-            rows.append({"file": rel, "offset": off, "i32": new, "expect": old})
+        for rel, src, output, dst, inp, old in edits:
+            a = Ainb(fs.raw(rel))
+            e = next((e for e in a.nodes[dst]["inputs"]["bool"] if e["name"] == inp), None)
+            if e is None or e.get("node") != old:
+                raise SystemExit(f"{rel}: node {dst}'s {inp} isn't read from node {old}")
+            rows.append({"file": rel, "feed": {"from": src, "output": output, "to": dst, "input": inp}})
         for rel, idx, typ, sval in AINB_NODES[key]:
             a = Ainb(fs.raw(rel))
             nd = a.nodes[idx]
@@ -737,7 +737,7 @@ def main(romfs, vanilla=None):
     json.dump(out, open(OUT, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print(f"wrote {OUT}: {sum(len(v['steps']) for v in out['hooks'].values())} hook steps, "
           f"{len(out['gamedata'])} flags, {len(out['placements'])} placements, "
-          f"{sum(len(v) for v in out['ainb'].values())} AINB words, {len(out['text']['languages'])} languages, "
+          f"{sum(len(v) for v in out['ainb'].values())} AINB edits, {len(out['text']['languages'])} languages, "
           f"{len(out['intros']['new_file'])} + {len(out['intros']['edits'])} area intros")
 
 
