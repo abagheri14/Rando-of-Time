@@ -36,8 +36,8 @@ SITE_PACKAGES = ("numpy", "numpy.libs", "PIL")  # what the tools import beyond t
 SKIP_DIRS = {"__pycache__", ".git", "site-packages", "test", "tests", "idlelib", "turtledemo", "ensurepip",
              "Doc", "include", "Scripts", "libs", "lib2to3", "pydoc_data"}  # venv stays in, OoTR's Utils imports it
 
-README = """Rando of Time 0.9.9
-===================
+README = """Rando of Time 0.9.10
+====================
 A randomizer for the Ocarina of Time remake.
 
 What you need
