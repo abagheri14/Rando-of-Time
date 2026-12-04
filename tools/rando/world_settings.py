@@ -382,6 +382,32 @@ def check_settings(settings, owned=()):
     return problems
 
 
+GOLD_SKULLTULAS = 100  # every Gold Skulltula Token there is (OoTR's pool always has all of them)
+
+
+def clashes(settings):
+    """Two settings that can't both hold, each fine on its own. OoTR finds these only while it builds the world, and
+    then it stops with a plain Python error, so generate checks them first (prepare). They aren't in check_settings:
+    export_schema tries one value at a time against the defaults, and these would cut the app's ranges."""
+    out = []
+    goal, count = getattr(settings, "triforce_goal_per_world", 0), getattr(settings, "triforce_count_per_world", 0)
+    if goal > count:  # (World.__init__ checks this with or without the hunt)
+        out.append(f"Triforce Hunt: {goal} pieces needed (triforce_goal_per_world), but there are only {count} "
+                   f"(triforce_count_per_world). Lower the first or raise the second")
+    lo, hi = getattr(settings, "special_deal_price_min", 0), getattr(settings, "special_deal_price_max", 0)
+    if getattr(settings, "shopsanity", "off") not in ("off", "0") and \
+            getattr(settings, "special_deal_price_distribution", "vanilla") != "vanilla" and hi < lo:
+        out.append(f"Special deal prices: the minimum ({lo}, special_deal_price_min) is above the maximum ({hi}, "
+                   f"special_deal_price_max). Swap them")
+    for what, cond, key, label in (("bridge", "tokens", "bridge_tokens", "Rainbow Bridge"),
+                                   ("lacs_condition", "tokens", "lacs_tokens", "Light Arrow Cutscene"),
+                                   ("shuffle_ganon_bosskey", "tokens", "ganon_bosskey_tokens", "Ganon's Boss Key")):
+        n = getattr(settings, key, 0)
+        if getattr(settings, what, None) == cond and n > GOLD_SKULLTULAS:
+            out.append(f"{label}: {n} Gold Skulltula Tokens ({key}), but there are only {GOLD_SKULLTULAS}")
+    return out
+
+
 # Seed settings the generator handles for any value: OoTR's own fill, pool, hints, tricks and starting items.
 GENERATOR_ANY = {
     "create_spoiler", "logic_rules", "reachable_locations", "disabled_locations", "allowed_tricks",

@@ -690,7 +690,7 @@ def prepare(seed, cfg, settings_path=None, settings_string=None):
         raise SeedError(f"{settings_name(settings_path)}: logic_rules remake_glitched needs the glitches plugin "
                         "(config/plugins.json)")
     resolve_ootr(Main, settings)
-    problems = settings_problems(settings, mods)
+    problems = settings_problems(settings, mods) + world_settings.clashes(settings)
     if problems:
         raise SeedError(f"{settings_name(settings_path)}: " + "; ".join(problems))
     # the active plugins' logic, including story gates that check boss defeats instead of rewards
