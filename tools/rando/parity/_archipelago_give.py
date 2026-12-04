@@ -396,7 +396,7 @@ def _soul(plugins, item, settings):
 def _all_souls(ex):
     lg = ex.logic()
     return ({v["item"] for v in lg["bosses"].values()} | {lg["ganon"]["item"]} | {b["item"] for b in lg["beans"]}
-            | {ex.SKELETON})
+            | {ex.SKELETON} | {e["item"] for e in ex.enemy_data().values() if e.get("item")})
 
 
 def check_host(lf):
