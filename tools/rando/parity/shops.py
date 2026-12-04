@@ -18,7 +18,8 @@ What OoTR randomizes and the remake can sell:
     scrubs (new OoTR locations). OoTR's other 24 scrubs don't exist in the remake and are out of logic.
     With shuffle_scrubs off, OoTR's vanilla stick/nut sale on a
     remake scrub that sells neither (the theater pair, Dodongo's Cavern, Jabu-Jabu) becomes a logic-free stand-in.
-  - shuffle_expensive_merchants: the Wasteland carpet salesman. Medigoron and Granny stay vanilla (no sold flag).
+  - shuffle_expensive_merchants: the Wasteland carpet salesman, sold once on a saved flag of our own (his own one
+    clears at every map change).
   - shuffle_beans: the songs_trade plugin sells the salesman's item (tools/rando/parity/_songs_trade_child.py).
   - Medigoron, Granny and the mask shop slots: sold by the songs_trade plugin (shop_map.json mode "plugin").
 Prices are OoTR's (location.price), and for merchants it's the vanilla OoT price.

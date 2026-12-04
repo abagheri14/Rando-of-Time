@@ -16,8 +16,10 @@ API (data: data/rando/shop_map.json, made by build):
 
 Merchants. The Wasteland carpet salesman sells through SimpleShop:SimpleShopRoot {ActorName, Price}. Only that
 sale sets the flag Npc_Hylia_044_Buy, and his flow already branches on it, so the "sold" branch now ends the talk
-instead of selling again. Medigoron and Granny are sold by the songs/trade plugin (mode "plugin"). The bean
-salesman stays vanilla (MERCHANTS says why).
+instead of selling again. That flag isn't saved and clears at every map change, though, so he'd sell his item again
+once you left. A shuffled sale uses a saved flag of our own in its place (MERCHANTS "saved_flag", a new save-data
+row), set by the same step and read by the same switch. Medigoron, Granny and the bean salesman are sold by the
+songs/trade plugin (mode "plugin").
 
 Shops. What a slot sells and its price come from the shopkeeper's ShopParam GoodsList[i] (Actor, PriceOffset,
 StockNum, Release). The shelf placement with ShopItemIndex i only shows it. So a slot is changed in both places:
@@ -238,7 +240,7 @@ HEART_KEY = "Obj_Heart_Piece"  # the DMC scrub's key, its row only sets the afte
 # carpet 200, Granny 100, beans 60. Those come from OoTR's setting tooltips and its Progressive_Wallet rules.
 MERCHANTS = {
     "Wasteland Bombchu Salesman": {"scene": "Npc_Hylia_044_Adult", "sold_flag": "Npc_Hylia_044_Buy", "price": 200,
-                                   "setting": "shuffle_expensive_merchants",
+                                   "saved_flag": "Rando_CarpetSold", "setting": "shuffle_expensive_merchants",
                                    "requires": "is_adult", "requires_why": "only Npc_Hylia_044_Adult sells (the child "
                                                                            "file's Npc_Hylia_044_Child has no sale)"},
     # The songs/trade plugin sells these once on a spare save flag (tools/rando/parity/_songs_trade_npcs.py).
@@ -449,7 +451,8 @@ def build(romfs):
     match = {x["ootr"]: x for x in json.load(open(os.path.join(HERE, "data", "ootr_match.json"),
                                                   encoding="utf-8"))["ootr_locations"]}
     from_ootr = _ootr_tables()
-    out = {"_about": __doc__.strip().splitlines()[0] + " Built by tools/rando/shops.py build; see its docstring.",
+    out = {"_about": " ".join(__doc__.strip().split("\n\n")[0].split()) + " Built by tools/rando/shops.py build; "
+                     "see its docstring.",
            "shop_actors": {}, "stage_shop_types": {}, "shop_lists": {}, "locations": {}}
 
     # Shop_* actors: price, bundle size
@@ -677,7 +680,8 @@ def build(romfs):
             continue
         out["locations"][name] = {"mode": "full", "kind": "merchant", "edit": merchant_edit(game, name, d),
                                   "vanilla": x.get("vanilla"), "ootr_match": x.get("status"),
-                                  "why": f"{d['scene']}: one sale call; sold flag {d['sold_flag']}"}
+                                  "why": f"{d['scene']}: one sale call; sold flag {d['saved_flag']} (saved, in "
+                                         f"place of {d['sold_flag']})"}
 
     out["stock_gates"] = {"KF Shop": stock_gate_ops(game, "KokiriForest", KF_STOCK_GATE)}
 
@@ -795,8 +799,9 @@ def merchant_edit(game, name, d):
         raise ShopError(f"{name}: the sold branch doesn't lead to the sale")
     shop_fc, _ = _event_index(Evfl(game.fs.read("Event/EventFlow/SimpleShop.bfevfl.zs")))
     buy = _reach(shop_fc, shop_fc["entry_points"]["Sub_SimpleShop_Buy"]["main"])
-    if not any(_param(e, "GameDataName") == d["sold_flag"] and _param(e, "Value") is True for e in buy):
-        raise ShopError(f"{name}: SimpleShop Sub_SimpleShop_Buy doesn't set {d['sold_flag']}")
+    sets = [e for e in buy if _param(e, "GameDataName") == d["sold_flag"] and _param(e, "Value") is True]
+    if len(sets) != 1:
+        raise ShopError(f"{name}: SimpleShop Sub_SimpleShop_Buy sets {d['sold_flag']} {len(sets)} times, not once")
     callers = set()
     for fn in os.listdir(os.path.join(game.romfs, "Event", "EventFlow")):
         data = game.fs.read(f"Event/EventFlow/{fn}") if fn.endswith(".bfevfl.zs") else b""
@@ -809,11 +814,14 @@ def merchant_edit(game, name, d):
                     callers.add(fn)
     if callers != {f"{scene}.bfevfl.zs"}:
         raise ShopError(f"{name}: SimpleShopRoot is also used by {sorted(callers)}")
-    exists = gamedata_names(game, [d["sold_flag"]])
-    if not all(exists.values()):
+    exists = gamedata_names(game, [d["sold_flag"], d["saved_flag"]])
+    if not exists[d["sold_flag"]]:
         raise ShopError(f"{name}: {d['sold_flag']} not in GameDataList")
+    if exists[d["saved_flag"]]:
+        raise ShopError(f"{name}: {d['saved_flag']} is in GameDataList already, it has to be a new row")
     c = calls[0]
     edit = {"scene": scene, "route": {"event": flag_q[0]["name"], "case": 0}, "sold_flag": d["sold_flag"],
+            "saved_flag": d["saved_flag"], "sold_set": {"flowchart": "SimpleShop", "event": sets[0]["name"]},
             "calls": [{"event": c["name"], "actor": _param(c, "ActorName"), "price": _param(c, "Price"),
                        "minus": _param(c, "MinusRupeeValue")}],
             "price_event": prices[0]["name"], "default_price": d["price"],
@@ -2375,7 +2383,7 @@ def plan_ops(assignments, allow_new_types=NEW_TYPES, appearance="anything", look
                                "start": "s0", "note": f"{len(deal_nodes)} special deal(s) sold by their own steps"})
         plan["events"].append({"file": DEAL_FILE, "flowchart": DEAL_FILE, "entry": DEAL_ENTRY,
                                "next": f"{DEAL_GRAPH}_s0"})
-        plan["gamedata"] = [{"add_bools": {f: True for f in sorted(deal_flags)}}]
+        plan.setdefault("gamedata", []).append({"add_bools": {f: True for f in sorted(deal_flags)}})
     plan["placements"] += keeper_ops(plan, notes, open_gates)  # before the stock gate and the expressions' merge
     if open_gates and "shop_shelves" in plan.get("_gaps", {}):
         plan["_gaps"]["shop_shelves"]["open_gates"] = sorted(open_gates)  # verify_shelves: nothing waits for them
@@ -2499,7 +2507,7 @@ def got_flags(assignments, deal_flags):
         if deal_flag(name) in deal_flags:
             out[name] = {"t": "nbool", "n": deal_flag(name)}
         elif loc["kind"] in ("scrub", "merchant") and (loc.get("edit") or {}).get("sold_flag"):
-            out[name] = {"t": "bool", "n": loc["edit"]["sold_flag"]}
+            out[name] = {"t": "bool", "n": loc["edit"].get("saved_flag") or loc["edit"]["sold_flag"]}
     return out
 
 
@@ -2898,6 +2906,7 @@ def _ice_ops(plan, notes, name, loc, price, appearance, looks_like):
         notes.append(f"{name}: ice trap: {price} rupees, then " + (f"its trap kind ({effect})" if kind_sfx else
                      "Link freezes") + f" (once: {e['sold_flag']})")
     else:  # the carpet salesman
+        _saved_sold_ops(plan, e)
         plan["events"].append(dict(scene, add_graph=e["graph"], start="sold", nodes={
             "sold": {"actor": "UISystemActor", "action": "EventCloseRupeeDisplay", "params": {"IsWaitEnd": True},
                      "next": None}}))
@@ -2910,7 +2919,7 @@ def _ice_ops(plan, notes, name, loc, price, appearance, looks_like):
             plan["events"].append(dict(scene, **ev, next=f"{e['graph']}_Ice_sale"))
         plan["events"].append(dict(scene, event=e["price_event"], param="Value", value=price))
         notes.append(f"{name}: ice trap for {price} rupees: " + (f"its trap kind ({effect})" if kind_sfx else
-                     "Link freezes") + f" (once: {e['sold_flag']})")
+                     "Link freezes") + f" (once: {e['saved_flag']})")
     if e.get("requires"):
         notes.append(f"{name}: needs OoTR rule {e['requires']} ({e['requires_why']})")
 
@@ -3010,15 +3019,28 @@ def lock_vanilla_shops(world, ItemFactory):
     return [loc.name for loc in locked]
 
 
+def _saved_sold_ops(plan, e):
+    """The carpet salesman's sold flag made a saved one, for every way he sells (his sale, a dungeon item's, a
+    trap's): a new saved Bool (e["saved_flag"]) takes the vanilla flag's place in the step that sets it and in the
+    switch that reads it. with_copies carries the name into the plan's copies of the setter (the trap and dungeon-item
+    sales copy Sub_SimpleShop_Buy)."""
+    flag = e["saved_flag"]
+    plan.setdefault("gamedata", []).append({"add_bools": {flag: False}})
+    for fc, event in ((e["scene"], e["route"]["event"]), (e["sold_set"]["flowchart"], e["sold_set"]["event"])):
+        plan["events"].append({"file": fc, "flowchart": fc, "event": event, "param": "GameDataName", "value": flag,
+                               "with_copies": True})
+
+
 def _merchant_ops(plan, notes, name, e, item, price):
     """The carpet salesman's sale. His sold-flag branch (vanilla asks "buy more?") closes the rupee display and ends.
     The other branch sells the item at the price (the call's ActorName/Price/MinusRupeeValue and SimpleShop_Price)."""
+    _saved_sold_ops(plan, e)
     actor = _tiers(item, e)[0]
     scene = {"file": e["scene"], "flowchart": e["scene"]}
     c = e["calls"][0]
     plan["events"].append(dict(scene, add_graph=e["graph"], start="sold", nodes={
         "sold": {"actor": "UISystemActor", "action": "EventCloseRupeeDisplay", "params": {"IsWaitEnd": True},
-                 "next": None}}, note=f"{name}: sold already ({e['sold_flag']}) -> no sale"))
+                 "next": None}}, note=f"{name}: sold already ({e['saved_flag']}) -> no sale"))
     plan["events"].append(dict(scene, event=e["route"]["event"], case=e["route"]["case"], next=f"{e['graph']}_sold"))
     for param, value, old in (("ActorName", actor, c["actor"]), ("Price", price, c["price"]),
                               ("MinusRupeeValue", -price, c["minus"])):
@@ -3056,6 +3078,7 @@ def _dungeon_merchant_ops(plan, notes, name, e, item, price):
     hold-up in place of the hand-over."""
     import copy
     from parity import _chests_scenes as cs
+    _saved_sold_ops(plan, e)
     marker = call_marker(item, e, request=True)
     if marker:
         import progressive
@@ -3092,7 +3115,7 @@ def _dungeon_merchant_ops(plan, notes, name, e, item, price):
         plan["events"].append(dict(scene, **ev, next=f"{e['graph']}_DI_sale"))
     plan["events"].append(dict(scene, event=e["price_event"], param="Value", value=price))
     notes.append(f"{name}: sells {item} for {price} ({'its own entry' if marker else 'its own hold-up'}, once: "
-                 f"{e['sold_flag']})")
+                 f"{e['saved_flag']})")
     if e.get("requires"):
         notes.append(f"{name}: needs OoTR rule {e['requires']} ({e['requires_why']})")
 

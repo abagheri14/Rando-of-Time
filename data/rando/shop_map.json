@@ -1,5 +1,5 @@
 {
- "_about": "Shop shelves (OoT Randomizer's shopsanity), Business Scrubs (shuffle_scrubs) and the expensive merchants Built by tools/rando/shops.py build; see its docstring.",
+ "_about": "Shop shelves (OoT Randomizer's shopsanity), Business Scrubs (shuffle_scrubs) and the expensive merchants for the remake. The merchants are shuffle_expensive_merchants. The generator uses this through tools/rando/parity/shops.py. Built by tools/rando/shops.py build; see its docstring.",
  "shop_actors": {
   "Shop_Armor_Goron": {
    "price": 600,
@@ -8716,6 +8716,11 @@
      "case": 0
     },
     "sold_flag": "Npc_Hylia_044_Buy",
+    "saved_flag": "Rando_CarpetSold",
+    "sold_set": {
+     "flowchart": "SimpleShop",
+     "event": "Event222"
+    },
     "calls": [
      {
       "event": "Event3",
@@ -8733,7 +8738,7 @@
    },
    "vanilla": "Bombchus (10)",
    "ootr_match": "exact",
-   "why": "Npc_Hylia_044_Adult: one sale call; sold flag Npc_Hylia_044_Buy"
+   "why": "Npc_Hylia_044_Adult: one sale call; sold flag Rando_CarpetSold (saved, in place of Npc_Hylia_044_Buy)"
   },
   "GC Medigoron": {
    "mode": "plugin",
