@@ -2434,7 +2434,7 @@ def keeper_lines():
 # keeper who's talking (ChangeMstxtForActor). The game never sells these anywhere else, so in another shop that label
 # is the keeper's own item (the Zora keeper's Shop_31 is about the Zora Tunic) or a line he doesn't have. So with the
 # shelves shuffled, the call asks for Shop_30 in any shop but the item's own: a new line every keeper gets, the Bazaar
-# keeper's owned-item line, which names no item (OOTRR found this one).
+# keeper's owned-item line, which names no item.
 OWNED_ENTRY, OWNED_CALL, OWNED_LINE = "CheckShopSelectItemName_PouchMax", "OutOfStock_Talk", "Shop_30"
 OWNED_SOURCE = ("Npc_Hylia_018_Shop_Child", "Shop_31")
 KEEPER_SHOPS = {"Npc_Kokiri_001_Shop_Child": ("KF Shop",), "Npc_Hylia_018_Shop_Child": ("Market Bazaar", "Kak Bazaar"),

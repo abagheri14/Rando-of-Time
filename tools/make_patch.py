@@ -1788,7 +1788,7 @@ def set_byml_paths(root, sets, rel):
 # Tables whose row count the game fixes. Adding a row aborts at startup (tested in-game), so rewrite an unused
 # row with "replace_row" instead.
 # There's one opt-in exception, an EventSetting "add_row" op with "grow": true. The abort we saw came before we
-# knew Longshot serves its own size table, and OotrR adds hundreds of EventSetting rows on Hookshot in game.
+# knew Longshot serves its own size table, and hundreds of added EventSetting rows are known to load on Hookshot.
 # Only the Archipelago plugin asks for it, and its probe plan (archipelago.py --probe) is the in-game check.
 # Each new row gets a precomputed scene-info row too.
 FIXED_ROW_TABLES = ("RSDB/EventSetting.", "RSDB/Location.")
@@ -2241,7 +2241,7 @@ def _add_gamedata_rows(root, op, index, rel, check=True):
     # "<struct>.<member>" shaped like the row of the struct's first member (for IsTreasureBoxOpen that's save file 0,
     # never reset, false). The game reads and writes a flag like that through the struct, member murmur3(member) ->
     # row murmur3("<struct>.<member>"), and a name that isn't a member just silently doesn't get saved. We use it for
-    # the chest AI's open flag (tools/rando/chest_flags.py), like OotrR adds IsGet members for its new items. Members
+    # the chest AI's open flag (tools/rando/chest_flags.py). Members
     # are appended since vanilla member lists aren't sorted.
     for sname, mems in structs.items():
         hit = index.get(murmur3_32(sname))
@@ -2264,7 +2264,7 @@ def _add_gamedata_rows(root, op, index, rel, check=True):
             members.append({"Hash": _typed_like(members[0]["Hash"], mh), "Value": _typed_like(members[0]["Value"], fh)})
             have.add(mh)
     # "add_bools" {name: default} adds NEW saved plain Bool rows (save file 0, reset on a new file, like most vanilla
-    # flags, 9,338 of 11,292). Plain Bools are what a client can write in memory (the Archipelago mailbox, OotrR's
+    # flags, 9,338 of 11,292). Plain Bools are what a client can write in memory (the Archipelago mailbox's
     # RandoAP.Recv.*) and what event and sequence nodes read by name.
     btmpl = next(r for r in root["Data"]["Bool"] if r.get("SaveFileIndex") == 0 and r.get("ResetTypeValue") == 8)
     for name, default in bools.items():
@@ -2391,7 +2391,7 @@ def patch_binary(data, ops, rel):
             bad = ainb.Ainb(bytes(out)).input_shape_problems()
         except ainb.AinbError as ex:
             raise PlanError(f"{rel}: the edited AI file no longer reads: {ex}")
-        if bad:  # e.g. an input rewired to an output its node never computes (OotrR's finding)
+        if bad:  # e.g. an input rewired to an output its node never computes
             raise PlanError(f"{rel}: {bad[0]} ({len(bad)} such)")
     return bytes(out)
 
@@ -3095,7 +3095,7 @@ def main(romfs, out_dir, *plan_paths):
                 have_new.add(new_id)
 
     new_event_files = {op["to"]: op for op in NEW_EVENTS.values()}
-    # new actor packs (a copy of a vanilla pack that "packs" ops then fill, like OotrR's new actor types and our
+    # new actor packs (a copy of a vanilla pack that "packs" ops then fill, like our
     # hold-up displays from progressive.display_ops) are built the same way. They get the source pack's size-table
     # entry plus their growth and are marked new for tools/install.py
     new_event_files.update({op["to"]: op for op in plan["new_files"]

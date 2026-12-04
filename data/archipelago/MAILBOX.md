@@ -21,7 +21,7 @@ can arrive at any time, starting items, `/send` and item links included. The wat
 
 **`mailbox_version`: 1.**
 
-**Status: built and read back statically, but nothing has been seen in game yet.** The probe (section 5) has to pass
+**Status: built and read back statically.** The probe (section 5) is the in-game check, and it has to pass
 first.
 
 ## 1. Placeholder items (A: build_patch, the apworld)
@@ -72,8 +72,8 @@ returns the whole set, 1876 locations. Each plugin's own item rule still decides
 - **Chest:** the chest opens the way it normally does (a small one from the front or with a kick, a big one with the
   whole suspense opening). Nothing is shown above Link. Then a text box comes up and the chest stays open. Nothing
   gets added to the inventory.
-  - Each of those chests gets its own scene row, a new `RSDB/EventSetting` row, the way OotrR adds hundreds of them
-    on Hookshot. That's unproven on Longshot until the probe passes.
+  - Each of those chests gets its own scene row, a new `RSDB/EventSetting` row.
+    That's unproven on Longshot until the probe passes.
   - If it fails, chests fall back to one shared scene per chest size, with a text that doesn't name a player
     (`_archipelago_text.generic_ops`, "You found an item for another world!").
 - **NPC or scene location:** the same text box comes up where the NPC would hand the item over. Nothing gets added.
@@ -101,7 +101,7 @@ returns the whole set, 1876 locations. Each plugin's own item rule still decides
   - Names are cut at 40 (item) and 16 (player) characters with `…`.
   - Lines are broken the same way the game's texts are, since the game doesn't wrap by itself.
 - **Saved flag:** the location also sets the saved Bool `RandoAP_Found_<location_id>` (AP location id, in decimal).
-  The client sees the check even where the game keeps no flag for it (OotrR found chests write none). The drops
+  The client sees the check even where the game keeps no flag for it (chests write none). The drops
   sharing a tag set none, their own save flag is in `tracker.json`.
 
 ### What build_patch must add (settings, before it runs the generator)
@@ -146,15 +146,14 @@ They're all plain Bools, saved with the file, as new rows of `GameData/GameDataL
 | `RandoAP_Signal` | client sets true, game clears | "an item is waiting". |
 
 - Hashes are `murmur3_32(name)` (seed 0, `tools/romtools.murmur3_32`), all precomputed in `mailbox.json`.
-- These are rows in the plain Bool table, like OotrR's `RandoAP.Recv.*`. Bool writes are the memory access OotrR
-  proved.
+- These are rows in the plain Bool table. Bool writes are the memory access that's known to work.
 
 ### How the game takes an item
 
 1. Every frame of play, `Sequence/MainUpdate.module.ainb` reads `RandoAP_Signal`.
    - When it's true, no main event is playing or requested (`SeqQueryIsPlayingMainEvent`, prepare and request
      included), Link isn't riding and no minigame timer is running, it requests the scene row `RandoAP_Mailbox`.
-   - In the same frame it sets `RandoAP_Signal` back to false. This is OotrR's pattern, built from vanilla
+   - In the same frame it sets `RandoAP_Signal` back to false. It's built from vanilla
      `Sequence/AfterEvent.module.ainb` nodes 24/35/36/38/40.
 2. The row plays `RandoAP_Mailbox:RandoAP_Receive`, which lives in its own new scene file:
    - It compares `Idx` with the low 4 bits of `Count`. If they differ, it ends right away, so a stale or repeated
@@ -190,8 +189,7 @@ loop every ~0.25 s while the game runs:
 ```
 
 - `Count` going from n to n+1 is the delivery receipt.
-  - If it hasn't moved 8 s after `Signal` went false, send index n again. The Idx check makes a repeat harmless
-    (OotrR's retry, `receive.py`).
+  - If it hasn't moved 8 s after `Signal` went false, send index n again. The Idx check makes a repeat harmless.
   - If a save gets loaded in the meantime, it just shows another `Count`, and the loop continues from that.
 - A received item with no code (an item from a newer apworld) gets sent with code 0 and reported to the player, so
   the queue moves on. (`CONTRACT.md` says such items stay in their own world.)

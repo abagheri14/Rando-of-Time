@@ -7,7 +7,7 @@ Skulltulas are the Enemy_Skulltula_Gold placements with the instance parameter E
 (29 in the overworld levels, child and adult layouts). The Skulltula's utility AI (QueryTimeDivision -> IsDayTime /
 IsNightTime) hides those by day, so the parameter goes to False on each of them. The list is
 data/rando/gaps_night_gs.json (python tools/rando/parity/_gaps_drops.py build ROMFS).
-That alone isn't enough (OotrR PR #7/#54, in game). Each of them (30 AI groups) runs the shared logic module
+That alone isn't enough in game. Each of them (30 AI groups) runs the shared logic module
 Gimmick_Nighttime_Skulltula_Gold_Appear_05a9. Its node 0 (ActorLogicEnemySkulltulaGold) has Logic_Delete fed by
 node 2 (OperateOR over the day/night nodes, HoldWmGetTimeDiv), so by day the module deletes the Skulltula. With the
 setting on, that input becomes unconnected (DAY_DELETE). The AINB input entry gets the source and flags an

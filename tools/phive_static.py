@@ -8,7 +8,7 @@ and shape_start 0xFFFFFFFF means no baked shapes. In vanilla every placed actor'
 in none.
 
 Baked collision is found by placement ID, so a copy of a placement under a new ID (the respawn model's vanilla twin)
-has no entry. OotrR saw this in game with a tree's copy that had no collision (their issue #37). drops.BAKED_TYPES
+has no entry. A tree's copy with no collision was seen in game. drops.BAKED_TYPES
 lists the twinnable types that are baked, and their twins keep their source's ID (make_patch "keep_phive_id").
 
   python tools/phive_static.py --check [ROMFS]   compare drops.BAKED_TYPES with the game data

@@ -1,4 +1,4 @@
-"""remake_no_objective_card (OOTRR's no "next objective" card): no card pops up when a quest moves on, and Threads of
+"""remake_no_objective_card: no card pops up when a quest moves on, and Threads of
 Time still follows the quests.
 
 Where the card comes from (Longshot v3.2.0's game files):

@@ -1,4 +1,4 @@
-"""Return with Navi (remake_navi_return, OOTRR's navi_return): press D-pad right and Navi offers a trip back, the way
+"""Return with Navi (remake_navi_return): press D-pad right and Navi offers a trip back, the way
 the N64 game's save and quit put Link back at a dungeon's entrance, in Kokiri Forest (child) or at the Temple of
 Time (adult). "dungeons": inside a dungeon only, back to its entrance. "everywhere": in the overworld too, home.
 

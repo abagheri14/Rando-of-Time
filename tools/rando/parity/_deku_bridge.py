@@ -1,4 +1,4 @@
-"""remake_deku_bridge_safe (OOTRR's deku_bridge_safe): the wooden bridge in the Deku Tree's slingshot room never
+"""remake_deku_bridge_safe: the wooden bridge in the Deku Tree's slingshot room never
 breaks, so a missed jump or a bad drop never sends you down to the basement for it.
 
 The bridge is two falling floor pieces (InsideTheDekuTree_Static: A_01 and A_02). Each one's AI waits on two things
@@ -11,7 +11,7 @@ floor's own AI info. The Shadow Temple floor runs its own graph (Obj_ShadowTempl
 untouched; the copy in its pack gets the same bytes so every pack still agrees (tools/packpaths.py).
 
 A bridge that already broke in a save stays broken (its own save flag). The logic doesn't change: OoTR never needs the
-bridge to stay up. Not tried in the game yet."""
+bridge to stay up."""
 import os
 import sys
 

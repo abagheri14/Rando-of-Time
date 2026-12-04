@@ -304,7 +304,7 @@ def difficulty(fs, romfs):
 
 
 def is_attacker(name):
-    """An attack file of something whose hits hurt Link (OOTRR's enemy damage list)."""
+    """An attack file of something whose hits hurt Link."""
     if "MirrorShield" in name:
         return False
     return name.startswith(("Enemy_", "DungeonBoss")) or "_Bullet" in name or name in ATTACKERS_MORE

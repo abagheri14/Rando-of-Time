@@ -5,10 +5,9 @@ OoTR's logic describes the 1998 game. Where the remake makes a check harder, OoT
 could expect a check the player can't reach. This plugin owns no setting and patches nothing. It only carries the
 stricter rules in data/rando/logic/audit_overworld.json, which world_settings.logic_overrides loads while the
 plugin is enabled (enabled in config/plugins.json). Each rule there is OoTR's own rule with the remake's extra
-condition added (or, for a grotto whose lid changed, the lid's real opener), with its evidence under "_why". The
-full table (every location audited, the OoTR rule, the remake's requirement, sources, verdict) is in my notes.
+condition added (or, for a grotto whose lid changed, the lid's real opener), with its evidence under "_why".
 
-What it tightens (details and confidence in the logic file and the research note):
+What it tightens (details and confidence in the logic file):
 - story gates: adult Zora's Domain keeps its shop behind a static red ice until the Water Temple, Epona needs the
   child's song lesson with Malon, and the Link's-house cow needs Talon back at the ranch. (Bombchu Bowling's Goron
   Ruby wait isn't here: the story plugin opens the alley, and remake_bombchu_bowling picks when.)

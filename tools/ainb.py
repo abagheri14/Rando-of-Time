@@ -673,8 +673,8 @@ class Ainb:
         other than 0 or a bit-31 form, or one holding its own value without 0x800000/0x1800000. Multi-inputs
         (node <= -100) are left aside.
         Also every input or multi-input entry that reads an output not flagged "Is Output" (bit 31 of the output
-        entry). A node only computes its flagged outputs, so an input like that reads false/0 forever. OotrR found
-        that in-game, and every one of the 2691 vanilla Logic/AI/Sequence/AI.Global files reads flagged outputs
+        entry). A node only computes its flagged outputs, so an input like that reads false/0 forever. That's been
+        seen in game, and every one of the 2691 vanilla Logic/AI/Sequence/AI.Global files reads flagged outputs
         only (bit-15 output forms such as 0x8000 aside)."""
         out = []
         for i, n in enumerate(self.nodes):

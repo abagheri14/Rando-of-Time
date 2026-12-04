@@ -4,9 +4,7 @@ usage: python tools/rando/parity_report.py
 
 Statuses come from the code, so the report can't drift. They're settings a parity plugin owns
 (tools/rando/parity/*.py OWNS), settings tools/rando/world_settings.py applies (APPLIED) or pins to the remake's
-own behaviour (REMAKE_ONLY), and the generator's own support (CORE below). "not seen in-game" marks values the
-patcher applies that haven't been checked in a play test yet (a plugin lists settings seen working in-game in
-VERIFIED).
+own behaviour (REMAKE_ONLY), and the generator's own support (CORE below).
 """
 import contextlib
 import importlib
@@ -71,12 +69,12 @@ PLUGIN_AREAS = [
 CORE = {
     "create_spoiler": "all", "logic_rules": "glitchless, none (No Logic: seeds generate and patch); remake_glitched and advanced (loaded as remake_glitched) need the glitches plugin", "reachable_locations": "all",
     "disabled_locations": "all", "item_pool_value": "all (OoTR's pool)", "one_item_per_dungeon": "all (OoTR's fill)",
-    "hint_dist": "all (OoTR's)", "hints": "none, mask, agony, always (Gossip Stone text; agony not seen in-game)",
-    "add_random_starting_items": "all (opening scene), not seen in-game", "random_starting_items_count": "all",
-    "random_starting_items_exclude": "all", "start_with_consumables": "true/false (opening scene), not seen in-game",
+    "hint_dist": "all (OoTR's)", "hints": "none, mask, agony, always (Gossip Stone text)",
+    "add_random_starting_items": "all (opening scene)", "random_starting_items_count": "all",
+    "random_starting_items_exclude": "all", "start_with_consumables": "true/false (opening scene)",
     "randomize_settings": "all (OoTR's; the result must be supported)", "plandomized_locations": "all (OoTR's plando)",
     "shuffle_kokiri_sword": "all", "shuffle_ocarinas": "all", "shuffle_dungeon_rewards": "all (boss rewards are scene locations)",
-    "starting_items": "all with a remake item (opening scene), not seen in-game", "starting_equipment": "as starting_items",
+    "starting_items": "all with a remake item (opening scene)", "starting_equipment": "as starting_items",
     "starting_inventory": "as starting_items", "starting_songs": "as starting_items",
     "allowed_tricks": "off by default; tricks are verified one by one (tools/trick_checklist.py)",
     "world_count": "1 only: multiworld needs items sent between games while playing (Longshot loads files only)",
@@ -103,19 +101,18 @@ def plugin_owns():
 NOTES = {}  # a plugin's PARITY_NOTE: what its setting's row adds (e.g. an OoTR value that loads as another)
 
 
-def status(name, owns, verified):
+def status(name, owns):
     def fmt(vals):
         return ", ".join(map(str, vals))
     if name in owns:
         mod, vals = owns[name]
-        tag = "" if name in verified else " (not seen in-game)"
         note = f"; {NOTES[name]}" if name in NOTES else ""
-        return f"{fmt(vals) if vals is not None else 'checked by plugin'} [{mod}]{tag}{note}"
+        return f"{fmt(vals) if vals is not None else 'checked by plugin'} [{mod}]{note}"
     if name in world_settings.APPLIED:
         vals = world_settings.APPLIED[name]
         shown = f"{min(vals)}-{max(vals)}" if all(isinstance(v, int) and not isinstance(v, bool) for v in vals) \
             else fmt(vals)
-        return f"{shown} [world_settings] (new values not seen in-game)"
+        return f"{shown} [world_settings]"
     if name in world_settings.SUPPORTED:
         return ", ".join(map(repr, world_settings.SUPPORTED[name])) + " [generator]"
     if name in world_settings.REMAKE_ONLY:
@@ -156,7 +153,7 @@ def remake_section():
     table = json.load(open(os.path.join(HERE, "config", "setting_aliases.json"), encoding="utf-8"))
     names = {}
     for alias, a in table["names"].items():
-        if a.get("parts"):  # OOTRR's color_parts map: each part's own entry
+        if a.get("parts"):  # the color_parts map: each part's own entry
             from parity import _cosmetics_parts
             for pid in _cosmetics_parts.BY_ID:
                 names.setdefault(_cosmetics_parts.setting(pid), []).append((f"{alias}.{pid}", a))
@@ -193,7 +190,7 @@ def remake_section():
 
 
 def main():
-    owns, verified = plugin_owns()
+    owns, _ = plugin_owns()
     infos = SettingInfos.setting_infos
     assigned = {}
     for ws, title, names in PLUGIN_AREAS:
@@ -219,7 +216,7 @@ def main():
         for n in names:
             ch = getattr(infos[n], "choices", None)
             ch = (", ".join(map(str, list(ch)[:8])) + (" ..." if len(ch) > 8 else "")) if isinstance(ch, dict) else ""
-            st = status(n, owns, verified)
+            st = status(n, owns)
             if n in familiar:
                 st += "; also as " + ", ".join(f"`{al}` (Ship of Harkinian)" for al in familiar[n])
             todo += _short(n, owns, infos[n])

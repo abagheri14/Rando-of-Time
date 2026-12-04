@@ -1,8 +1,7 @@
 """Ganon's door check, in every seed (story plugin). If you walk up to the boss door at the top of Ganon's Tower
 without what the fight and the escape need, Navi tells you what's missing and asks if you want to go in anyway. "No"
 is picked at first (and B picks it too), so you can't lock yourself into a fight you can't win by mashing A, but you
-can still go in on purpose. OOTRR has the same check, always on, with the same question.
-TODO: not seen in game yet.
+can still go in on purpose.
 
 What the game does (read from the files, data/rando/story_data.json):
 - The boss door runs Common_Dungeon_OpenShutterMove:UnlockGanonBossRoomMoveTo0. Its first step (Event307) walks Link
@@ -28,7 +27,7 @@ game's own "Yes." / "No." from the boss rush's question (SubEvent_AllBossBattle 
 to labels 9998 / 9999 of our text file. The boss rush (DreamWorld) skips the check, like the soul check does.
 The Master Sword isn't on the list: the final battle hands it over anyway (_story_master_sword.py).
 The soul checks (extras_story, extras_souls) hook Event307, in front of the walk, so they still run first: without
-Ganondorf's soul the door never asks, it just stays shut (OOTRR's rule too)."""
+Ganondorf's soul the door never asks, it just stays shut."""
 import json
 import os
 import sys

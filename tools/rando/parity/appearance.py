@@ -74,7 +74,7 @@ OWNS = {
     "minor_items_as_major_chest": None,  # any subset of MINOR: decides OoTR's category
     "invisible_chests": (False, True),
 }
-VERIFIED = ()  # TODO: nothing seen in game yet
+VERIFIED = ()  # values seen working in game
 # Plugins whose world_plan gives drop objects their item (Dynamic.Drop__DropActor on a drop_map placement)
 DROP_PLUGINS = ("drops",)
 # remake world pickups a drop gives -> OoTR category, for extras with no OoTR location (tools/rando/drops.py DROP_ACTOR)

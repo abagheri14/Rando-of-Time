@@ -3,7 +3,6 @@
 The scene steps it hooks are read from the game files into
 data/rando/story_data.json (built by tools/rando/parity/_story_build.py). Count conditions are in
 _story_conditions.py.
-TODO: nothing here is seen in-game yet (untested() lists every applied value for seed.json).
 
 Story gates (every seed): gate_fixes fixes the gates where the remake is
 stricter than OoTR. That's returning to child at any time (OoTR's "can always return to youth"), Sheik's Bolero
@@ -124,11 +123,11 @@ GAPS_MODULES = ("_gaps_story", "_gaps_drops", "_gaps_fire", "_gaps_minigames", "
                 # dev test builds only (a plan settings file's "test_start" section). The new file picks a test
                 # and starts at its spot with what it needs.
                 "_test_start",
-                # every seed: game-state traps OotrR's players hit (quests moving back, the clock, Great Fairies...).
+                # every seed: game-state traps players hit (quests moving back, the clock, Great Fairies...).
                 # Its hooks(p, settings, world) adds pre-hooks to this plugin's Plan.
                 "_story_traps",
                 # remake_shuffle_master_sword: the swordless adult's return at the pedestal, and time travel never
-                # stores or hands over a Master Sword you don't own (OotrR finding C3)
+                # stores or hands over a Master Sword you don't own
                 "_story_master_sword",
                 # every seed: Navi stops you at Ganon's door when the fight or escape needs more (Go in anyway?)
                 "_ganon_door",
@@ -180,8 +179,8 @@ AINB = {
                         ("Logic/Market_Adult_Prefab_89da.logic.module.ainb", 0x4E8, UNCONNECTED_FLAGS, 0)],
     # The Door of Time (Market_Common_f252, both eras): isOpen = OR(the altar proxy's momentary EventBool,
     # DoorOfTime >= Step06). Its unused Market_Child_TimeTempleDoor_Opened node replaces the EventBool input.
-    # A node only computes the outputs flagged "Is Output" (bit 31 of the output entry, OotrR saw an unflagged one
-    # read false in game), and a node evaluates the query nodes of its query list. So node 6's Bool output is
+    # A node only computes the outputs flagged "Is Output" (bit 31 of the output entry; an unflagged one
+    # reads false in game), and a node evaluates the query nodes of its query list. So node 6's Bool output is
     # flagged, and the OR's query list and plug name node 6 instead of 4 (like every vanilla link does).
     "door_flag": [("Logic/Market_Common_f252.logic.module.ainb", 0x1898, 6, 0x10004),
                   ("Logic/Market_Common_f252.logic.module.ainb", 0x1770, 0x8000039D, 0x39D),

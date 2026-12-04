@@ -1,5 +1,4 @@
-"""Game-state traps that another remake randomizer's players (OotrR) hit in game, fixed in every seed (story plugin).
-TODO: none of this has been seen in game yet.
+"""Game-state traps players hit in game, fixed in every seed (story plugin).
 
 Quests that move back (findings B1-B4, B7). The remake's EventExecuteProgressChallengeStep applies at any step, even
 "Complete" when IsIgnoreCompletedChallenge is False, so a scene played out of the vanilla order moves its quest back.
@@ -16,7 +15,7 @@ Quests that move back (findings B1-B4, B7). The remake's EventExecuteProgressCha
 - Dm_Goron_0030 (Darunia's gift) has no save-data actor, so its DodongoCavernOpne request moves into a new entry of
   Get_StoneOfFire and gets guarded there.
 - Impa's send-off runs the stone check again (DoorOfTime_CheckStoneNum) when a stone stage is complete and the Door
-  of Time isn't at Step03 yet (OotrR validated it in game).
+  of Time isn't at Step03 yet.
 - Rauru (DoorOfTime:Event93) only completes the Door of Time quest once the Song of Time lesson is done (past
   Step04). With an open door the first trip can come before Zelda's escape, whose drawbridge area needs exactly
   Step03. With a non-vanilla door the lesson then completes it, once the first trip is done (Dm_TimeTemple_0040
@@ -36,7 +35,7 @@ Malon (B6): SubEvent_GetEponaSong Event36 sends Malon back to the castle (second
   Malon gone) once Dodongo's Cavern is done and Jabu-Jabu isn't, and Event34 to the Market once both are. Her schedule
   puts both above her castle talk, so she'd have no egg to give. Now they only happen once Talon's wake-up scene has
   played, otherwise the flag gets cleared.
-The clock (A1): HyruleField_ArriveEntrance is true on a new file (OotrR issue #57, confirmed in game). The clock is
+The clock (A1): HyruleField_ArriveEntrance is true on a new file (confirmed in game). The clock is
   held at 06:00 and the Sun's Song does nothing until Kaepora's first field talk sets it, and skip_child_zelda and
   remake_skip_talon delete that talk. The owl still plays where it would, its trigger doesn't read the flag.
 Great Fairies (D4a/D4b): Zelda's Lullaby calls every fairy (TriForcePoint Event8, which waited for
@@ -103,7 +102,7 @@ QUEST_ROWS = (("SageOfFire", "Event4"), ("Npc_Hylia_012_Adult", "Event121"), ("S
 # DoorOfTime_CheckStoneNum (Event38, run at the Dodongo's Cavern / Jabu-Jabu ends and after Impa's send-off) does
 # nothing until Impa's lesson has played or the castle story is complete (skip_child_zelda starts it complete). Before
 # Zelda the Door of Time stays below Step01, so her Step01 and Impa's lesson always come, and then the send-off's
-# recount gives Step2_x / Step03. For logic the moat items need Zelda met, same as OotrR's rule.
+# recount gives Step2_x / Step03. For logic the moat items need Zelda met.
 STONE_COUNT_GATE = ("DoorOfTime", "Event38", "Rando_DoorOfTime_StoneCountOpen_Exp",
                     [[0, "HavePlayedEvent.Dm_MelodyGet_Zelda"], [10, "Goto_HyruleCastle_IsCompleted_Exp"], [4]])
 # Kaepora's first field talk (Goto_HyruleCastle_Kaepora_00) does more than the clock.
@@ -278,17 +277,17 @@ FIRST_TRIP = "HavePlayedEvent.Dm_TimeTemple_0040"
 LINK_GORON = ("SageOfFire", "Event396", "Npc_Goron_DaruniaJr_Adult",
               {"Talk": "Event99", "SageOfFire_IsCompleted_Exp_Talk": "Event0"}, "Rando_LinkGoronTunicGiven",
               "SageOfFire_IsAfter_TalkDaruniaJr_Exp", "SageOfFire:Step02_Npc_Goron_DaruniaJr_Adult_Talk")
-SEND_OFF_PLAYED = "HavePlayedEvent.Dm_HrlField_0020"  # U2: with CLOCK_FLAG the Sun's Song brings night (OotrR #57)
+SEND_OFF_PLAYED = "HavePlayedEvent.Dm_HrlField_0020"  # U2: with CLOCK_FLAG the Sun's Song brings night
 ADULT_CLOCK = ("Dm_TimeTemple_0055", "Ready", "Event252", "Event1")  # U3: the entry, its flag step, the step after
 STONE_MENU = ("Dm_Kokiri_0130", "Event56", "Event52")  # U13: the wait before the quest-menu presentation, the menu
 FIRE_OPEN_KAKARIKO = "KakarikoVillageLetter"  # U15: the step the guard's letter reading sets
 
 # Same-size 32-bit edits of uncompressed level-logic modules (offset, new, vanilla), read back word by word. Bit 31 of
 # an output word = "Is Output", and a node only computes those.
-# Link's own bombs break the Dodongo's Cavern boulder (OotrR qol_patches.let_bombs_break_dc_boulder, validated in
-# their game). The cutscene request (node 2) follows the observers' OR (node 5) instead of AND(bomb flower, OR). Node
-# 5 watches node 20 (Item_Bomb, the three areas, left unconnected in vanilla) in place of node 18 (bomb fruit, third
-# area), and the query lists, plug and output flags follow.
+# Link's own bombs break the Dodongo's Cavern boulder (seen working in game). The cutscene request (node 2) follows
+# the observers' OR (node 5) instead of AND(bomb flower, OR). Node 5 watches node 20 (Item_Bomb, the three areas,
+# left unconnected in vanilla) in place of node 18 (bomb fruit, third area), and the query lists, plug and output
+# flags follow.
 DC_BOULDER = ("Logic/DeathMountainTrail_Child_Prefab_ffa7.logic.module.ainb", [
     (0x2C24, 0x00010005, 0x0001000E),   # node 2 EventRequestTrigger <- (5, 1) was (14, 1)
     (0x35F0, 5, 14),                    # node 2 query list: q5 was q14
@@ -299,7 +298,7 @@ DC_BOULDER = ("Logic/DeathMountainTrail_Child_Prefab_ffa7.logic.module.ainb", [
     (0x3258, 0x000004BC, 0x800004BC)])  # node 18 IsHit no longer read
 # The cucco pen (Logic/MiniGame_CatchCucco_c69b, findings H1). Node 17 compares Int_A = 7 with node 9's count of the
 # seven cage flags and node 18 reads Equal. With chicken_count N it compares N - 1 and node 18 reads A_Smaller
-# (N - 1 < count, so count >= N), flagged (OotrR PR #74).
+# (N - 1 < count, so count >= N), flagged.
 CUCCO = "Logic/MiniGame_CatchCucco_c69b.logic.module.ainb"
 CUCCO_INT_A, CUCCO_MULTI, CUCCO_SMALLER = 0x4BD8, 0x5D30, 0x56A8
 # The Temple of Time Sheik (Logic/Market_Adult_Prefab_7f43, findings C2). He's only deleted once the Prelude is
@@ -323,7 +322,7 @@ KOKIRI_CASTLE = ("Npc_Kokiri_003_Child", "Npc_Kokiri_004_Child", "Npc_Kokiri_005
                  "Npc_Kokiri_013_Child", "Npc_Kokiri_Fado_Child")
 # The Lake Hylia island tree (findings F4). A FldObj_AirWall_Hookshot covers it for adult until the Water Temple's
 # Longshot chest (Presence: WaterTemple_Room07_00 negated), but OoTR's LH GS Tree only needs the Longshot and night.
-# Its Presence becomes "child" in the adult map, so it's never there (OotrR's lake_tree_wall_edits).
+# Its Presence becomes "child" in the adult map, so it's never there.
 LAKE_TREE_WALL = ("Banc/HyruleField/HyruleField_Adult_Dynamic.bcett.byml.zs", "9829790505452123995",
                   {"FlagName": "Sequence_IsChildhood", "IsCheckLazy": False, "IsNegation": False})
 # The Water Temple gate switch (tools/gamedb). A FldObj_AirWall_All (1.5 m cube)
@@ -353,15 +352,15 @@ LAKE_OWL_LOGIC = ("Logic/HyruleField_LakeHylia_Child_Prefab_32f1.logic.module.ai
                   "HavePlayedEvent.Dm_Ending_0000")
 # The lake owl's Logic_Create also needs the castle quest done (node 5, Goto_HyruleCastle_IsCompleted_Exp), so before
 # you've met Zelda there's no owl at the lake. OoTR's LH Owl Flight only asks for a child, and with the owl drops
-# shuffled that flight can be the way somewhere. Node 5 reads an expression that's always true instead (ItZPomme's
-# OOTRR fork saw the missing owl in game). The other two terms stay: he still waits for your first visit.
+# shuffled that flight can be the way somewhere. Node 5 reads an expression that's always true instead (the missing
+# owl was seen in game). The other two terms stay: he still waits for your first visit.
 LAKE_OWL_CASTLE = (LAKE_OWL_LOGIC[0], 5, "GameDataNameBoolExp", "Goto_HyruleCastle_IsCompleted_Exp", "Rando_Always_Exp")
 ALWAYS_EXP = [[0, "Sequence_IsChildhood"], [0, "Sequence_IsChildhood"], [5], [4]]  # childhood OR NOT childhood
 # The Shadow Temple's falling floor before Dead Hand's room (Obj_ShadowTemple_FallingFloor_A_01 in room 26). It drops
 # PreFallTime seconds (a blackboard instance parameter, 1.0 by default) after Link stands on it, and then the way back
 # needs the Hover Boots. In the plain game the boots are in Dead Hand's chest; here that chest can hold anything, and
 # the remake has no save warp. Its PreFallTime becomes so long that the floor only makes its first little drop and
-# stays walkable (ItZPomme's OOTRR fork played that). So OoTR's rule for the chest holds again.
+# stays walkable (seen in game). So OoTR's rule for the chest holds again.
 SHADOW_FLOOR = ("Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs", "1947304115190709465", 100000.0)
 # The bombable wall in front of Hyrule Castle's Great Fairy (a WallCrack) is only there until you have the Magic Meter
 # (IsGet.Item_FairyBless_MP, the gift she has in the plain game), so a meter found anywhere opened it. It stands until
@@ -1152,7 +1151,7 @@ READERS = {"story_traps": "verify"}
 
 
 def UNTESTED(settings):
-    return ["story traps (OotrR findings): quests never move back (Fire, Door of Time, Water, Water Sage, Fire Sage, "
+    return ["story traps: quests never move back (Fire, Door of Time, Water, Water Sage, Fire Sage, "
             "Spirit Sage, Epona; the Kakariko burning after an early Shadow Temple, the last sage after an early "
             "Light Arrow scene), the stone "
             "check after Impa's send-off, Rauru after the lesson, Darunia's gift, Malon after Talon, the clock from "

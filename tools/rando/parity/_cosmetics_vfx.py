@@ -3,7 +3,7 @@
 Effect files (Effect/<name>.Nin_Ounce_NVN2.vsetb.byml.zs) are BYMLs whose "PtclBin" value is a NintendoWare Vfx3
 blob (magic BFFH), stored as-is inside the decompressed BYML, so an edit to the blob is a same-size edit to the file.
 I worked the format out by comparing Navi's normal
-and red states and dozens of emitters. TODO: nothing of this has been seen in game yet.
+and red states and dozens of emitters.
 - Pointers are u64 absolute blob offsets; arrays are {u64 ptr, u32 count, u32 stride}; strings point into the
   StringPool section (BFSI records at 0xA8, stride 0x28: +4 offset, +8 size, +0x18 name).
 - Root at 0x1000: +0x30 the emitter-set array (stride 0x68): +0 name, +8 the emitter pointer array.

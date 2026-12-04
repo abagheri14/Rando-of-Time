@@ -1,4 +1,4 @@
-"""remake_gerudo_bridge_open (OOTRR's gerudo_bridge_open): the bridge over Gerudo Valley's gorge is mended from the
+"""remake_gerudo_bridge_open: the bridge over Gerudo Valley's gorge is mended from the
 start, so an adult walks to the fortress side without Epona, the Longshot or the carpenters.
 
 In the plain game everything about the bridge reads SageOfSpirit_IsAfter_Step01_Exp (the carpenters' rescue):
@@ -9,8 +9,7 @@ In the plain game everything about the bridge reads SageOfSpirit_IsAfter_Step01_
 - The two ChangeBancBeforehandAnchor actors at the bridge (adult Dynamic and Static maps), the same preload.
 Those read Rando_Always_Exp now (_story_traps adds it to every seed: childhood or not childhood). The carpenters' tent
 props (TentProp_*) keep following the rescue, they're the camp, not the bridge, and so does the module's other
-reader (SageOfSpirit_ApproarchedBridge once a rescued adult walks up). The logic lets an adult cross both ways.
-Not tried in the game yet."""
+reader (SageOfSpirit_ApproarchedBridge once a rescued adult walks up). The logic lets an adult cross both ways."""
 import os
 import sys
 

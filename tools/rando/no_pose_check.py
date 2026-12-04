@@ -270,8 +270,8 @@ def _intercepted(game, callee, entry, arg, value):
 
 def _unbound_actors(fc, rel, van_names, stats):
     """A flowchart actor bound by an argument belongs to one entry (its entry_point_idx), so a new step using it must
-    run in that entry, reached from that entry's start. Otherwise the game hangs (OotrR saw it: a copied scrub sale named
-    the scrub actor its new entry never bound)."""
+    run in that entry, reached from that entry's start. Otherwise the game hangs (seen in game: a copied scrub sale
+    named the scrub actor its new entry never bound)."""
     out = []
     eps = list(fc["entry_points"])
     reach = {}

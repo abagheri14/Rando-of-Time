@@ -1,7 +1,7 @@
 """Player settings fast_bunny_hood, deadly_bonks and auto_equip_masks (owned by the story plugin).
-The research is in my notes player_settings.md (copied into my working notes). Every node index below was read from
-the vanilla files and gets checked again at plan time (_check_sources). All three AI files are path-keyed and
-identical in Player_Base / Player_Child / Player_Adult, so every edit goes to all of them ("pack": "*").
+Every node index below was read from the vanilla files and gets checked again at plan time (_check_sources). All
+three AI files are path-keyed and identical in Player_Base / Player_Child / Player_Adult, so every edit goes to all
+of them ("pack": "*").
 
 fast_bunny_hood True (experimental)
 In OoTR the Bunny Hood makes Link 1.5x faster, like in Majora's Mask.

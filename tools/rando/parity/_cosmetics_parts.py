@@ -1,4 +1,4 @@
-"""Part colours (OOTRR's colours, its 52 parts): every part of Link's gear, his hair and eyes, Navi's body and glow, the
+"""Part colours (its 52 parts): every part of Link's gear, his hair and eyes, Navi's body and glow, the
 Echo Gem and the heart pickups can take its own colour. Six parts are OoTR's own colour settings already (the three
 tunics, both gauntlets, the mirror shield's frame, cosmetics.py). The other 46 are remake settings here,
 remake_color_<part>:
@@ -6,31 +6,30 @@ remake_color_<part>:
   ropes and pants, the Zora tunic's pattern, ropes and scales, the Zora feather, the eyebrows, Navi's glow), "Random
   Choice" (a
   colour from OoTR's tunic list), "Completely Random", any colour of that list by name, or "#rrggbb".
-remake_part_colors is OOTRR's colour mode: "picked" (each part as set), "random" (every part left at its default
+remake_part_colors is the colour mode: "picked" (each part as set), "random" (every part left at its default
 takes its own random colour, OoTR's six included) or "shades" (one random colour, each of those parts a shade of it).
 A split part left to follow its parent gets its own colour there unless the parent was picked.
 
 How a part is painted (PARTS):
 - A part's textures get recoloured in place like the tunics (_cosmetics_tex: its end colours mapped, so nothing
   gets decoded or re-encoded). Its selection is a hue band and a look (_cosmetics_tex.LOOKS): how colourful a
-  colour has to be, or the greys for steel, and a lightness window. I took the parts, their textures and bands from
-  OOTRR's list and checked each against the game's textures (hue histograms and renders). Several parts can share
+  colour has to be, or the greys for steel, and a lightness window. Each part, its textures and bands are checked
+  against the game's textures (hue histograms and renders). Several parts can share
   a texture: each reads the game's own colour and their changes add up (_cosmetics_apply._stacked).
 - Colours that live in a model's material (gems, the child's hair, the eyebrows, the sword's grip) are the
   material's colour values (ns_param_color0..3). The first one listed for a model takes the colour and the others
   keep their brightness against it, no channel past 1 or past the game's own. They're same-size "bytes" edits in
   the model ("names" ops), checked against the game's bytes first.
 - Navi's glow is her normal glow's particle colours, the ones OoTR's Navi Idle colour paints (cosmetics.py EFFECTS
-  navi_color_default_inner). It follows her body's pick like OOTRR's does, and OoTR's own Navi Idle pick wins.
+  navi_color_default_inner). It follows her body's pick, and OoTR's own Navi Idle pick wins.
 - Link's iris is shared by 61 models (most people's eyes). Link's three eye models read a recoloured copy instead
   (Eye_Inner_Iris_CmnTex_Plyer_Eye_Alb, a new texture), the others keep theirs.
 I listed every model that reads each texture (all of Model/): besides Link's own models they're his item models
 (the tunics, which follow correct_model_colors), the cutscene hat and boots, Dark Link, the broken Biggoron Sword,
 the burning Deku Shield, the Master Sword in its pedestal, Dark Link's Master Sword scabbard and Navi's cutscene
 model, which all wear the colour. The scabbards, the Kokiri Sword and the Echo Gem have one model each.
-Kept from OOTRR on purpose: the heart container and heart piece (grey textures tinted by their materials) take the
+On purpose: the heart container and heart piece (grey textures tinted by their materials) take the
 colour through their material too, the Navi body's grey textures and wings stay as they are where they're grey.
-Not tried in the game yet.
 """
 import os
 import random
@@ -247,14 +246,14 @@ def problems(remake):
     return out
 
 
-# OOTRR's ids for OoTR's six in its color_parts map (the 46 others are our ids too)
-OOTRR_PARENTS = {"kokiri": "kokiri_color", "goron": "goron_color", "zora": "zora_color",
+# the color_parts map's ids for OoTR's six (the 46 others are our ids too)
+COLOR_PARTS_PARENTS = {"kokiri": "kokiri_color", "goron": "goron_color", "zora": "zora_color",
                  "silver_gauntlets": "silver_gauntlets_color", "golden_gauntlets": "golden_gauntlets_color",
                  "mirror_shield": "mirror_shield_frame_color"}
 
 
-def from_ootrr(picks):
-    """Our settings for an OOTRR settings file's color_parts ({part: "original", "random" or "#rrggbb"}). Their
+def from_color_parts(picks):
+    """Our settings for a settings file's color_parts ({part: "original", "random" or "#rrggbb"}). Their
     "original" on a split part means it follows its parent, which is our "[Same as Parent]", and their "random" is any
     colour (Completely Random). OoTR's six only take its named colours (OoTR's settings check refuses anything else),
     so a #rrggbb on one of those is refused: pick a named one or colour the parts. Raises ValueError."""
@@ -264,8 +263,8 @@ def from_ootrr(picks):
     for pid, pick in picks.items():
         v = str(pick).strip().lower()
         same = v in ("", "original", "follow")
-        if pid in OOTRR_PARENTS:
-            name = OOTRR_PARENTS[pid]
+        if pid in COLOR_PARTS_PARENTS:
+            name = COLOR_PARTS_PARENTS[pid]
             if not same and v != "random":
                 raise ValueError(f"color_parts: {pid} = {pick!r}: OoTR's {OOTR[name][1]} setting ({name}) only takes "
                                  f"its named colours, Random Choice or Completely Random")

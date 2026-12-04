@@ -25,7 +25,7 @@ Settings (value: default first):
   a progressive item) and items OoTR's settings replaced, like ice traps or the item pool's junk. Keys, maps,
   compasses and silver rupees have to be vanilla (or removed / started with) for it, since OoT3DR's Vanilla logic
   keeps them that way, and remake_avoid_vanilla_spots has to be off.
-- remake_key_item_locations [every box] | a list of boxes (OOTRR's Key Item Locations, progression_places): the
+- remake_key_item_locations [every box] | a list of boxes (progression_places): the
   kinds of places that may hold items you need to beat the game. The others only get what you don't need. How it
   works is in _pool_key_items.py.
 """

@@ -441,10 +441,10 @@ def apply_aliases(cfg, where="settings"):
                     raise SeedError(f"{where}: {k} ({v!r}) and {rk} ({out[rk]!r}) disagree")
                 out[rk] = rv
             continue
-        if a.get("parts"):  # OOTRR's part colours map: one remake setting per part (_cosmetics_parts.from_ootrr)
+        if a.get("parts"):  # the color_parts map: one remake setting per part (_cosmetics_parts.from_color_parts)
             from parity import _cosmetics_parts
             try:
-                picks = _cosmetics_parts.from_ootrr(v)
+                picks = _cosmetics_parts.from_color_parts(v)
             except ValueError as e:
                 raise SeedError(f"{where}: {e}")
             for pk, pv in picks.items():
@@ -457,7 +457,7 @@ def apply_aliases(cfg, where="settings"):
         if vals and key not in vals:
             raise SeedError(f"{where}: {k} takes {', '.join(vals)}, not {v!r}")
         val = vals[key] if vals else v
-        if a.get("convert"):  # a value another randomizer lays out its own way (OOTRR's Key Item Locations list)
+        if a.get("convert"):  # a value another randomizer lays out its own way
             import importlib
             mod, fn = a["convert"].rsplit(".", 1)
             try:

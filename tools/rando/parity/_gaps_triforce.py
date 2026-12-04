@@ -25,7 +25,7 @@ The remake has no Triforce Piece item or model, so here:
     again stays possible, like OoTR's tooltip says.
 Logic is OoTR's. Items: the dungeons plugin keeps pieces to the spots that can credit them (allowed).
 
-The extras_story settings OOTRR added (all need the hunt, all off by default):
+The extras_story settings for the hunt (all need it, all off by default):
   - remake_triforce_hunt_ganon: the goal piece says the hunt is done and Ganon's tower lock is open, and that's it.
     No save, no credits. You win by beating Ganon, and his own ending plays.
   - remake_triforce_bridge / remake_triforce_lacs (and their _count): the bridge's expression and the Light Arrow

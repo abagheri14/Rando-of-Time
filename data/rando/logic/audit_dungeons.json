@@ -1017,22 +1017,22 @@
   "Deku Tree Lobby / Deku Tree Compass Chest": {
    "verdict": "LOOSER-in-OoTR (other randomizers, in game)",
    "ootr": "True",
-   "why": "the three Enemy_Skullwalltula on the 2F -> 3F vine wall must be shot to climb (the child's sword can't reach them); seen in game twice by WekarXD, by WhippyWoo and reported by an ootrr player. The Boomerang is left out until tested."
+   "why": "the three Enemy_Skullwalltula on the 2F -> 3F vine wall must be shot to climb (the child's sword can't reach them); seen in game twice by WekarXD, by WhippyWoo and reported by another player. The Boomerang is left out until tested."
   },
   "Deku Tree Lobby / Deku Tree Compass Room Side Chest": {
    "verdict": "LOOSER-in-OoTR (other randomizers, in game)",
    "ootr": "True",
-   "why": "the three Enemy_Skullwalltula on the 2F -> 3F vine wall must be shot to climb (the child's sword can't reach them); seen in game twice by WekarXD, by WhippyWoo and reported by an ootrr player. The Boomerang is left out until tested."
+   "why": "the three Enemy_Skullwalltula on the 2F -> 3F vine wall must be shot to climb (the child's sword can't reach them); seen in game twice by WekarXD, by WhippyWoo and reported by another player. The Boomerang is left out until tested."
   },
   "Deku Tree Lobby / Deku Tree GS Compass Room": {
    "verdict": "LOOSER-in-OoTR (other randomizers, in game)",
    "ootr": "is_adult or can_child_attack",
-   "why": "the three Enemy_Skullwalltula on the 2F -> 3F vine wall must be shot to climb (the child's sword can't reach them); seen in game twice by WekarXD, by WhippyWoo and reported by an ootrr player. The Boomerang is left out until tested."
+   "why": "the three Enemy_Skullwalltula on the 2F -> 3F vine wall must be shot to climb (the child's sword can't reach them); seen in game twice by WekarXD, by WhippyWoo and reported by another player. The Boomerang is left out until tested."
   },
   "Deku Tree Lobby / Deku Tree Basement": {
    "verdict": "LOOSER-in-OoTR (other randomizers, in game)",
    "ootr": "deku_tree_shortcuts or here(is_adult or can_child_attack or Nuts)",
-   "why": "the basement is reached by dropping through the web from 3F; the three Enemy_Skullwalltula on the 2F -> 3F vine wall must be shot to climb (the child's sword can't reach them); seen in game twice by WekarXD, by WhippyWoo and reported by an ootrr player. The Boomerang is left out until tested."
+   "why": "the basement is reached by dropping through the web from 3F; the three Enemy_Skullwalltula on the 2F -> 3F vine wall must be shot to climb (the child's sword can't reach them); seen in game twice by WekarXD, by WhippyWoo and reported by another player. The Boomerang is left out until tested."
   },
   "Forest Temple Block Push Room / Forest Temple Outside Upper Ledge": {
    "verdict": "LOOSER-in-OoTR (other randomizer, in game)",

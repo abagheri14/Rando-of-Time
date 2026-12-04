@@ -1,4 +1,4 @@
-"""remake_bombchu_shop_open and remake_bombchu_bowling (OOTRR's bombchu_shop_open and bombchu_bowling).
+"""remake_bombchu_shop_open and remake_bombchu_bowling.
 
 The remake keeps the Market's Bombchu Shop and Bombchu Bowling shut until the Goron Ruby stage is done
 (Get_StoneOfFire_IsCompleted_Exp, set by King Dodongo's blue warp).
@@ -20,10 +20,9 @@ Bombchu Bowling (remake_bombchu_bowling):
 - bomb_bag: the attendant plays once you've had a Bomb Bag (any of the three), and the lights follow. The logic adds
   Bomb_Bag to the prizes. With free_bombchu_drops on, the Bombchu Bag counts too (OoTR's own in-game rule, "either
   bag"), and the logic adds (Bomb_Bag or found_bombchus).
-- bombchu_bag (OOTRR's): the attendant plays once you have the Bombchu Bag (IsGet.Item_Bombchu), and the logic adds
+- bombchu_bag: the attendant plays once you have the Bombchu Bag (IsGet.Item_Bombchu), and the logic adds
   found_bombchus. It needs free_bombchu_drops, since without it Bombchus live in the bomb bag.
-free_bombchu_drops' own game edits (the Bombchu Bag) are in parity/_chu_bag.py, and this module runs them.
-None of these has been tried in the game yet."""
+free_bombchu_drops' own game edits (the Bombchu Bag) are in parity/_chu_bag.py, and this module runs them."""
 import os
 import sys
 

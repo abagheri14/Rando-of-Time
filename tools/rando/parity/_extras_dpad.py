@@ -21,8 +21,8 @@ are adult only, every accessory works at both ages in the remake). That means a 
 offered. When the seed has the mask picker (tools/mask_slot.py), a mask the picker put aside counts too, and
 switching to it puts it back in the pouch and clears its flag first, the same two steps as the picker's own put-back.
 
-I took the hook, the timer and the write-then-sync from OOTRR's gear cycle (they checked theirs in game). The rest
-is ours: names get matched with the game's own StringSelector, gear you've sold or traded is never offered, the
+The hook, the timer and the write-then-sync are a known working way in game. On top of that,
+names get matched with the game's own StringSelector, gear you've sold or traded is never offered, the
 picker's put-aside masks count, the ages come from the Equipment table and the amiibo masks are in. The little hop
 when you change boots stays.
 """

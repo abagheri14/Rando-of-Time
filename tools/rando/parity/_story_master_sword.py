@@ -1,5 +1,5 @@
 """remake_shuffle_master_sword. Without the Master Sword the adult goes back to child at the pedestal, and time travel
-never stores or hands Link a Master Sword he doesn't own (story plugin, an OotrR finding).
+never stores or hands Link a Master Sword he doesn't own (story plugin).
 This only happens with the setting on, the
 default output is unchanged. With the sword owned, every step below takes the vanilla path.
 
@@ -7,7 +7,7 @@ What the game does (read from the files):
 - The pedestal (Pack/Actor/Obj_TimeTemple_MasterSword_A_01.pack.zs) offers its prompt through three AttentionSender
   clients: PullOut (child, Dm_TimeTemple_0030 played), PullOut_First (child, not played) and PutIn (adult). Their
   CheckLists only hold an age check, the 0030 check, two area fans and a line check, so nothing reads the sword. But
-  the PutIn verb doesn't show without the sword (OotrR, in game), so the engine gates the verb itself. The
+  the PutIn verb doesn't show without the sword (seen in game), so the engine gates the verb itself. The
   pedestal's AI (AI/AttentionActor.root.ainb) answers any of its three DoActionTypes (PullOut, PutIn, PullOut_First)
   with ReceiveDoAction, and then the adult level logic (Market_Adult_Prefab_89da) requests
   Market_Adult_Field_AdultToChild, whatever the verb was.
@@ -25,8 +25,8 @@ What the game does (read from the files):
 What this module changes (with the setting on):
 1. The pedestal pack gets a fourth client, a copy of PullOut (same verb, the adult client's area and line checks).
    Its age check is reversed (adult) and its 0030 check reads IsGet.Weapon_Sword_Master, reversed. So an adult who
-   never got the Master Sword sees the PullOut prompt, which starts the same return scene. OotrR's
-   pedestal_put_in_without_sword uses the PullOut verb for the adult too (seen in game). The engine sets
+   never got the Master Sword sees the PullOut prompt, which starts the same return scene
+   (the PullOut verb for the adult is known to work in game). The engine sets
    IsGet.<actor> on every pouch add (the IsGet struct has a Weapon_Sword_Master member). An adult
    who got it keeps the vanilla PutIn client, and the new one is off for him.
 2. Dm_TimeTemple_0070: without IsGet.Weapon_Sword_Master the put-in scene skips the force-equip (Event3 -> Event15).

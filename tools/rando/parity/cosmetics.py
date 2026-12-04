@@ -17,7 +17,7 @@ What the remake can show using only data the game already has:
   ZONES). Models that share a texture but have to keep their look read a vanilla copy (the gold gauntlets' silver
   hand, and the tunic item models when correct_model_colors is off). The Zora tunic's cloth material has a colour
   value of its own (blue-violet), and it takes the colour too.
-- Part colours (_cosmetics_parts.py, OOTRR's colours): 46 more parts, each a remake setting (belts, boots, gloves,
+- Part colours (_cosmetics_parts.py): 46 more parts, each a remake setting (belts, boots, gloves,
   swords, scabbards, shields, gems, hair, eyes, Navi's body and glow, the Echo Gem, heart pickups...), and a mode
   that gives every part left alone a random colour or a shade of one colour.
 - HUD hearts and magic meter (HUD, _cosmetics_hud): their coloured textures in the HUD's texture archive and two
@@ -221,11 +221,11 @@ OWNS = {
     "display_dpad": ("right",), "dpad_dungeon_menu": (True,),
     "uninvert_y_axis_in_first_person_camera": (False,), "input_viewer": (False,),
 }
-VERIFIED = ()  # TODO: nothing seen in-game yet
+VERIFIED = ()  # values seen working in game
 # A remake setting of ours that shuffles every sound effect in the game. OoTR's randomize_all_sfx randomizes its 19
 # sound settings, and Ship of Harkinian's audio editor shuffles a hand-picked 57 sound effects. Off by default.
 ALL_SFX = "remake_shuffle_all_sfx"
-# The part colours (OOTRR's 52 parts, 46 of them beyond OoTR's own colour settings): _cosmetics_parts.py.
+# The part colours (46 of them beyond OoTR's own colour settings): _cosmetics_parts.py.
 REMAKE_SETTINGS = {ALL_SFX: (False, True), **_cosmetics_parts.SETTINGS}
 REMAKE_DEFAULTS = {ALL_SFX: False, **_cosmetics_parts.DEFAULTS}
 

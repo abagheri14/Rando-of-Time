@@ -1,14 +1,14 @@
-"""remake_strict_object_logic, OOTRR's "Temporary Logic Fix" (their sanity_logic_fix), off by default.
+"""remake_strict_object_logic (alias sanity_logic_fix), off by default.
 
 With it on, every shuffled pot, flying pot, crate, beehive, small rock, boulder, grass tuft and bush waits for more
 than its own spot:
 - In a dungeon (its region's dungeon; the boss rooms and Ganon's tower count with theirs), every chest and every
   boss-room check of that dungeon has to be reachable first. Each of those gets an event in its own region with its
   own rule, and the dungeon's objects ask for all of them. A dungeon with none of those adds nothing.
-- In the overworld, the area's rule from OOTRR's table (AREAS: roughly what its grottos and holes need), looked up by
+- In the overworld, the area's rule from a table (AREAS: roughly what its grottos and holes need), looked up by
   the OoTR scene's name, else by the remake area of the object. An area that isn't in the table, or is "True", adds
   nothing.
-OOTRR calls it a stopgap for object data they hadn't checked yet. Ours places each object by its own reach, so this
+The logic already places each object by its own reach, so this
 only changes where the fill puts things for anyone who wants their logic. The game files don't change.
 """
 import re
@@ -21,7 +21,7 @@ BOSS_ROOMS = {"Queen Gohma Boss Room": "Deku Tree", "King Dodongo Boss Room": "D
               "Volvagia Boss Room": "Fire Temple", "Morpha Boss Room": "Water Temple",
               "Bongo Bongo Boss Room": "Shadow Temple", "Twinrova Boss Room": "Spirit Temple"}
 TOWER = {"Ganons Castle Tower": "Ganons Castle", "Ganons Castle Tower Below Boss": "Ganons Castle"}
-# area (lowercase letters and digits only) -> what its objects need on top of their own rule (OOTRR's table)
+# area (lowercase letters and digits only) -> what its objects need on top of their own rule
 _AREAS = [
     (("kokiriforest",), "Bombs and can_play(Song_of_Storms)"),
     (("lostwoods", "sacredforestmeadow", "hyrulecastle", "deathmountaintrail"), "Bombs"),
@@ -40,7 +40,7 @@ _AREAS = [
     (("templeoftime", "castlegrounds", "outsideganonscastle"), "True"),
 ]
 AREAS = {k: rule for keys, rule in _AREAS for k in keys}
-# our remake area names that spell an OOTRR area differently
+# our remake area names that the table spells differently
 AREA_ALIASES = {"lostwood": "lostwoods", "hountedwasteland": "hauntedwasteland"}
 
 
@@ -58,7 +58,7 @@ def dungeon_of(region):
 
 
 def area_rule(region, area):
-    """OOTRR's area rule for an overworld object, None when its area has none (or "True")."""
+    """The area rule for an overworld object, None when its area has none (or "True")."""
     for name in (region.scene, area):
         k = flat(name)
         k = AREA_ALIASES.get(k, k)

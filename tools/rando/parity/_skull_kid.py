@@ -1,4 +1,4 @@
-"""The Skull Kids' ocarina game in the Lost Woods, shortened (remake_faster_skull_kid, OOTRR's faster ocarina game).
+"""The Skull Kids' ocarina game in the Lost Woods, shortened (remake_faster_skull_kid).
 
 In the game (Npc_SkullKid_Child_02) you play rallies of 6 notes, then 7, then 8
 (Minigame_SkullKidSession_CurrentGradeSoundNumForSession), MaxRallyCount rallies each, with blue and red rupees

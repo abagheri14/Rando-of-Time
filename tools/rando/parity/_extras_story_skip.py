@@ -1,4 +1,4 @@
-"""Story cutscene skips (remake_skip_story, OOTRR's story skip, here as an option). Part of extras_story.
+"""Story cutscene skips (remake_skip_story). Part of extras_story.
 
 What's cut, and what's left behind so the world still knows it happened:
 - Each dungeon's ending scenes that only show something (the Deku Tree's last words and death, Link leaving the

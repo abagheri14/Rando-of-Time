@@ -29,9 +29,9 @@ Settings (value: default first):
   hint text for keeps the area.
 - remake_bonus_gossip_hints False | True (OoT3DR Bonus Hints, with 3ds_playthrough): the Sun's Song and the six warp
   songs (in random order) get a hint too when the playthrough doesn't already name them.
-- remake_honest_npc_rewards False | True (OOTRR Honest NPC Rewards): the minigame hosts and reward NPCs stop naming
+- remake_honest_npc_rewards False | True: the minigame hosts and reward NPCs stop naming
   their vanilla prize. They say "a mystery item" until you've earned it, then name what the seed put there.
-- remake_npcs_reveal_rewards False | True (OOTRR NPCs Reveal Shuffled Rewards, needs the one above): they name the
+- remake_npcs_reveal_rewards False | True (needs the one above): they name the
   real prize from the start.
   Both are in parity/_prize_text.py (which lines, our sentence frames in every language, how a line is rebuilt).
   The text goes in at finish_plan, after every other plugin's, so a line another setting already rewrites keeps
@@ -145,7 +145,7 @@ def check_settings(settings):
             if k in remake and remake[k] != REMAKE_DEFAULTS[k]:
                 out.append(f"{k} only applies to remake_hint_distribution '3ds_playthrough' (OoT3DR shows it there only)")
     if remake.get("remake_npcs_reveal_rewards") is True and remake.get("remake_honest_npc_rewards") is not True:
-        out.append("remake_npcs_reveal_rewards needs remake_honest_npc_rewards (OOTRR shows it under Honest NPC Rewards)")
+        out.append("remake_npcs_reveal_rewards needs remake_honest_npc_rewards")
     if remake.get("remake_loach_hint") is True and getattr(settings, "shuffle_loach_reward", "off") == "off":
         out.append("remake_loach_hint names the Hyrule loach's prize, which only shuffle_loach_reward ('vanilla' or "
                    "'easy') randomizes; it is 'off'")

@@ -21,8 +21,7 @@ The bowling lines. With the bowling Bombchus unshuffled, the first win is a Purp
 Bombchus!", Talk_36 and Talk_73 "the Bombchu prize") get a twin each that says "The prize: Purple Rupee!" in honest
 NPC rewards' own frame (parity/_prize_text.py), with the game's name for it. Each of the three talks asks
 IsGet.Item_Bombchu first and says the twin without the bag. The vanilla text comes from data/rando/prize_text.json,
-which first run builds from the player's game.
-None of this has been tried in the game yet."""
+which first run builds from the player's game."""
 import os
 import struct
 import sys

@@ -6,7 +6,6 @@ tools/rando/parity/_extras_story_build.py reads
 the game facts the plugin relies on (scene steps, flags, placements, level-logic words) from the game files into
 data/rando/extras_story_data.json. Rerun it after a game update. The logic is data/rando/logic/extras_story.json,
 which this plugin applies to the built world when an option is on.
-TODO: nothing here has been seen in-game yet.
 
 Settings (value: default first):
 - remake_sleeping_waterfall "closed" | "open" (SoH Sleeping Waterfall): the waterfall to Zora's Domain is open
@@ -17,7 +16,7 @@ Settings (value: default first):
   cutscene.
 - remake_skip_lake_owl False | True (OoT3DR Lake Hylia Owl): the owl's flight scene (Dm_LakeHrl_0010) is skipped.
   Saying yes to the flight goes straight to the landing scene, or to the owl's shuffled destination.
-- remake_skip_area_intros False | True (OOTRR Skip Area Intros): the first-visit scenes that only show a place
+- remake_skip_area_intros False | True: the first-visit scenes that only show a place
   (25 of them: villages, fields' neighbours, dungeon doorways) don't play. Where nothing else hangs on them, a new
   file starts with them played, and their places show their name (and count as visited) when you arrive. Where their arrival scene does more after the intro (a quest
   step, Navi), only the intro step changes: it plays the plain arrival and marks the intro played and the place
@@ -34,16 +33,16 @@ Settings (value: default first):
   C10) is cut and his robe turns walkable at once, which is how every later visit has it anyway.
 - remake_racing False | True (OoT3DR Racing): personal options that change how long scenes take (fanfares, song
   playbacks) are locked to the game's values, so every racer's patch plays the same.
-- remake_skip_story False | True (OOTRR's story skip): story scenes that only show something are cut, with what
+- remake_skip_story False | True: story scenes that only show something are cut, with what
   they leave behind still written. The details are in parity/_extras_story_skip.py.
-- remake_triforce_hunt_ganon False | True (OOTRR's triforce_hunt_ganon): in a Triforce Hunt the goal piece opens
+- remake_triforce_hunt_ganon False | True: in a Triforce Hunt the goal piece opens
   Ganon's tower lock instead of rolling the credits, and you win by beating Ganon. The logic's win is the pieces
   and the Triforce (Ganon), and the hints get OoTR's "path of the hero" goal back.
-- remake_triforce_bridge False | True, remake_triforce_bridge_count 1-999 (OOTRR's bridge "triforce" and
+- remake_triforce_bridge False | True, remake_triforce_bridge_count 1-999 (aliases: bridge "triforce",
   bridge_triforce): in a Triforce Hunt the rainbow bridge appears at that many pieces, in place of OoTR's bridge.
-- remake_triforce_lacs False | True, remake_triforce_lacs_count 1-999 (OOTRR's Ganon's key "lacs_triforce" and
+- remake_triforce_lacs False | True, remake_triforce_lacs_count 1-999 (aliases: Ganon's key "lacs_triforce",
   lacs_triforce): in a Triforce Hunt the Light Arrow cutscene plays at that many pieces, in place of OoTR's
-  lacs_condition. OOTRR also hands Ganon's key over there; OoTR keeps that key on the hunt's goal, and so do we.
+  lacs_condition. Ganon's key stays on the hunt's goal, as in OoTR.
   The game side of the three is the story plugin's (_gaps_triforce.py, _story_conditions.triforce_count).
 """
 import json

@@ -1,5 +1,5 @@
 """Key Item Locations (remake_key_item_locations, extras_pool): which kinds of places may hold the items you need to
-beat the game. OOTRR calls it progression_places and has 18 boxes. We have those plus one for each kind of place only
+beat the game. There are the 18 standard boxes (progression_places) plus one for each kind of place only
 the remake shuffles (boulders, trees, icicles and so on). Every box is ticked by default, and then nothing changes.
 
 What an unticked box means: the game is always beatable with only what the ticked places hold. Unticked places get
@@ -23,7 +23,7 @@ How:
 - An item no ticked place can take at all (Ruto's Letter with only pots ticked: no pot holds a bottle) goes to a
   random unticked chest the game reaches without it, else any unticked place that works, and the seed's notes say so.
   So does one the fill keeps getting stuck on (twice per copy over the fill's attempts), like the first small key of
-  a dungeon whose ticked spots are all behind its locked doors. OOTRR does the same with chests.
+  a dungeon whose ticked spots are all behind its locked doors.
 - After the fill, the "No item in its own spot" swaps (no_vanilla.fix) run under the same search and never move a
   progression item into an unticked place.
 - The spoiler's playthrough, Way of the Hero and goal hints follow the ticked places too, so they show the route the
@@ -35,8 +35,8 @@ import random
 import re
 
 KEY = "remake_key_item_locations"
-OOTRR_KEY = "progression_places"
-BOXES = (  # id, label, what's in it (OOTRR's 18 first, in their order, then the remake's own kinds)
+ALIAS_KEY = "progression_places"
+BOXES = (  # id, label, what's in it (the 18 standard ones first, then the remake's own kinds)
     ("chests", "Chests", "Treasure chests, in dungeons and out."),
     ("shops", "Shops", "The shuffled shop shelves (the special deals)."),
     ("hearts", "Pieces of Heart on the ground", "Heart pieces lying out in the open."),
@@ -69,9 +69,9 @@ BOXES = (  # id, label, what's in it (OOTRR's 18 first, in their order, then the
     ("wonderitems", "Wonderitems", "The hidden wonderitems."),
 )
 IDS = tuple(b[0] for b in BOXES)
-OOTRR_IDS = IDS[:18]
-# when a settings file gives OOTRR's list, our extra boxes follow the OOTRR box they're closest to. The others are
-# ticked only if all 18 are (OOTRR has nothing like them)
+BASE_IDS = IDS[:18]
+# when a settings file gives the 18-box list, our extra boxes follow the box they're closest to. The others are
+# ticked only if all 18 are
 PARENT = {"boulders": "rocks", "bushes": "grass"}
 # what settings shuffle a box's places, for greying it in the app: {box: (setting, values that leave it unshuffled)}
 UNSHUFFLED = {
@@ -139,12 +139,12 @@ def check(v):
     return []
 
 
-def from_ootrr(v):
-    """OOTRR's progression_places list -> ours (config/setting_aliases.json)."""
+def from_progression_places(v):
+    """A progression_places list -> ours (config/setting_aliases.json)."""
     if not isinstance(v, (list, tuple)):
-        raise ValueError(f"{OOTRR_KEY} takes a list of places, not {v!r}")
+        raise ValueError(f"{ALIAS_KEY} takes a list of places, not {v!r}")
     got = [x for x in v if x in IDS]
-    full = set(OOTRR_IDS) <= set(got)
+    full = set(BASE_IDS) <= set(got)
     extra = [b for b in IDS[18:] if b not in got and (PARENT[b] in got if b in PARENT else full)]
     return [b for b in IDS if b in set(got) | set(extra)] + [x for x in v if x not in IDS]  # unknown ones get refused
 

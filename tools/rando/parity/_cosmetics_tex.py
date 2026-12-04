@@ -218,7 +218,7 @@ def hue_sat(rgb):
     return hue, (mx - mn) / mx
 
 
-# Part selections (_cosmetics_parts.py, OOTRR's part colours), named "part:<hue>:<half width>:<look>:<light from>:
+# Part selections (_cosmetics_parts.py), named "part:<hue>:<half width>:<look>:<light from>:
 # <light to>" ("-" for no hue band). A part takes the hues within half a width of its hue in full and fades out over
 # another half width. Its look says how colourful a colour has to be, as chroma (brightest minus darkest channel,
 # 0-255) from where it starts counting to where it counts fully:

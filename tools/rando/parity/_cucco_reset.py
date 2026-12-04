@@ -1,6 +1,5 @@
 """Anju's Cuccos come back out every time you come back to Kakariko after her quest, at their first spots, in every
-seed (story plugin). OOTRR does the same, always on.
-TODO: not seen in game yet.
+seed (story plugin).
 
 What the game does (read from the flows):
 - Handing in the Cuccos (Minigame_CatchCucco:RewardFlow) sets Npc_Hylia_049_Child_IsCompleted and stamps the time

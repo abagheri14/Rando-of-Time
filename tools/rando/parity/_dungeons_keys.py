@@ -27,7 +27,7 @@ A credit that only adds to SmallKeyNum opens the doors but leaves the dungeon's 
 hidden until a key the game gives itself. So every credit writes all three (key_steps), and 'remove' starts a new
 file with all three set.
 A whole credit (show=True) then calls SHOW_CALL with the key's dungeon map. When the player stands in that dungeon
-(Sequence_CurrentBanc, the current map's name, a saved String64 that OotrR's navi_return.rs compares the same way)
+(Sequence_CurrentBanc, the current map's name, a saved String64)
 it runs the game's counter steps: the count-up request, 1 frame, EventTriggerSetDisplaySmallKey, 50 frames
 (MiniGame_SequentialChoiceTreasure_GetKey's tail). So the counter comes up with its count-up during the get scene,
 like after one of the game's keys. The flag alone would show it once the HUD's update runs again. A key for another

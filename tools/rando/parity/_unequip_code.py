@@ -1,4 +1,4 @@
-"""The code patch behind remake_unequip_gear (OOTRR's unequip gear, which it couldn't do with data): in the Equipment
+"""The code patch behind remake_unequip_gear (data alone can't do it): in the Equipment
 menu, picking the sword or shield you have on takes it off, and picking it again puts it back on.
 
 How the menu picks gear (main = 0x80020000 + offset in image.bin, Longshot v3.2.0; parity/_extras_wheel.py has the

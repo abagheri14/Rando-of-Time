@@ -8,8 +8,8 @@ bit first. Bool64bitKey 32 is one entry whose value is the offset of a 0-ended l
 Those are placement hashes, like a chest opened, a pot broken, a token taken... Keys of the other types are
 murmur3_32 of the GameData name.
 
-Read-only. The game rewrites the file in place, so a read is taken twice and has to match (OotrR's save_reader does
-the same) or it's retried. A broken read never turns into an empty (fresh) game.
+Read-only. The game rewrites the file in place, so a read is taken twice and has to match or it's retried.
+A broken read never turns into an empty (fresh) game.
 """
 import os
 import struct

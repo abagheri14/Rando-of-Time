@@ -2013,7 +2013,7 @@
     "event/Dm_FairyFountain_Power/Item_FairyBless_MP"
    ],
    "status": "exact",
-   "evidence": "(OotrR study, finding E): the Death Mountain Trail fountain plays Dm_FairyFountain_Din (Din's flow Event172 warps Link to (-34.0,211.2,-189.2) = DeathMountainTrail Obj_TriForcePoint_A_02, SpecialAbility 2; DMT MapIconFacilityAnchor opens on HavePlayedEvent.Dm_FairyFountain_Din, 25-rupee donation) and the Hyrule Castle fountain plays Dm_FairyFountain_Power (HyruleCastle Obj_TriForcePoint_A_01, SpecialAbility 1; map icon HavePlayedEvent.Dm_FairyFountain_Power, 50 rupees), the reverse of N64. 'vanilla' stays OoTR's item for the OoTR location; the remake gives the Magic Meter there."
+   "evidence": "the Death Mountain Trail fountain plays Dm_FairyFountain_Din (Din's flow Event172 warps Link to (-34.0,211.2,-189.2) = DeathMountainTrail Obj_TriForcePoint_A_02, SpecialAbility 2; DMT MapIconFacilityAnchor opens on HavePlayedEvent.Dm_FairyFountain_Din, 25-rupee donation) and the Hyrule Castle fountain plays Dm_FairyFountain_Power (HyruleCastle Obj_TriForcePoint_A_01, SpecialAbility 1; map icon HavePlayedEvent.Dm_FairyFountain_Power, 50 rupees), the reverse of N64. 'vanilla' stays OoTR's item for the OoTR location; the remake gives the Magic Meter there."
   },
   {
    "ootr": "HC GS Tree",
@@ -3113,7 +3113,7 @@
     "event/Dm_FairyFountain_Din/Item_DinFire"
    ],
    "status": "exact",
-   "evidence": "(OotrR study, finding E): the Death Mountain Trail fountain plays Dm_FairyFountain_Din (Din's flow Event172 warps Link to (-34.0,211.2,-189.2) = DeathMountainTrail Obj_TriForcePoint_A_02, SpecialAbility 2; DMT MapIconFacilityAnchor opens on HavePlayedEvent.Dm_FairyFountain_Din, 25-rupee donation) and the Hyrule Castle fountain plays Dm_FairyFountain_Power (HyruleCastle Obj_TriForcePoint_A_01, SpecialAbility 1; map icon HavePlayedEvent.Dm_FairyFountain_Power, 50 rupees), the reverse of N64. 'vanilla' stays OoTR's item for the OoTR location; the remake gives Din's Fire there."
+   "evidence": "the Death Mountain Trail fountain plays Dm_FairyFountain_Din (Din's flow Event172 warps Link to (-34.0,211.2,-189.2) = DeathMountainTrail Obj_TriForcePoint_A_02, SpecialAbility 2; DMT MapIconFacilityAnchor opens on HavePlayedEvent.Dm_FairyFountain_Din, 25-rupee donation) and the Hyrule Castle fountain plays Dm_FairyFountain_Power (HyruleCastle Obj_TriForcePoint_A_01, SpecialAbility 1; map icon HavePlayedEvent.Dm_FairyFountain_Power, 50 rupees), the reverse of N64. 'vanilla' stays OoTR's item for the OoTR location; the remake gives Din's Fire there."
   },
   {
    "ootr": "DMT Biggoron",

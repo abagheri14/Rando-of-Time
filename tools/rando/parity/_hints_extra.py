@@ -42,7 +42,7 @@ TARGETS = {
                  + [("EventFlowMsg/Npc_Hylia_053_Adult.msbt", "Talk_101", "replace"),
                     ("EventFlowMsg/Npc_Hylia_047_Child.msbt", "Talk_05", "replace")],
 }
-# The Great Fairies' offering prompts (OOTRR's Great Fairy hint): each fountain's three ways of asking, the ones that
+# The Great Fairies' offering prompts: each fountain's three ways of asking, the ones that
 # show her price (GreatFairy_Price1-6, parity/extras_prices.py), get a page in front saying what she grants
 FAIRY_LINES = {"DMT Great Fairy Reward": "0304", "HC Great Fairy Reward": "0305", "ZF Great Fairy Reward": "0306",
                "DMC Great Fairy Reward": "0307", "Colossus Great Fairy Reward": "0308",

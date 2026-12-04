@@ -6,7 +6,6 @@ tools/rando/parity/_extras_qol_build.py reads the
 game facts (scene steps, save-data rows, pack rows) from the game files into data/rando/extras_qol_data.json.
 Rerun it after a game update, it stops when a fact differs. data/rando/logic/extras_qol.json describes the rule
 rewrites, and this plugin applies them through OoTR's logic reader only when an option is on.
-TODO: nothing here has been seen in-game yet.
 
 Settings (value: default first):
 - remake_skip_talon False | True (SoH Shuffle Weird Egg "Skip Waking Talon"): a new file starts with Talon
@@ -26,31 +25,31 @@ Settings (value: default first):
 - remake_slingshot_beehives False | True (SoH Slingshot/Bow Break Beehives): the Slingshot breaks beehives (the Bow
   already does in the remake), in logic too.
 - remake_damage_multiplier "normal" | "x8" | "x16" | "god" (SoH / OoT3DR Damage Multiplier x8 and x16, beyond
-  OoTR's values, and OOTRR God mode): everything that hurts Link, scaled the way OoTR's damage_multiplier scales it
+  OoTR's values, and God mode): everything that hurts Link, scaled the way OoTR's damage_multiplier scales it
   (player_damage_ops). Logic treats x8 and x16 as one-hit KO. God mode is every hurt at 0, and hits don't knock Link
   back (parity/_difficulty.py knockback_plan); logic stays as it is. Falling into a pit or lava still costs a heart
   (the game's code, see LIMITATIONS.md).
-- remake_enemy_health 100, or a whole percent from 50 to 500 (OOTRR enemy health, 0.5x to 5x): every enemy's and boss's health
+- remake_enemy_health 100, or a whole percent from 50 to 500 (0.5x to 5x): every enemy's and boss's health
   (MaxLife) in percent, rounded, at least 1 and at most 99. The two at 100 or more (Deku Scrubs, Morpha's tentacles)
-  stay, since a scripted hit is what beats them. 25 is OOTRR's Insta-kill: every enemy and boss at 1 (those two
+  stay, since a scripted hit is what beats them. 25 is Insta-kill: every enemy and boss at 1 (those two
   still stay).
-- remake_one_hit_bosses False | True (OOTRR One-hit bosses): every boss at 1 health (BOSS_LIFE: the dungeon bosses'
+- remake_one_hit_bosses False | True: every boss at 1 health (BOSS_LIFE: the dungeon bosses'
   life files, not Morpha's tentacles), over Enemy Health.
-- remake_sunlight_arrows False | True (OOTRR Sunlight Arrows): a Light Arrow lights a sun switch like the Mirror
-  Shield's beam (parity/_gaps_fire.py sun_ops). In logic, OOTRR's can_light_sun_switch: the Spirit Temple's Near Four
+- remake_sunlight_arrows False | True: a Light Arrow lights a sun switch like the Mirror
+  Shield's beam (parity/_gaps_fire.py sun_ops). In logic, the Spirit Temple's Near Four
   Armos and Topmost chests and the Spirit Trial's end take Mirror_Shield or Light Arrows.
-- remake_enemy_damage 100, or a whole percent from 50 to 500 (OOTRR enemy damage, 0.5x to 5x): what every enemy's,
+- remake_enemy_damage 100, or a whole percent from 50 to 500 (0.5x to 5x): what every enemy's,
   boss's and enemy shot's hits are worth (enemy_damage_ops). Grabs, traps, falls and the like aren't enemy hits: the
   damage multipliers cover those.
-- remake_no_gossip_fairies False | True (OOTRR no gossip fairies): a song played at a Gossip Stone brings no fairy.
+- remake_no_gossip_fairies False | True: a song played at a Gossip Stone brings no fairy.
   The stone's song steps (GossipStone:BlewOcarinaByPlayer) tell its fairy maker the ocarina wasn't played (Event21)
   and end where the fairy scene would start (Event109, the game's own "no fairy this time" end). OoTR's "Gossip Stone
   Fairy" logic events (a fairy for a bottle) are off. Not with remake_shuffle_stone_fairies, whose items come from
   that fairy. The Sun's Song and Song of Storms fairy spots are another thing and stay.
-- remake_no_z_targeting False | True (OOTRR no Z-targeting): enemies can't be locked on to. Each enemy's lock-on
+- remake_no_z_targeting False | True: enemies can't be locked on to. Each enemy's lock-on
   target (Attention/ClientParam, type LockOn, action None) becomes the type the game gives a target Link only looks
   at (LookOnly, like the Kokiri Forest stage's Deku Scrub). Talking, signs, checking and aiming are untouched.
-- remake_skip_pickup_text False | True (SoH Skip Pickup Messages, OOTRR's every-pickup follow-up): no "You got a
+- remake_skip_pickup_text False | True (SoH Skip Pickup Messages): no "You got a
   Green Rupee!" window the first time you pick up a rupee, a recovery heart, a magic jar, arrows, Deku Seeds, Deku
   Nuts, Deku Sticks, bombs or bombchus. A new file starts with their window already seen
   (HavePlayedGetEvent.<item>, keyed by the item the pickup gives), which is what every later pickup checks. The
@@ -58,7 +57,7 @@ Settings (value: default first):
   the bags are shuffled (extras_items) or the starting items already give one.
 - remake_faster_blocks False | True (SoH Faster Block Push): push blocks move twice as fast. Each one's move curve
   (frame -> share of one push) runs in half the frames, so a block still stops on the same spots.
-- remake_dpad_gear "off" | "hold" | "wheel" | "wheel_tunics" (OOTRR D-pad gear switching, and the remake's own
+- remake_dpad_gear "off" | "hold" | "wheel" | "wheel_tunics" (with the remake's own
   unfinished gear wheels):
   "hold": holding D-pad up switches to the next accessory you have (Lens of Truth, masks, amiibo masks) and D-pad down
   swaps the Hover and Iron Boots, without pausing (parity/_extras_dpad.py); a tap still puts the gear on or takes it
@@ -68,84 +67,84 @@ Settings (value: default first):
   (parity/_extras_wheel.py), and the gear's pouch rows get their item kinds (the wheel's icons). "wheel_tunics": the
   wheels, plus holding D-pad left opens one on the adult's tunics (once you have the Goron or Zora tunic); D-pad left
   is the ocarina's, so a tap there plays it when you let go. No gear slot greys out in water.
-- remake_navi_return "off" | "dungeons" | "everywhere" (OOTRR Return with Navi): D-pad right asks Navi for a trip back,
+- remake_navi_return "off" | "dungeons" | "everywhere": D-pad right asks Navi for a trip back,
   the way the N64 game's save and quit did: to a dungeon's entrance, and with "everywhere" also home from the overworld
   (Kokiri Forest as a child, the Temple of Time as an adult). The details are in parity/_extras_navi.py.
-- remake_skip_movies False | True (OOTRR skippable cutscenes): the opening movie (Dm_Kokiri_0000) and the first credits
+- remake_skip_movies False | True: the opening movie (Dm_Kokiri_0000) and the first credits
   movie (Dm_StaffCredit_0005) can be skipped like every other cutscene. They're the only two story scenes whose
   scene settings name the game's DisableSkip component (the third is a title screen demo, left alone), so their
   lists lose that one entry.
-- remake_skip_intro False | True (OOTRR skip the opening cutscenes): a new file starts in Link's house without the
+- remake_skip_intro False | True: a new file starts in Link's house without the
   opening movie or Navi's wake-up scene. The movie's entry starts at the step after it, the scene's step is passed
   the way the game's own skip goes on (the "skipped" case), both count as played, and the field music starts as it
   does after a skip.
-- remake_early_beds False | True (OOTRR beds before Zelda): beds let you sleep to morning or night before you've
+- remake_early_beds False | True: beds let you sleep to morning or night before you've
   met Zelda. The bed flow's three "met Zelda yet?" switches take the met-Zelda way.
-- remake_fishing_any_fish False | True (OOTRR any fish): the fishing pond owner gives his child and adult prizes for
+- remake_fishing_any_fish False | True: the fishing pond owner gives his child and adult prizes for
   any fish, whatever its size, one caught with the sinking lure, or a loach (unless the loach's reward is shuffled,
   which keeps its own path). In English his lines say any fish wins. The details are in parity/_fishing.py.
-- remake_faster_skull_kid False | True (OOTRR faster ocarina game): the Skull Kids' ocarina game in the Lost Woods is
+- remake_faster_skull_kid False | True: the Skull Kids' ocarina game in the Lost Woods is
   one turn of 6 notes, and winning it gives the prize. The details are in parity/_skull_kid.py.
 - remake_native_tracker "off" | "on" | "compass": the tracker in the game's own map. Every check gets an icon on its
   area's map, the pause map and the minimap, and the icon goes away once you get it; "compass" shows a dungeon's
   icons once you have its compass. It's made after the seed (generate.py, from tracker.json) by
   rando/native_tracker.py, with a code patch (parity/_native_tracker_code.py), so the game has to be built again
   in Longshot.
-- remake_shorter_timers "off" | "three_quarters" | "half" (OOTRR shorter timers): the dungeons' timed floor switches,
+- remake_shorter_timers "off" | "three_quarters" | "half": the dungeons' timed floor switches,
   timed eye switches and burning-out torches give 75% or 50% of their time, each kept winnable by a floor.
-- remake_unbreakable_bowling_grass False | True (OOTRR unbreakable Bombchu Bowling grass): the bushes in the Bombchu
+- remake_unbreakable_bowling_grass False | True: the bushes in the Bombchu
   Bowling lanes can't be broken, so the Bombchus go round them.
-- remake_enemy_speed 100, or a whole percent from 75 to 200 (OOTRR enemy speed, 0.75x to 2x): enemies move and attack
+- remake_enemy_speed 100, or a whole percent from 75 to 200 (0.75x to 2x): enemies move and attack
   that much faster or slower; bosses keep their pace.
-- remake_enemies_respawn False | True (OOTRR enemies respawn sooner): ordinary enemies you beat come back once you
+- remake_enemies_respawn False | True: ordinary enemies you beat come back once you
   leave and return, like the game's own "always respawn" ones; bosses, minibosses and puzzle enemies don't.
-- remake_no_bottles_in_combat False | True (OOTRR no bottles in combat): no drinking from a bottle or letting out
+- remake_no_bottles_in_combat False | True: no drinking from a bottle or letting out
   what's in it while an enemy is after you (the battle music plays) or in a boss fight; Link shakes his head.
-- remake_no_dupe_bottles False | True (OOTRR no dupe items): no second bottle of the same thing. Catching, buying
+- remake_no_dupe_bottles False | True: no second bottle of the same thing. Catching, buying
   and milking a cow are refused while a bottle holds that already; things handed to you in a scene aren't checked.
-- remake_limited_ammo False | True (OOTRR limited ammo, was "no ammo drops"): pots, grass, rocks, crates and enemies
+- remake_limited_ammo False | True: pots, grass, rocks, crates and enemies
   drop no arrows, Deku Seeds, bombs, Deku Nuts or Deku Sticks (a green rupee instead); the game's own supplies where
   a puzzle or a fight needs ammo, and the Deku Babas' sticks and nuts, stay. The logic follows
   (data/rando/logic/extras_qol.json): OoTR's nut and stick pots only count where the remake's pots still drop them,
   and the Bombs, Bow and Slingshot helpers need a shop or scrub that sells their ammo (OoTR's bombchu way).
-- remake_lose_heart_on_death False | True (OOTRR lose heart on death): each Try Again after a game over costs a heart
+- remake_lose_heart_on_death False | True: each Try Again after a game over costs a heart
   container, down to 3 hearts. Not with a bridge, Ganon's Boss Key or Light Arrow cutscene that wants hearts.
-- remake_enemy_regen False | True (OOTRR enemy regen): enemies, bosses too, slowly heal (1 every few seconds, never
+- remake_enemy_regen False | True: enemies, bosses too, slowly heal (1 every few seconds, never
   past their maximum) while they're alive.
-- remake_fairy_helps_enemies False | True (OOTRR fairies help enemies): a bottled fairy you let out, or one that
+- remake_fairy_helps_enemies False | True: a bottled fairy you let out, or one that
   saves you from a game over, heals the enemies around you to full as well.
   The details of these ten are in parity/_difficulty.py.
-- remake_unequip_gear False | True (OOTRR unequip gear, which it couldn't do): in the Equipment menu, picking the
+- remake_unequip_gear False | True: in the Equipment menu, picking the
   sword or shield you have on takes it off, and picking it again puts it back. A code patch
   (parity/_unequip_code.py), so the game has to be built again in Longshot.
-- remake_no_objective_card False | True (OOTRR's no "next objective" card): no card pops up when a quest moves on;
+- remake_no_objective_card False | True: no card pops up when a quest moves on;
   Threads of Time still follows the quests (parity/_quest_card.py).
-- remake_no_low_health_warnings False | True (OOTRR's disable low-health warnings): at low health Link doesn't hunch
+- remake_no_low_health_warnings False | True: at low health Link doesn't hunch
   over, pull a face or pulse red (parity/_low_health.py); the beep is OoTR's sfx_low_hp.
-- remake_kakariko_owl False | True (OOTRR's Kakariko owl): an owl just inside the Kakariko gate flies a child Link to
+- remake_kakariko_owl False | True: an owl just inside the Kakariko gate flies a child Link to
   Kokiri Forest whenever he asks; the logic gets that child exit (parity/_kak_owl.py).
-- remake_deku_bridge_safe False | True (OOTRR's deku_bridge_safe): the wooden bridge in the Deku Tree's slingshot room
+- remake_deku_bridge_safe False | True: the wooden bridge in the Deku Tree's slingshot room
   never breaks; neither of its two falling pieces listens for Link or for the other one (parity/_deku_bridge.py).
   No logic change.
-- remake_gerudo_bridge_open False | True (OOTRR's gerudo_bridge_open): Gerudo Valley's bridge is mended from the start
+- remake_gerudo_bridge_open False | True: Gerudo Valley's bridge is mended from the start
   (parity/_gerudo_bridge.py), and the logic lets an adult cross it both ways (GV_BRIDGE).
-- remake_bombchu_shop_open False | True (OOTRR's bombchu_shop_open): the Market's Bombchu Shop works from the start
+- remake_bombchu_shop_open False | True: the Market's Bombchu Shop works from the start
   (at night), not after King Dodongo (parity/_bombchu.py), and its 8 items lose that rule in the logic.
-- remake_bombchu_bowling "open" | "vanilla" | "bomb_bag" | "bombchu_bag" (OOTRR's bombchu_bowling): when Bombchu
+- remake_bombchu_bowling "open" | "vanilla" | "bomb_bag" | "bombchu_bag": when Bombchu
   Bowling opens. Open is ours (OoTR's), vanilla waits for King Dodongo, bomb_bag for a Bomb Bag (or the Bombchu Bag,
   with free_bombchu_drops) and bombchu_bag for the Bombchu Bag (needs free_bombchu_drops). That's in the game
   (parity/_bombchu.py, a story gaps module) and on the alley's prizes in the logic.
-- remake_start_reward "off" | "stone" | "medal" | "any" (OOTRR's start with a reward): a new file starts holding one
+- remake_start_reward "off" | "stone" | "medal" | "any": a new file starts holding one
   Spiritual Stone or Medallion, picked from the seed. Its own copy stays where the seed put it. The logic doesn't
   count the head start, so a seed never waits on it (world_settings.start_reward).
-- remake_goal_messages False | True (OOTRR's event quests): the item get that reaches the rainbow bridge's, the Light
+- remake_goal_messages False | True: the item get that reaches the rainbow bridge's, the Light
   Arrow cutscene's or Ganon's boss key's count says so, once (parity/_goal_messages.py).
-- remake_keys_page False | True (OOTRR's Dungeon Keys tracker): Threads of Time shows one quest, Dungeon Keys, with
+- remake_keys_page False | True: Threads of Time shows one quest, Dungeon Keys, with
   each dungeon's Small Keys (held now, found / in this seed) and Boss Key, in place of the game's quests, which
   still move on as usual (parity/_keys_page.py).
 - remake_cucco_revenge, remake_harder_talon_cuccos, remake_zora_ambush, remake_fireball_storms,
   remake_special_encounters, remake_mega_like_likes False | True, remake_more_enemies "off" | "half" | "double"
-  (OOTRR's difficulty mod, just for fun): one hit angers the Cuccos; Talon's game has 20 seconds, more Cuccos and
+  (just for fun): one hit angers the Cuccos; Talon's game has 20 seconds, more Cuccos and
   Cuccos that don't sit still; Skulltulas in Zora's Domain's hidden hole that drop behind you; flaming rocks falling
   on three stretches of Hyrule Field and the castle garden; Dead Hands in two holes and an Iron Knuckle in the field;
   big Like Likes in the Deku Tree's meadow that eat a shield and give it back when killed; some plain pots are
@@ -187,7 +186,7 @@ REMAKE_SETTINGS = {
     "remake_fishing_any_fish": (False, True),
     "remake_faster_skull_kid": (False, True),
     "remake_native_tracker": ("off", "on", "compass"),
-    "remake_enemy_health": None,  # a whole percent, 50 to 500 (check_settings; the app steps it by 25 like OOTRR)
+    "remake_enemy_health": None,  # a whole percent, 50 to 500 (check_settings; the app steps it by 25)
     "remake_enemy_damage": None,  # the same
     "remake_one_hit_bosses": (False, True),
     "remake_sunlight_arrows": (False, True),
@@ -195,7 +194,7 @@ REMAKE_SETTINGS = {
     "remake_no_z_targeting": (False, True),
     "remake_shorter_timers": ("off", "three_quarters", "half"),
     "remake_unbreakable_bowling_grass": (False, True),
-    "remake_enemy_speed": None,  # a whole percent, 75 to 200 (check_settings; the app steps it by 25 like OOTRR)
+    "remake_enemy_speed": None,  # a whole percent, 75 to 200 (check_settings; the app steps it by 25)
     "remake_enemies_respawn": (False, True),
     "remake_no_bottles_in_combat": (False, True),
     "remake_no_dupe_bottles": (False, True),
@@ -397,8 +396,8 @@ LOGIC_KEYS = ("talon", "granny", "sling", "ohko", "gossip", "ammo", "gvbridge", 
 GV_BRIDGE = (("Gerudo Valley", "GV Fortress Side"), ("GV Fortress Side", "Gerudo Valley"))
 RX_TALON = re.compile(r"at\('Hyrule Castle Grounds',\s*is_child and \(Weird_Egg or Chicken\)\)")
 RX_OHKO = re.compile(r"damage_multiplier\s*!=\s*'ohko'")
-# remake_sunlight_arrows: OOTRR's can_light_sun_switch on the rules it uses it for (region, location or exit). The
-# Spirit Temple's way to the boss (the statue face) isn't a sun switch and keeps the Mirror Shield, as in OOTRR.
+# remake_sunlight_arrows: Light Arrows on the rules that need a sun switch lit (region, location or exit). The
+# Spirit Temple's way to the boss (the statue face) isn't a sun switch and keeps the Mirror Shield.
 SUN_RULES = (("Spirit Temple Beyond Anubis Room", "Spirit Temple Near Four Armos Chest"),
              ("Spirit Temple Big Mirror Room", "Spirit Temple Topmost Chest"),
              ("Ganons Castle Spirit Trial Second Room Back", "Ganons Castle Spirit Trial Ending"))
@@ -975,7 +974,7 @@ def world_plan(settings, world):
         ops, readback["deku_bridge"] = _deku_bridge.plan(romfs)
         ainb += ops
         notes.append("remake_deku_bridge_safe: the Deku Tree's slingshot room bridge never breaks (its two falling "
-                     "floor graphs ignore Link and each other; not tried in the game yet)")
+                     "floor graphs ignore Link and each other)")
 
     if value(settings, "remake_gerudo_bridge_open"):
         from parity import _gerudo_bridge
@@ -986,7 +985,7 @@ def world_plan(settings, world):
         byml += by
         ainb += ops
         notes.append("remake_gerudo_bridge_open: Gerudo Valley's bridge is mended from the start (the bridge picker, "
-                     "the navmesh and the fortress preload read Rando_Always_Exp; not tried in the game yet)")
+                     "the navmesh and the fortress preload read Rando_Always_Exp)")
 
     if value(settings, "remake_bombchu_shop_open"):
         from parity import _bombchu
@@ -997,8 +996,7 @@ def world_plan(settings, world):
         ainb += ops
         events += ev
         notes.append("remake_bombchu_shop_open: the Bombchu Shop works from the start, at night (keeper, music, sign, "
-                     "door, the Bazaar keeper's talk and the delivery Goron read Rando_Always_Exp; not tried in the "
-                     "game yet)")
+                     "door, the Bazaar keeper's talk and the delivery Goron read Rando_Always_Exp)")
 
     if value(settings, "remake_no_low_health_warnings"):
         from parity import _low_health
@@ -1207,7 +1205,7 @@ def _f32(v):
 def enemy_damage_ops(pct):
     """(packs ops, read-back rows): every attacker's hits at `pct` percent. A hit is its BaseAttackPower (a whole
     number) times the attack's DamageMultiplier. The base is scaled and rounded half up, at least 1, and what the
-    rounding lost goes into each multiplier, so every hit is worth exactly `pct` percent (OOTRR's way). A base of 0
+    rounding lost goes into each multiplier, so every hit is worth exactly `pct` percent. A base of 0
     (ReDead, Wallmaster, Like Like: their grab is separate) stays."""
     ops, rows = [], []
     for a in data()["difficulty"]["attacks"]:

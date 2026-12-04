@@ -391,7 +391,7 @@ CHEST_FILES = {"small": "Dm_SY_TreasureboxSmall", "big": "Dm_SY_Treasurebox"}  #
 # The chests holding another player's item play their scene from renamed copies of the chest scene files (same-length
 # names), so the vanilla files every other chest loads don't grow (3 steps per chest, plus the shared opening).
 CHEST_HOSTS = {"small": "RandoAP_TreasureboxSml", "big": "RandoAP_BigChests"}
-ANALYZED_TEMPLATE = "NaviLockOnHint"      # OotrR's scene-info template: no lists, no recorded camera
+ANALYZED_TEMPLATE = "NaviLockOnHint"      # a scene-info template with no lists and no recorded camera
 MAILBOX_ROW_TEMPLATE = "NaviHint_Shield_Hylian"  # PlayerPos, FlowchartEvent, Default sound: requested by a sequence
 
 

@@ -1,8 +1,7 @@
 """easier_fire_arrow_entry / fae_torch_count and blue_fire_arrows (story plugin).
 
-The research is in my note torches_bluefire.md, and what's below is a summary of it. The data is
-data/rando/gaps_fire.json (python tools/rando/parity/_gaps_fire.py build ROMFS), read from the game and checked
-against the vanilla files.
+The data is data/rando/gaps_fire.json (python tools/rando/parity/_gaps_fire.py build ROMFS), read from the game
+and checked against the vanilla files.
 
 easier_fire_arrow_entry + fae_torch_count
 In OoTR the Shadow Temple entrance opens once N of its 24 torches are lit ("this setting does not affect logic").
@@ -64,7 +63,7 @@ Blue_Fire counts Blue_Fire_Arrows, and no world file uses can_break_mud_wall.
     That needs "Blue Fire Arrows" in config/item_map.json (another work area's file).
     TODO: until it's there, OWNS refuses True, because generation would stop at the first item lookup.
 
-Sunlight Arrows (OOTRR's sunlight_arrows, our remake_sunlight_arrows in extras_qol, sun_ops)
+Sunlight Arrows (our remake_sunlight_arrows in extras_qol, sun_ops)
 A Light Arrow lights a sun switch the way the Mirror Shield's beam does.
   - The sun switches (Obj_SolarSwitch_A_01/02/03: 10 in the Spirit Temple, 4 in Ganon's Castle) only read light:
     their AI sets blackboard IsHit from QueryChemicalIsIrradiated (A_01's AI nodes 43 -> 44, A_02's 33 -> 34, A_03
@@ -76,7 +75,7 @@ A Light Arrow lights a sun switch the way the Mirror Shield's beam does.
     so it can't take that hit. Every copy of both AI files gets the same edit, so which pack loads first can't
     matter.
   - Per frame: 2 AI nodes per sun switch (a query and an OR).
-  - Logic: OOTRR's can_light_sun_switch, Mirror_Shield or Light Arrows, on the 3 rules it uses it for (extras_qol)."""
+  - Logic: Mirror_Shield or Light Arrows on the 3 rules with a sun switch (extras_qol)."""
 import json
 import math
 import os

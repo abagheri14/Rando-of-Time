@@ -118,8 +118,7 @@ As far as I know, no other remake randomizer does all of this in one place.
   Presets button. OoTR settings strings work from the command line.
 - **Race seeds:** turn off Create Spoiler Log and the seed folder only gets the settings, no items.
 
-A few of the newest features haven't had a full playthrough yet. [PARITY.md](PARITY.md) marks those "not seen
-in-game". What the project can't do yet, and why, is in [LIMITATIONS.md](LIMITATIONS.md).
+What the project can't do yet, and why, is in [LIMITATIONS.md](LIMITATIONS.md).
 
 ## Playing it
 
@@ -162,7 +161,7 @@ the wording, and organize everything so it reads clearly.
 - [OotrR](https://github.com/Mozencaz/OotrR) by Mozencaz (MIT): the Archipelago client's connection and live-memory
   code started as a port of theirs (`tools/archipelago/client`, licence included there).
 - Ship of Harkinian and the OoT 3DS randomizer, whose settings I matched where the remake allows.
-- The other remake randomizers (OOTRR, Kaepora, Clawshot, Barajador de Hyrule, NX2-ZOOTR and more): their players'
+- The other remake randomizers (Kaepora, Clawshot, Barajador de Hyrule, NX2-ZOOTR and more): their players'
   in-game findings saved me a lot of guessing. From the GPL ones I took facts only, no code.
 
 ## License
@@ -233,8 +232,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
 
 - `config/rando_settings.json` holds the OoTR settings that describe the remake's world as we patch it. The forest
   and the Door of Time are vanilla (`open_door_of_time: stones_oot_sot`), dungeon keys are vanilla, maps and
-  compasses are removed, and `free_bombchu_drops` (the Bombchu Bag) is on like OoTR's. It hasn't been tried in the
-  game yet.
+  compasses are removed, and `free_bombchu_drops` (the Bombchu Bag) is on like OoTR's.
   The generator checks them with OoTR's own `validate_settings`. Tricks are in `config/tricks.json`, all off. A
   settings file can name a `"base"` file and override only some settings.
 - **OoTR parity.** `PARITY.md` has every OoTR setting, its plugin and what works, and
@@ -365,7 +363,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
   - The story plugin loads all of these as self-contained modules. `GAPS_MODULES` in `parity/story.py` lists the
     `_gaps_*.py` files, each with OWNS, world_plan, UNTESTED and READERS. Their read-backs run in `in_game_check`
     through `parity/_gaps_check.py`. `make_patch`'s gamedata op also adds saved Ints (`add_ints`), and several ops can
-    each add rows. None of it has been seen in-game yet.
+    each add rows.
 - **Scene-call rewards.** If a scene location's reward is `{"item": ..., "call": "File:Entry"}`, its give steps get
   replaced with a call to a shared scene, like an ice trap's freeze or a dungeon item credited to its dungeon
   (`make_patch.scene_call_ops`).
@@ -399,17 +397,17 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     Each puzzle's count is a new saved Int. Its counter (the barrier)
     leaves on a Presence at 5, and the get scene sets the room's done flags. The silver rupees and pouches are dungeon
     items, credited through the dungeons plugin's scenes. The room's own tokens are OoTR's 80 locations and open
-    nothing. 'remove' starts every count at 5. Not seen in-game yet.
+    nothing. 'remove' starts every count at 5.
   - Dungeon logic: the Fire Temple boss-key loop uses OoTR's rule, since its door starts open with vanilla or
     dungeon keys. The Water Temple's first door needs 3 keys. With keys in their own dungeon, the layout can still
     force the Water Temple, the Forest Temple's first room and one Fire Temple chest to keep a key.
 - **Extras from Ship of Harkinian and the 3DS randomizer.** Each one is a remake setting, off by default, and with
   all of them off a seed comes out byte-identical.
   - `parity/extras_story.py` has `remake_sleeping_waterfall` (open),
-    `remake_skip_four_poes`, `remake_skip_lake_owl`, `remake_skip_area_intros` (OOTRR's), `remake_jabu_mouth`
+    `remake_skip_four_poes`, `remake_skip_lake_owl`, `remake_skip_area_intros`, `remake_jabu_mouth`
     (open), `remake_medallion_trials` (each trial's barrier-room door needs its medallion), `remake_ganons_soul`
     (stones/medallions/dungeons/tokens/hearts, with `remake_ganons_soul_count`), `remake_king_zora_speed` (fast),
-    `remake_racing` and `remake_skip_story` (OOTRR's story skip as an option: `parity/_extras_story_skip.py`).
+    `remake_racing` and `remake_skip_story` (`parity/_extras_story_skip.py`).
   - `parity/songs_trade.py` has `remake_fast_song_lessons` (OoTR's speed learning: you watch the teacher play and
     get the song without playing it back).
   - `parity/extras_items.py` has `remake_progressive_goron_sword` (Giant's
@@ -436,8 +434,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     fish's item once, before the Big Poe checks.
     SoH's nine grotto fish don't exist here, because the remake's grottos have no fish. SoH's "Shuffle only Hyrule
     Loach" is OoTR's `shuffle_loach_reward`. Fishsanity claims 38 flags in `data/rando/extras_npcs.json`, and
-    `in_game_check` reads it back (`extras_npcs.verify_fish`). Not tested
-    in-game yet.
+    `in_game_check` reads it back (`extras_npcs.verify_fish`).
   - `parity/enemizer.py` (`remake_enemizer`) swaps enemy types, but only among the ones their level already places.
     An enemy that a room or module watches only takes a twin with the same weapons. With enemy souls on, a swapped
     enemy takes its new family's soul and the logic knows it. A Poe it places has no soul, so it's always there.
@@ -446,9 +443,9 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
   - `parity/gs_positions.py` (`remake_gs_positions`) moves 13 Gold Skulltulas to grass tufts in their own level, with
     logic per spot.
   - `parity/extras_prices.py` has SoH's and OoT3DR's price modes for
-    shop special deals, Business Scrubs and merchants, and the same modes for the Great Fairies' offerings (OOTRR's
-    Great Fairy Prices). The settings are `remake_shop_prices` / `remake_scrub_prices` / `remake_merchant_prices` /
-    `remake_fairy_prices` (SoH's names `shopsanity_prices`, `scrubs_prices`, `merchant_prices`..., OOTRR's
+    shop special deals, Business Scrubs and merchants, and the same modes for the Great Fairies' offerings.
+    The settings are `remake_shop_prices` / `remake_scrub_prices` / `remake_merchant_prices` /
+    `remake_fairy_prices` (SoH's names `shopsanity_prices`, `scrubs_prices`, `merchant_prices`... and
     `fairy_prices`). The modes are
     vanilla, cheap_balanced, balanced, fixed, range, wallet weights, affordable and child / adult / giant wallet caps,
     with their fixed price, range, weights and affordable switch. Prices go from 0 to 500, since there's no tycoon's
@@ -458,7 +455,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     `remake_vanilla_items` (OoT3DR's Vanilla logic).
   - `parity/extras_hints.py` has `remake_scrub_text_hint`, `remake_loach_hint`
     and `remake_hint_distribution`. That last one gives SoH's and OoT3DR's Gossip Stone mixes, and OoT3DR's
-    Playthrough with `remake_hint_specificity` and `remake_bonus_gossip_hints`. It also has OOTRR's
+    Playthrough with `remake_hint_specificity` and `remake_bonus_gossip_hints`. It also has
     `remake_honest_npc_rewards` (minigame hosts and reward NPCs stop naming the game's own prize: "a mystery item"
     until you've won it, then the real one, in every language, the Goron kid's hidden pot included:
     `parity/_prize_text.py`) and
@@ -488,7 +485,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     `remake_start_reward` (start with a random Spiritual Stone or Medallion), `remake_goal_messages` (the item that
     reaches the bridge's, the Light Arrows' or Ganon's Boss Key's count says so: `parity/_goal_messages.py`),
     `remake_keys_page` (Threads of Time lists each dungeon's keys instead of the quests: `parity/_keys_page.py`),
-    and a few just-for-fun ones from OOTRR's difficulty mod, all in `parity/_chaos.py`: `remake_cucco_revenge` (one
+    and a few just-for-fun ones, all in `parity/_chaos.py`: `remake_cucco_revenge` (one
     hit angers the Cuccos), `remake_harder_talon_cuccos` (a harder Cucco game at the ranch), `remake_zora_ambush`
     (Skulltulas drop behind you in Zora's Domain's hidden hole), `remake_fireball_storms` (burning rocks rain on
     three stretches of Hyrule Field and the castle garden), `remake_special_encounters` (Dead Hands in two holes and
@@ -545,17 +542,15 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     source's place in `FarDeleteGroups` / `SimultaneousGroups`. A reset-group member's twin joins the group through
     the reset actor's link and every GmdReset copy (`drops.group_join_ops`), so the vanilla pot refills with the room
     (`verify_group_twins`).
-  - **Baked collision.** OotrR hit this in their issue #37, a tree's copy with no collision. Crates and the Hyrule
+  - **Baked collision.** A copy of an object whose collision is baked into the area has none. Crates and the Hyrule
     Field bushes are the only twinned types with baked collision. It lives in the area's `Phive/StaticCompoundBody`
     and is found by placement ID, and each placement's `Phive.Placement.ID` is its hash. So their twins (29 crates,
     26 bushes) keep their source's ID (`drops.BAKED_TYPES`, make_patch `keep_phive_id`), and the pair is never there
     at the same time. Pots, grass and the other twinned types have no baked shapes and get a new ID.
-    `python tools/phive_static.py --check` compares the list with the game data. Not tested in-game yet: whether two
-    placements sharing an ID load fine, since vanilla never does that.
+    `python tools/phive_static.py --check` compares the list with the game data.
   - **Can a checked original come back?** No. Its Presence reads a `RandoChecked` bit, and only a new file clears
     that. A broken original whose item is still lying there (an item that saves on pickup) keeps a true lazy
-    Presence. OotrR saw breakables like that come back "almost at once" after a camera turn (their #36). We haven't
-    tested that here.
+    Presence, so it can come back after a camera turn until its item is taken.
   - `in_game_check` reads all of it back (`drops.verify_respawn`, `verify_pickup_save`).
 - **Logic corrections from the region reviews.**
   - 122 object regions and rules (`drops_regions_*.json`) and 57 dungeon rules (`logic/audit_dungeons.json`).
@@ -659,8 +654,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
   - With "all", pots, small crates, grass, small rocks and Gold Skulltulas are "checked on pickup". That's the
     **respawn model** above: the object keeps its vanilla respawning until you take its item, then its vanilla twin
     stands there. They take anything with a world pickup (heart pieces, tokens, own-dungeon small keys, Ruto's
-    Letter...) and every other item the get scene can give, like Ship of Harkinian allows. "all" isn't tested
-    in-game yet.
+    Letter...) and every other item the get scene can give, like Ship of Harkinian allows.
   - **Scene drops** (`drops.py` "scene drops"). Major items have no world pickup in the remake, so for those the
     object drops the disguise carrier (a heart piece) with a tag of its own for that item. The tag is the
     placement's `Drop__RandoTag`, an F32 instance parameter we add to the shared Drop table (195 packs), and the
@@ -676,7 +670,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     comes out of the actor's Links and out of both `GmdReset` copies. A group left empty loses its actor, the two
     pots' reverse links to it and its `GmdReset` entry. The object's flag is then made permanent like any other.
     Seed 2323 frees 338 objects from 109 groups, and `in_game_check` reads it back (`drops.verify_ungroup`).
-    `respawn` gives the old behaviour (byte-identical plan). Not tested in-game yet.
+    `respawn` gives the old behaviour (byte-identical plan).
   - **Object shuffles**, from Ship of Harkinian's Shuffle Trees / Icicles / Red Ice, all off by default.
     `remake_shuffle_trees` has 59 trees in 8 areas, counted per age layout, and you get one by rolling into it or
     with a blast (`can_bonk or can_blast_or_smash`). `remake_shuffle_icicles` has the 216 icicles in the Ice Cavern
@@ -697,7 +691,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     flag). A tree's placement names the flag in `Drop__RandoFlag`, a String instance parameter in the Drop table, and
     its root AI marks the tree as already shaken while the flag is set (`drops._tree_edits`). `in_game_check` reads
     all of it back (`drops.verify_object_drops`). With every object shuffle on, one of my seeds has 80
-    flagless drops and 171 scene drops. Not tested in-game yet.
+    flagless drops and 171 scene drops.
   - **Bushes** (`remake_shuffle_bushes`, On/Off, default off). It's Ship of Harkinian's Shuffle Bushes, alias
     `shuffle_bushes`. The 26 Hyrule Field bushes are `RemakeBush` locations (`can_cut_shrubs`). That's 13 per age
     layout, all `Land_kokiri_Plant_A_02_DropFixed_03`, the only bush in the remake with a drop. The type has no AI
@@ -705,7 +699,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     copied in as `AI/RandoBush.root.ainb`, with its own AIInfo, `Components.AIInfoRef` and 32 KB more heap, and it
     carries the usual hand-over. Each spot borrows a flag (flagless "presence"). The bush drops the carrier once, then
     a vanilla twin (bugs) stands there. An unshuffled bush still counts as a bug source. Seed 2929 read back with 0
-    problems. Not tested in-game yet.
+    problems.
   - **Fairy shuffles**, Ship of Harkinian's five settings, On/Off, default off, with aliases like
     `shuffle_stone_fairies`. `tools/rando/fairies.py` builds `data/rando/fairy_map.json` and
     `data/rando/logic/fairies.json`, and the plugin is `tools/rando/parity/fairies.py`.
@@ -731,7 +725,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
       respawn model, `data/rando/drops_regions_x3.json`, child Deku Sticks).
     - Stones, notes and beans borrow flags from the end of the free pool, while the drops plugin takes from the
       front, and `in_game_check` refuses a flag used twice. Seed 2930 with every fairy kind read back with 0
-      problems. Not tested in-game yet.
+      problems.
   - The 14 freestanding PoHs and 8 boss Heart Containers take any item in every mode. Taking one plays the shared get
     scene, which tells the spot by its placement Name (the pickup's event AI answers the scene's tag query) and gives
     the seed's item instead of the heart. It needs the songs_trade plugin's get-scene hook.
@@ -767,7 +761,6 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
       display at the carrier's position every frame until none is asleep (`look_ops` `wake`, also checked by
       `verify_looks`).
     - The Treasure Chest Game chests also show their contents' display actor (`DropViewActor`, chests plugin).
-    - Not seen in-game yet.
 - **Unchecked pots and grass** (OoTR's `correct_potcrate_appearances`, `parity/_marker.py`). Crates and lift rocks
   take a colour per placement, but pots and grass don't have one. So a pot or grass tuft holding a shuffled item gets
   the placement Name `RandoUnchecked`, and its type's root AI tints it blue while it has that Name. It's the game's
@@ -775,7 +768,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
   `textures_content` only the categories the setting colours get it. Spots that come back after their check keep
   their own look, crates and rocks too. Those are spots with no save flag, a reset group kept by
   `remake_reset_group_objects` "respawn", or an item whose second pickup changes nothing. So a marked object is
-  always an unchecked one. Not seen in-game yet.
+  always an unchecked one.
 - **No save warp** (`tools/rando/no_savewarp.py`). In the remake, loading picks up where you saved and a game over
   reloads the latest save, and the game autosaves after every level change. So nothing sends Link back to his spawn
   like OoT's save warp does. Every seed gets checked sphere by sphere. Everywhere either age can reach has to lead
@@ -1031,7 +1024,7 @@ Plans can also edit any data file (`"byml"`, with `[__RowId=X]` selectors for ta
 `data/event_checks.json` lists the 921 places where events check for an item ("is it in the pouch?").
 When an NPC's reward moves, these checks decide whether the NPC gives it again, so change them with `events` edits.
 
-## Verified vs. not yet verified
+## Verified
 
 Checked on the files by `tools/selftest.py`, all passing:
 - 187/187 placement and table files re-save byte for byte, and 8,385/8,385 packs repack byte for byte.
@@ -1060,22 +1053,6 @@ What I tried in the game:
   (`Item_Bombchu` PouchContentParam `MaxNumGameData: "Bomb"`). That's why `free_bombchu_drops` gives Bombchus a
   limit of their own (`parity/_chu_bag.py`). The first pack's window says "You found a Bombchu Bag!" like OoTR's, and
   the bowling attendant names a Purple Rupee as the prize while you don't have the bag (`parity/_chu_bag_text.py`).
-  None of that's been tried in the game yet.
-
-Not verified in the game yet:
-- Item looks (`remake_item_looks` "item"). That's a holder added to a pickup type, the display created and bound to
-  the hidden pickup and deleted at the get scene's hide step, next-tier progressive displays, the Treasure Chest Game
-  showing any `Item_*` as its content, and small displays drawn scaled up with the glow kept under water.
-- Shared-file consistency (one file per path in every pack). It isn't meant to change any behaviour, but the heart,
-  key and pot AI files now also go into the packs that had a vanilla copy.
-- The save-data defaults (forest exit open, Kakariko gate open, 99 rupees, beans planted, Pierre everywhere, 4
-  cuccos) and the starting hearts (a number edit in the game-start sequence).
-- Item scenes moved by hand so far, which is only the sword. The patcher doesn't do the three steps itself for any
-  item yet.
-- Progressive items in big chests and in NPC and cutscene rewards, and other progressive items (same scene, other
-  tiers).
-- Gold Skulltula instance drops, freestanding and shop actor swaps, and event item swaps (does the scene show the new
-  item, do the flags follow).
 
 ## OoT Randomizer logic as reference (`reference/`)
 

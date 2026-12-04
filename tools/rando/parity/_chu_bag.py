@@ -36,12 +36,11 @@ bag a Bombchus chest gave 0. With free_bombchu_drops on we change that:
 - Bombchu Bowling: with remake_shuffle_bowling_bombchus off, the first win's Bombchus (MiniGame_BombchuBowling
   Event309) are a Purple Rupee if you don't have the bag. remake_bombchu_bowling has two modes for this:
     - bomb_bag: opens with either bag (OoTR's in-game rule)
-    - bombchu_bag: opens with the Bombchu Bag only (OOTRR's)
+    - bombchu_bag: opens with the Bombchu Bag only
   Both are in parity/_bombchu.py. The remake has no bowling Bomb prize (its later wins are the bomb bags, the heart
   piece and red rupees), so OoTR's 4th-prize Purple Rupee has nothing to change.
 - text (parity/_chu_bag_text.py): the first pack's get window says it's the Bombchu Bag, in OoTR's words, and the
   bowling attendant's Bombchu prize lines say "The prize: Purple Rupee!" while you don't have the bag.
-None of this has been tried in the game yet.
 """
 import os
 import sys

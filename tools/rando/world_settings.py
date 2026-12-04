@@ -704,8 +704,8 @@ def world_plan(settings, world):
             binary.append({"file": GAME_START, "offset": off, "i32": 4 * hearts, "expect": 12})
     events += starting_items_plan(s, world)
     # Starting strength upgrades go in with no get scene. What Link can lift is the saved PlayerStatus.LiftGrade,
-    # which no scene or AI writes (the pouch's LiftGradeUP ability does, on the add), and another remake randomizer
-    # (OotrR) saw a save that owned gauntlets it couldn't lift with. So a new file starts with the grade of its best
+    # which no scene or AI writes (the pouch's LiftGradeUP ability does, on the add), and a save that owned
+    # gauntlets it couldn't lift with was seen in game. So a new file starts with the grade of its best
     # starting tier too (RSDB/PouchActorInfo LiftableGrade: Low, Middle, High).
     strength = int(starting_counts(s, world).get("Progressive Strength Upgrade", 0) or 0)
     if strength:

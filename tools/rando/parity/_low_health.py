@@ -1,4 +1,4 @@
-"""remake_no_low_health_warnings (OOTRR's disable low-health warnings): at low health Link doesn't hunch over or pull
+"""remake_no_low_health_warnings: at low health Link doesn't hunch over or pull
 a face, and he doesn't pulse red. The beep is OoTR's own sfx_low_hp ("none"), in the cosmetics.
 
 How (Longshot v3.2.0's game files):

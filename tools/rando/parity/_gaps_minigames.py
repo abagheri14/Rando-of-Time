@@ -1,5 +1,4 @@
-"""Minigame and dungeon-NPC settings, owned by the story plugin. The research is in my note dampe_epona_ruto.md and
-it's summarised here. None of this has been seen in-game yet (UNTESTED lists it for seed.json).
+"""Minigame and dungeon-NPC settings, owned by the story plugin.
 
 skip_some_minigame_phases
 In OoTR, Dampe starts with the second race, one run under a minute gives both prizes, and the first prize comes at

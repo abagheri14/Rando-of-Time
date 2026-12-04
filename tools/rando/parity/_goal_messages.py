@@ -1,4 +1,4 @@
-"""remake_goal_messages (OOTRR's event quests, as a message): the item get that reaches a goal's count says so, once.
+"""remake_goal_messages (as a message): the item get that reaches a goal's count says so, once.
 
 The goals are the seed's count conditions (_story_conditions.requirement): the rainbow bridge, the Light Arrow
 cutscene and Ganon's boss key, each when it waits for Spiritual Stones, Medallions, both, Gold Skulltula Tokens or

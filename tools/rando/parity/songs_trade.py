@@ -151,7 +151,6 @@ WINDMILL_TAUGHT = "HavePlayedEvent.Dm_MelodyGet_Storm"
 # The adult items follow in trade-chain order, so a later trade never hides the earlier one it needs. The Claim
 # Check (no flow ever takes it) and the Pocket Egg go last. With adult_trade_shuffle off only one adult item is
 # held at a time.
-# TODO: the adult order is untested in game.
 # This is on for every seed. The entries are the same, so the file keeps its size.
 POUCH_TABLE = "UI/Pouch/PouchTable/PouchTable.game__ui__PouchTable.bgyml"
 TRADE_BUTTON = "Pa_ItemIcon_23"

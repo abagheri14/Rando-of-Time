@@ -2763,7 +2763,7 @@ def _twin_refs(p):
 # BAKED_TYPES. Types whose collision is baked into their area's static body (Phive/StaticCompoundBody), found by
 # placement ID. Every placement of these has baked shapes there, and no placement of any other type the drops code can
 # twin has any (tools/phive_static.py --check). A twin under a new Phive ID has no entry, so it may have no collision
-# (OotrR issue #37: a tree's copy had none). So a twin of these keeps its source's ID (make_patch "keep_phive_id").
+# (a tree's copy had none, seen in game). So a twin of these keeps its source's ID (make_patch "keep_phive_id").
 # The pair is never present together. The source's Presence is (vanilla's and) not checked, the twin's is (vanilla's
 # and) checked.
 # Twinned today: 29 crates (Obj_BrokenBox_A_01) and the 26 Hyrule Field bushes. The rest have no twin. Trees stay as
@@ -3034,7 +3034,7 @@ def heart_heap_ops(romfs=DEFAULT_ROMFS):
 # Phive/RigidBodyEntityParam/DropItem_0 (MotionType murmur3 "Dynamic", layer SmallObject, hit mask
 # HitOnlyGroundAndObject, rotation locked), and a DropBoundParam. The heart pickups, the Fire Arrows pickup and the
 # token have a Kinematic body and no DropBoundParam, so they stay where they're created, the way a placed heart piece
-# hovers (OotrR found the same for tokens: ootrr_findings G1). So:
+# hovers (tokens do the same). So:
 #   - the scene-drop carrier (DISGUISE_ACTOR) and the Fire Arrows pickup, when an object drops it, get the dropped
 #     pickups' body through fall_ops (new files under FALL_NAME in its own pack only, the shared heart-piece files stay
 #     as they are). The carrier is a reserved type, and its one placement, the GV waterfall heart piece, rests 0.40 m
@@ -3173,7 +3173,7 @@ def fall_ops(actors, romfs=DEFAULT_ROMFS):
 # (RandoTouch_<actor>, _autoget_ops) with DefaultAutoGet and PlayGetEventManyTimes true. The GetType is kept, so the get
 # scene, whose hook gives the real item, plays on every touch. IsPlayGetEventPouchMax true too: the game skips a get
 # event when the pickup's own pouch is full, and the carrier's own pouch (a heart piece) has nothing to do with the
-# item it gives (OotrR set both on their upgrade pickups for that, their PR #140; the game's ammo and hearts have it).
+# item it gives (the game's ammo and hearts have it).
 # The carrier also gets the touch attention plus a copy of the DropItem table, listed after its own tables. The copy is
 # renamed and has IsEnableAttention true from the start, since nothing in the carrier's AI would raise it. Junk given by
 # the carrier (QUIET_JUNK) then skips the hold-up and the window in the hook (parity/_songs_trade_lake.py quiet give).
@@ -7236,10 +7236,9 @@ LOOK_FLOOR_CLEAR = 0.02  # a display's lowest point stays this far above the Roo
 LOOK_BIND_BONE = "Root"  # the heart piece's only bone, the one its Rotate_Obj animation spins
 # Size floor
 # A display smaller than LOOK_MIN_SIZE (its largest model extent, ActorInfo ModelAabbMax - Min) is drawn scaled up
-# to it, keeping its proportions, at most LOOK_MAX_SCALE times. Small models are hard to see on the ground. OotrR's
-# players found the Stone of Agony (0.078 m) and the Goron Bracelet (0.108 m) nearly invisible (their Discord; their
-# item_forms.py has WORLD_SIZE 0.35, MIT). The heart piece the display stands in for is 0.44 m wide, the gold token
-# 0.39 m, a rupee 0.38 m.
+# to it, keeping its proportions, at most LOOK_MAX_SCALE times. Small models are hard to see on the ground: the Stone
+# of Agony (0.078 m) and the Goron Bracelet (0.108 m) are nearly invisible. The heart piece the display stands in
+# for is 0.44 m wide, the gold token 0.39 m, a rupee 0.38 m.
 # The scale is an input of the wake step the show branch already runs (OneShotActorHolderTryCancelSleepActor
 # "Scale"), so there's no new model, texture or memory. The bind keeps it, since a bound actor's own scale is apart
 # from its bind matrix (ModelBindParam IsConsiderParentScaleForBindMtx).
@@ -7247,10 +7246,10 @@ LOOK_MIN_SIZE = 0.35
 LOOK_MAX_SCALE = 5.0  # guards against a bad bounding box, the Stone of Agony needs 4.49
 LOOK_SCALE_MIN_STEP = 1.05  # smaller enlargements can't be seen: those displays are drawn as they are
 LOOK_SCALE_KEY = "RandoLookScale"  # vec3 on the root AI's blackboard, the picked display's scale (1, 1, 1 = none)
-# Under water a look is hard to find. In OotrR a Slingshot under Zora's River water "was only found with debug
-# flight". So there the carrier keeps its idle glow, which is the game's own marker for a heart piece under water
-# (as at the Zora's Fountain bottom). Everywhere else the glow still goes, because a glow around the hidden
-# carrier's shape gives the carrier away (OotrR's token aura around every item, from their user report).
+# Under water a look is hard to find: a Slingshot under Zora's River water is close to impossible to spot. So there
+# the carrier keeps its idle glow, which is the game's own marker for a heart piece under water (as at the Zora's
+# Fountain bottom). Everywhere else the glow still goes, because a glow around the hidden carrier's shape gives the
+# carrier away.
 # A named spot (a placed pickup) is under water when a fixed water surface of its map lies LOOK_WATER_DEPTH metres
 # above it (under_water). Scene drops are left out. A drop lands where it falls, and the water surfaces' boxes are
 # coarse rectangles that also cover dry droppers near water (Bottom of the Well grass and boulders, a Hyrule Field
@@ -7532,8 +7531,8 @@ def _water_surfaces(scene_dir, other_age, romfs=DEFAULT_ROMFS):
 def under_water(placements, romfs=DEFAULT_ROMFS):
     """Whether a spot lies under water. It does if, for one of its placements ({"file", "pos"}, drop map), a fixed
     water surface of its scene covers it with its top LOOK_WATER_DEPTH above (_water_surfaces, the same age's map
-    files and the shared ones). The maps don't mark any pickup as under water, so this is OotrR's test (their
-    underwater.py, MIT) with moving water levels left out and tighter depth limits. The named spots it finds on the
+    files and the shared ones). The maps don't mark any pickup as under water, so this tests the
+    fixed water surfaces, with moving water levels left out and tight depth limits. The named spots it finds on the
     drop map are each checked against the map."""
     low, high = LOOK_WATER_DEPTH
     for p in placements:

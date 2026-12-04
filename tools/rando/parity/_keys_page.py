@@ -1,4 +1,4 @@
-"""remake_keys_page (OOTRR's Dungeon Keys tracker in Threads of Time): the tapestry shows one quest, "Dungeon Keys",
+"""remake_keys_page: the tapestry shows one quest, "Dungeon Keys",
 with an entry per dungeon that has keys. Each entry reads "Small Key: 1 (3/5)", the keys you hold now, then the ones
 you've found out of the ones this seed has, and for a dungeon with a Boss Key, "Boss Key: 1/1" or "0/1". The game's
 own quests still move on as usual; they're just not on the tapestry.

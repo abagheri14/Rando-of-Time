@@ -41,7 +41,7 @@ static hints and the 3DS randomizer's fishing hint (_hints_extra.py):
   archery   the horseback archery rules (fixed "Piece of Heart" / "quiver" rewritten): the two prizes
   fishing   the pond owner's prize lines (fixed "heart-shaped" / "golden" rewritten): the child and adult prizes
   merchants Medigoron, Granny and the bean salesman name what they sell (when it is shuffled)
-  great_fairies  each Great Fairy says what she grants before she asks for her offering (OOTRR's Great Fairy hint)
+  great_fairies  each Great Fairy says what she grants before she asks for her offering
   fishing_pole  (with remake_shuffle_fishing_pole) the owner's "no rod" line says where the pole is (extras_npcs.py)
   poe_collector, skulltula_100, carpet_merchant  OoTR's big_poes, 100_skulltulas and unique_merchants misc hints
 The sentence frames are translated into every language the game ships, and item and place names are the game's

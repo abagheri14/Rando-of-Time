@@ -72,20 +72,19 @@ UI = {
                           "Ship of Harkinian's / OoT3D Randomizer's open Jabu."),
     "remake_medallion_trials": ("trials", "Medallion-Locked Trials", None,
                                 "Each trial's barrier room opens only with its medallion (Ship of Harkinian)."),
-    # Main Rules > World: OOTRR's Triforce Hunt extras, right under the hunt's own counts
+    # Main Rules > World: the Triforce Hunt extras, right under the hunt's own counts
     "remake_triforce_hunt_ganon": ("triforce_goal_per_world", "Triforce Hunt: Also Beat Ganon", None,
                                    "Finding the pieces you need doesn't end the game: it opens the lock at the top "
-                                   "of Ganon's Tower, and you win by beating Ganon (OOTRR's Also Requires Beating "
-                                   "Ganon)."),
+                                   "of Ganon's Tower, and you win by beating Ganon."),
     "remake_triforce_bridge": ("triforce_goal_per_world", "Rainbow Bridge on Triforce Pieces", None,
                                "The rainbow bridge appears once you have a set number of Triforce Pieces, in place "
-                               "of the Rainbow Bridge Requirement above (OOTRR's Triforce Pieces bridge)."),
+                               "of the Rainbow Bridge Requirement above."),
     "remake_triforce_bridge_count": ("triforce_goal_per_world", "Triforce Pieces for the Bridge", None,
                                      "How many pieces make the bridge appear. Up to the number in the pool."),
     "remake_triforce_lacs": ("triforce_goal_per_world", "Light Arrow Cutscene on Triforce Pieces", None,
                              "The Light Arrow cutscene in the Temple of Time plays once you have a set number of "
-                             "Triforce Pieces (OOTRR's LACS - Triforce Pieces). Ganon's Boss Key still comes with "
-                             "the hunt's goal, like OoTR does in a hunt."),
+                             "Triforce Pieces. Ganon's Boss Key still comes with the hunt's goal, like OoTR does in "
+                             "a hunt."),
     "remake_triforce_lacs_count": ("triforce_goal_per_world", "Triforce Pieces for the Light Arrow Cutscene", None,
                                    "How many pieces make the Light Arrow cutscene play. Up to the number in the "
                                    "pool."),
@@ -157,12 +156,12 @@ UI = {
                               "The 13 bushes in Hyrule Field hold items (Ship of Harkinian's Shuffle Bushes). Cut one "
                               "with a sword, the Boomerang or the hammer; after its item is taken it's a normal bush."),
     "remake_strict_object_logic": (COMPAT_HOME, "Strict Object Logic", None,
-                                   "OOTRR's Temporary Logic Fix, there so their settings play the same. You don't "
-                                   "need it here: our logic already knows what each object's own spot needs. With "
-                                   "it on, a shuffled pot, crate, beehive, rock, boulder, grass tuft or bush in a "
-                                   "dungeon waits until every chest and the boss of that dungeon are in reach, and "
-                                   "one outside waits for what its area's grottos need (bombs, a song and so on). "
-                                   "It only changes where items go."),
+                                   "A shuffled pot, crate, beehive, rock, boulder, grass tuft or bush in a dungeon "
+                                   "waits until every chest and the boss of that dungeon are in reach, and one "
+                                   "outside waits for what its area's grottos need (bombs, a song and so on). It only "
+                                   "changes where items go. You don't need it: the logic already knows what each "
+                                   "object's own spot needs. It's here so settings files that turn it on play the "
+                                   "same."),
     "remake_shuffle_trees": ("shuffle_beehives", "Shuffle Trees", LEVELS,
                              "Rolling into a tree drops an item (Ship of Harkinian's Shuffle Trees)."),
     "remake_shuffle_icicles": ("shuffle_beehives", "Shuffle Icicles", LEVELS,
@@ -233,11 +232,11 @@ UI = {
     **_prices("fairy", "Great Fairies", "shuffle_expensive_merchants"),
     "remake_fairy_prices": ("shuffle_expensive_merchants", "Great Fairies: Prices",
                             dict(PRICE_MODES, ootr="Their own offering"),
-                            "What each Great Fairy asks as her offering (OOTRR's Great Fairy Prices). Their own "
-                            "offering is 25 to 500 rupees, a different one for each fairy. She says the new price, and "
-                            "logic counts the wallet it needs. Balanced and the \"up to\" modes favour cheap prices; "
-                            "by wallet weights draws how often a price needs no wallet, the child's, the adult's or the "
-                            "giant's wallet. Every price is 0-500."),
+                            "What each Great Fairy asks as her offering. Their own offering is 25 to 500 rupees, a "
+                            "different one for each fairy. She says the new price, and logic counts the wallet it "
+                            "needs. Balanced and the \"up to\" modes favour cheap prices; by wallet weights draws "
+                            "how often a price needs no wallet, the child's, the adult's or the giant's wallet. "
+                            "Every price is 0-500."),
     "remake_early_grannys_shop": ("shuffle_expensive_merchants", "Early Granny's Shop", None,
                                   "With expensive merchants shuffled and the adult trade not, Granny's item is in "
                                   "logic from the start (Ship of Harkinian)."),
@@ -246,7 +245,7 @@ UI = {
     "remake_shuffle_potion_shop": ("shuffle_expensive_merchants", "Shuffle the Potion Shop Tutorial", None,
                                    "The empty bottle the Market Potion Shop keeper hands you and the Red Potion he "
                                    "gives you for catching his bug hold items. He waits until you have an empty "
-                                   "bottle, and his shelves need one in logic (OOTRR)."),
+                                   "bottle, and his shelves need one in logic."),
     "remake_shuffle_bowling_bombchus": ("shuffle_frog_song_rupees", "Shuffle Bombchu Bowling's Bombchus", None,
                                         "Bombchu Bowling's bombchu prize is shuffled too."),
     # fishing, after OoTR's loach prize (SoH: Shuffle Items' Fishsanity, Additional Items' Fishing Pole)
@@ -284,12 +283,12 @@ UI = {
                                   "dungeon's entrance."),
     "remake_shuffle_enemy_souls": ("shuffle_bosskeys", "Shuffle Enemy Souls",
                                    {"off": "Off", "all": "All enemies", "regional": "Regional"},
-                                   "Enemies only appear once you find their soul (as the OotrR remake randomizer's "
-                                   "enemy souls). All enemies: one soul for each kind of enemy, plus every boss's "
-                                   "soul. Regional: one soul for each area, which also lets you fight its dungeon's "
-                                   "boss. A room that shuts you in until its enemies are beaten stays open without "
-                                   "their soul, and the logic asks for the souls a dungeon's puzzles and a guarded "
-                                   "chest need. For boss souls only, use Shuffle Boss Souls."),
+                                   "Enemies only appear once you find their soul. All enemies: one soul for each "
+                                   "kind of enemy, plus every boss's soul. Regional: one soul for each area, which "
+                                   "also lets you fight its dungeon's boss. A room that shuts you in until its "
+                                   "enemies are beaten stays open without their soul, and the logic asks for the "
+                                   "souls a dungeon's puzzles and a guarded chest need. For boss souls only, use "
+                                   "Shuffle Boss Souls."),
     "remake_ganons_soul": ("ganon_bosskey_hearts", "Ganon's Soul",
                            {"off": "Off", "stones": "Spiritual Stones", "medallions": "Medallions",
                             "dungeons": "Dungeon rewards", "tokens": "Gold Skulltula tokens", "hearts": "Hearts"},
@@ -313,32 +312,30 @@ UI = {
                               "taking the flames is skipped; what it changes in the temple still happens (OoT3D "
                               "Randomizer)."),
     "remake_skip_story": ("useful_cutscenes", "Skip Story Cutscenes", None,
-                          "Story scenes that only show something are cut, and what they leave behind still happens "
-                          "(OOTRR). That's the scenes at the end of each dungeon (the Deku Tree's farewell, the "
-                          "sages waking up, the lake refilling and so on; the reward is still handed over), the "
-                          "white screen and parting words after each medallion, Zelda and Impa riding out of the "
-                          "castle, and the owls that stop you in Hyrule Field, Zora's River and the Lost Woods. "
-                          "The long scenes around the ones that give you something go too: Saria's farewell on "
-                          "the bridge, the Deku Tree's speech, Ganondorf and Rauru after the first Master Sword "
-                          "draw, Kakariko burning, the scenes around Zelda's Light Arrows and the sages "
-                          "gathering. The scene that hands the item over still plays. Inside the dungeons, "
-                          "Darunia and Ruto have already moved on, child Nabooru isn't there (the crawl tunnel is "
-                          "always open), nothing plays after the Silver Gauntlets chest, and Rauru's speech in "
-                          "Ganon's Castle is skipped."),
+                          "Story scenes that only show something are cut, and what they leave behind still happens. "
+                          "That's the scenes at the end of each dungeon (the Deku Tree's farewell, the sages waking "
+                          "up, the lake refilling and so on; the reward is still handed over), the white screen and "
+                          "parting words after each medallion, Zelda and Impa riding out of the castle, and the owls "
+                          "that stop you in Hyrule Field, Zora's River and the Lost Woods. The long scenes around "
+                          "the ones that give you something go too: Saria's farewell on the bridge, the Deku Tree's "
+                          "speech, Ganondorf and Rauru after the first Master Sword draw, Kakariko burning, the "
+                          "scenes around Zelda's Light Arrows and the sages gathering. The scene that hands the item "
+                          "over still plays. Inside the dungeons, Darunia and Ruto have already moved on, child "
+                          "Nabooru isn't there (the crawl tunnel is always open), nothing plays after the Silver "
+                          "Gauntlets chest, and Rauru's speech in Ganon's Castle is skipped."),
     "remake_fast_song_lessons": ("useful_cutscenes", "Fast Song Lessons", None,
                                  "When someone teaches you a song, you watch them play it and then get it, without "
                                  "playing it back yourself (OoT Randomizer's speed learning). Works the same when "
                                  "the spot holds something other than a song."),
     "remake_skip_area_intros": ("useful_cutscenes", "Skip Area Intros", None,
-                                "The short scene that shows off a place the first time you get there is skipped, "
-                                "for 25 villages, fields and dungeon doorways. Anything a skipped arrival moves on "
-                                "(a quest step, Navi's tip) still happens, and the place counts as visited on your "
-                                "map. Intros that start a quest still play (OOTRR)."),
+                                "The short scene that shows off a place the first time you get there is skipped, for "
+                                "25 villages, fields and dungeon doorways. Anything a skipped arrival moves on (a "
+                                "quest step, Navi's tip) still happens, and the place counts as visited on your map. "
+                                "Intros that start a quest still play."),
     "remake_skip_intro": ("useful_cutscenes", "Skip the Opening", None,
-                          "A new file starts in Link's house, without the opening movie or Navi waking him up "
-                          "(OOTRR)."),
+                          "A new file starts in Link's house, without the opening movie or Navi waking him up."),
     "remake_early_beds": ("useful_cutscenes", "Beds Before Zelda", None,
-                          "You can sleep in a bed to skip to morning or night before you've met Zelda (OOTRR)."),
+                          "You can sleep in a bed to skip to morning or night before you've met Zelda."),
     "remake_skip_lake_owl": ("useful_cutscenes", "Skip the Lake Hylia Owl", None,
                              "Agreeing to fly with the owl at Lake Hylia skips the flight: you go straight to the "
                              "landing, or to the owl's shuffled destination (OoT3D Randomizer)."),
@@ -346,67 +343,62 @@ UI = {
                                  "A played song takes effect right away; its tune still plays (OoT3D Randomizer)."),
     "remake_skip_pickup_text": ("fast_chests", "Skip Pickup Messages", None,
                                 "No \"You got...\" box the first time you pick up a rupee, a heart, a magic jar, "
-                                "arrows, seeds, nuts, sticks, bombs or bombchus (Ship of Harkinian, OOTRR). You "
-                                "start with an empty nut bag and stick bag, since the first nut and stick were what "
-                                "gave them."),
+                                "arrows, seeds, nuts, sticks, bombs or bombchus (Ship of Harkinian). You start with "
+                                "an empty nut bag and stick bag, since the first nut and stick were what gave them."),
     "remake_keys_page": ("fast_chests", "Threads of Time: Dungeon Keys", None,
                          "The Threads of Time menu shows your keys instead of the story's quests: one entry per "
-                         "dungeon with its Small Keys (held now, found out of this seed's total) and its Boss Key "
-                         "(OOTRR). The quests still move on as usual; they're just not listed."),
+                         "dungeon with its Small Keys (held now, found out of this seed's total) and its Boss Key. "
+                         "The quests still move on as usual; they're just not listed."),
     "remake_goal_messages": ("fast_chests", "Goal Messages", None,
                              "When an item gets you to the count the rainbow bridge, the Light Arrow cutscene or "
-                             "Ganon's Boss Key waits for, a message tells you, once each (OOTRR). Only for goals "
-                             "that count Stones, Medallions, tokens or hearts."),
+                             "Ganon's Boss Key waits for, a message tells you, once each. Only for goals that count "
+                             "Stones, Medallions, tokens or hearts."),
     "remake_gerudo_bridge_open": ("gerudo_fortress", "Gerudo Valley Bridge Mended", None,
                                   "The bridge over Gerudo Valley's gorge is already fixed, so as an adult you can "
                                   "walk to the fortress side without Epona, the Longshot or freeing the carpenters, "
-                                  "and the logic counts on it (OOTRR). The carpenters' tents still wait for the "
-                                  "rescue. Not tried in the game yet."),
+                                  "and the logic counts on it. The carpenters' tents still wait for the rescue."),
     "remake_bombchu_shop_open": ("gerudo_fortress", "Bombchu Shop Open", None,
-                                 "The Market's Bombchu Shop is open from the start instead of after King Dodongo. "
-                                 "It still only opens at night, and the logic counts on it (OOTRR). Not tried in "
-                                 "the game yet."),
+                                 "The Market's Bombchu Shop is open from the start instead of after King Dodongo. It "
+                                 "still only opens at night, and the logic counts on it."),
     "remake_bombchu_bowling": ("gerudo_fortress", "Bombchu Bowling Opens",
                                {"open": "From the start", "vanilla": "After King Dodongo",
                                 "bomb_bag": "With a Bomb Bag", "bombchu_bag": "With the Bombchu Bag"},
                                "When the Bombchu Bowling Alley lets you play. From the start is OoTR's way. After "
                                "King Dodongo is the remake's own. With a Bomb Bag waits until you've had one (with "
                                "Add Bombchu Bag and Drops, the Bombchu Bag counts too). With the Bombchu Bag waits "
-                               "for that bag and needs Add Bombchu Bag and Drops. The logic follows (OOTRR). The two "
-                               "bag choices aren't tried in the game yet."),
+                               "for that bag and needs Add Bombchu Bag and Drops. The logic follows."),
     "remake_deku_bridge_safe": ("other_tab/gameplay_changes_section", "Safe Deku Tree Bridge", None,
                                 "The wooden bridge in the Deku Tree's slingshot room never breaks, so a slip doesn't "
-                                "drop you to the basement (OOTRR). A bridge that already broke in your save stays "
-                                "broken. The logic doesn't change. Not tried in the game yet."),
+                                "drop you to the basement. A bridge that already broke in your save stays broken. "
+                                "The logic doesn't change."),
     "remake_no_objective_card": ("fast_chests", "No Quest Cards", None,
                                  "No \"next objective\" card pops up when a quest moves on. Threads of Time still "
-                                 "keeps track, so you can look there whenever you want (OOTRR)."),
+                                 "keeps track, so you can look there whenever you want."),
     "remake_start_reward": ("start_with_rupees", "Start with a Reward",
                             {"off": "Off", "stone": "A Spiritual Stone", "medal": "A Medallion", "any": "Either"},
-                            "A new file starts holding one Spiritual Stone or Medallion, picked from the seed "
-                            "(OOTRR). Its own copy is still out there where the seed put it, and the logic doesn't "
-                            "count on the head start, so it only ever opens things early."),
+                            "A new file starts holding one Spiritual Stone or Medallion, picked from the seed. Its "
+                            "own copy is still out there where the seed put it, and the logic doesn't count on the "
+                            "head start, so it only ever opens things early."),
     "remake_kakariko_owl": ("owl_drops", "Kakariko Owl", None,
-                            "An owl waits just inside the Kakariko Village gate. Talk to him as a child and he "
-                            "flies you to Kokiri Forest, as often as you like, and the logic counts the ride "
-                            "(OOTRR). With Randomize Owl Drops on, this owl still goes to Kokiri Forest."),
+                            "An owl waits just inside the Kakariko Village gate. Talk to him as a child and he flies "
+                            "you to Kokiri Forest, as often as you like, and the logic counts the ride. With "
+                            "Randomize Owl Drops on, this owl still goes to Kokiri Forest."),
     "remake_no_low_health_warnings": ("fast_chests", "No Low-Health Warnings", None,
                                       "When you're low on hearts, Link doesn't hunch over, pull a worried face or "
-                                      "pulse red, and the hearts on screen don't flash (OOTRR). The beep has its "
-                                      "own switch: SFX, Low HP, None."),
+                                      "pulse red, and the hearts on screen don't flash. The beep has its own switch: "
+                                      "SFX, Low HP, None."),
     "remake_faster_blocks": ("fast_chests", "Faster Block Push", None,
                              "Push blocks move twice as fast and still stop in the same spots (Ship of "
                              "Harkinian)."),
     "remake_fishing_any_fish": ("shuffle_loach_reward", "Any Fish Wins", None,
-                                "The fishing pond owner gives his prizes for any fish you hand in, whatever its size, "
-                                "even one caught with the sinking lure (OOTRR). A loach counts too, unless the "
-                                "loach's reward is shuffled. In English his lines say so too."),
+                                "The fishing pond owner gives his prizes for any fish you hand in, whatever its "
+                                "size, even one caught with the sinking lure. A loach counts too, unless the loach's "
+                                "reward is shuffled. In English his lines say so too."),
     "remake_faster_skull_kid": ("skip_some_minigame_phases", "Faster Skull Kid Ocarina Game", None,
                                 "The Skull Kids' ocarina game in the Lost Woods is one turn of 6 notes, and winning "
-                                "it gives the prize (OOTRR)."),
+                                "it gives the prize."),
     "remake_skip_movies": ("fast_chests", "Skippable Opening and Credits", None,
-                           "Lets you skip the opening movie and the credits movie, like every other cutscene "
-                           "(OOTRR)."),
+                           "Lets you skip the opening movie and the credits movie, like every other cutscene."),
     "remake_king_zora_speed": ("fast_shadow_boat", "King Zora Moves", {"vanilla": "Slowly", "fast": "At once"},
                                "OoT3D Randomizer's King Zora speed."),
     # Other > Hints and Information
@@ -438,11 +430,10 @@ UI = {
     "remake_honest_npc_rewards": ("misc_hints", "Honest NPC Rewards", None,
                                   "Minigame hosts and the people who hand out rewards stop naming the game's own "
                                   "prize. They say \"a mystery item\" until you've earned it, then name what this "
-                                  "seed put there (OOTRR). Not tried in the game yet."),
+                                  "seed put there."),
     "remake_npcs_reveal_rewards": ("misc_hints", "NPCs Reveal Shuffled Rewards", None,
                                    "With Honest NPC Rewards: they name the real prize from the start, so you know "
-                                   "what a minigame or a reward is worth before you go for it (OOTRR). Not tried "
-                                   "in the game yet."),
+                                   "what a minigame or a reward is worth before you go for it."),
     "remake_item_looks": ("potcrate_textures_specific", "Free-Standing Items Look Like",
                           {"item": "The real item", "heart": "A heart piece"},
                           "How heart pieces, heart containers and keys standing in the world show the item they "
@@ -453,121 +444,115 @@ UI = {
                                  {"normal": "OoTR's damage multiplier", "x8": "x8", "x16": "x16",
                                   "god": "God mode"},
                                  "The two damage multipliers beyond OoTR's x4 (Ship of Harkinian / OoT3D "
-                                 "Randomizer); logic treats both as one-hit KO. God mode (OOTRR): nothing that hurts "
-                                 "Link takes a heart and hits don't knock him back, though wind still pushes him "
-                                 "and falling into a pit or lava still costs a heart. Logic stays as it is."),
+                                 "Randomizer); logic treats both as one-hit KO. God mode: nothing that hurts Link "
+                                 "takes a heart and hits don't knock him back, though wind still pushes him and "
+                                 "falling into a pit or lava still costs a heart. Logic stays as it is."),
     "remake_enemy_health": ("damage_multiplier", "Enemy Health (%)", None,
                             "Every enemy and boss has this much of its usual health, in percent: 50 to 500, 100 is "
-                            "normal (OOTRR). Each keeps at least 1 and at most 99. The lowest stop, Insta-kill, puts "
-                            "every enemy and boss at 1, so one hit beats it. Deku Scrubs and Morpha's tentacles "
-                            "stay as they are, since a scripted hit beats them."),
+                            "normal. Each keeps at least 1 and at most 99. The lowest stop, Insta-kill, puts every "
+                            "enemy and boss at 1, so one hit beats it. Deku Scrubs and Morpha's tentacles stay as "
+                            "they are, since a scripted hit beats them."),
     "remake_one_hit_bosses": ("damage_multiplier", "One-Hit Bosses", None,
-                              "Every boss has 1 health, so one hit beats it (OOTRR, made for testing). It goes over "
-                              "Enemy Health."),
+                              "Every boss has 1 health, so one hit beats it (made for testing). It goes over Enemy "
+                              "Health."),
     "remake_no_z_targeting": ("damage_multiplier", "No Z-Targeting", None,
-                              "You can't lock on to enemies (OOTRR). Link may still turn his head to look. Talking, "
-                              "reading signs and aiming work as usual. Some fights lean on lock-on (Big Octo, "
-                              "Morpha, Dark Link, Ganondorf's energy balls) and get a lot harder."),
+                              "You can't lock on to enemies. Link may still turn his head to look. Talking, reading "
+                              "signs and aiming work as usual. Some fights lean on lock-on (Big Octo, Morpha, Dark "
+                              "Link, Ganondorf's energy balls) and get a lot harder."),
     "remake_no_gossip_fairies": ("damage_multiplier", "No Gossip Stone Fairies", None,
-                                 "Playing a song at a Gossip Stone brings no healing fairy (OOTRR). Logic stops "
-                                 "counting them as a way to bottle a fairy. Not with the Gossip Stone fairies "
-                                 "shuffled. The Sun's Song and Song of Storms fairy spots still work."),
+                                 "Playing a song at a Gossip Stone brings no healing fairy. Logic stops counting "
+                                 "them as a way to bottle a fairy. Not with the Gossip Stone fairies shuffled. The "
+                                 "Sun's Song and Song of Storms fairy spots still work."),
     "remake_enemy_damage": ("damage_multiplier", "Enemy Damage (%)", None,
                             "What every enemy's, boss's and enemy shot's hits are worth, in percent: 50 to 500, 100 "
-                            "is normal (OOTRR). Grabs, falls, fire and the like aren't enemy hits; the damage "
-                            "multiplier covers those."),
+                            "is normal. Grabs, falls, fire and the like aren't enemy hits; the damage multiplier "
+                            "covers those."),
     "remake_enemy_speed": ("damage_multiplier", "Enemy Speed (%)", None,
                            "How fast enemies move and how soon they attack again, in percent: 75 to 200, 100 is "
-                           "normal (OOTRR). Bosses keep their pace, minibosses don't. Enemies that only move by their "
+                           "normal. Bosses keep their pace, minibosses don't. Enemies that only move by their "
                            "animations, like Octoroks and Skulltulas, stay as they are."),
     "remake_shorter_timers": ("damage_multiplier", "Shorter Timers",
                               {"off": "Off", "three_quarters": "75% of the time", "half": "50% of the time"},
                               "The dungeons' timed floor switches, timed eye switches and torches that burn out give "
-                              "you less time (OOTRR). Each puzzle keeps enough time to be done: at least 10 seconds for "
-                              "a floor switch, 6 for an eye switch, and for torches the time to walk round the room "
+                              "you less time. Each puzzle keeps enough time to be done: at least 10 seconds for a "
+                              "floor switch, 6 for an eye switch, and for torches the time to walk round the room "
                               "lighting them."),
     "remake_enemies_respawn": ("damage_multiplier", "Enemies Respawn", None,
-                               "Ordinary enemies you beat come back once you leave the room or area and return, "
-                               "the way the game's own always-respawning Stalfos and ReDeads do (OOTRR). Bosses, "
-                               "minibosses, Poes, scrubs, Gold Skulltulas and Jabu-Jabu's tentacles stay beaten."),
+                               "Ordinary enemies you beat come back once you leave the room or area and return, the "
+                               "way the game's own always-respawning Stalfos and ReDeads do. Bosses, minibosses, "
+                               "Poes, scrubs, Gold Skulltulas and Jabu-Jabu's tentacles stay beaten."),
     "remake_no_bottles_in_combat": ("damage_multiplier", "No Bottles in Combat", None,
-                                    "No drinking a potion or letting a fairy, fish, bugs or Blue Fire out of a bottle "
-                                    "while an enemy is after you (its battle music plays) or in a boss fight: Link "
-                                    "shakes his head (OOTRR). A fairy still saves you when you fall."),
+                                    "No drinking a potion or letting a fairy, fish, bugs or Blue Fire out of a "
+                                    "bottle while an enemy is after you (its battle music plays) or in a boss fight: "
+                                    "Link shakes his head. A fairy still saves you when you fall."),
     "remake_no_dupe_bottles": ("damage_multiplier", "No Duplicate Bottles", None,
-                               "No two bottles of the same thing (OOTRR). You can't catch a second fairy, fish, bugs, "
-                               "Poe or Blue Fire (Link shakes his head), buy a second of the same potion, or milk a cow "
+                               "No two bottles of the same thing. You can't catch a second fairy, fish, bugs, Poe or "
+                               "Blue Fire (Link shakes his head), buy a second of the same potion, or milk a cow "
                                "while a bottle holds milk. Something handed to you in a scene isn't checked."),
     "remake_limited_ammo": ("damage_multiplier", "Limited Ammo", None,
                             "Pots, grass, rocks, crates and enemies drop no arrows, Deku Seeds, bombs, Deku Nuts or "
-                            "Deku Sticks: a green rupee instead (OOTRR). The game's own supplies stay where a puzzle or "
-                            "a fight needs them (eye switches, the rooms before the bosses, the boss fights, Poe Meg, "
+                            "Deku Sticks: a green rupee instead. The game's own supplies stay where a puzzle or a "
+                            "fight needs them (eye switches, the rooms before the bosses, the boss fights, Poe Meg, "
                             "the Poe sisters), and so do the Deku Babas' sticks and nuts. Buy the rest: the logic "
                             "only expects you to use bombs, arrows or the Slingshot once a shop or Deku Scrub that "
                             "sells their ammo is in reach."),
     "remake_lose_heart_on_death": ("damage_multiplier", "Lose a Heart on Death", None,
-                                   "Each time you pick Try Again after a game over, you lose a heart container, "
-                                   "down to 3 hearts (OOTRR). A fairy reviving you doesn't count, and neither does "
-                                   "going back to the title. Not with a bridge, Ganon's Boss Key or Light Arrow "
-                                   "cutscene that wants hearts."),
+                                   "Each time you pick Try Again after a game over, you lose a heart container, down "
+                                   "to 3 hearts. A fairy reviving you doesn't count, and neither does going back to "
+                                   "the title. Not with a bridge, Ganon's Boss Key or Light Arrow cutscene that "
+                                   "wants hearts."),
     "remake_enemy_regen": ("damage_multiplier", "Enemy Regeneration", None,
-                           "Enemies slowly heal while they're alive, a little every few seconds and never past "
-                           "their full health (OOTRR). Bosses too, so don't dawdle."),
+                           "Enemies slowly heal while they're alive, a little every few seconds and never past their "
+                           "full health. Bosses too, so don't dawdle."),
     "remake_fairy_helps_enemies": ("damage_multiplier", "Fairies Help Enemies Too", None,
                                    "When a fairy heals you (one you let out of a bottle, or one that saves you from "
-                                   "a game over), the enemies around you heal to full too (OOTRR). Not tried in the "
-                                   "game yet."),
+                                   "a game over), the enemies around you heal to full too."),
     "remake_unequip_gear": ("damage_multiplier", "Unequip Sword and Shield", None,
-                            "In the Equipment menu, pick the sword or shield you have on to take it off, and pick "
-                            "it again to put it back on (OOTRR's idea, done with a code patch: build the game again "
-                            "in Longshot after installing)."),
+                            "In the Equipment menu, pick the sword or shield you have on to take it off, and pick it "
+                            "again to put it back on (done with a code patch: build the game again in Longshot after "
+                            "installing)."),
     "remake_unbreakable_bowling_grass": ("damage_multiplier", "Unbreakable Bowling Grass", None,
                                          "The bushes in the Bombchu Bowling lanes can't be broken, so you steer your "
-                                         "Bombchus round them (OOTRR, an idea of Sabriel's)."),
+                                         "Bombchus round them."),
     "remake_cucco_revenge": ("damage_multiplier", "Short-Tempered Cuccos", None,
-                             "One hit on a Cucco and the whole flock comes for you, not four (OOTRR). Picking one "
-                             "up and throwing it doesn't count, so Anju's and Talon's Cucco games still work."),
+                             "One hit on a Cucco and the whole flock comes for you, not four. Picking one up and "
+                             "throwing it doesn't count, so Anju's and Talon's Cucco games still work."),
     "remake_harder_talon_cuccos": ("damage_multiplier", "Harder Cucco Game at Lon Lon Ranch", None,
                                    "Talon's Cucco game gives you 20 seconds instead of 30, there are five more "
-                                   "Cuccos in the house, and a thrown Cucco walks off again right away (OOTRR)."),
+                                   "Cuccos in the house, and a thrown Cucco walks off again right away."),
     "remake_zora_ambush": ("damage_multiplier", "Zora's Domain Ambush", None,
                            "The hidden hole in Zora's Domain isn't empty anymore: Skulltulas on the side caves' back "
-                           "walls, and one drops in the doorway behind you when you walk into a side cave (OOTRR). "
-                           "Not tried in the game yet."),
+                           "walls, and one drops in the doorway behind you when you walk into a side cave."),
     "remake_fireball_storms": ("damage_multiplier", "Fireball Storms", None,
                                "Burning rocks rain down on three quiet stretches of Hyrule Field and the castle's "
-                               "front garden while you're there, like on Death Mountain. Dodge them (OOTRR). Not "
-                               "tried in the game yet."),
+                               "front garden while you're there, like on Death Mountain. Dodge them."),
     "remake_special_encounters": ("damage_multiplier", "Special Encounters", None,
-                                  "A Dead Hand waits in two dark holes (east Hyrule Field's ReDead hole and the "
-                                  "Baby Dodongo hole at the foot of Death Mountain), and an Iron Knuckle sits in "
-                                  "the open grass of Hyrule Field until you hit it or bump it (OOTRR). Not tried "
-                                  "in the game yet."),
+                                  "A Dead Hand waits in two dark holes (east Hyrule Field's ReDead hole and the Baby "
+                                  "Dodongo hole at the foot of Death Mountain), and an Iron Knuckle sits in the open "
+                                  "grass of Hyrule Field until you hit it or bump it."),
     "remake_more_enemies": ("damage_multiplier", "More Enemies",
                             {"off": "Off", "half": "Half again", "double": "Double"},
-                            "A second Deku Baba, Keese, ReDead, Tektite and so on right next to the plain enemies "
-                            "of every area, for about every other one or all of them (OOTRR). Rooms that open once "
-                            "their enemies are beaten still open when the game's own are. More enemies cost frame "
-                            "rate. Not tried in the game yet."),
+                            "A second Deku Baba, Keese, ReDead, Tektite and so on right next to the plain enemies of "
+                            "every area, for about every other one or all of them. Rooms that open once their "
+                            "enemies are beaten still open when the game's own are. More enemies cost frame rate."),
     "remake_mega_like_likes": ("damage_multiplier", "Mega Like Likes", None,
                                "Three big Like Likes in the Deku Tree's meadow, for both ages, with three times the "
-                               "life and a longer grab. One that swallows you takes a shield, even the Mirror Shield: "
-                               "kill one and you get it back, straight into your gear. They're back every visit, so "
-                               "you can always win it back (OOTRR). Not tried in the game yet."),
+                               "life and a longer grab. One that swallows you takes a shield, even the Mirror "
+                               "Shield: kill one and you get it back, straight into your gear. They're back every "
+                               "visit, so you can always win it back."),
     "remake_fake_pots": ("damage_multiplier", "Fake Pots", None,
                          "About one in four plain pots of the kinds the game has flying pots for (Zora's River, "
                          "Domain and Fountain, Gerudo Fortress and a few dungeons) is a flying pot that looks just "
-                         "like it, and comes at you when you get close (OOTRR). A pot that's a check in your seed "
-                         "(shuffled pots) stays a plain pot, so with every pot shuffled there are none. Not tried in "
-                         "the game yet."),
+                         "like it, and comes at you when you get close. A pot that's a check in your seed (shuffled "
+                         "pots) stays a plain pot, so with every pot shuffled there are none."),
     "remake_spawn_combo": ("damage_multiplier", "Spawn Enemies (Both Sticks + D-Pad)", None,
                            "Hold both sticks in and press D-pad Down: a random enemy (Keese, Tektite, Deku Baba, "
-                           "Wolfos, Stalfos, ReDead, Like Like or Moblin) shows up a few steps in front of you. D-pad "
-                           "Up makes the same kind again. Just for fun (OOTRR). Not tried in the game yet."),
+                           "Wolfos, Stalfos, ReDead, Like Like or Moblin) shows up a few steps in front of you. "
+                           "D-pad Up makes the same kind again. Just for fun."),
     "remake_sunlight_arrows": ("blue_fire_arrows", "Sunlight Arrows", None,
-                               "Light Arrows light the sun switches the way the Mirror Shield's beam does (OOTRR). "
-                               "In logic, the Spirit Temple's Near Four Armos and Topmost chests and the end of the "
-                               "Spirit Trial take either one."),
+                               "Light Arrows light the sun switches the way the Mirror Shield's beam does. In logic, "
+                               "the Spirit Temple's Near Four Armos and Topmost chests and the end of the Spirit "
+                               "Trial take either one."),
     "remake_slingshot_beehives": ("blue_fire_arrows", "Slingshot Breaks Beehives", None,
                                   "The Slingshot breaks beehives as the Bow already does (Ship of Harkinian)."),
     "remake_full_wallets": ("blue_fire_arrows", "Full Wallets", None,
@@ -584,11 +569,11 @@ UI = {
                          {"off": "Off", "hold": "Hold to switch", "wheel": "Wheel",
                           "wheel_tunics": "Wheel + tunics on D-pad left"},
                          "Hold D-pad up for your accessories (Lens of Truth, masks) and D-pad down for the Hover and "
-                         "Iron Boots, without pausing. Hold to switch: keep holding and Link switches to the next one "
-                         "every second (OOTRR), and a tap puts the gear on or takes it off. Wheel: the game's item "
-                         "wheel opens on just that gear, letting go puts your pick on, and a tap toggles the gear "
-                         "when you let go, so holding never does; it changes the game's code, so build the game again "
-                         "in Longshot after installing. Wheel + tunics on D-pad left: the same, and holding D-pad left "
+                         "Iron Boots, without pausing. Hold to switch: keep holding and Link switches to the next "
+                         "one every second, and a tap puts the gear on or takes it off. Wheel: the game's item wheel "
+                         "opens on just that gear, letting go puts your pick on, and a tap toggles the gear when you "
+                         "let go, so holding never does; it changes the game's code, so build the game again in "
+                         "Longshot after installing. Wheel + tunics on D-pad left: the same, and holding D-pad left "
                          "opens a wheel of your tunics once you have the Goron or Zora Tunic; a tap on D-pad left "
                          "still plays the ocarina, when you let go."),
     "remake_native_tracker": ("enhance_map_compass", "Tracker in the Game's Map",
@@ -604,11 +589,11 @@ UI = {
                               "tracker app still works too."),
     "remake_navi_return": ("blue_fire_arrows", "Return with Navi",
                            {"off": "Off", "dungeons": "Dungeons", "everywhere": "Everywhere"},
-                           "Press D-pad right and Navi offers a trip back, like the N64 game's save and quit (OOTRR). "
+                           "Press D-pad right and Navi offers a trip back, like the N64 game's save and quit. "
                            "Dungeons: inside a dungeon, back to its entrance. Everywhere: also home from the "
-                           "overworld, Kokiri Forest as a child and the Temple of Time as an adult. Never in a boss or "
-                           "miniboss fight or while a minigame timer runs. Navi's area tutorial hints are replaced by "
-                           "it; her enemy hints stay."),
+                           "overworld, Kokiri Forest as a child and the Temple of Time as an adult. Never in a boss "
+                           "or miniboss fight or while a minigame timer runs. Navi's area tutorial hints are "
+                           "replaced by it; her enemy hints stay."),
     # Other > Item Pool (OoT3D Randomizer's Item Pool,
     # SoH: Traps)
     "remake_avoid_vanilla_spots": ("item_pool_value", "No Item in Its Own Spot", None,
@@ -626,9 +611,9 @@ UI = {
                                       "The seed can still be impossible, it just never hides an item behind itself."),
     "remake_key_item_locations": ("disabled_locations", "Key Item Locations", None,
                                   "Items you need to beat the game only go in the ticked places, and the rest get "
-                                  "junk or things you can use but never need (OOTRR's Key Item Locations). An item "
-                                  "no ticked place can hold (Ruto's Letter with only pots ticked) goes in a random "
-                                  "chest instead. Greyed-out boxes aren't shuffled with your other settings."),
+                                  "junk or things you can use but never need. An item no ticked place can hold "
+                                  "(Ruto's Letter with only pots ticked) goes in a random chest instead. Greyed-out "
+                                  "boxes aren't shuffled with your other settings."),
     "remake_remove_double_defense": ("item_pool_value", "No Double Defense", None,
                                      "Double Defense becomes junk (OoT3D Randomizer)."),
     "remake_trap_weights": ("custom_ice_trap_count", "Trap Kinds", None,
@@ -656,20 +641,20 @@ UI = {
                                "Randomizer's Shuffle SFX, categorical), footsteps and Link's voice included. The sound "
                                "settings below still choose their own sounds; music, fanfares and the ocarina keep "
                                "their settings."),
-    # Cosmetics > General Cosmetics: OOTRR's colour mode for the part colours below
+    # Cosmetics > General Cosmetics: the colour mode for the part colours below
     "remake_part_colors": ("randomize_all_cosmetics", "Part Colours",
                            {"picked": "As picked", "random": "Random for every part left alone",
                             "shades": "Shades of one random colour"},
-                           "OOTRR's colour modes. 'Random' gives every part still at its default its own random "
+                           "'Random' gives every part still at its default its own random "
                            "colour (the tunics, gauntlets and mirror shield too); 'Shades' picks one random colour "
                            "and gives each of those parts a shade of it. Parts you picked keep their pick."),
-    # Cosmetics > Equipment Colors (and the hearts and Navi next to theirs): OOTRR's part colours
+    # Cosmetics > Equipment Colors (and the hearts and Navi next to theirs): the part colours
     **{_cosmetics_parts.setting(p["id"]): (
         p["after"], p["label"], None,
         ("'Same as ...': takes its parent's colour. " if p["follow"] else "")
         + ("Her normal glow. Navi Idle's own colour wins when you set it. " if p["fx"] else "")
         + "'Original': the game's own colours. 'Random Choice': a colour from this list. 'Completely Random': any "
-          "colour (a settings file can also give #rrggbb). OOTRR's part colours; not tried in the game yet.")
+          "colour (a settings file can also give #rrggbb).")
        for p in _cosmetics_parts.PARTS},
     # Remake only (see REMAKE_HOME)
     "remake_racing": (REMAKE_HOME, "Racing", None,
@@ -720,7 +705,7 @@ TYPES["remake_enemy_speed"] = {"type": "int", "min": 75, "max": 200, "step": 25}
 TYPES["remake_fairy_prices"] = {"type": "choice", "choices": [
     [k, "Their own offering" if k == "ootr" else v] for k, v in PRICE_MODES.items() if k != "vanilla"]}
 
-for _part in _cosmetics_parts.PARTS:  # OOTRR's part colours: Original, follow its parent, random, OoTR's tunic list
+for _part in _cosmetics_parts.PARTS:  # part colours: Original, follow its parent, random, OoTR's tunic list
     TYPES[_cosmetics_parts.setting(_part["id"])] = {"type": "choice", "choices": _cosmetics_parts.choices(_part)}
 
 # Rows the app greys out while another remake setting has a value, like OoTR's GUI does ("!v" means any value but v).

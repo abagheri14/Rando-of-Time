@@ -1,7 +1,7 @@
 {
  "_name": "Races",
  "_order": 5,
- "_about": "A race ruleset like OOTRR's pre-release one: open forest, Kakariko and Door of Time, songs anywhere, shops, scrubs and the Potion Shop shuffled, four dungeons for the bridge, seven for Ganon's boss key, and the slow bits cut. Turn off Create Spoiler Log (Other tab) to race without a spoiler.",
+ "_about": "A race ruleset: open forest, Kakariko and Door of Time, songs anywhere, shops, scrubs and the Potion Shop shuffled, four dungeons for the bridge, seven for Ganon's boss key, and the slow bits cut. Turn off Create Spoiler Log (Other tab) to race without a spoiler.",
  "base": "config/rando_settings.json",
  "settings": {
   "open_forest": "open",

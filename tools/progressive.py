@@ -46,7 +46,7 @@ GIVE = _merged("give")
 # Items Link can't hold up as they are
 # Link's item-get pose ends when the shown item's AS plays Rotate_GetDemo (Dm_SY_GetInEvent Item_Position Event51,
 # EventIgnitionShowItem {IsAsPlay: True, IsWaitEnd: True}). An actor without that command never gets let go and the
-# game freezes (NX2-ZOOTR saw it in game, and OotrR #15 saw the ocarina crash). config/hold_up.json lists the 26 such
+# game freezes (NX2-ZOOTR saw it in game, and an ocarina crash was seen too). config/hold_up.json lists the 26 such
 # actors the randomizer can give and how each one still gets held up:
 # - "own": the actor gets the hold-up animation (songs, small bags, see hold_up_ops)
 # - "show": a display actor of our own with the same model ("displays"/display_ops) is held up while the window,
@@ -284,7 +284,7 @@ def scrub_intercept(scrub_fc, actors):
     progressive item's tier entry. No match means the vanilla hand-over.
     The steps run inside the vanilla entry so the scrub actor it binds by argument
     (Enemy_Scrub_Business[SimpleShopSub_Scrub_Business_OneTime(...)]) stays bound. In a copy of the sale under a new
-    entry that actor is unbound and it hangs (OotrR saw it in game).
+    entry that actor is unbound and it hangs (seen in game).
     preds are routing ops (no file/flowchart)."""
     events = scrub_fc["events"]
     by_name = {e["name"]: e for e in events}
@@ -341,7 +341,7 @@ GAME_ACTOR_INFO = "RSDB/GameActorInfo.Product.111.rstbl.byml.zs"
 MODEL_KEYS = ("ModelProjectName", "FmdbName", "ModelAabbMin", "ModelAabbMax")
 
 
-DISPLAY_NAME_MAX = 25  # the show-item create keeps 31 characters (m+0x826ca854), and OotrR #3 crashed over 25
+DISPLAY_NAME_MAX = 25  # the show-item create keeps 31 characters (m+0x826ca854), and over 25 crashed in game
 DISPLAY_PREFIX = "Rando_Show_"
 BASE_ACTOR = "Item_Medal_Light"  # the display pack's base: Item_EventObject_Base, PouchContent event AI, key-item pouch
 BASE_PACK = f"Pack/Actor/{BASE_ACTOR}.pack.zs"
@@ -440,7 +440,7 @@ def display_ops(display, read_pack, read_rows, romfs=None, ctx=None):
     spec = HOLD_DISPLAYS[display]
     if len(display) > DISPLAY_NAME_MAX or not display.startswith(DISPLAY_PREFIX):
         raise ValueError(f"{display}: a display's name is {DISPLAY_PREFIX}... of at most {DISPLAY_NAME_MAX} characters "
-                         f"(the show-item create keeps 31; OotrR crashed over 25)")
+                         f"(the show-item create keeps 31; over 25 crashes)")
     rows = read_rows(ACTOR_INFO)
     if display in rows or display in read_rows(GAME_ACTOR_INFO):
         raise ValueError(f"{display}: the game already has an actor of that name")

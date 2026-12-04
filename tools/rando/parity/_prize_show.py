@@ -1,6 +1,6 @@
 """The counter displays for NPCs Reveal Shuffled Rewards (remake_npcs_reveal_rewards, parity/_prize_text.py). The milk
 bottle on Talon's counter at Lon Lon Ranch and the empty bottle on the Market Potion Shop's counter show what the seed
-put there, the way OOTRR does it.
+put there.
 
 The model is the one the prize shows on the ground (drops.item_display: a chest's show actor, a hold-up item, or one
 of our displays' 'model_from'). Its ModelInfo goes into the counter actor's pack, the ActorParam points at it, and the
@@ -21,9 +21,8 @@ A counter keeps its bottle when the spot holds its own vanilla item, another pla
 whose model is one we build (songs, Ocarina notes, the Master Sword: parity/_show_models.py; the Triforce piece). The
 plan notes which and why. A prize with no ground look of its own (a heart piece) shows its own actor's model. A progressive
 item shows its first tier, the one you'd get with none of it. An Ice Trap shows what it's dressed up as. With only
-Honest NPC Rewards the bottles stay, like OOTRR.
-The placements move with their SRTHash left as is, like remake_gs_positions. None of this has been tried in the game
-yet.
+Honest NPC Rewards the bottles stay.
+The placements move with their SRTHash left as is, like remake_gs_positions.
 """
 import math
 import os

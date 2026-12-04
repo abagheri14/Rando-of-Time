@@ -10,7 +10,7 @@ re-sorted. New actor types work on Longshot (seen in game).
     follows reads whatever was created (the Player event AI's OneShotShowItemInvalidateShadow reads actor+0x270 with
     no null check). A longer name creates nothing and the hold-up crashes. The
     first display I tried, the repurposed archery target Obj_Gerudo_HorsebackArcheryTarget_A_02 (38 characters),
-    crashed every piece pickup in game that way. ACTOR has 19 (MAX_NAME 25, OotrR's limit).
+    crashed every piece pickup in game that way. ACTOR has 19 (MAX_NAME 25).
   - Its pack is a copy of the Light Medallion display's (Item_Medal_Light: Item_EventObject_Base family, its effect
     user, name and pouch component) with the piece's ModelInfo (a copy of the Temple of Time relief's, FmdbName set
     to the piece model's), the hold-up animation files below, and an ActorParam of its own. That ActorParam is a
@@ -24,7 +24,7 @@ re-sorted. New actor types work on Longshot (seen in game).
     Pose_GetDemo is a 0.85 scale), the files byte-copied from Item_Token_Gold's pack, and the ActorInfo row's
     AnimationResources.
   - Its ActorInfo row is a copy of Item_Medal_Light's (radii, effect user) with the piece's model and bounds, the
-    animation resources, and the larger heap sizes of the medallion and the token (OotrR: max of template and
+    animation resources, and the larger heap sizes of the medallion and the token (the max of template and
     lender). Its GameActorInfo row is a copy of Item_Medal_Light's (empty).
 
 Where the piece shows (dungeons plugin)
@@ -45,7 +45,7 @@ sys.path.insert(0, os.path.join(HERE, "tools"))
 from parity import _gaps_triforce_model as model  # noqa: E402
 
 ACTOR = "Rando_Show_Triforce"  # a new actor type, in the Rando_Show_* family the hold-up scenes use
-MAX_NAME = 25  # longer display names aren't created (the create step keeps 31 characters, and OotrR saw 25+ crash)
+MAX_NAME = 25  # longer display names aren't created (the create step keeps 31 characters, and 25+ crashes)
 SRC_ACTOR = "Item_Medal_Light"  # the display it copies (only the model differs)
 PACK = f"Pack/Actor/{ACTOR}.pack.zs"
 SRC_PACK = f"Pack/Actor/{SRC_ACTOR}.pack.zs"

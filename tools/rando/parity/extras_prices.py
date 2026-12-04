@@ -31,7 +31,7 @@ How each kind is priced. The remake writes location.price and logic follows the 
     Event11 Price/MinusRupeeValue), the bean salesman (Event10 SellBeans Price) and Granny (the Event11 rupee
     check, the songs_trade plugin's copy of Event179, and her offer Talk_101, whose "100" is literal text in every
     language).
-  - Great Fairies (OOTRR Great Fairy Prices): the remake's fairies ask an offering (25, 50, 100, 200, 300, 500). Each
+  - Great Fairies: the remake's fairies ask an offering (25, 50, 100, 200, 300, 500). Each
     one's scene checks it (EventQueryHasRuppe Value) and takes it (Value -price), and her lines show it through a
     save-data number (GreatFairy_Price1-6, not saved, so its default is what she says). Logic follows the price in
     the remake's wallets (fairy_wallets).

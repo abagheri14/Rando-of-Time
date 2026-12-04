@@ -1,4 +1,4 @@
-"""Honest NPC Rewards and NPCs Reveal Shuffled Rewards (OOTRR's prize_text and prize_reveal), for the extras_hints
+"""Honest NPC Rewards and NPCs Reveal Shuffled Rewards, for the extras_hints
 plugin.
 
 The minigame hosts and reward NPCs name their vanilla prize all over the place ("I'll give you a Piece of Heart!",
@@ -13,7 +13,7 @@ the same names the hints use). They put the item after a colon ("Your reward: Ho
 a noun to fit. If a language splits a line into a different number of pages than English does, that whole line
 becomes our frame instead, so nothing ever points at the wrong page.
 
-Rules (the same as OOTRR's):
+Rules:
 - "before" lines (the pitch, before you win) say "a mystery item", or the real prize with the reveal setting.
 - "after" lines (once you've won) name the real prize. If the spot still holds its own vanilla item they're left
   alone, unless that item is progressive (which tier you get depends on what you own).
@@ -31,13 +31,12 @@ Any Fish Wins worked in.
 
 The Goron kid who hides a Deku Stick talks about GC Lower Staircase Pot 1. The
 game's own scene logic (GoronCity_Child_Prefab_c44b) sets his "pot broke" flag from that pot, the one drops.py ties to
-his scene (COPIES_SCENE_ONLY). OOTRR names a Darunia pot for him, but those three are in Darunia's room.
+his scene (COPIES_SCENE_ONLY). The Darunia pots aren't his: those three are in Darunia's room.
 Left alone on purpose: the Kokiri training kid's "the sword that was hidden back there" lines only play while you hold
 the Kokiri Sword, and Dampé's "grab the target with your Hookshot" tip is about the race course, not the prize.
 
 The vanilla text of every line is in data/rando/prize_text.json, built by
-`python tools/rando/parity/_prize_text.py ROMFS` (the game files, with ./original copies winning). Only facts came
-from OOTRR (which lines name a prize, and when they play). The frames are mine.
+`python tools/rando/parity/_prize_text.py ROMFS` (the game files, with ./original copies winning).
 """
 import json
 import os

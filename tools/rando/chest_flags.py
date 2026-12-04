@@ -16,7 +16,7 @@ How the game does it:
   - AI/TreasureBox.module.ainb reads it (QueryGetGameDataBool on the same struct and name, OR'd with the
     blackboard's IsOpened), and the chest spawns open.
   - It's not the placement's Bool64bitKey. Chests have ActorGameDataSetting AlwaysRespawn, so that per-object row
-    is never written (0 of 152 chest hashes in my 6 saves, and OotrR's chest_flags.py found the same). All 6 saves
+    is never written (0 of 152 chest hashes in my 6 saves). All 6 saves
     hold IsTreasureBoxOpen.4555665598794293658 = true, which is KF Midos Bottom Left Chest, opened in all of them.
 - Exceptions:
   - Obj_TBox_A_04, the remake's ice-trap chest, breaks instead. It has ActorGameDataSetting NoRespawn, so its

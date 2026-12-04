@@ -314,7 +314,7 @@
   },
   "region": "Hyrule Field",
   "rule": "can_ride_epona and Bow and has_bottle",
-  "rule_why": "OoTR's Big Poe Kill rule, as each per-poe check needs exactly that: settled from the files (game-files answer): every Enemy_Poe_Big appears when Epona jumps its fence, takes every damage type at 1.0, has no Hookshot behaviour, and its soul is bottled from horseback. The Hookshot (OotrR's unproven 'prudence', added the same day) is gone again.",
+  "rule_why": "OoTR's Big Poe Kill rule, as each per-poe check needs exactly that: settled from the files (game-files answer): every Enemy_Poe_Big appears when Epona jumps its fence, takes every damage type at 1.0, has no Hookshot behaviour, and its soul is bottled from horseback. The Hookshot (an unproven precaution) is gone again.",
   "tags": [
    "Hyrule Field"
   ]
@@ -788,7 +788,7 @@
  },
  "potion_shop": {
   "setting": "remake_shuffle_potion_shop",
-  "file_note": "Npc_Hylia_020_Shop_Child, the Market Potion Shop keeper (child, day). Remake only, OOTRR has the same shuffle. His bug tutorial hands over two things: an empty bottle when he asks you to catch the bug that got out, and a Red Potion poured into your bottle when you bring it back. The shelves only sell once the tutorial's done.",
+  "file_note": "Npc_Hylia_020_Shop_Child, the Market Potion Shop keeper (child, day). Remake only. His bug tutorial hands over two things: an empty bottle when he asks you to catch the bug that got out, and a Red Potion poured into your bottle when you bring it back. The shelves only sell once the tutorial's done.",
   "locations": {
    "Market Potion Shop Free Bottle": {
     "region": "Market Potion Shop",

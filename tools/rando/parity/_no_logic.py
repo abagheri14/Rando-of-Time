@@ -1,4 +1,4 @@
-"""No Logic (logic_rules "none"), with what OOTRR's No Logic adds to it, done our way.
+"""No Logic (logic_rules "none"), with a few extras on top.
 
 No Logic is OoTR's own: the fill runs with every location, exit and event rule as True, so any item can land anywhere
 the placement rules allow (dungeon items in their dungeons, shop items on shop slots, songs on song spots while songs
@@ -9,17 +9,17 @@ read a single rule under No Logic, and those reads would put bits of real logic 
 parse_spot_rule leaves the rule open. The one rule it still reads is a plain "False": a spot or exit we made that
 the game doesn't have (a glitch route that's off, say) stays shut, since no item should go somewhere that isn't there.
 
-Ensure No Locked-Out Items (remake_no_logic_lockout_guard, OOTRR's no_logic_lockout_guard, off by default). After
-the fill we look at it with the real glitchless rules (real_logic). An item is locked out when its spot can be reached
+Ensure No Locked-Out Items (remake_no_logic_lockout_guard, off by default). After the fill we look at it with the
+real glitchless rules (real_logic). An item is locked out when its spot can be reached
 with every other item in hand, but not without it: the Song of Storms in a Song of Storms grotto, the last Strength
-upgrade behind the boulder it lifts, Epona's Song at a cow that wants it. We do two things better than OOTRR:
+upgrade behind the boulder it lifts, Epona's Song at a cow that wants it. Two things make it thorough:
   - copies count together. The player gets every other item, then picks the item's copies up one by one from the
     spots they reach. Two Hookshot copies that each sit behind the other are caught, where taking away one copy at
     a time misses them.
   - a locked item first swaps with junk at a spot the player reaches without it, keeping every placement rule
     (no_vanilla's checks: dungeon items stay in their dungeon, songs on song spots, shop and priced slots untouched,
     Key Item Locations' junk-only spots stay junk). Only what can't be fixed that way sends the fill back for
-    another go (the generator's 20 tries, like OOTRR's 20).
+    another go (the generator's 20 tries).
 A spot out of reach even with everything isn't a lockout of its own item. That's what No Logic is for.
 
 The game side (plan). With No Logic the player may need a way the game only gives the other age:
@@ -27,8 +27,8 @@ The game side (plan). With No Logic the player may need a way the game only give
     show up, and neither do the crater's walls and boulders on the child's way to the Fire Temple (the entrance
     plugin's fix for shuffled dungeons)
   - the adult walks into the Deku Tree. That's the entrance plugin's doorway fix too: its trigger moves out in front
-    of the wall and the arrival back out of its reach. OOTRR takes the wall and the debris away instead. Ours leaves
-    the tree looking like it does.
+    of the wall and the arrival back out of its reach. The wall and the debris stay, so
+    the tree looks like it does.
   - the Water Temple can be left without a Scale or Iron Boots. The exit trigger in the flooded tunnel reaches up to
     the surface and out to just under the arch, and coming in from the lake puts Link on the dry platform at the
     stairs, not on the tunnel floor (where he'd float into the ceiling without boots)
@@ -36,7 +36,7 @@ The game side (plan). With No Logic the player may need a way the game only give
     tunnel mouth, the arrival out to the well floor, and Navi's "too small" stop at the mouth is gone. Both adult
     Kakariko maps get it.
 The arrival rows go in both arrival tables (the base game's and the Master Quest DLC's copy, AoC1/, which the game
-reads when the DLC is there). What we leave out of OOTRR's:
+reads when the DLC is there). What we leave out on purpose:
   - the adult well full of the child's water until the child drains it. That makes the game match OoTR's picture of
     the well, it doesn't open anything, and it needs new water baked into the area's collision tiles. Without it the
     adult walks in whenever, which under No Logic only gives the player another way.
@@ -46,7 +46,7 @@ import re
 from contextlib import contextmanager
 
 KEY = "remake_no_logic_lockout_guard"
-OOTRR_KEY = "no_logic_lockout_guard"
+ALIAS_KEY = "no_logic_lockout_guard"
 DEFAULT = False
 NO_LOGIC = "none"
 EVENTS = ("Event", "Drop")

@@ -2,7 +2,7 @@
 
 How (Longshot v3.2.0's game files):
 - The pouch table's fill-on-get column (RSDB/PouchActorInfo IsItemStockMaxIfGet, what fills a new quiver or bag)
-  can't do it: the wallet rows don't have it, and OOTRR found in game that it does nothing for rupees. The count
+  can't do it: the wallet rows don't have it, and in game it does nothing for rupees. The count
   lives in PlayerStatus.CurrentRupee, not in the pouch.
 - Every give of a wallet ends in one pouch step, GetPouchContent Event0 (PouchSystemActor
   .EventTriggerAddOrRemovePouchContent of the scene's ActorName). That's chests, people, scenes, scrubs, Great

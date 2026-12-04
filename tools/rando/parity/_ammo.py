@@ -52,7 +52,7 @@ Two more always-on fixes live here (container_ops, every seed). Another remake r
     ask for it before selling ammo. The add does nothing when the limit is already that high, so a chest's Bow, or
     a Bow after a bigger quiver, changes nothing. With Kaepora e33d589 (BringContainers, patcher/mod.cpp) a gift's
     Bow then shot 30 -> 27.
-  - Bombs don't need the Goron Bracelet (OotrR found this too). The bomb's
+  - Bombs don't need the Goron Bracelet. The bomb's
     LiftableParam asks for lift grade Low, so with no strength item neither child nor adult takes a bomb out of
     the bag (Kaepora a872763, seen in game). LiftGrade becomes None (the bombchu's grade) in the 5 packs that hold
     that file. Bomb flowers keep their own LiftableParam (Obj_BombFlower_Fruit) and still need the bracelet, like
@@ -177,7 +177,7 @@ def container_ops(romfs=DEFAULT_ROMFS):
     return {"byml": [{"file": POUCH_INFO, "set": sets}], "packs": packs, "_verify_plugins": ["_ammo"],
             "_notes_ammo": ["the Bow and the Slingshot bring their small quiver / bullet bag from any source "
                             "(PouchActorInfo fill fields, Kaepora); bombs lift at grade None, no bracelet needed "
-                            "(5 packs, Kaepora; OotrR U1)"]}
+                            "(5 packs, Kaepora)"]}
 
 
 def verify(patch, plan, romfs):

@@ -150,7 +150,7 @@ REMAKE_SETTINGS = {
     # Ship of Harkinian's Shuffle Trees / Icicles / Red Ice
     "remake_shuffle_trees": LEVELS, "remake_shuffle_icicles": LEVELS, "remake_shuffle_red_ice": LEVELS,
     "remake_shuffle_bushes": (False, True),  # Ship of Harkinian's Shuffle Bushes (On/Off)
-    "remake_strict_object_logic": (False, True),  # OOTRR's Temporary Logic Fix (_drops_strict.py)
+    "remake_strict_object_logic": (False, True),  # _drops_strict.py
 }
 REMAKE_DEFAULTS = {"remake_drop_contents": "all", "remake_empty_object_contents": "ice_trap",
                    "remake_drop_ice_traps": "disguised", "remake_touch_pickups": "any", "remake_freestanding_keys": "any",
@@ -725,9 +725,9 @@ def _allowed_direct(entry, item, contents, judge=True):
     if name == TOKEN:
         # Outside a Gold Skulltula, a token drops through the heart-piece carrier when the spot can do a scene drop.
         # Obj_Token_Gold's own AI keeps it standing where it spawns (ExecuteKeepStandingPosture), so a pot thrown at a
-        # wall, an icicle's ceiling, a beehive or a lifted rock left it hanging (OotrR #35 in game). The carrier falls
+        # wall, an icicle's ceiling, a beehive or a lifted rock left it hanging (seen in game). The carrier falls
         # thanks to its body (drops.fall_ops). The get scene then gives Item_Token_Gold, with the count and token
-        # window, plus the spot's checked bit (ootrr_findings G1). Spots with no scene drop keep the token itself.
+        # window, plus the spot's checked bit. Spots with no scene drop keep the token itself.
         return gs or (contents == "all" and _checked(entry) and _major_ok(entry) and not _scene_drop_spot(entry))
     if name == "Ice Trap":
         if _cfg.get("ice") == "disguised":  # the disguised trap drops from any object, placed pickups use the get scene
@@ -917,7 +917,7 @@ def before_fill(world, settings):
             world.parser.parse_spot_rule(loc)
     _group_logic(world, groups)
     _bug_logic(world)
-    if _remake(settings, "remake_strict_object_logic"):  # OOTRR's Temporary Logic Fix, after every other rule
+    if _remake(settings, "remake_strict_object_logic"):  # after every other rule
         from . import _drops_strict
         _strict_note[id(world)] = _drops_strict.apply(world, kept, _lookup)
     if _cfg.get("empty") == "nothing":

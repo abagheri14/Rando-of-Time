@@ -46,7 +46,7 @@ def triforce_count(settings, prefix):
 
 def hunt_ganon(settings):
     """remake_triforce_hunt_ganon: the hunt's goal opens Ganon's tower instead of ending the game, and you win by
-    beating Ganon (OOTRR's triforce_hunt_ganon)."""
+    beating Ganon."""
     return bool(getattr(settings, "triforce_hunt", False) and
                 (getattr(settings, "remake", None) or {}).get("remake_triforce_hunt_ganon"))
 

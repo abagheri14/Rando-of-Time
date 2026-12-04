@@ -105,7 +105,7 @@ def is_seed(d):
         return True
     about = toml_value(d, "description") or ""
     if "randomizer seed" in about.lower() or about.startswith("Rando of Time seed"):
-        return True  # another randomizer's seed (OOTRR's say "OOTRR randomizer seed"), or ours under another name
+        return True  # another randomizer's seed, or ours under another name
     try:
         return "seed" in json.load(open(os.path.join(d, "mod.json"), encoding="utf-8"))
     except Exception:

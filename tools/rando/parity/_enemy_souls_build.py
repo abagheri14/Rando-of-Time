@@ -3,31 +3,31 @@
 usage: python tools/rando/parity/_enemy_souls_build.py [LEVELS_JSON] [ROMFS]
   LEVELS_JSON: the vanilla game-logic index's levels (tools/gamedb/build.py; default cache/gamedb/vanilla/levels.json)
 
-Facts, not code, taken from OotrR (github.com/Mozencaz/OotrR, MIT; src/oot_rando/patching/soul_adapter.py):
+What the souls have to get right:
 - the families (Gyaml prefixes per soul) and the actors left out (dictionaries, Gold Skulltulas, business scrubs,
   Nabooru's Iron Knuckle, Skull Kid, Poes, Stalchildren, Leevers, Gerudo thieves, Ganon, the crazy floor tiles and
   tricky doors; the boss rush and Ganon's tower folders)
 - a soulless enemy is absent. Its placement's Presence reads the soul's flag (read when the map loads), and an
-  enemy with a Presence of its own reads "its soul AND its vanilla condition". OotrR found that without the AND
-  they appeared with no soul.
+  enemy with a Presence of its own reads "its soul AND its vanilla condition". Without the AND they appear with no
+  soul.
 - "defeat every enemy" rooms have to stay openable. A room counter's doors (shutters linking to the counter, or
   around its event requester; shutters linked to or from the enemy itself) get Presence on the soul, so without it
-  the shutters are absent (an open passage) and with it the room works like in the game (resolve_room_locks).
+  the shutters are absent (an open passage) and with it the room works like in the game.
 - an enemy is mechanical when its defeat drives something besides those doors (a chest, a platform, a fuse...:
-  remake_world.enemy_mechanics, ALWAYS_MECHANICAL). Entering a dungeon then needs its mechanical families' souls.
-What we do: my rule is "do everything", so every one of OotrR's families has a soul. Every placement of a family
-takes its soul, like OotrR's. The room locks and the mechanical facts are read from the links like OotrR does, AND
-from the room logic modules (the downstream of the enemy's and its counter's outputs: shutters and shutter modules,
-chests and the TreasureBoxAppear modules, other actors, flags read anywhere else), which OotrR doesn't read (the
-Gerudo Training Ground's lattice doors and air walls, the meadow's gate counter). A door gets Presence "its own AND
-every soul of the enemies whose defeat opens it", with no OotrR exception left, so every family of a room is gated.
+  ALWAYS_MECHANICAL). Entering a dungeon then needs its mechanical families' souls.
+What we do: every family has a soul, and every placement of a family takes its soul. The room locks and the
+mechanical facts are read from the links AND from the room logic modules (the downstream of the enemy's and its
+counter's outputs: shutters and shutter modules, chests and the TreasureBoxAppear modules, other actors, flags read
+anywhere else), which the links alone miss (the Gerudo Training Ground's lattice doors and air walls, the meadow's
+gate counter). A door gets Presence "its own AND every soul of the enemies whose defeat opens it", with no
+exception, so every family of a room is gated.
 An overworld enemy's effect has to name its OoTR check (a chest from data/rando/chest_map.json or the chests
 plugin's locations, else OVERWORLD_EFFECTS), and that check needs its soul.
 Left unbound, with why: an enemy that's part of an NPC (linked to one, like the Lost Woods target practice's scrub
 leaf), one a scene not started by its defeat acts on (the Water Temple's water-rise scene pausing its three
 Tektites, the Shell Blade a focus scene drops), and an overworld effect with no check named (none today).
-The regional mode (OotrR's "regional") uses the same placements with one soul per map folder ("regions"). A
-dungeon's boss takes its region's soul.
+The regional mode uses the same placements with one soul per map folder ("regions"). A dungeon's boss takes its
+region's soul.
 
 Each family with a soul has its item ("<Name> Soul"), the OoTR has_soul() tokens it answers (OoTR's logic and our
 drops plugin call has_soul(<Token>)), its saved flag (a new Bool of our own, Rando_EnemySoul_<Key>, make_patch
@@ -46,7 +46,7 @@ OUT = os.path.join(HERE, "data", "rando", "extras_enemy_souls.json")
 ROMFS = os.environ.get("REMAKE_ROMFS") or __import__("romtools").longshot_romfs()
 
 # key, name, OoTR has_soul tokens, Gyaml prefixes, display code (<= 10 chars, since actor names past 25 crash the
-# item get, as OotrR found)
+# item get)
 FAMILIES = [
     ("Stalfos", "Stalfos", ("Stalfos",), ("Enemy_Stalfos",), "Stalfos"),
     ("Octorok", "Octorok", ("Octorok",), ("Enemy_Octorok",), "Octorok"),
@@ -94,17 +94,16 @@ EXCLUDED_MARKERS = ("_Dictionary", "Haribote", "ClimaxOnly", "GhostPicturePerfor
                     "Stalchild", "Leever", "GerudoThief", "Ganon", "CrazyFloorTile", "TrickyDoor")
 EXCLUDED_FOLDERS = ("DreamWorld", "GanonCastle")
 ANCHORS = ("DestinationAnchor",)
-# Banc folder -> OoTR dungeon (Region.dungeon). Entering it needs the souls of its mechanical enemies (OotrR's
-# exit_requirements: "entering a dungeon requires the souls of every family patched in that dungeon" whose enemies
-# drive something).
+# Banc folder -> OoTR dungeon (Region.dungeon). Entering it needs the souls of its mechanical enemies (every
+# family patched in that dungeon whose enemies drive something).
 DUNGEONS = {"InsideTheDekuTree": "Deku Tree", "DodongoCavern": "Dodongos Cavern",
             "InsideJabuJabuBelly": "Jabu Jabus Belly", "ForestTemple": "Forest Temple", "FireTemple": "Fire Temple",
             "WaterTemple": "Water Temple", "ShadowTemple": "Shadow Temple", "SpiritTemple": "Spirit Temple",
             "BottomOfTheWell": "Bottom of the Well", "IceCavern": "Ice Cavern",
             "GerudoTrainingGround": "Gerudo Training Ground", "InsideGanonCastle": "Ganons Castle"}
-# OotrR's mechanical facts (remake_world.enemy_mechanics). Links to these drive nothing, these parameters tie an
+# The mechanical facts. Links to these drive nothing, these parameters tie an
 # enemy to a scripted sequence, and these families' defeat the dungeon always expects
-# (soul_adapter.ALWAYS_MECHANICAL).
+# (ALWAYS_MECHANICAL).
 INERT_LINKS = ("DestinationAnchor", "StartPos", "MapIconOffsetAnchor", "AnchorAction",
                "FieldAndDungeonEntranceEventRequestActor")
 MECHANIC_PARAMS = ("IsIntendedForEventAppear", "DefeatedOrder", "ShootOrder", "TalkEventName")
@@ -338,7 +337,7 @@ def scan(cache):
                 unbound[fam].append(dict(p, why="part of an NPC (linked to one)"))
                 continue
             lock_doors, chests, effects = set(), set(), set()
-            # OotrR's room locks. A counter linking it and the shutters linking to that counter or around its event
+            # The room locks. A counter linking it and the shutters linking to that counter or around its event
             # requester, or a shutter linked to or from the enemy itself.
             counters = [c for c in incoming[h] if c.get("gyaml", "").startswith("Obj_EnemyCounter")]
             for c in counters:
@@ -348,7 +347,7 @@ def scan(cache):
                         ds += [x for x in nb(ev) if is_door(x)]
                 lock_doors |= {str(d["hash"]) for d in ds}
             lock_doors |= {str(d["hash"]) for d in nb(a) if is_door(d)}
-            # OotrR's mechanical facts (links, parameters)
+            # The mechanical facts (links, parameters)
             dyn = a.get("dyn") or {}
             effects |= {"param:" + k for k in MECHANIC_PARAMS if dyn.get(k) not in (None, False, "")}
             if fam in ALWAYS_MECHANICAL:
@@ -498,8 +497,8 @@ def figure_name(fmdb, code, taken):
     raise SystemExit(f"{fmdb}: no free figure name for {code}")
 
 
-# Banc folder -> (region soul's name, the message's words, short code). The name uses OotrR's English region names
-# with no apostrophes in item names. The short code keeps an actor name within 25 characters, as OotrR found.
+# Banc folder -> (region soul's name, the message's words, short code). The name uses plain English region names
+# with no apostrophes in item names. The short code keeps an actor name within 25 characters.
 REGIONS = {
     "InsideTheDekuTree": ("Deku Tree", "Deku Tree", "DekuTree"),
     "DodongoCavern": ("Dodongos Cavern", "Dodongo's Cavern", "DodongoCv"),
@@ -618,7 +617,7 @@ def main():
                       "placements": ps,
                       "dungeons": sorted({p["folder"] for p in ps if p["folder"] in DUNGEONS and p["mechanical"]})})
         fams[key] = e
-    # the regional mode (OotrR's "regional": one soul per map folder): the same placements, by folder
+    # the regional mode (one soul per map folder): the same placements, by folder
     by_folder = collections.defaultdict(list)
     for key, e in fams.items():
         for p in e.get("placements", []):

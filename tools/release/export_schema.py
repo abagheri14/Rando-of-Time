@@ -66,12 +66,11 @@ REMAKE_DEFAULTS = {
                            "remake."),
     "free_bombchu_drops": (True, "Bombchus get a bag of their own. The first Bombchu pack you find is the Bombchu "
                                  "Bag and holds what that pack gives, up to 50. After that, Bombchus drop from "
-                                 "grass, pots, crates and some enemies (not with Limited Ammo), and Bombchus "
-                                 "count in logic without a Bomb Bag. Shops' Bombchu shelves only sell once you "
-                                 "have the bag. So does the Wasteland carpet merchant when his item isn't "
-                                 "shuffled. When the bowling Bombchus aren't shuffled, that prize is a Purple "
-                                 "Rupee until you have the bag. On by default, like OoTR. Not tried in the game "
-                                 "yet."),
+                                 "grass, pots, crates and some enemies (not with Limited Ammo), and Bombchus count "
+                                 "in logic without a Bomb Bag. Shops' Bombchu shelves only sell once you have the "
+                                 "bag. So does the Wasteland carpet merchant when his item isn't shuffled. When the "
+                                 "bowling Bombchus aren't shuffled, that prize is a Purple Rupee until you have the "
+                                 "bag. On by default, like OoTR."),
 }
 EXTRA_LABELS = {"starting_items": ("Other starting items", 'Item names and counts, as OoTR writes them in a settings '
                                    'file, e.g. {"Bottle": 1, "Piece of Heart": 4}. Adds to the lists above.'),
@@ -271,7 +270,7 @@ def main(out=OUT):
         probed["values"] += 1
         return prober.ok(over)
     aliases = json.load(open(os.path.join(HERE, "config", "setting_aliases.json"), encoding="utf-8"))["names"]
-    # not a table's entry names, nor OOTRR's part colours map (one name for many settings)
+    # not a table's entry names, nor the color_parts map (one name for many settings)
     familiar = {v["key"]: (k, v) for k, v in aliases.items() if "item" not in v and "key" in v}
 
     def allowed(name):

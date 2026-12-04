@@ -31,13 +31,13 @@ CONTROL_OPCODES = (OP_CLOSE, OP_PING, OP_PONG)
 SEND_TIMEOUT = 30.0     # a send waits this long for a slow peer, whatever timeout the last recv used
 HISTORY = 1 << 15       # the deflate window: what a message after a BFINAL block may still refer to
 # Largest message we accept. A big multiworld's DataPackage is a few tens of MB, but a server mustn't be able to
-# exhaust the memory (OotrR's client keeps the same cap).
+# exhaust the memory.
 MAX_MESSAGE = 128 << 20
 MAX_HANDSHAKE = 64 << 10
 DEFLATE_TAIL = b'\x00\x00\xff\xff'
 
-# CA bundles of the usual Linux distributions, only tried when this Python's OpenSSL finds none of its own. OotrR's
-# Linux build once rejected every certificate (its issue #32). Verification itself is never turned off.
+# CA bundles of the usual Linux distributions, only tried when this Python's OpenSSL finds none of its own. Without
+# them a Linux build can reject every certificate. Verification itself is never turned off.
 CA_FILES = ('/etc/ssl/certs/ca-certificates.crt',      # Debian, Ubuntu, Arch, SteamOS
             '/etc/pki/tls/certs/ca-bundle.crt',         # Fedora, RHEL
             '/etc/ssl/ca-bundle.pem',                   # openSUSE

@@ -1,7 +1,6 @@
-"""remake_kakariko_owl (OOTRR's Kakariko owl, part of their owl_warps): an owl stands in child Kakariko, just inside
-the village gate, and flies a child Link to Kokiri Forest whenever he asks. (The other half of their owl_warps, the
-Death Mountain and Lake Hylia owls staying all game and the summit ride without Din's Fire, is always ours:
-parity/_story_traps.py OWLS_STAY and DMT_OWL.)
+"""remake_kakariko_owl: an owl stands in child Kakariko, just inside the village gate, and flies a child Link to
+Kokiri Forest whenever he asks. (The Death Mountain and Lake Hylia owls staying all game and the summit ride without
+Din's Fire are always on: parity/_story_traps.py OWLS_STAY and DMT_OWL.)
 
 How (Longshot v3.2.0's game files):
 - The owl is a new placement of the summit owl's own actor (Npc_Kaepora_DeathMountainTrail) in

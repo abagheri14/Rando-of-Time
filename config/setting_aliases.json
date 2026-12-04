@@ -330,7 +330,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Skip area intros (skip_area_intros)"
+   "source": "Skip area intros (skip_area_intros)"
   },
   "king_zora_speed": {
    "key": "remake_king_zora_speed",
@@ -983,7 +983,7 @@
     "Wheel": "wheel",
     "Wheel + tunics on D-pad left": "wheel_tunics"
    },
-   "source": "OOTRR D-pad gear switching (hold D-pad up / down); \"wheel\" is the remake's own gear wheels, finished, and \"wheel_tunics\" adds a tunic wheel on D-pad left"
+   "source": "D-pad gear switching (hold D-pad up / down); \"wheel\" is the remake's own gear wheels, finished, and \"wheel_tunics\" adds a tunic wheel on D-pad left"
   },
   "navi_return": {
    "key": "remake_navi_return",
@@ -998,7 +998,7 @@
     "true": "dungeons",
     "On": "dungeons"
    },
-   "source": "OOTRR Return with Navi (navi_return: Off, Dungeons, Everywhere)"
+   "source": "Return with Navi (navi_return: Off, Dungeons, Everywhere)"
   },
   "skippable_cutscenes": {
    "key": "remake_skip_movies",
@@ -1008,7 +1008,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR skippable cutscenes (the opening movie and the first credits movie)"
+   "source": "Skippable cutscenes (the opening movie and the first credits movie)"
   },
   "skip_story_cutscenes": {
    "key": "remake_skip_story",
@@ -1018,7 +1018,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR story skip (always on there), an option here"
+   "source": "Story skip (skip_story_cutscenes)"
   },
   "fishing_any_fish": {
    "key": "remake_fishing_any_fish",
@@ -1028,7 +1028,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR any fish (always on there), an option here"
+   "source": "Any fish (fishing_any_fish)"
   },
   "faster_ocarina_minigame": {
    "key": "remake_faster_skull_kid",
@@ -1038,7 +1038,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR faster ocarina minigame (always on there), an option here"
+   "source": "Faster ocarina minigame (faster_ocarina_minigame)"
   },
   "native_map_tracker": {
    "key": "remake_native_tracker",
@@ -1096,7 +1096,7 @@
     "500": 500,
     "5x": 500
    },
-   "source": "OOTRR enemy health multiplier (enemy_health: 25 for Insta-kill, then 50 to 500, shown as 0.5x to 5x)"
+   "source": "Enemy health multiplier (enemy_health: 25 for Insta-kill, then 50 to 500, shown as 0.5x to 5x)"
   },
   "fairy_prices": {
    "key": "remake_fairy_prices",
@@ -1117,12 +1117,12 @@
     "Cheap Balanced": "cheap_balanced",
     "Fixed": "fixed"
    },
-   "source": "OOTRR Great Fairy Prices (fairy_prices: vanilla, cheap, fixed)"
+   "source": "Great Fairy Prices (fairy_prices: vanilla, cheap, fixed)"
   },
   "fairy_price_fixed": {
    "key": "remake_fairy_price_fixed",
    "values": {},
-   "source": "OOTRR Great Fairy Fixed Price (fairy_price_fixed; 0-99 there, 0-500 here)"
+   "source": "Great Fairy Fixed Price (fairy_price_fixed, 0-500)"
   },
   "enemy_damage": {
    "key": "remake_enemy_damage",
@@ -1166,7 +1166,7 @@
     "500": 500,
     "5x": 500
    },
-   "source": "OOTRR enemy damage multiplier (enemy_damage: 50 to 500, shown as 0.5x to 5x)"
+   "source": "Enemy damage multiplier (enemy_damage: 50 to 500, shown as 0.5x to 5x)"
   },
   "no_gossip_fairies": {
    "key": "remake_no_gossip_fairies",
@@ -1176,7 +1176,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR no gossip fairies (no_gossip_fairies)"
+   "source": "No gossip fairies (no_gossip_fairies)"
   },
   "no_z_targeting": {
    "key": "remake_no_z_targeting",
@@ -1186,7 +1186,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR no Z-targeting (no_z_targeting)"
+   "source": "No Z-targeting (no_z_targeting)"
   },
   "enemy_speed": {
    "key": "remake_enemy_speed",
@@ -1204,7 +1204,7 @@
     "200": 200,
     "2x": 200
    },
-   "source": "OOTRR enemy speed multiplier (enemy_speed: 0.75x to 2x)"
+   "source": "Enemy speed multiplier (enemy_speed: 0.75x to 2x)"
   },
   "shorter_timers": {
    "key": "remake_shorter_timers",
@@ -1216,7 +1216,7 @@
     "75%": "three_quarters",
     "50%": "half"
    },
-   "source": "OOTRR shorter timers (shorter_timers: off, three_quarters, half)"
+   "source": "Shorter timers (shorter_timers: off, three_quarters, half)"
   },
   "unbreakable_bowling_grass": {
    "key": "remake_unbreakable_bowling_grass",
@@ -1226,7 +1226,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR unbreakable Bombchu Bowling grass (unbreakable_bowling_grass)"
+   "source": "Unbreakable Bombchu Bowling grass (unbreakable_bowling_grass)"
   },
   "enemies_respawn_sooner": {
    "key": "remake_enemies_respawn",
@@ -1236,7 +1236,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR enemies respawn sooner (enemies_respawn_sooner)"
+   "source": "Enemies respawn sooner (enemies_respawn_sooner)"
   },
   "no_bottles_in_combat": {
    "key": "remake_no_bottles_in_combat",
@@ -1246,7 +1246,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR no bottles in combat (no_bottles_in_combat)"
+   "source": "No bottles in combat (no_bottles_in_combat)"
   },
   "no_dupe_items": {
    "key": "remake_no_dupe_bottles",
@@ -1256,7 +1256,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR no dupe items (no_dupe_items)"
+   "source": "No dupe items (no_dupe_items)"
   },
   "no_ammo_drops": {
    "key": "remake_limited_ammo",
@@ -1266,7 +1266,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR limited ammo (no_ammo_drops)"
+   "source": "Limited ammo (no_ammo_drops)"
   },
   "lose_heart_on_death": {
    "key": "remake_lose_heart_on_death",
@@ -1276,7 +1276,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR lose heart on death (lose_heart_on_death)"
+   "source": "Lose heart on death (lose_heart_on_death)"
   },
   "enemy_regen": {
    "key": "remake_enemy_regen",
@@ -1286,7 +1286,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR enemy regen (enemy_regen)"
+   "source": "Enemy regen (enemy_regen)"
   },
   "fairy_helps_enemies": {
    "key": "remake_fairy_helps_enemies",
@@ -1296,7 +1296,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR fairies help enemies (fairy_helps_enemies)"
+   "source": "Fairies help enemies (fairy_helps_enemies)"
   },
   "unequip_gear": {
    "key": "remake_unequip_gear",
@@ -1306,7 +1306,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR unequip gear (unequip_gear)"
+   "source": "Unequip gear (unequip_gear)"
   },
   "no_objective_card": {
    "key": "remake_no_objective_card",
@@ -1316,7 +1316,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR no next objective card (no_objective_card)"
+   "source": "No next objective card (no_objective_card)"
   },
   "disable_low_health_warnings": {
    "key": "remake_no_low_health_warnings",
@@ -1326,7 +1326,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR disable low health warnings (disable_low_health_warnings)"
+   "source": "Disable low health warnings (disable_low_health_warnings)"
   },
   "owl_warps": {
    "key": "remake_kakariko_owl",
@@ -1336,7 +1336,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR owl warps (owl_warps): the new Kakariko owl; their staying owls are always ours"
+   "source": "Owl warps (owl_warps): the new Kakariko owl; the owls that stay are always on here"
   },
   "start_reward": {
    "key": "remake_start_reward",
@@ -1350,7 +1350,7 @@
     "medal": "medal",
     "any": "any"
    },
-   "source": "OOTRR Start with a reward (start_reward: off, stone, medal, any)"
+   "source": "Start with a reward (start_reward: off, stone, medal, any)"
   },
   "goal_messages": {
    "key": "remake_goal_messages",
@@ -1360,7 +1360,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Threads of Time event quests (Ganon's Key, Rainbow Bridge), told as a message"
+   "source": "Threads of Time event quests (Ganon's Key, Rainbow Bridge), told as a message"
   },
   "fast_song_lessons": {
    "key": "remake_fast_song_lessons",
@@ -1380,7 +1380,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Dungeon Keys tracker in Threads of Time"
+   "source": "Dungeon Keys tracker in Threads of Time"
   },
   "cucco_revenge": {
    "key": "remake_cucco_revenge",
@@ -1390,7 +1390,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Short-Tempered Cuccos (cucco_revenge)"
+   "source": "Short-Tempered Cuccos (cucco_revenge)"
   },
   "harder_talon_cuccos": {
    "key": "remake_harder_talon_cuccos",
@@ -1400,7 +1400,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Harder cucco game at Lon Lon Ranch (harder_talon_cuccos)"
+   "source": "Harder cucco game at Lon Lon Ranch (harder_talon_cuccos)"
   },
   "zora_ambush": {
    "key": "remake_zora_ambush",
@@ -1410,7 +1410,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Zora's Domain ambush (zora_ambush)"
+   "source": "Zora's Domain ambush (zora_ambush)"
   },
   "fireball_storms": {
    "key": "remake_fireball_storms",
@@ -1420,7 +1420,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Fireball storms (fireball_storms)"
+   "source": "Fireball storms (fireball_storms)"
   },
   "special_encounters": {
    "key": "remake_special_encounters",
@@ -1430,7 +1430,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR More enemies: special encounters (special_encounters)"
+   "source": "More enemies: special encounters (special_encounters)"
   },
   "more_enemies": {
    "key": "remake_more_enemies",
@@ -1442,7 +1442,7 @@
     "Half again": "half",
     "Double": "double"
    },
-   "source": "OOTRR More enemies (more_enemies; its 1.5x and 2x steps)"
+   "source": "More enemies (more_enemies; its 1.5x and 2x steps)"
   },
   "mega_like_likes": {
    "key": "remake_mega_like_likes",
@@ -1452,7 +1452,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Shield-eating mega Like Likes (mega_like_likes)"
+   "source": "Shield-eating mega Like Likes (mega_like_likes)"
   },
   "fake_pots": {
    "key": "remake_fake_pots",
@@ -1462,7 +1462,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Grass and pot surprises: fake pots (special_encounters)"
+   "source": "Grass and pot surprises: fake pots (special_encounters)"
   },
   "spawn_combo": {
    "key": "remake_spawn_combo",
@@ -1472,7 +1472,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Spawn enemies with both stick clicks + D-pad (enemy_spawn_combo)"
+   "source": "Spawn enemies with both stick clicks + D-pad (enemy_spawn_combo)"
   },
   "shuffle_potion_shop": {
    "key": "remake_shuffle_potion_shop",
@@ -1482,7 +1482,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Potion Shop shuffle (shuffle_potion_shop)"
+   "source": "Potion Shop shuffle (shuffle_potion_shop)"
   },
   "skip_intro": {
    "key": "remake_skip_intro",
@@ -1492,7 +1492,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Skip the opening cutscenes (skip_intro)"
+   "source": "Skip the opening cutscenes (skip_intro)"
   },
   "early_beds": {
    "key": "remake_early_beds",
@@ -1502,7 +1502,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Beds before Zelda (early_beds)"
+   "source": "Beds before Zelda (early_beds)"
   },
   "sanity_logic_fix": {
    "key": "remake_strict_object_logic",
@@ -1510,7 +1510,7 @@
     "true": true,
     "false": false
    },
-   "source": "OOTRR Temporary Logic Fix (sanity_logic_fix, off by default)"
+   "source": "Temporary Logic Fix (sanity_logic_fix, off by default)"
   },
   "deku_bridge_safe": {
    "key": "remake_deku_bridge_safe",
@@ -1520,7 +1520,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR safe Deku Tree bridge (deku_bridge_safe, off by default)"
+   "source": "Safe Deku Tree bridge (deku_bridge_safe, off by default)"
   },
   "gerudo_bridge_open": {
    "key": "remake_gerudo_bridge_open",
@@ -1530,7 +1530,7 @@
     "Repaired": true,
     "Vanilla": false
    },
-   "source": "OOTRR Gerudo Valley Bridge (gerudo_bridge_open, off by default)"
+   "source": "Gerudo Valley Bridge (gerudo_bridge_open, off by default)"
   },
   "colors": {
    "key": "remake_part_colors",
@@ -1540,7 +1540,7 @@
     "random": "random",
     "shared": "shades"
    },
-   "source": "OOTRR part colours mode (colors: off, custom, random or shared)"
+   "source": "Part colours mode (colors: off, custom, random or shared)"
   },
   "color_parts": {
    "parts": true,
@@ -1549,7 +1549,7 @@
     "random": "Completely Random",
     "#rrggbb": "#rrggbb"
    },
-   "source": "OOTRR part colours (color_parts: one pick per part; OoTR's six take original or random)"
+   "source": "Part colours (color_parts: one pick per part; OoTR's six take original or random)"
   },
   "one_hit_bosses": {
    "key": "remake_one_hit_bosses",
@@ -1559,7 +1559,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR One-hit bosses (Debug)"
+   "source": "One-hit bosses (one_hit_bosses)"
   },
   "shuffle_master_sword": {
    "key": "remake_shuffle_master_sword",
@@ -1569,7 +1569,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Master Sword Shuffle (shuffle_master_sword)"
+   "source": "Master Sword Shuffle (shuffle_master_sword)"
   },
   "sunlight_arrows": {
    "key": "remake_sunlight_arrows",
@@ -1579,7 +1579,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Sunlight Arrows (sunlight_arrows)"
+   "source": "Sunlight Arrows (sunlight_arrows)"
   },
   "bombchu_shop_open": {
    "key": "remake_bombchu_shop_open",
@@ -1589,7 +1589,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Bombchu Shop open (bombchu_shop_open, off by default)"
+   "source": "Bombchu Shop open (bombchu_shop_open, off by default)"
   },
   "bombchu_bowling": {
    "key": "remake_bombchu_bowling",
@@ -1603,7 +1603,7 @@
     "bombchu_bag": "bombchu_bag",
     "Bombchu Bag": "bombchu_bag"
    },
-   "source": "OOTRR Bombchu Bowling (bombchu_bowling: vanilla, bomb_bag, bombchu_bag; OOTRR's default is vanilla. Our default, open, is OoTR's. bombchu_bag needs free_bombchu_drops, which is our Bombchu Bag)"
+   "source": "Bombchu Bowling (bombchu_bowling: vanilla, bomb_bag, bombchu_bag). Our default, open, is OoTR's. bombchu_bag needs free_bombchu_drops, which is our Bombchu Bag"
   },
   "prize_text": {
    "key": "remake_honest_npc_rewards",
@@ -1613,7 +1613,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Honest NPC Rewards (prize_text, off by default)"
+   "source": "Honest NPC Rewards (prize_text, off by default)"
   },
   "prize_reveal": {
    "key": "remake_npcs_reveal_rewards",
@@ -1623,7 +1623,7 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR NPCs Reveal Shuffled Rewards (prize_reveal, off by default; needs prize_text)"
+   "source": "NPCs Reveal Shuffled Rewards (prize_reveal, off by default; needs prize_text)"
   },
   "triforce_hunt_ganon": {
    "key": "remake_triforce_hunt_ganon",
@@ -1633,15 +1633,15 @@
     "On": true,
     "Off": false
    },
-   "source": "OOTRR Also Requires Beating Ganon (triforce_hunt_ganon, off by default)"
+   "source": "Also Requires Beating Ganon (triforce_hunt_ganon, off by default)"
   },
   "bridge_triforce": {
    "key": "remake_triforce_bridge_count",
-   "source": "OOTRR Triforce Pieces for the bridge (bridge_triforce, with bridge \"triforce\")"
+   "source": "Triforce Pieces for the bridge (bridge_triforce, with bridge \"triforce\")"
   },
   "lacs_triforce": {
    "key": "remake_triforce_lacs_count",
-   "source": "OOTRR Triforce Pieces for the Light Arrows Cutscene (lacs_triforce, with Ganon's Boss Key \"lacs_triforce\")"
+   "source": "Triforce Pieces for the Light Arrows Cutscene (lacs_triforce, with Ganon's Boss Key \"lacs_triforce\")"
   },
   "bridge": {
    "on_values": {
@@ -1649,7 +1649,7 @@
      "remake_triforce_bridge": true
     }
    },
-   "source": "OOTRR's Triforce Pieces bridge (bridge \"triforce\"); OoTR's other bridge values stay OoTR's"
+   "source": "Triforce Pieces bridge (bridge \"triforce\"); the other bridge values are OoTR's"
   },
   "shuffle_ganon_bosskey": {
    "on_values": {
@@ -1657,16 +1657,16 @@
      "remake_triforce_lacs": true
     }
    },
-   "source": "OOTRR's LACS - Triforce Pieces (shuffle_ganon_bosskey \"lacs_triforce\"). OoTR keeps Ganon's Boss Key on the hunt's goal, so here the cutscene plays at the count and the key still comes with the goal"
+   "source": "LACS - Triforce Pieces (shuffle_ganon_bosskey \"lacs_triforce\"). OoTR keeps Ganon's Boss Key on the hunt's goal, so here the cutscene plays at the count and the key still comes with the goal"
   },
   "progression_places": {
    "key": "remake_key_item_locations",
-   "convert": "_pool_key_items.from_ootrr",
-   "source": "OOTRR's Key Item Locations (progression_places), the same 18 boxes. Our extra boxes (boulders, bushes, trees and the rest) follow the closest OOTRR box, or are ticked when all 18 are"
+   "convert": "_pool_key_items.from_progression_places",
+   "source": "Key Item Locations (progression_places), 18 boxes. Our extra boxes (boulders, bushes, trees and the rest) follow the closest of those, or are ticked when all 18 are"
   },
   "no_logic_lockout_guard": {
    "key": "remake_no_logic_lockout_guard",
-   "source": "OOTRR's Ensure no locked-out items (No Logic)"
+   "source": "Ensure no locked-out items (No Logic)"
   }
  }
 }

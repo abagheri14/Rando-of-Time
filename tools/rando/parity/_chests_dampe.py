@@ -18,7 +18,7 @@ So the first win shows the first-prize chest until it's opened, and a later win 
 piece chest (Event275 case 2+, Event399: the heart piece while UnderTheGrave_DampeRace_HeartGeted is false).
 GameDataActor.EventQueryIsGameDataInt answers 0 below, 1 equal, 2 above the value (vanilla Event359/360/303).
 
-His talk (talk_ops, every seed, as in OOTRR) asks the same thing the same way. Vanilla picks his lines by "is the
+His talk (talk_ops, every seed) asks the same thing the same way. Vanilla picks his lines by "is the
 Hookshot or Longshot in the pouch" (Event18/0 at the talk, Event61 when you turn the race down, Event262/260 for
 the balloon when you're near, Event444 before a race, Event443 for the best-time update after a chest), so with
 the Hookshot found elsewhere he talks as if you'd won already, and after a won first prize without it he greets
@@ -220,7 +220,7 @@ def fix_ops(skip_phases=False):
 
 # The goal room can only be left with the Hookshot. Vanilla gives it in the first-prize chest, and SuggestExit only
 # points at the exit. With the first prize shuffled, a Link without the Hookshot or Longshot is stuck there, and the
-# remake has no save warp (ItZPomme/OOTRR and Kaepora saw it in game).
+# remake has no save warp (Kaepora saw it in game).
 # So both talks Dampe gives after a chest (SuggestExit after the first
 # prize, RetryCheck after the others, whose "no" makes him leave) first ask for either hookshot. Without one, Link
 # gets sent out the way the race's own end does it (a copy of Event104: Graveyard_Adult, start point 4), and the

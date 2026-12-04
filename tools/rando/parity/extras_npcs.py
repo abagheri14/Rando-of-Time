@@ -43,7 +43,7 @@ remake_fishsanity (SoH Fishsanity; off / pond / overworld / both), remake_fishsa
   endings give that fish's item once, before the Big Poe checks (those set SimpleShop_Price again). The fish stays
   in the bottle. SoH's nine grotto fish aren't built because the remake's grottos have no fish.
   SoH's "Shuffle only Hyrule Loach" is OoTR's shuffle_loach_reward (songs_trade.py).
-remake_shuffle_potion_shop (OOTRR's Potion Shop shuffle; remake only): the Market Potion Shop keeper's bug tutorial
+remake_shuffle_potion_shop: the Market Potion Shop keeper's bug tutorial
   gives two checks, the empty bottle he hands you to catch the bug that got out ("Market Potion Shop Free Bottle") and
   the Red Potion he pours into your bottle when you bring it back ("Market Potion Shop Red Potion"). The pool gets a
   Bottle and one junk item for them, so there are as many bottles as with the shuffle off.

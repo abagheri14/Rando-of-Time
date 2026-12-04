@@ -23,16 +23,15 @@ Settings (value: default first):
   new expression flags that combine their vanilla age condition and the soul (make_patch add_boolexp).
 
 - remake_shuffle_enemy_souls "off" | "all" | "regional" (OoT3DR ShuffleEnemySouls "All enemies", OoTR Dev-Rob
-  shuffle_enemy_spawns "all", OotrR's "all" and "regional").
-  "all" is every boss soul (like remake_shuffle_boss_souls) plus one soul per regular enemy family, all 39 of
-  OotrR's (data/rando/extras_enemy_souls.json from tools/rando/parity/_enemy_souls_build.py, 872 placements).
+  shuffle_enemy_spawns "all").
+  "all" is every boss soul (like remake_shuffle_boss_souls) plus one soul per regular enemy family, all 39
+  (data/rando/extras_enemy_souls.json from tools/rando/parity/_enemy_souls_build.py, 872 placements).
   "regional" is one soul per map folder for the same placements (25), and a dungeon's boss is gated by its
   region's soul (no boss souls).
-  An enemy without its soul isn't there, like in OotrR (facts from github.com/Mozencaz/OotrR soul_adapter.py,
-  remake_world.py). Its placement's Presence reads the soul's flag, a new saved Bool of ours
+  An enemy without its soul isn't there. Its placement's Presence reads the soul's flag, a new saved Bool of ours
   (Rando_EnemySoul_<Key>), AND whatever Presence it has (finalize, after every plugin's plan). A room that shuts
   Link in until its enemies are beaten only has its doors when every soul gating them is found ("doors": 116,
-  OotrR's room locks, also read from the room logic modules), so without them it's an open passage.
+  read from the links and the room logic modules), so without them it's an open passage.
   Logic: with "all", OoTR's has_soul(<Enemy>) asks for the soul (_install_has_soul), and with "regional" it's the
   region's soul. Either way (_enemy_logic) a spot whose item an enemy holds needs that enemy's soul, and the Deku
   Baba stick/nut events need the soul of the Deku Babas there. Entering a dungeon needs the souls of its
@@ -141,7 +140,7 @@ def enemy_extra():
 
 
 def _family_of(gyaml):
-    """The soul family of an enemy type, or None. It follows the data's rule (OotrR's prefixes and left-out kinds)."""
+    """The soul family of an enemy type, or None. It follows the data's rule (its prefixes and left-out kinds)."""
     from parity._enemy_souls_build import family_of
     return family_of(gyaml)
 
@@ -174,8 +173,8 @@ def _view_of(d, sw):
     from the placements, so the doors, the dungeon entries and the checks follow the new family. Regions go by
     folder, so only a soulless swap moves in or out of one.
     These stay ungated, with the reason in swapped[i]["why"]: one of the 8 unbound (a scene acts on it), a place
-    outside the soul folders (OotrR's boss rush and Ganon's tower), and a placement that becomes a type with no soul,
-    like a Guay that becomes a Poe. OotrR leaves Poes out, so a Poe is always there."""
+    outside the soul folders (the boss rush and Ganon's tower), and a placement that becomes a type with no soul,
+    like a Guay that becomes a Poe. Poes have no soul, so a Poe is always there."""
     from parity._enemy_souls_build import EXCLUDED_FOLDERS
     raw = d["families"]
     at = {(p["file"], str(p["hash"])): k for k, e in raw.items() for p in e.get("placements") or []}
@@ -190,14 +189,14 @@ def _view_of(d, sw):
             s["why"] = f"one of the unbound: {unbound[(f, h)]}"
             continue
         if old is None and (folder in EXCLUDED_FOLDERS or not f.startswith("Banc/")):
-            s["why"] = f"no souls in {folder} (OotrR leaves the boss rush and Ganon's tower out)"
+            s["why"] = f"no souls in {folder} (the boss rush and Ganon's tower have none)"
             continue
         if old is None and _family_of(slot["actor"]) is not None:
             raise RuntimeError(f"extras_souls: {f} {h} ({slot['actor']}) has a soul family but isn't in the souls "
                                f"data (rebuild data/rando/extras_enemy_souls.json)")
         i = None if old is None else next(j for j, p in enumerate(ps[old]) if (p["file"], str(p["hash"])) == (f, h))
         if fam is None or not raw.get(fam, {}).get("item"):
-            s["why"] = f"{new} has no soul (OotrR leaves its kind out: it is always there)"
+            s["why"] = f"{new} has no soul (its kind is always there)"
             if i is not None:
                 ps[old].pop(i)
             continue
@@ -297,9 +296,9 @@ def items(settings):
     "enemy"."""
     out = {}
     enemies = value(settings, ENEMY) == "all"
-    regions = value(settings, ENEMY) == "regional"  # OotrR's "regional" mode, one soul per map folder
+    regions = value(settings, ENEMY) == "regional"  # one soul per map folder
     # The dungeon's boss is in it too. Its region's soul gates it and it has no boss soul of its own.
-    if (value(settings, BOSS) or enemies) and not regions:  # all enemies means the bosses too, like OoT3DR and OotrR
+    if (value(settings, BOSS) or enemies) and not regions:  # all enemies means the bosses too, like OoT3DR
         out.update({v["item"]: ("boss", k) for k, v in logic()["bosses"].items()})
     if regions:
         out.update({e["item"]: ("enemy", k) for k, e in enemy_data().items() if e.get("item") and e.get("region")})
@@ -336,8 +335,8 @@ def check_settings(settings):
         out.append(f"{GANON} with remake_ganons_soul {remake['remake_ganons_soul']!r}: both gate the door to "
                    f"Ganondorf; choose one (SoH's Ganon's Soul is either an item or a count)")
     if remake.get(BOSS) is True and remake.get(ENEMY) == "regional":
-        out.append(f"{BOSS} with {ENEMY} 'regional': a regional soul already lets you fight its dungeon's boss (OotrR's "
-                   f"regional souls); choose one")
+        out.append(f"{BOSS} with {ENEMY} 'regional': a regional soul already lets you fight its dungeon's boss; "
+                   f"choose one")
     if remake.get(BOSS) is True and getattr(settings, "shuffle_bosses", "off") != "off":
         out.append(f"{BOSS} with shuffle_bosses: the remake's boss rooms are inside their dungeons (no doorway to "
                    f"move), so the remake can't shuffle bosses")
@@ -641,7 +640,7 @@ def _folder_of_region(region):
 
 
 def _enemy_logic(world, new):
-    """The enemy souls' rules. It's OotrR's logic, made exact where the game files say more. With "all", has_soul
+    """The enemy souls' rules, as exact as the game files allow. With "all", has_soul
     answers from the pool, so OoTR's can_kill_* helpers ask for the family's soul. With "regional", has_soul is
     always true and we ask for the region's soul where its enemies matter. Either way:
     - a spot whose item an enemy holds (a drops-plugin spot on a gated placement) needs that enemy's soul
@@ -1050,7 +1049,7 @@ def world_plan(settings, world):
                                                     "eject": b["entrance"] if b["eject"] else None,
                                                     "flag": flags[rname]}
     # The room locks. If a soul in this seed gates some of a door's enemies, the door is only there with all of
-    # those souls. These are OotrR's resolve_room_locks door edits with every family of the room gated, so the door's
+    # those souls. These are the room locks' door edits with every family of the room gated, so the door's
     # own Presence AND each soul. Without one the room's door is absent (an open passage), and its enemies may be too.
     soul_flag = {}
     for name, (kind, key) in new.items():
@@ -1393,7 +1392,7 @@ def _verify_enemies(rec, plan, fs):
                     out.append(f"extras_souls: {name}: {f} {h} expression {fl} doesn't end in AND {flag}: {prog}")
             else:
                 out.append(f"extras_souls: {name}: {f} {h} Presence {pr} doesn't read {flag}")
-    # The room locks (OotrR's door edits). Each door has to read every soul gating its enemies, never negated.
+    # The room locks (the door edits). Each door has to read every soul gating its enemies, never negated.
     # That's the flag itself, or an expression ANDing each one after the door's own Presence when it had one. And no
     # door of a room whose enemies a soul gates may be left out (the data's doors for this seed's souls).
     for dr in rec.get("doors") or []:

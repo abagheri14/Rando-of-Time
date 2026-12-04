@@ -1,4 +1,4 @@
-"""OOTRR's difficulty options that the remake's own data can do (extras_qol settings, all off by default).
+"""Difficulty options that the remake's own data can do (extras_qol settings, all off by default).
 Each one reads the player's game when the seed is made (plan stops if something isn't where it should be) and is
 read back from the built patch (verify).
 
@@ -49,7 +49,7 @@ read back from the built patch (verify).
 - remake_enemy_regen False | True: enemies slowly heal while alive (regen_plan, the notes above it).
 - remake_fairy_helps_enemies False | True: a fairy that heals Link (let out of a bottle, or saving him from a
   game over) heals the enemies around too (fairy_plan, the same notes).
-- remake_damage_multiplier "god" (OOTRR God mode): no knockback here (knockback_plan); the zero damage is
+- remake_damage_multiplier "god": no knockback here (knockback_plan); the zero damage is
   extras_qol.player_damage_ops. Link's small, medium and huge hit reactions are AI graphs in his three packs, and each
   starts his knockback by setting his action verb (134, 135, 136). Those three setters set the verb his moves hand
   back to when they're done (WAIT_VERB, 40: backflips, attacks, boot changes and dozens more end on it), so a hit
@@ -466,7 +466,7 @@ def heart_plan(romfs):
 # (AI/EnemyCommon.common.reactiondamagecolor.module, and the Stalfos packs' own copy with the same one node), and always
 # as one child of a Simultaneous in the graph that calls it (enemy_hook finds the 72 caller graphs). Our branches go in
 # beside that call, in every caller graph, and the module stays as the game has it. (Wrapping the module's root
-# instead is what OOTRR's review blamed for enemies they saw tinted red in the game.) Each actor whose pack
+# instead is a known cause of enemies tinted red in the game.) Each actor whose pack
 # names the module gets HOOK_HEAP more instance heap (RSDB ActorInfo) per branch, as the drops plugin does for its
 # own AI edits (hook_heap, once for all branches). Bosses run it too.
 # - regen: a looping frame counter (SelectorGenericFrameCounter, as Kotake and Koume's battle manager uses it) that

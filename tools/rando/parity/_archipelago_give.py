@@ -26,7 +26,7 @@ The leaves reproduce those with the same entries and plugin registrations:
   handed over by GET_ROUTINE, Dm_SY_GetInEvent:GetInEvent_NotTurn_NotNpc {ActorName, IsNpcEventStarter: False}.
   That's the vanilla give for Link alone with no NPC to turn to. MiniGame_FrogTenors Event384 and
   Npc_SkullKid_Child Event71 call it with exactly these two parameters, the dungeons plugin's hideout gives use it,
-  and it's OotrR's mailbox give (seen in game). It holds the item up, shows the get window and adds it through
+  and it's the mailbox give (seen in game). It holds the item up, shows the get window and adds it through
   GetPouchContent:GetPouchContent Event0, then Dm_SY_Get:CheckHeart (heart pieces, containers). That add is where
   parity/_ammo.py guards ammo. GetPouchContent Event0's predecessors are rerouted through Rando_AmmoGuard_Event0 in
   every seed (generate.py merges _ammo.guard_ops after the plugins), so ammo without its container adds nothing
@@ -48,11 +48,11 @@ The leaves reproduce those with the same entries and plugin registrations:
   {ActorName}, the fanfare, GetPouchContent:GetPouchContentByActorName (the vanilla ocarina give's window and
   silent add, Dm_Kokiri_0155 Event77/Event68) and the "after" call ActionGuide:OpenActionGuideSceenForOcarina.
   Without that call an ocarina found elsewhere can't be played, and tools/rando/no_pose_check.py enforces it.
-  Never the hold-up, OotrR saw an ocarina held up crash the game. make_patch add_no_pose_entries adds that entry
+  Never the hold-up: an ocarina held up crashes the game. make_patch add_no_pose_entries adds that entry
   once when any step calls it.
 - "song": GetPouchContent:GetPouchContentByActorName (get window, then the add), the call every vanilla song
   lesson gives its song with (Dm_MelodyGet_* in data/rewards.json, Dm_MelodyGet_Zelda Event111 for one). No
-  hold-up pose, OotrR gives songs without one too.
+  hold-up pose.
 - "dungeon": the owning plugin's credit entry, dungeons.call_target(item) -> Dm_SY_GetInEvent:Rando_DI_Call_<item>,
   the entry a core scene location's give step calls (dungeons.item_for for SCENE_LOCS). call_target records the
   item in dungeons._used["call"], so dungeons.world_plan adds that entry and its shared credit entry once (it runs

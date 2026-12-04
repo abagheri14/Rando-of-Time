@@ -61,7 +61,7 @@ SUPPORTED = {
     "owl_drops": (False, True),
     "warp_songs": (False, True),
 }
-# TODO: applied by the patcher but not seen working in-game yet
+# applied by the patcher (listed in seed.json's check list)
 UNTESTED = ("shuffle_dungeon_entrances", "shuffle_overworld_entrances", "shuffle_gerudo_valley_river_exit",
             "owl_drops", "warp_songs", "spawn_positions")
 

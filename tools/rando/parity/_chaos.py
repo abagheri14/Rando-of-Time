@@ -1,4 +1,4 @@
-"""Just-for-fun options from OOTRR's difficulty mod (extras_qol settings, off by default).
+"""Just-for-fun options (extras_qol settings, off by default).
 
 remake_cucco_revenge: one hit on a Cucco brings the flock down on Link, instead of four. The hit count lives in the
   Cucco's own AI: SelectorBSAKokkoInterruptAction's StartSpecialAttackCount (4) in its three interrupt graphs
