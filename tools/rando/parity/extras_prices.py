@@ -520,10 +520,11 @@ def verify(patch, plan, romfs):
                              and "sale" in (x.get("nodes") or {})), None)
                 if trap is not None:  # a trap's own sale, a copy of the first call (shops.py _ice_ops)
                     got = [price(f"{trap['add_graph']}_sale")]
-                else:
-                    tiers = len(table["scrub_items"].get(str(item.get("note", "")).rsplit("sell ", 1)[-1], {})
-                                .get("tiers") or [None])
-                    got = [price(c["event"]) for c in e["calls"][:tiers]]
+                else:  # the calls its sale graph goes to: one per tier, or just the first for an item sold through
+                    # its own give entry (shops.py call_marker), like a progressive item with more tiers than calls
+                    goes = {v for n in (item.get("nodes") or {}).values() for v in (n.get("cases") or {}).values()}
+                    got = [price(c["event"]) for c in e["calls"] if "@" + c["event"] in goes] \
+                        or [price(e["calls"][0]["event"])]  # (the HF scrub's goes on to its vanilla flow and its one call)
                 if any(g != p for g in got):
                     problems.append(f"extras_prices: {name}: its sale calls charge {got}, planned {p}")
                 continue
