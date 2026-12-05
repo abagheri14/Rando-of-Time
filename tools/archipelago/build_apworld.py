@@ -19,7 +19,7 @@ import zipfile
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(HERE, "apworld", "rando_of_time")
 PACKAGE = "rando_of_time"
-WORLD_VERSION = "0.9.11"
+WORLD_VERSION = "0.9.12"
 MINIMUM_AP_VERSION = "0.6.2"
 SKIP_TABS = ("cosmetics_tab", "sfx_tab")
 # OoTR's spoiler-log and seed-info options. Archipelago writes its own spoiler and seed info, and the slot's patch

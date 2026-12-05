@@ -1946,6 +1946,76 @@
 "default_index": 0
 },
 {
+"name": "remake_fairy_price_fixed",
+"label": "Great Fairies: Fixed Price",
+"help": "Rupees, 0-500 (mode Fixed).",
+"our_default": 50,
+"kind": "range",
+"min": 0,
+"max": 500,
+"default": 50
+},
+{
+"name": "remake_fairy_price_range_1",
+"label": "Great Fairies: Range From",
+"help": "Rupees, 0-500 (mode Range).",
+"our_default": 50,
+"kind": "range",
+"min": 0,
+"max": 500,
+"default": 50
+},
+{
+"name": "remake_fairy_price_range_2",
+"label": "Great Fairies: Range To",
+"help": "Rupees, 0-500 (mode Range).",
+"our_default": 500,
+"kind": "range",
+"min": 0,
+"max": 500,
+"default": 500
+},
+{
+"name": "remake_fairy_price_weight_none",
+"label": "Great Fairies: Weight, Free",
+"help": "0-100 (mode By wallet weights).",
+"our_default": 10,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 10
+},
+{
+"name": "remake_fairy_price_weight_child",
+"label": "Great Fairies: Weight, Child's Wallet",
+"help": "0-100 (mode By wallet weights).",
+"our_default": 10,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 10
+},
+{
+"name": "remake_fairy_price_weight_adult",
+"label": "Great Fairies: Weight, Adult's Wallet",
+"help": "0-100 (mode By wallet weights).",
+"our_default": 10,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 10
+},
+{
+"name": "remake_fairy_price_weight_giant",
+"label": "Great Fairies: Weight, Giant's Wallet",
+"help": "0-100 (mode By wallet weights).",
+"our_default": 10,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 10
+},
+{
 "name": "remake_fairy_prices_affordable",
 "label": "Great Fairies: Affordable",
 "help": "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees (Ship of Harkinian; not with a fixed price).",
@@ -7057,7 +7127,7 @@
 {
 "name": "remake_trap_weight_ice",
 "label": "Ice Trap Weight",
-"help": "How often a trap is an ice trap, against the other kinds' numbers (0: never).",
+"help": "How often a trap is an ice trap, against the other kinds' numbers (0: never, unless they are all 0).",
 "our_default": 1,
 "kind": "range",
 "min": 0,
