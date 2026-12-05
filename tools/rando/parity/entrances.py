@@ -86,8 +86,53 @@ PHANTOM = "Phantom Ganon Blue Warp -> Sacred Forest Meadow"
 PHANTOM_REGION = "KF Outside Deku Tree"
 PHANTOM_PAD = "Minuet of Forest Warp -> Sacred Forest Meadow"
 
+# OoTR only points the blue warps at their dungeon's new door once every entrance is placed, so its checks along the
+# way still see each warp at its vanilla spot. A warp could then be the only way an age reaches a place (Phantom
+# Ganon's into the meadow), and the finished world fails OoTR's last beatable check every time. These are OoTR's own
+# tables (EntranceShuffle.shuffle_random_entrances), so _final_blue_warps can work out the same targets early.
+BLUE_WARPS = (
+    ("Queen Gohma Blue Warp -> KF Outside Deku Tree", "Queen Gohma Boss Room -> Deku Tree Before Boss"),
+    ("King Dodongo Blue Warp -> Death Mountain", "King Dodongo Boss Room -> Dodongos Cavern Mouth"),
+    ("Barinade Blue Warp -> Zoras Fountain", "Barinade Boss Room -> Jabu Jabus Belly Before Boss"),
+    ("Phantom Ganon Blue Warp -> Sacred Forest Meadow", "Phantom Ganon Boss Room -> Forest Temple Before Boss"),
+    ("Volvagia Blue Warp -> DMC Central Local", "Volvagia Boss Room -> Fire Temple Before Boss"),
+    ("Morpha Blue Warp -> Lake Hylia", "Morpha Boss Room -> Water Temple Before Boss"),
+    ("Bongo Bongo Blue Warp -> Graveyard Warp Pad Region", "Bongo Bongo Boss Room -> Shadow Temple Before Boss"),
+    ("Twinrova Blue Warp -> Desert Colossus", "Twinrova Boss Room -> Spirit Temple Before Boss"),
+)
+BOSS_EXITS = {
+    "Queen Gohma Boss Room -> Deku Tree Before Boss": "Deku Tree Lobby -> KF Outside Deku Tree",
+    "King Dodongo Boss Room -> Dodongos Cavern Mouth": "Dodongos Cavern Beginning -> Death Mountain",
+    "Barinade Boss Room -> Jabu Jabus Belly Before Boss": "Jabu Jabus Belly Beginning -> Zoras Fountain",
+    "Phantom Ganon Boss Room -> Forest Temple Before Boss": "Forest Temple Lobby -> SFM Forest Temple Entrance Ledge",
+    "Volvagia Boss Room -> Fire Temple Before Boss": "Fire Temple Lower -> DMC Fire Temple Entrance",
+    "Morpha Boss Room -> Water Temple Before Boss": "Water Temple Lobby -> Lake Hylia",
+    "Bongo Bongo Boss Room -> Shadow Temple Before Boss": "Shadow Temple Entryway -> Graveyard Warp Pad Region",
+    "Twinrova Boss Room -> Spirit Temple Before Boss": "Spirit Temple Lobby -> Desert Colossus From Spirit Lobby",
+}
+DUNGEON_EXITS = {BOSS_EXITS[door]: warp for warp, door in BLUE_WARPS}
+
 _ACTIVE = {"on": False, "dungeons": False}
 _HOOKED = {"done": False}
+
+
+def _final_blue_warps(world):
+    """Connects each blue warp where OoTR's last step will put it for the entrances placed so far (a dungeon whose door
+    isn't placed yet keeps its warp where it is). Returns [(warp, the region it was connected to)] to undo it."""
+    moved = []
+    for warp, door in BLUE_WARPS:
+        e, target = world.get_entrance(warp), world.get_entrance(door)
+        target = target.replaces or target
+        while target.name in BOSS_EXITS:
+            nxt = world.get_entrance(BOSS_EXITS[target.name])
+            target = nxt.replaces or nxt
+        if target.name in DUNGEON_EXITS:
+            target = world.get_entrance(DUNGEON_EXITS[target.name])
+        region = world.get_region(target.name.split(" -> ")[1])
+        if e.connected_region is not region:
+            moved.append((e, e.disconnect() if e.connected_region is not None else None))
+            e.connect(region)
+    return moved
 
 
 def _active(settings):
@@ -182,7 +227,7 @@ def install_hooks():
     import EntranceShuffle
     from Entrance import Entrance
     orig = {k: getattr(EntranceShuffle, k) for k in ("set_all_entrances_data", "build_one_way_targets",
-                                                      "change_connections", "restore_connections")}
+                                                      "change_connections", "restore_connections", "validate_world")}
 
     def set_all_entrances_data(world):
         orig["set_all_entrances_data"](world)
@@ -234,8 +279,20 @@ def install_hooks():
         if reverse is not None:
             _untag(reverse)
 
+    def validate_world(world, worlds, *args, **kwargs):
+        # The checks see every blue warp where it will end up (_final_blue_warps), then the warps go back as they were
+        moved = [m for w in worlds for m in _final_blue_warps(w)] if _ACTIVE["dungeons"] else []
+        try:
+            return orig["validate_world"](world, worlds, *args, **kwargs)
+        finally:
+            for e, region in reversed(moved):
+                e.disconnect()
+                if region is not None:
+                    e.connect(region)
+
     for k, f in (("set_all_entrances_data", set_all_entrances_data), ("build_one_way_targets", build_one_way_targets),
-                 ("change_connections", change_connections), ("restore_connections", restore_connections)):
+                 ("change_connections", change_connections), ("restore_connections", restore_connections),
+                 ("validate_world", validate_world)):
         setattr(EntranceShuffle, k, f)
     _HOOKED["done"] = True
 
