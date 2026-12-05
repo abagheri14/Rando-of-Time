@@ -405,6 +405,27 @@ def clashes(settings):
         n = getattr(settings, key, 0)
         if getattr(settings, what, None) == cond and n > GOLD_SKULLTULAS:
             out.append(f"{label}: {n} Gold Skulltula Tokens ({key}), but there are only {GOLD_SKULLTULAS}")
+    out += _trade_clashes(settings)
+    return out
+
+
+def _trade_clashes(settings):
+    """Starting adult trade items OoTR can't take out of the pool (Plandomizer.alter_pool, WorldDistribution
+    configure_effective_starting_items). With adult_trade_shuffle off the pool has a single trade item, the one
+    adult_trade_start picks for the Pocket Egg's spot, so only one can be a starting item. Either way a starting
+    trade item has to be one of adult_trade_start."""
+    from ItemPool import trade_items
+    start = [k for k, v in (getattr(settings, "starting_items", None) or {}).items()
+             if k in trade_items and getattr(v, "count", v)]
+    if not start:
+        return []
+    allowed = list(getattr(settings, "adult_trade_start", None) or [])
+    out = [f"Starting item {k}: it's an adult trade item that isn't in play (adult_trade_start). Add it there or don't "
+           f"start with it" for k in start if k not in allowed]
+    if not getattr(settings, "adult_trade_shuffle", False) and len(start) > (1 if allowed else 0):
+        out.append(f"Starting items {', '.join(start)}: with the adult trade items not shuffled (adult_trade_shuffle) "
+                   + ("the seed has just one of them, so start with one, or shuffle them" if allowed else
+                      "and none in play (adult_trade_start), there's none to start with"))
     return out
 
 
