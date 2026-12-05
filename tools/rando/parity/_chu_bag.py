@@ -157,8 +157,10 @@ def _halves(w):
     return w - w // 2, w // 2
 
 
-def drop_ops(romfs):
-    """Packs ops moving half of the random Bomb weight to Bombchus (module doc)."""
+def drop_ops(romfs, hero=False):
+    """Packs ops moving half of the random Bomb weight to Bombchus (module doc). With hero (no_collectible_hearts) the
+    lists we write keep that setting's green rupees in place of hearts. Its own edits come first in the plan
+    (_drops_hearts.py) and our whole-list sets would put the hearts back."""
     fs = _fs(romfs)
     ops = []
     f = TABLE.format(SPARE)
@@ -183,6 +185,11 @@ def drop_ops(romfs):
         new = [dict(e) for e in items]
         new[bomb[0]]["DropProbability"] = stay
         new.append(dict(items[bomb[0]], Type=CHU_T, DropProbability=chus))
+        if hero:
+            from parity import _drops_hearts
+            for path, actor in _drops_hearts.table_sets({"Items": items}).items():
+                _, i, key = path.split(".")
+                new[int(i)][key] = actor
         ops.append({"pack": packs, "file": f, "set": {"Items": new}, "note": f"{SETTING}: Bombchu drops"})
     return ops
 
@@ -305,7 +312,7 @@ def plan(settings, romfs):
     packs, byml = capacity_ops(romfs)
     drops = not remake.get("remake_limited_ammo", False)
     if drops:
-        packs += drop_ops(romfs)
+        packs += drop_ops(romfs, bool(getattr(settings, "no_collectible_hearts", False)))
     events = shop_ops(romfs)
     merchant = not getattr(settings, "shuffle_expensive_merchants", False)
     if merchant:
