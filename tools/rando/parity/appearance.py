@@ -713,3 +713,13 @@ def finish_plan(settings, plan, cfg):
     if exps:
         gd = plan.get("gamedata")
         plan["gamedata"] = ([] if gd is None else [gd] if isinstance(gd, dict) else list(gd)) + [{"add_boolexp": exps}]
+    # The bomb boulders (and the other types with no AI, drops.NEW_AI_DROPPERS) take the blue marker in the AI the
+    # drops plugin gives them. It only does that when they have to save on pickup, so with drop contents "safe" a
+    # marked boulder could point at an AI nobody made. Then we make it: the same 8 inert nodes, the drop still comes
+    # from the boulder's death procedure.
+    import drops as drop_tools
+    made = {op["file"] for op in plan.get("packs", []) if op.get("new_from")}
+    need = {a for a in drop_tools.NEW_AI_DROPPERS for op in plan.get("ainb", [])
+            if op.get("file") == drop_tools.new_ai_paths(a)[0] and op["file"] not in made}
+    for k, v in drop_tools.new_ai_ops(need).items() if need else ():
+        plan[k] = plan.get(k, []) + v
