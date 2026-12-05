@@ -529,6 +529,8 @@ def plugins():
                                                     ignores item rules: swap junk that can't go where it landed)
       check_fill(world, settings)                   a last look once every plugin's after_fill ran (ShuffleError: the
                                                     fill goes again, e.g. the No Logic lockout guard)
+      fill_failed(settings, error) -> str | None    when all 20 fill attempts failed: what the player can change, if
+                                                    it's the plugin's setting that makes the fill this tight
       world_plan(settings, world) -> {plan section: value}           patch plan for what landed there
       finish_plan(settings, plan, cfg)                               the whole plan, before it is written (cfg: the
                                                                      settings_used.json record, e.g. resolved values)
@@ -797,7 +799,8 @@ def generate(seed, settings_path, preset=None, settings_string=None, cfg=None):
                 relaxed.add(stuck.group(1))
             if os.environ.get("RANDO_DEBUG"):
                 print(f"attempt {attempt} failed: {e}", file=sys.stderr)
-    raise SeedError(f"no beatable fill in 20 attempts: {last}")
+    why = [w for m in mods if hasattr(m, "fill_failed") for w in [m.fill_failed(settings, last)] if w]
+    raise SeedError(f"no beatable fill in 20 attempts: {last}" + "".join(f" {w}." for w in why))
 
 
 def write_settings_used(out, seed, cfg, settings_string=None):

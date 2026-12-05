@@ -293,6 +293,14 @@ def _vanilla_items(world):
         [f"left to the fill (its rules refuse the vanilla item there): {', '.join(left)}"] if left else [])
 
 
+def before_build(settings):
+    K.start(settings)  # Key Item Locations' stuck counts, kept across this generation's fill attempts
+
+
+def fill_failed(settings, error):
+    return K.failed_note(error) if K.on(settings) else None
+
+
 def before_fill(world, settings):
     on = active(settings)
     _notes.pop(id(world), None)

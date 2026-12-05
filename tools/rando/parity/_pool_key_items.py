@@ -22,8 +22,10 @@ How:
   so, instead of 20 failed tries.
 - An item no ticked place can take at all (Ruto's Letter with only pots ticked: no pot holds a bottle) goes to a
   random unticked chest the game reaches without it, else any unticked place that works, and the seed's notes say so.
-  So does one the fill keeps getting stuck on (twice per copy over the fill's attempts), like the first small key of
-  a dungeon whose ticked spots are all behind its locked doors.
+  So does one whose few ticked spots are all behind itself (a dungeon's boss key when its boss heart is the only
+  ticked place in it, its small keys when the ticked ones are behind their own doors), one copy at a time until a
+  ticked spot opens up for the next. And so does one the fill keeps getting stuck on anyway (twice per copy over the
+  fill's attempts).
 - After the fill, the "No item in its own spot" swaps (no_vanilla.fix) run under the same search and never move a
   progression item into an unticked place.
 - The spoiler's playthrough, Way of the Hero and goal hints follow the ticked places too, so they show the route the
@@ -236,14 +238,39 @@ def _fits(loc, item):
     return loc.can_fill_fast(item) and not (loc.minor_only and item.majoritem)
 
 
-def _place_stuck(world, marked, pinned):
-    """Items with no ticked place: progression no ticked empty spot can take, and the ones the fill got stuck on
-    (one copy for every two times). Each goes to a random unticked chest the game reaches without any copy of it,
-    else another unticked spot that works."""
-    from Location import DisableType
+FEW = 12  # an item that fits this many ticked spots or fewer gets checked for spots that are all behind it
+
+
+def _without(world, name):
+    """A search with everything but the copies of `name` still to place (placed ones count where the game reaches
+    them)."""
     from Search import Search
-    if _fails["settings"] is not world.settings:
-        _fails.update(settings=world.settings, count={})
+    search = Search([world.state])
+    search.collect_all([it for it in _pool(world) if it.name != name])
+    search.collect_locations()
+    return search
+
+
+def _home(world, item, marked, search):
+    """Puts item in a random unticked chest `search` reaches, else another unticked spot that works. -> (note, went)"""
+    from Location import DisableType
+    spots = [loc for loc in marked.values() if loc.item is None and _fits(loc, item) and search.spot_access(loc)]
+    if not spots:
+        return f"Key Item Locations: {item.name} has no place that works, so it's left to the fill", False
+    chests = [loc for loc in spots if box_of(loc) == "chests"]
+    spot = random.choice(chests or spots)
+    _take_out(world, item)
+    spot.disabled = DisableType.ENABLED
+    _marked[id(world)].pop(id(spot), None)
+    world.push_item(spot, item)
+    return f"Key Item Locations: {item.name} had no ticked place that works, so it's in {spot.name}", True
+
+
+def _place_stuck(world, marked, pinned):
+    """Items with no ticked place: progression no ticked empty spot can take, the ones whose few ticked spots are all
+    behind themselves, and the ones the fill got stuck on (one copy for every two times). Each goes to a random
+    unticked chest the game reaches without any copy of it, else another unticked spot that works."""
+    from Location import DisableType
     songs_apart = getattr(world.settings, "shuffle_song_items", "song") != "any"  # they go to the song spots
     pool = [it for it in _pool(world)
             if it.advancement and it.type != "Shop" and not (songs_apart and it.type == "Song")]
@@ -257,31 +284,60 @@ def _place_stuck(world, marked, pinned):
         if it.name not in want and not any(_fits(loc, it) for loc in ticked_spots):
             want[it.name] = sum(1 for x in pool if x.name == it.name)  # no ticked spot takes it: every copy
     _room(world, pool, ticked_spots, set(want))
-    for name, n in _fails["count"].items():
-        want[name] = max(want.get(name, 0), n // 2)
-    notes = []
+    notes, homed = [], {}
+
+    def home(name, search=None):
+        copies = [it for it in pool if it.name == name and it.location is None]
+        if not copies:
+            return False
+        note, went = _home(world, copies[0], marked, search or _without(world, name))
+        notes.append(note)
+        homed[name] = homed.get(name, 0) + went
+        return went
     for name, n in sorted(want.items()):
         for _ in range(n):
+            if not home(name):
+                break
+    # Ticked spots that are all behind the item itself: a dungeon's boss key when its boss heart is the only ticked
+    # place in it, or its small keys when the ticked ones are behind their own doors. The fill would get stuck on
+    # each of them twice before it moved them, and with a few dungeons like that it runs out of tries. So one copy at
+    # a time goes, until a ticked spot is open to the next one without the copies still left.
+    for name in sorted({it.name for it in pool} - set(want)):
+        while True:
             copies = [it for it in pool if it.name == name and it.location is None]
-            if not copies:
+            fits = [loc for loc in ticked_spots if loc.item is None and copies and _fits(loc, copies[0])]
+            if not copies or len(fits) > FEW:
                 break
-            item = copies[0]
-            search = Search([world.state])
-            search.collect_all([it for it in _pool(world) if it.name != name])
-            search.collect_locations()
-            spots = [loc for loc in marked.values() if loc.item is None and _fits(loc, item)
-                     and search.spot_access(loc)]
-            if not spots:
-                notes.append(f"Key Item Locations: {name} has no place that works, so it's left to the fill")
+            search = _without(world, name)
+            if any(search.spot_access(loc) for loc in fits) or not home(name, search):
                 break
-            chests = [loc for loc in spots if box_of(loc) == "chests"]
-            spot = random.choice(chests or spots)
-            _take_out(world, item)
-            spot.disabled = DisableType.ENABLED
-            _marked[id(world)].pop(id(spot), None)
-            world.push_item(spot, item)
-            notes.append(f"Key Item Locations: {name} had no ticked place that works, so it's in {spot.name}")
+    for name, n in sorted(_fails["count"].items()):  # stuck in earlier attempts
+        for _ in range(n // 2 - homed.get(name, 0)):
+            if not home(name):
+                break
     return notes
+
+
+def start(settings):
+    """A new generation (extras_pool.before_build). Every fill attempt gets the same settings here, and a new
+    generation new ones, so the stuck counts carry over from one attempt to the next but never into another seed.
+    (The world's own settings are a fresh copy at every attempt.)"""
+    if _fails["settings"] is not settings:
+        _fails.update(settings=settings, count={})
+
+
+def failed_note(error):
+    """What to change when every fill attempt failed with places unticked (generate's "no beatable fill" message)."""
+    m = re.search(r"Could not place a major item in (.+?) because", str(error))
+    if m:
+        return (f"Dungeons Have One Major Item: {m.group(1)} had no room left for its major item with these Key Item "
+                f"Locations. Turn Dungeons Have One Major Item off, or tick more places (chests hold the most)")
+    stuck = sorted(_fails["count"], key=lambda n: (-_fails["count"][n], n))
+    if stuck:
+        return (f"Key Item Locations: the ticked places couldn't fit everything you need (the fill kept getting stuck "
+                f"on {', '.join(stuck[:5])}{', ...' if len(stuck) > 5 else ''}). Tick more places (chests hold the "
+                f"most)")
+    return None
 
 
 def _keys(worlds):
