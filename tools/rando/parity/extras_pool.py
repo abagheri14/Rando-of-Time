@@ -64,17 +64,25 @@ VANILLA_ITEM_SETTINGS = {
 }
 _notes = {}
 # Key doors whose count drops with vanilla items and vanilla keys, since the item behind them can't be had first. With
-# keys anywhere a door takes enough keys for every other door you could open before it. This one can't come later:
+# keys anywhere a door takes enough keys for every other door you could open before it. These two can't come later:
 # - Water Temple D3, the 3F west door to the falling platforms, Dark Link and the Longshot (remake_water_d3_keys). 4
 #   keys, since D4 opens first with a Longshot from somewhere else. With the Longshot's last tier in D3's own chest, D4
 #   can't come first and 3 do (D1 and D2).
-# rules_ready reads off the world's own pool whether that holds, so a Hookshot you start with or a plentiful pool keeps
-# OoTR's counts.
-HOOKSHOT = "Progressive Hookshot"
+# - Spirit Temple's hall door to the Iron Knuckle and the Silver Gauntlets chest (remake_spirit_sg_keys). OoTR's 5, or 3
+#   with a Longshot and explosives, since the adult side opens first with Silver Gauntlets from somewhere else. With
+#   them only in that chest the adult side stays shut, and 2 do (the child's 1F door first).
+# rules_ready reads off the world's own pool (and for the Gauntlets, whether the Golden Gauntlets chest is in reach
+# first) whether that holds, so a Hookshot you start with or a plentiful pool keeps OoTR's counts.
+HOOKSHOT, STRENGTH = "Progressive Hookshot", "Progressive Strength Upgrade"
 WATER_LONGSHOT = "Water Temple Longshot Chest"
+SPIRIT_GAUNTLETS = "Spirit Temple Silver Gauntlets Chest"
+GOLDEN_GAUNTLETS = "Ganons Castle Shadow Trial Golden Gauntlets Chest"
 VANILLA_KEY_RULES = {
     "remake_water_d3_keys": "(Small_Key_Water_Temple, 4) or (not logic_water_north_basement and "
                             "remake_water_longshot_inside and (Small_Key_Water_Temple, 3))",
+    "remake_spirit_sg_keys": "(Small_Key_Spirit_Temple, 5) or (has_explosives and Longshot and "
+                             "(Small_Key_Spirit_Temple, 3)) or (not spirit_temple_shortcuts and "
+                             "remake_spirit_gauntlets_inside and (Small_Key_Spirit_Temple, 2))",
 }
 _aliases = {}
 
@@ -309,6 +317,7 @@ def _vanilla_items(world):
         fresh += 1
     flags = _flags(world)  # the key counts (VANILLA_KEY_RULES) need these items in their own chests
     needs = [(WATER_LONGSHOT, HOOKSHOT)] if flags.get("longshot") else []
+    needs += [(SPIRIT_GAUNTLETS, STRENGTH), (GOLDEN_GAUNTLETS, STRENGTH)] if flags.get("gauntlets") else []
     for spot, item in needs:
         got = world.get_location(spot).item
         if got is None or got.name != item or got.world is not world:
@@ -339,14 +348,37 @@ def _pool_only(world, item, n):
             and not world.state.has(ItemInfo.solver_ids[escape_name(item)]))
 
 
+def _gauntlets_inside(world):
+    """The Silver Gauntlets can't come before their chest: its copy and the Golden Gauntlets chest's are the 2nd and
+    3rd of the pool's 3, and the Golden Gauntlets chest is out of reach with everything else and one strength
+    upgrade."""
+    from Search import Search
+    if world.id != 0 or not (_empty_vanilla(world, (SPIRIT_GAUNTLETS, GOLDEN_GAUNTLETS), STRENGTH)
+                             and _pool_only(world, STRENGTH, 3)):
+        return False
+    items, skip = [], 2
+    for it in world.itempool:
+        if it.name == STRENGTH and skip:
+            skip -= 1
+        else:
+            items.append(it)
+    search = Search.max_explore([world.state], items)
+    return not search.spot_access(world.get_location(GOLDEN_GAUNTLETS))
+
+
 def rules_ready(world, settings):
     flags = world.settings._remake_vanilla_keys = {}
     if _aliases:  # vanilla items with vanilla keys
         flags["longshot"] = _empty_vanilla(world, (WATER_LONGSHOT,), HOOKSHOT) and _pool_only(world, HOOKSHOT, 2)
+        flags["gauntlets"] = _gauntlets_inside(world)
 
 
 def _state_longshot_inside(state):
     return _flags(state.world).get("longshot", False)
+
+
+def _state_gauntlets_inside(state):
+    return _flags(state.world).get("gauntlets", False)
 
 
 def _install_alias_hook():
@@ -374,6 +406,7 @@ def before_build(settings):
     if value(settings, "remake_vanilla_items") and getattr(settings, "shuffle_smallkeys", None) == "vanilla":
         import State
         State.State.remake_water_longshot_inside = _state_longshot_inside
+        State.State.remake_spirit_gauntlets_inside = _state_gauntlets_inside
         _aliases.update(VANILLA_KEY_RULES)
     if _aliases or getattr(RuleParser.load_aliases, "remake_extras_pool", False):
         _install_alias_hook()
