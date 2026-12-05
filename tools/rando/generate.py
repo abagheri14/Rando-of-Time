@@ -540,6 +540,8 @@ def plugins():
       before_build(settings)                        just before OoTR builds the world (hooks on OoTR itself)
       untested(settings) -> [str, ...]              applied values not yet seen in-game (listed in seed.json)
       before_fill(world, settings)                  item rules, events, extra locks before OoTR's fill
+      rules_ready(world, settings)                  every plugin's before_fill is in: a look at the whole unfilled
+                                                    world (the tracker's rebuild runs it too)
       after_fill(world, settings)                   fix-ups after the fill, before the spoiler (OoTR's junk pass
                                                     ignores item rules: swap junk that can't go where it landed)
       check_fill(world, settings)                   a last look once every plugin's after_fill ran (ShuffleError: the
@@ -1064,6 +1066,9 @@ def build_unfilled(ctx, attempt=1):
     # cached world.get_locations(). Without a refresh the search never collects those events, and every location
     # gated on them is unreachable in logic (it can only ever get junk).
     world._cached_locations = []
+    for m in mods:
+        if hasattr(m, "rules_ready"):
+            m.rules_ready(world, settings)
     return worlds, world, extra, made, guarded
 
 

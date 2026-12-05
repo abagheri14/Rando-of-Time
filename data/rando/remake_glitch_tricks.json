@@ -956,7 +956,7 @@
           "region": "Water Temple Falling Platform Room",
           "kind": "exit",
           "target": "Water Temple Dark Link Region",
-          "add": "remake_ijsc_adult and (Small_Key_Water_Temple, 4)",
+          "add": "remake_ijsc_adult and remake_water_d3_keys",
           "confidence": "medium",
           "test": "Adult with the Hammer: IJSC up the falling-platform room to the top door (normally the Hookshot target)."
         },

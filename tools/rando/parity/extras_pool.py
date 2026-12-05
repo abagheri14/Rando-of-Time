@@ -63,6 +63,20 @@ VANILLA_ITEM_SETTINGS = {
     "shuffle_dungeon_rewards": ("vanilla",), "shuffle_song_items": ("song",),
 }
 _notes = {}
+# Key doors whose count drops with vanilla items and vanilla keys, since the item behind them can't be had first. With
+# keys anywhere a door takes enough keys for every other door you could open before it. This one can't come later:
+# - Water Temple D3, the 3F west door to the falling platforms, Dark Link and the Longshot (remake_water_d3_keys). 4
+#   keys, since D4 opens first with a Longshot from somewhere else. With the Longshot's last tier in D3's own chest, D4
+#   can't come first and 3 do (D1 and D2).
+# rules_ready reads off the world's own pool whether that holds, so a Hookshot you start with or a plentiful pool keeps
+# OoTR's counts.
+HOOKSHOT = "Progressive Hookshot"
+WATER_LONGSHOT = "Water Temple Longshot Chest"
+VANILLA_KEY_RULES = {
+    "remake_water_d3_keys": "(Small_Key_Water_Temple, 4) or (not logic_water_north_basement and "
+                            "remake_water_longshot_inside and (Small_Key_Water_Temple, 3))",
+}
+_aliases = {}
 
 
 def _remake(settings):
@@ -293,12 +307,78 @@ def _vanilla_items(world):
         _junk_out(world)
         _lock(world, loc, item, lock=False)
         fresh += 1
+    flags = _flags(world)  # the key counts (VANILLA_KEY_RULES) need these items in their own chests
+    needs = [(WATER_LONGSHOT, HOOKSHOT)] if flags.get("longshot") else []
+    for spot, item in needs:
+        got = world.get_location(spot).item
+        if got is None or got.name != item or got.world is not world:
+            import generate
+            raise generate.SeedError(f"remake_vanilla_items: {spot} can't take its {item} with these settings, and "
+                                     f"the dungeon's vanilla keys need it there")
     return [f"{placed + fresh} items at their vanilla spots ({fresh} junk copies for the pool's other junk)"] + (
         [f"left to the fill (its rules refuse the vanilla item there): {', '.join(left)}"] if left else [])
 
 
+def _flags(world):
+    """rules_ready's answers. They're kept on the world's settings, which OoTR's world copies (the spoiler's
+    playthrough) share."""
+    return getattr(world.settings, "_remake_vanilla_keys", {})
+
+
+def _empty_vanilla(world, names, item):
+    spots = [x for x in world.get_locations() if x.name in names]
+    return len(spots) == len(names) and all(x.item is None and x.vanilla_item == item for x in spots)
+
+
+def _pool_only(world, item, n):
+    """The pool holds exactly n of the item and you don't start with one. With vanilla items the pool's copies go back
+    to their vanilla spots when the fill starts (_vanilla_items)."""
+    from Item import ItemInfo
+    from RulesCommon import escape_name
+    return (sum(it.name == item for it in world.itempool) == n
+            and not world.state.has(ItemInfo.solver_ids[escape_name(item)]))
+
+
+def rules_ready(world, settings):
+    flags = world.settings._remake_vanilla_keys = {}
+    if _aliases:  # vanilla items with vanilla keys
+        flags["longshot"] = _empty_vanilla(world, (WATER_LONGSHOT,), HOOKSHOT) and _pool_only(world, HOOKSHOT, 2)
+
+
+def _state_longshot_inside(state):
+    return _flags(state.world).get("longshot", False)
+
+
+def _install_alias_hook():
+    """OoTR reads its helpers into RuleParser.rule_aliases once, and plugins empty that table so it reloads through
+    their rewrites. So ours go in on every load."""
+    import RuleParser
+    if getattr(RuleParser.load_aliases, "remake_extras_pool", False):
+        return
+    original = RuleParser.load_aliases
+
+    def load_aliases(_original=original):
+        _original()
+        for name, rule in _aliases.items():
+            RuleParser.rule_aliases[name] = ([], rule)
+            RuleParser.nonaliases.discard(name)
+    load_aliases.__dict__.update(original.__dict__)  # (another plugin's mark that its hook is in stays visible)
+    load_aliases.remake_extras_pool = True
+    RuleParser.load_aliases = load_aliases
+
+
 def before_build(settings):
     K.start(settings)  # Key Item Locations' stuck counts, kept across this generation's fill attempts
+    import RuleParser
+    _aliases.clear()  # this seed's rule changes only
+    if value(settings, "remake_vanilla_items") and getattr(settings, "shuffle_smallkeys", None) == "vanilla":
+        import State
+        State.State.remake_water_longshot_inside = _state_longshot_inside
+        _aliases.update(VANILLA_KEY_RULES)
+    if _aliases or getattr(RuleParser.load_aliases, "remake_extras_pool", False):
+        _install_alias_hook()
+        RuleParser.rule_aliases.clear()  # helpers reload through the hook on the next parse
+        RuleParser.nonaliases.clear()
 
 
 def fill_failed(settings, error):
