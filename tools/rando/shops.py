@@ -930,6 +930,19 @@ def split_potion_shops(on):
     _SPLIT["on"] = bool(on)
 
 
+def game_price(name):
+    """What shop slot `name` costs in the game when we leave it alone: its goods' BuyingPrice plus the slot's
+    PriceOffset, the dearest of its lists. A discount that waits on a flag (the Hylian Shield's -20 once the castle
+    gate opens) doesn't count, since it may not have happened yet."""
+    m = shop_map()
+    prices = []
+    for l in m["locations"][name]["edit"]["lists"]:
+        g = m["shop_lists"][l.get("new_from") or l["file"]]["goods"][l["index"]]
+        actor = g["Actor"].rsplit("/", 1)[-1].split(".", 1)[0]
+        prices.append(m["shop_actors"][actor]["price"] + (g.get("PriceOffset") or 0))
+    return max(prices)
+
+
 def _split_ops(plan):
     """Once the potion shops are split and any potion list is written, this adds the Kakariko keeper's own list (first,
     from the untouched shared list) and its ShopRef, so a Market change never shows up in Kakariko."""

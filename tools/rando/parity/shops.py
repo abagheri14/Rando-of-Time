@@ -22,7 +22,9 @@ What OoTR randomizes and the remake can sell:
     clears at every map change).
   - shuffle_beans: the songs_trade plugin sells the salesman's item (tools/rando/parity/_songs_trade_child.py).
   - Medigoron, Granny and the mask shop slots: sold by the songs_trade plugin (shop_map.json mode "plugin").
-Prices are OoTR's (location.price), and for merchants it's the vanilla OoT price.
+Prices are OoTR's (location.price), and for merchants it's the vanilla OoT price. A shelf we don't patch keeps the
+game's own price, so its logic asks for the wallets that price needs (the Goron Shop's tunic costs 600, which takes
+the biggest wallet).
 
 Remake settings:
   - remake_split_potion_shops (true/false, default on): the Market and Kakariko potion shops take shopsanity items
@@ -214,6 +216,7 @@ def before_fill(world, settings):
     if shuffle_bowling(settings):
         _unlock_bowling(world)
     shop_tools.lock_vanilla(world, ItemFactory)
+    _game_price_wallets(world, settings)
     shop_tools.install_fill_guard()
     if settings.shuffle_scrubs == "off":
         _stand_ins(world, ItemFactory)
@@ -233,6 +236,26 @@ def before_fill(world, settings):
                                                  shop_tools.is_deal(location))
                          and not (gate and item.name in GATED) and not (no_blue and item.name == "Buy Blue Fire")
                          and prev(location, item))
+
+
+def _game_price_wallets(world, settings):
+    """A shelf we don't patch sells at the game's own price, and the remake's wallets hold 200, 500 and 1000. OoTR's
+    rule for what OoT sells there can ask for less: the Goron Shop's tunic costs 200 in OoT and 600 here, more than
+    the first wallet upgrade holds. So each of those slots needs the wallets its price does (one more with
+    remake_shuffle_child_wallet, where you start with none)."""
+    from parity import extras_prices
+    child = bool(_remake(settings).get("remake_shuffle_child_wallet"))
+    patched = _kept.get(id(world), set())
+    for name, entry in sorted(shop_tools.shop_map()["locations"].items()):
+        if entry["kind"] != "shop" or entry["mode"] == "plugin" or name in patched:
+            continue
+        try:
+            loc = world.get_location(name)
+        except KeyError:
+            continue
+        n = extras_prices.fairy_wallets(shop_tools.game_price(name), child)
+        if n:
+            loc.add_rule(world.parser.parse_rule(f"(Progressive_Wallet, {n})"))
 
 
 def _unlock_bowling(world):
