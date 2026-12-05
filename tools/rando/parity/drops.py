@@ -761,6 +761,7 @@ def _allowed_direct(entry, item, contents, judge=True):
         # checked on pickup: the object comes back until this item is taken (keys: own dungeon only)
         return name not in drop_tools.KEY_AREA or drop_tools.KEY_AREA[name] == entry.get("area")
     if actor in drop_tools.ONCE_JUNK:
+        # At a spot with two copies, the copies share one checked bit so it drops once (drop_tools.plan_ops).
         return not respawns
     if name in drop_tools.REPEATABLE_ITEMS:
         # Kept respawning (vanilla area reset, enemy flag, reset group, no flag or a skulltula), so it's never lost.

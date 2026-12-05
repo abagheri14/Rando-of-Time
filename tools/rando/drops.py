@@ -6925,7 +6925,8 @@ def verify_no_lost_items(patch_dir, plan, items, romfs=DEFAULT_ROMFS, m=None):
     model = {(pl["file"], str(pl["hash"])) for s in ((plan.get("_drops_respawn") or {}).get("spots") or {}).values()
              for pl in s["placements"]}
     flag_spots = plan.get("_drops_flag_spots") or {}
-    cop = bool(plan.get("_checked_on_pickup"))
+    cop = plan.get("_checked_on_pickup") or {}
+    cop = bool(cop) and not cop.get("only")  # "only": junk / safe, with a few shared-bit spots (plan_ops)
     bad, left = [], {}
     for n, it in sorted(items.items()):
         e = lookup(n, m)
@@ -8840,6 +8841,7 @@ def plan_ops(assignments, allow=(), drop_map=None, romfs=None, scene=(), empty="
     joins = []  # (reset-group member, its twin): the twin joins the group (group_join_ops)
     groups = {}  # reset actor hash -> {"targets", "dirs"}: objects the plan takes out of their reset group
     cop_spots, dropped = [], []  # checked-on-pickup spots; (entry, actor) of every drop spot
+    shared_only = []  # one-time rupees at two-copy spots without checked_on_pickup (their copies share a bit)
     switch_ai = set()  # Ammo container check: root AI files of droppers holding container ammo
     drop_at_types = set()  # dropper types some placement of which makes its drop elsewhere (DROP_AT_*)
     scene_spots, scene_names = [], []
@@ -8920,7 +8922,16 @@ def plan_ops(assignments, allow=(), drop_map=None, romfs=None, scene=(), empty="
         is_gs = all(p["category"] == "gold_skulltula" for p in e["placements"])
         # The respawn model (OoTR / SoH). The object keeps respawning as in vanilla until its item is taken, then its
         # vanilla twin stands there (CHECKED_ARRAY). Any item, repeatable or not.
-        respawn = ("checked_on_pickup" in allow and not is_gs and name not in flag_spots and respawn_capable(e))
+        # A purple or gold rupee (ONCE_JUNK) at a spot with two copies that save on their own (child and adult, or
+        # before and after the fire) takes it in every drop mode, so the copies share one bit and it drops once.
+        shared = actor in ONCE_JUNK and len({str(p["hash"]) for p in e["placements"]}) > 1 and \
+            e["kind"] == "drop" and not is_gs and name not in flag_spots and name not in flag_own
+        if shared and not respawn_capable(e):
+            raise DropPlanError(f"{name}: {item} would drop once per copy here, and the copies can't share a bit")
+        respawn = (("checked_on_pickup" in allow or shared) and not is_gs and name not in flag_spots
+                   and respawn_capable(e))
+        if shared and "checked_on_pickup" not in allow:
+            shared_only.append(name)
         # checked on pickup: the dropper comes back until this item is taken (pickup_save_ops)
         checked = respawn or ("checked_on_pickup" in allow and picks_up_checked(e) and saves_on_pickup(actor)
                               and not repeatable(item, actor) and not (is_gs and actor == "Obj_Token_Gold"))
@@ -9086,6 +9097,8 @@ def plan_ops(assignments, allow=(), drop_map=None, romfs=None, scene=(), empty="
                 continue
             out[k] = out.get(k, []) + v if isinstance(v, list) else v
         out["_checked_on_pickup"] = {"droppers": sorted(types), "pickups": sorted(pickups)}
+        if shared_only:  # only these spots take it (junk / safe), the rest are checked when they break
+            out["_checked_on_pickup"]["only"] = sorted(shared_only)
     # Ammo container check: the dropper root AIs. generate adds the chests' and builds them with ammo_switch_ops.
     if switch_ai:
         out["_ammo_switch"] = {"ai": [[pk if pk == "*" else list(pk), f] for pk, f in sorted(switch_ai, key=str)]}
