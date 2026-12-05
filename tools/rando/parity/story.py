@@ -443,6 +443,7 @@ class Plan:
         self.binary, self.rewards = [], {}
         self.opening = []  # scene calls the new-file opening makes first (gaps modules' opening(), e.g. the password)
         self.pre = {}  # (file, event) -> [(nodes, start)] run in order before the step
+        self.outer = []  # extras_story's hook graphs for this world (extras_story.hook_graphs), see assemble
 
     def pre_hook(self, file, event, nodes, start):
         """New steps in front of `event`, so every step or entry leading to it goes to them first. A target is a
@@ -505,15 +506,28 @@ class Plan:
                         op[kind] = k
                 self.events.append(op)
         # A link to another hooked step in the same flowchart must run that step's hooks too. For example,
-        # a guard that skips its request can land on the next request, which has its own guard.
-        for file, flowchart, event, graph, nodes in made:
+        # a guard that skips its request can land on the next request, which has its own guard. extras_story hooks
+        # steps the same way, and its plan applies first (self.outer, extras_story.hook_graphs): a step hooked by
+        # both runs ours, then its, then the step. So a link of ours to a step it hooks goes to its hooks (the
+        # Master Sword guard's skip of the Light Arrow scene's force-equip, to a scene the story skip cuts), and a
+        # link of its graphs to a step we hook goes to ours.
+        outer = {(f, fc, ev): first for f, fc, ev, _, _, first in self.outer}
+
+        def into(file, flowchart, step, own, ours):
+            if step != own and (file, flowchart, step) in built:
+                return built[(file, flowchart, step)]
+            if ours and (file, flowchart, step) in outer:
+                return outer[(file, flowchart, step)]
+            return None
+        graphs = [(g, True) for g in made] + [(g[:5], False) for g in self.outer]
+        for (file, flowchart, event, graph, nodes), ours in graphs:
             for lab, n in nodes.items():
                 links = ([(None, n["next"])] if "next" in n else []) + list(enumerate((n.get("cases") or {}).values()))
                 for case, t in links:
-                    if isinstance(t, str) and t.startswith("@") and t[1:] != event and \
-                            (file, flowchart, t[1:]) in built:
-                        op = {"file": file, "flowchart": flowchart, "event": f"{graph}_{lab}",
-                              "next": built[(file, flowchart, t[1:])]}
+                    to = into(file, flowchart, t[1:], event, ours) if isinstance(t, str) and t.startswith("@") \
+                        else None
+                    if to:
+                        op = {"file": file, "flowchart": flowchart, "event": f"{graph}_{lab}", "next": to}
                         if case is not None:
                             op["case"] = case
                         self.events.append(op)
@@ -783,6 +797,8 @@ def skipped_gives(world):
 def world_plan(settings, world):
     ws = world.settings  # OoTR's random choices (bridge, counts, time of day) are resolved per world
     p = Plan()
+    xs = sys.modules.get("parity.extras_story")
+    p.outer = xs.hook_graphs(world) if xs is not None else []
 
     gate_fixes(p, ws, bowling_mode(settings))
     bridge(p, ws)

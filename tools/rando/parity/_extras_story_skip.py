@@ -153,6 +153,13 @@ def plan(h, defaults, d, events, boolexp):
     return rb
 
 
+def lands(name, step):
+    """A link to step `step`: the step, or the first step of a hook graph in front of it. The story plugin and this
+    one each put hooks in front of steps, and a link to a step the other one hooks goes through those hooks
+    (story.Plan.assemble)."""
+    return name == step or (name or "").startswith((f"Rando_Story_{step}_", f"Rando_Extras_{step}_"))
+
+
 def _walk(fc):
     """Indices of every step reachable from the flowchart's entry points (next, cases, forks and their joins)."""
     seen, todo = set(), [ep["main"] for ep in fc["entry_points"].values()]
@@ -240,7 +247,8 @@ def _verify_dungeons(fs, rb, romfs):
     door = next((e for e in fc["events"] if e["type"] != "switch"
                  and what(fc, at(fc, e.get("next")))[1].get("GameDataName") == x["guard"]), None)
     g = guard(fc, at(fc, door.get("next")) if door else None, x["guard"], "Darunia's door")
-    if g is not None and ((case(fc, g, 0) or {}).get("name"), (case(fc, g, 1) or {}).get("name")) != (x["door"], x["step"]):
+    if g is not None and not (lands((case(fc, g, 0) or {}).get("name"), x["door"])
+                              and lands((case(fc, g, 1) or {}).get("name"), x["step"])):
         bad.append(f"story skip: {x['file']}: Darunia's door guard doesn't lead to {x['door']} / {x['step']}")
     x = s["water"]
     fc = load(x["file"])
@@ -261,7 +269,7 @@ def _verify_dungeons(fs, rb, romfs):
         e = at(fc, e.get("next"))
     else:
         g = guard(fc, e, x["guard"], "the chest's writes")
-        if g is not None and (case(fc, g, 0) is not None or (case(fc, g, 1) or {}).get("name") != x["step"]):
+        if g is not None and (case(fc, g, 0) is not None or not lands((case(fc, g, 1) or {}).get("name"), x["step"])):
             bad.append(f"story skip: {x['file']}: the chest's guard doesn't lead to {x['step']} alone")
     scene = flat(by[x["scene"]].get("params"), {}).get("EventName")
     if any(what(fc, fc["events"][i]) == ("EventSystemActor.EventTransition", flat(by[x["scene"]].get("params"), {}))

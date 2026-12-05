@@ -385,9 +385,10 @@ def _check_plan_hook(base, van, pat):
               and _flat(e.get("params")).get("GameDataName") == OWNED]
     if len(guards) != 1:
         bad.append(f"{base}: {len(guards)} ownership guards in front of {step}, not one")
+    from parity._extras_story_skip import lands  # (the story skip may hook the scene after the force-equip)
     for g in guards:
         r = _route(pat, g)
-        if r.get(1) != nxt or not _through_new(pat, r.get(0), step, vby):
+        if not lands(r.get(1), nxt) or not _through_new(pat, r.get(0), step, vby):
             bad.append(f"{base}: {g['name']} routes {r}, not owned -> {step}, else -> {nxt}")
     forbid = _forbidden(van, PLAN_FORBID)
     if step not in forbid or step not in _reach(van, _unowned):

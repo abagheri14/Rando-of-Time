@@ -372,12 +372,14 @@ class Hooks:
 
     def __init__(self):
         self.pre, self.events = {}, []
+        self.made = []  # (file, flowchart, step, graph, nodes, its first step) of every hook graph assemble() made
 
     def pre_hook(self, file, event, nodes, start):
         self.pre.setdefault((file, event), []).append((nodes, start))
 
     def assemble(self):
         out = []
+        self.made = []
         for (file, event), frags in self.pre.items():
             info = _step(file, event)
             graph = f"Rando_Extras_{event}"
@@ -404,6 +406,7 @@ class Hooks:
                 continue
             out.append({"file": file, "flowchart": info["flowchart"], "add_graph": graph, "nodes": nodes,
                         "start": first})
+            self.made.append((file, info["flowchart"], event, graph, nodes, f"{graph}_{first}"))
             for kind, where, k in info["preds"]:
                 op = {"file": file, "flowchart": info["flowchart"], "next": f"{graph}_{first}"}
                 if kind == "entry":
@@ -532,7 +535,18 @@ def intros_plan(intros, defaults, byml):
     return out
 
 
+_hook_graphs = {}  # id(world) -> Hooks.made of this world's plan
+
+
+def hook_graphs(world):
+    """[(file, flowchart, step, graph, nodes, its first step)] of the hooks this plugin put in front of steps for
+    `world`. The story plugin, whose plan applies after this one, sends its own ways into those steps through them
+    and sends these graphs' ways into its own hooked steps through its hooks (story.Plan.assemble)."""
+    return _hook_graphs.get(id(world), [])
+
+
 def world_plan(settings, world):
+    _hook_graphs.pop(id(world), None)
     if not active(settings):
         return {}
     d = data()
@@ -605,6 +619,7 @@ def world_plan(settings, world):
 
     plan = {}
     events = h.assemble() + events
+    _hook_graphs[id(world)] = list(h.made)
     if events:
         plan["events"] = events
     if placements:
