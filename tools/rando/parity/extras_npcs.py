@@ -773,7 +773,7 @@ def _sign_ops(o, world, items, notes):
         notes.append(f"{name}: {items[name]} ({', '.join(s['labels'])}; flag {flag})")
 
 
-def verify_fish(patch_dir, rec, romfs=None):
+def verify_fish(patch_dir, rec, romfs=None, others=None):
     """Reads the fishsanity edits back from a built patch (plan "_extras_fish") and returns [problem, ...].
     Pond: each catch entry runs its call and then goes through the age's list in order. If flag k is set it moves
     on to the next one, otherwise it sets it and hands over the item (a call), then ends.
@@ -868,7 +868,7 @@ def verify_fish(patch_dir, rec, romfs=None):
         entries = [{"get_scene": {"name": f"{spec['name']}{k}", "tag": spec["tag_base"] - 1 + k, "ai": spec["ai"]},
                     "placements": [{"file": spec["file"], "hash": h, "actor": "Animal_Fish_Blue"}]}
                    for _, _, k, h in zd]
-        bad += drop_tools.verify_get_scene(patch_dir, entries, romfs)
+        bad += drop_tools.verify_get_scene(patch_dir, entries, romfs, others=others)  # (others: the bags' step)
     return bad
 
 

@@ -243,7 +243,8 @@ def main(out_dir, romfs=D.DEFAULT_ROMFS):
     drop_tags = sorted((plan.get("_drops_scene_drops") or {}).values())  # remake_drop_contents "all": any item
     checked = os.path.isdir(patch) and (named or fall or drop_tags)
     if checked:
-        problems += [f"patch: {x}" for x in D.verify_get_scene(patch, named, romfs, fall, drop_tags)]
+        problems += [f"patch: {x}" for x in D.verify_get_scene(patch, named, romfs, fall, drop_tags,
+                                                                 D.ai_nodes_owned_elsewhere(plan))]
     if os.path.isdir(patch) and plan.get("_drops_lake_guard"):  # the lake hook answers for the lake's own spots only
         problems += [f"patch: {x}" for x in D.verify_lake_guard(patch, romfs)]
     if os.path.isdir(patch) and drop_tags:
@@ -300,7 +301,8 @@ def main(out_dir, romfs=D.DEFAULT_ROMFS):
             components=plan.get("_drops_components") or [])]
     if os.path.isdir(patch) and plan.get("_extras_fish"):  # fishsanity (extras_npcs)
         from parity import extras_npcs
-        problems += [f"patch: {x}" for x in extras_npcs.verify_fish(patch, plan["_extras_fish"], romfs)]
+        problems += [f"patch: {x}" for x in extras_npcs.verify_fish(patch, plan["_extras_fish"], romfs,
+                                                                     D.ai_nodes_owned_elsewhere(plan))]
     held = {f: k for k, fl in (plan.get("_flags_held") or {}).items() for f in fl}  # no fairy flag another feature holds
     fa = plan.get("_fairies") or {}
     fa_flags = [x.get("flag") for s in ("stones", "notes", "beans") for x in (fa.get(s) or {}).values()]

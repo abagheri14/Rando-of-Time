@@ -6352,11 +6352,22 @@ def _read_chain(new, cmd, vanilla_first):
     return out, i, None
 
 
-def verify_get_scene(patch_dir, entries, romfs=DEFAULT_ROMFS, fallthrough=None, drop_tags=()):
+def ai_nodes_owned_elsewhere(plan):
+    """{AI file: node indices} that other features change in the get scene's event AI files and read back
+    themselves, for verify_get_scene: the stick and nut bags' first-get step (extras_items "bag_ai")."""
+    out = {}
+    for _pack, f, sel, _nothing in (plan.get("_extras_items") or {}).get("bag_ai", []):
+        out.setdefault(f, set()).add(sel)
+    return out
+
+
+def verify_get_scene(patch_dir, entries, romfs=DEFAULT_ROMFS, fallthrough=None, drop_tags=(), others=None):
     """Reads a built patch back and returns [problem, ...]. Empty means every spot's placements carry its Name, and
     every event AI file is the same in every pack holding it. Its chain walks name checks answering exactly the
     seed's spots, then for `fallthrough` ({pack: tag}) a check of the actor's own type answering that tag, then the
-    untouched vanilla answer. Every vanilla node of the edited AI file also reads as before."""
+    untouched vanilla answer. Every vanilla node of the edited AI file also reads as before, except `others` ({AI file:
+    node indices}): nodes another feature changes there and reads back itself (the stick and nut bags' first-get
+    step, extras_items)."""
     from romtools import Romfs, sarc_files, byml_load
     import ainb
     import packpaths
@@ -6407,8 +6418,10 @@ def verify_get_scene(patch_dir, entries, romfs=DEFAULT_ROMFS, fallthrough=None, 
                 if not ok:
                     problems.append(f"{ai_file}: {TRAP_SPRING['action']} doesn't just set {TRAP_KEY}")
         guarded = set(lake_guard_nodes(old, new)) if ai_file == LAKE_AI else set()  # See verify_lake_guard.
+        theirs = set((others or {}).get(ai_file, ()))
         for i in range(len(old.nodes)):
-            if i != cmd and i not in looked | sprung | guarded and ainb.describe_node(old, i) != ainb.describe_node(new, i):
+            if i != cmd and i not in looked | sprung | guarded | theirs and \
+                    ainb.describe_node(old, i) != ainb.describe_node(new, i):
                 problems.append(f"{ai_file}: vanilla node {i} changed")
         chain, end, why = _read_chain(new, cmd, vanilla_first)
         if why:
