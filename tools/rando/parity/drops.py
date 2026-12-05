@@ -761,7 +761,10 @@ def _allowed_direct(entry, item, contents, judge=True):
         # checked on pickup: the object comes back until this item is taken (keys: own dungeon only)
         return name not in drop_tools.KEY_AREA or drop_tools.KEY_AREA[name] == entry.get("area")
     if actor in drop_tools.ONCE_JUNK:
-        return not respawns
+        # One-time spots only. A spot whose copies have a save row each (child and adult, or before and after the
+        # fire) drops it once per copy, unless the respawn model ("all") gives the copies one checked bit.
+        return not respawns and (len({str(p["hash"]) for p in entry.get("placements", [])}) < 2
+                                 or (contents == "all" and drop_tools.respawn_capable(entry)))
     if name in drop_tools.REPEATABLE_ITEMS:
         # Kept respawning (vanilla area reset, enemy flag, reset group, no flag or a skulltula), so it's never lost.
         comes_back = respawns or all(p["flag"] in (88, 280) for p in entry["placements"])
