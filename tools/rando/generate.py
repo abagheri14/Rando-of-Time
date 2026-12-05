@@ -1031,7 +1031,12 @@ def build_unfilled(ctx, attempt=1):
         if hasattr(m, "before_build"):
             m.before_build(settings)
     world_settings.install_heart_step(ctx.ItemFactory)  # (hearts goals and 1 or 2 starting hearts: 20 stay reachable)
-    worlds = Main.build_world_graphs(settings)
+    try:
+        worlds = Main.build_world_graphs(settings)
+    except RuntimeError as e:  # OoTR's item pool ran out of junk to swap for what the settings add (999 Triforce Pieces)
+        if "Not enough junk" not in str(e):
+            raise
+        raise SeedError(f"{e} Shuffle more places (pots, grass, crates...) or ask for fewer of those items.") from None
     world = worlds[0]
     extra = set().union(*(m.keep_locations(world, settings) for m in mods if hasattr(m, "keep_locations")))
     made = lock_unpatchable(world, ctx.ItemFactory, ctx.keep | extra)
