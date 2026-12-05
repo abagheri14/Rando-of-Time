@@ -18,11 +18,13 @@ is always beatable, and writes its playthrough, hints and spoiler. On top of tha
 Writes OUT_DIR/plan.json, OUT_DIR/spoiler.json (OoTR's spoiler log) and OUT_DIR/seed.json (summary).
 """
 import argparse
+import collections
 import contextlib
 import io
 import json
 import logging
 import os
+import random
 import re
 import sys
 
@@ -627,6 +629,7 @@ def install_overworld_first():
     def dist_fill(self, worlds, location_pools, item_pools, _original=fill):
         out = _original(self, worlds, location_pools, item_pools)
         if worlds[0].settings.item_pool_value == "ludicrous":
+            best_fit(_ludicrous_room(worlds, location_pools, item_pools))
             _overworld_first(worlds, location_pools[2], item_pools)
         return out
     dist_fill.remake_overworld_first = True
@@ -654,6 +657,139 @@ def _overworld_first(worlds, fill_locations, item_pools):
     Fill.fill_restrictive(worlds, search, list(spots), first)
     placed = {id(loc) for loc in spots if loc.item is not None}
     fill_locations[:] = [loc for loc in fill_locations if id(loc) not in placed]
+
+
+LUDICROUS_KEEP = 8  # copies a name always keeps (more than any item needs: Fire Temple has 8 small keys)
+
+
+def _ludicrous_room(worlds, location_pools, item_pools):
+    """A ludicrous pool is all majors: OoTR turns every junk item into another copy of one, since its spots take any
+    item. Ours don't always. With remake_drop_contents "safe" or "junk", a pot, a patch of grass or a Gold Skulltula
+    only takes junk, tokens and the items you can't lose (tunics, Fire Arrows), and with those shuffled there can be
+    far more majors than spots that take them (400 for 237, say), so no attempt ever ends. Then the copies with no room
+    become copies of something that has room (another major OoTR copies, else junk), one at a time, from the most
+    copied name down.
+    Sorts the progression and priority pools, and returns {(world id, spot name): how many of the pool's items the
+    spot takes} for best_fit."""
+    import ItemPool
+    from Item import ItemFactory, ItemInfo
+    if len(worlds) != 1:
+        return {}
+    world = worlds[0]
+    pools = item_pools[3:]  # progression, priority, the rest (OoTR's main fill)
+    items = [it for pool in [item_pools[1], *pools] for it in pool]  # with the dungeon-bound ones, they take room too
+    spots = [loc for loc in location_pools[2] if loc.item is None and not loc.is_disabled]
+    copies = collections.Counter(it.name for it in items)
+    copied = set(ItemPool.ludicrous_items_base) | set(ItemPool.ludicrous_items_extended)
+    majors = sorted(name for name in copies if name in copied and ItemInfo.items[name].type == "Item")  # (equipment)
+    junk = sorted(name for name, _ in ItemPool.junk_pool_base if name != "Ice Trap")
+    reps = {it.name: it for it in items}
+    for name in majors + junk:
+        if name not in reps:
+            reps[name] = ItemFactory(name, world)
+
+    def takes(loc, it):
+        return loc.can_fill_fast(it) and not (loc.minor_only and it.majoritem)
+    kind = {loc: frozenset(name for name, it in reps.items() if takes(loc, it)) for loc in spots}
+    kinds = collections.Counter(kind.values())
+    fit, used = _max_flow(copies, kinds)
+    short = sum(copies.values()) - fit
+    spare = {k: kinds[k] - used[k] for k in kinds if kinds[k] > used[k]}
+    while short > 0:
+        room = set().union(*spare)
+        stuck = [name for name in copies if copies[name] > LUDICROUS_KEEP and name not in room
+                 and name not in ItemPool.ludicrous_exclusions and any(it.name == name for pool in pools for it in pool)]
+        swap = [name for name in majors if name in room] or [name for name in junk if name in room]
+        if not stuck or not swap:
+            break
+        most = max(copies[name] for name in stuck)
+        old = random.choice(sorted(name for name in stuck if copies[name] == most))
+        least = min(copies[name] for name in swap)
+        new = random.choice(sorted(name for name in swap if copies[name] == least))
+        pool = next(pool for pool in reversed(pools) if any(it.name == old for it in pool))
+        at = max(i for i, it in enumerate(pool) if it.name == old)
+        gone = pool.pop(at)
+        world.itempool[:] = [it for it in world.itempool if it is not gone]
+        item = ItemFactory(new, world)
+        into = pools[0] if item.advancement else pools[1] if item.priority else pools[2]
+        into.insert(random.randrange(len(into) + 1), item)
+        world.itempool.append(item)
+        copies[old] -= 1
+        copies[new] += 1
+        k = max((k for k in spare if new in k), key=lambda k: (spare[k], sorted(k)))
+        spare[k] -= 1
+        if not spare[k]:
+            del spare[k]
+        short -= 1
+    # There's one item per spot, and with spots this choosy the fill has to find the one way they all fit. So the
+    # items that fit the fewest spots come up first (OoTR's fill takes them from the end, the order stays random among
+    # equals), and each goes in the narrowest spot it can reach (best_fit).
+    fits = {name: sum(n for k, n in kinds.items() if name in k) for name in reps}
+    for pool in pools[:2]:
+        pool.sort(key=lambda it: -fits[it.name])
+    return {(loc.world.id, loc.name): sum(copies[name] for name in kind[loc]) for loc in spots}
+
+
+def _max_flow(copies, kinds):
+    """How many of the copies ({name: count}) fit the spots ({frozenset of names a spot takes: spots like that}) at
+    most, and {kind: spots that used}. A max flow from names to kinds."""
+    cap = collections.defaultdict(dict)
+
+    def edge(a, b, c):
+        cap[a][b] = cap[a].get(b, 0) + c
+        cap[b].setdefault(a, 0)
+    order = sorted(kinds, key=lambda k: (len(k), sorted(k)))
+    for name in sorted(copies):
+        edge("s", ("n", name), copies[name])
+    for i, k in enumerate(order):
+        edge(("k", i), "t", kinds[k])
+        for name in sorted(k):
+            if copies.get(name):
+                edge(("n", name), ("k", i), copies[name])
+    total = 0
+    while True:
+        prev, queue = {"s": None}, collections.deque(["s"])
+        while queue and "t" not in prev:
+            a = queue.popleft()
+            for b, c in cap[a].items():
+                if c > 0 and b not in prev:
+                    prev[b] = a
+                    queue.append(b)
+        if "t" not in prev:
+            break
+        path, b = [], "t"
+        while prev[b] is not None:
+            path.append((prev[b], b))
+            b = prev[b]
+        push = min(cap[a][b] for a, b in path)
+        for a, b in path:
+            cap[a][b] -= push
+            cap[b][a] += push
+        total += push
+    return total, {k: kinds[k] - cap[("k", i)]["t"] for i, k in enumerate(order)}
+
+
+class _BestFit:
+    """OoTR's Fill module's `random` while a ludicrous fill runs: it shuffles as always, then a list of spots goes
+    narrowest first (stable, so still random among equals). Each item takes the reachable spot that the fewest of the
+    pool's items fit, and a token or a tunic doesn't use up a spot only the big items can go in."""
+
+    def __init__(self, breadth):
+        self._breadth = breadth
+
+    def __getattr__(self, name):
+        return getattr(random, name)
+
+    def shuffle(self, seq):
+        random.shuffle(seq)
+        if seq and hasattr(seq[0], "parent_region"):  # (Fill shuffles item lists too: those stay as they are)
+            seq.sort(key=lambda loc: self._breadth.get((loc.world.id, loc.name), 1 << 30))
+
+
+def best_fit(breadth=None):
+    """Spots narrowest first in OoTR's fill (_BestFit) while `breadth` is given, OoTR's own order again without."""
+    import Fill
+    Fill.random = _BestFit(breadth) if breadth else random
 
 
 def plugin_item(mods, item, location, world):
@@ -820,7 +956,10 @@ def generate(seed, settings_path, preset=None, settings_string=None, cfg=None):
             # item the fill found no spot for drops the rule from then on (the logic leaves it only its vanilla spots),
             # and after 10 attempts no item keeps it. The swaps after the fill still apply.
             no_vanilla.install_rules(world, settings, strict=attempt <= 10, relaxed=relaxed)
-            Main.place_items(worlds)
+            try:
+                Main.place_items(worlds)
+            finally:
+                best_fit(None)  # (a ludicrous fill's spot order ends with the fill)
             progress.report(0.26)
             # Nothing keeps its own vanilla item by chance. The swaps keep every rule and the logic, and they run before
             # the plugins' fix-ups so those see the final placements.
