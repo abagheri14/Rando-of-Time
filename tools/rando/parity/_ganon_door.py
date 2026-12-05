@@ -228,7 +228,8 @@ def verify(patch, plan, romfs):
                 bad.append(f"_ganon_door: no text {label}")
             elif lines.markup(label) != text(_missing(want, mask)):
                 bad.append(f"_ganon_door: {label} says {lines.markup(label)!r}")
-    boss = msbt.Msbt(files[msbt._member(files, ANSWERS[0][1])])
+    game = msbt.read_archive(romtools.Romfs(romfs, os.path.join(HERE, "original")), "USen")  # the answers are the
+    boss = msbt.Msbt(game[msbt._member(game, ANSWERS[0][1])])                               # game's own, unshuffled
     for label, _, from_ in ANSWERS:
         if label not in lines or lines.markup(label) != boss.markup(from_):
             bad.append(f"_ganon_door: answer {label} isn't the game's {from_} ({boss.text(from_)!r})")

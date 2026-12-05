@@ -59,9 +59,10 @@ def check(romfs, patch, plan, show=None, label_part=""):
             if label in misplaced or label not in m.labels:
                 bad.append(f"{lang} {f}:{label}: label not found in the built file")
                 continue
-            if "copy_from" in op:  # a copy of another message of this language, as built
+            if "copy_from" in op:  # a copy of the game's own line of this language (a new file's: as built)
                 src = op["copy_from"]
-                ok = src["file"] in new_files and m.get(label) == msbt.Msbt(new_files[src["file"]]).get(src["label"])
+                came = old_files if src["file"] in old_files else new_files
+                ok = src["file"] in came and m.get(label) == msbt.Msbt(came[src["file"]]).get(src["label"])
             elif "markup" in op and label not in old.labels:  # a new label, compare the whole message
                 ok = m.get(label) == msbt.from_markup(op["markup"])
             elif "markup" in op:  # make_patch.py writes the whole message when the op carries it

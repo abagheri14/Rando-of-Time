@@ -2006,6 +2006,7 @@ def _check_table_cells(root, rel):
 def patch_text(data, ops, rel):
     """Sets messages' text in a language's text archive (Mals/<Lang>.Product.110.sarc) and keeps their tags."""
     files = sarc_files(data)
+    game = dict(files)  # copy_from reuses the game's own line, whatever else rewrites it (text shuffle, file order)
     by_file = defaultdict(list)
     for op in ops:
         by_file[op["file"]].append(op)
@@ -2025,7 +2026,10 @@ def patch_text(data, ops, rel):
                 src = op["copy_from"]
                 if src["file"] not in files:
                     raise PlanError(f"{rel}: no text file {src['file']} to copy {src['label']} from")
-                sm = m if src["file"] == name else msbt.Msbt(files[src["file"]])
+                if src["file"] in game:
+                    sm = msbt.Msbt(game[src["file"]])
+                else:  # a new file of this plan, as built so far
+                    sm = m if src["file"] == name else msbt.Msbt(files[src["file"]])
                 if src["label"] not in sm:
                     raise PlanError(f"{rel}:{src['file']}: no message {src['label']} to copy")
                 m.set_markup(op["label"], sm.markup(src["label"]))
