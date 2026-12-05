@@ -78,10 +78,12 @@ def heart_entry(e):
 
 
 def table_sets(d):
-    """{path: Obj_Rupee_Green} for every heart entry of sub-table `d` (a parsed DropSubTable)."""
+    """{path: Obj_Rupee_Green} for every heart entry of sub-table `d` (a parsed DropSubTable). An unnamed Items entry
+    at 0 % (the need-driven ones, like Gohma's arena grass) stays: HpActor already makes it a green rupee, and a named
+    actor at 0 % is a shape no vanilla table has."""
     out = {}
     for i, e in enumerate(d.get("Items") or []):
-        if heart_entry(e):
+        if heart_entry(e) and (is_heart(e.get("DropActorName")) or e.get("DropProbability")):
             out[f"Items.{i}.DropActorName"] = RUPEE
     for key in CANDIDATES:
         c = d.get(key)

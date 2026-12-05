@@ -4292,14 +4292,16 @@ def verify_drop_resources(patch_dir, plan, romfs=DEFAULT_ROMFS):
     return bad, n
 
 
-def resolve_drop(files, actor, drop_actor, drop_table=None):
+def resolve_drop(files, actor, drop_actor, drop_table=None, edits=None):
     """What a dropper of type `actor` (its pack's files) drops for a placement's Drop__DropActor / Drop__DropTable, read
     the way the game reads its drop resources. Returns (drop actor or None, chance %, how, [shape problem]).
     It goes through the DropParam's DropTableResourceList, each table's sub-tables and their items. An entry naming the
     drop actor gives its chance (vanilla is 100 % wherever a placement drops an actor its tables name). With no entry
     naming it, it's created as named (100).
     Shapes past vanilla's (VANILLA_MAX_TABLES, VANILLA_MAX_ITEMS, an actor named at 0 %, chances past 100 in one
-    sub-table) are problems, because the engine was never shown to take them."""
+    sub-table) are problems, because the engine was never shown to take them.
+    `edits` is {sub-table file: {"Items.<i>.<key>": value}}, pack edits the plan makes to the sub-tables (read as if
+    they were already in `files`)."""
     from romtools import byml_load
     shape, cur, seen, lst = [], _inner(_components(files, actor).get("DropRef") or ""), set(), None
     while cur and cur in files and cur not in seen and lst is None:
@@ -4326,7 +4328,11 @@ def resolve_drop(files, actor, drop_actor, drop_table=None):
             if sf not in files:
                 shape.append(f"sub-table {sf} missing from its pack")
                 continue
-            items = byml_load(files[sf])[0].get("Items") or []
+            items = list(byml_load(files[sf])[0].get("Items") or [])
+            for path, v in ((edits or {}).get(sf) or {}).items():
+                k = path.split(".")
+                if len(k) == 3 and k[0] == "Items" and int(k[1]) < len(items):
+                    items[int(k[1])] = {**items[int(k[1])], k[2]: v}
             if len(items) > VANILLA_MAX_ITEMS:
                 shape.append(f"{sf.split('/')[-1].split('.')[0]}: {len(items)} items (vanilla at most "
                              f"{VANILLA_MAX_ITEMS})")
@@ -4362,10 +4368,11 @@ def resolve_drop(files, actor, drop_actor, drop_table=None):
 FIXED_TABLE = "None"
 
 
-def fixed_drop_ops(placements, romfs=DEFAULT_ROMFS):
+def fixed_drop_ops(placements, romfs=DEFAULT_ROMFS, edits=None):
     """Guaranteed named drops. Sets Drop__DropTable "None" on each plan placement naming a Drop__DropActor (twins aside)
     that its type's drop resources give below 100 %, where the type lists the None table. The resources are read the way
-    resolve_drop reads them, with the placement's own Drop__DropTable (the op's or the vanilla one).
+    resolve_drop reads them (with `edits`, its sub-table edits), with the placement's own Drop__DropTable (the op's or
+    the vanilla one).
     Edits the ops in place and returns {"file#hash": [type, actor, chance before]} for the spots it changed."""
     from romtools import Romfs, sarc_files
     fs = Romfs(romfs, os.path.join(HERE, "original"))
@@ -4385,10 +4392,10 @@ def fixed_drop_ops(placements, romfs=DEFAULT_ROMFS):
         if packs[g] is None:
             continue
         table = st.get("Dynamic.Drop__DropTable") or (van.get("Dynamic") or {}).get("Drop__DropTable")
-        _, chance, _, _ = resolve_drop(packs[g], g, a, table)
+        _, chance, _, _ = resolve_drop(packs[g], g, a, table, edits)
         if chance >= 100:
             continue
-        _, after, _, shape = resolve_drop(packs[g], g, a, FIXED_TABLE)
+        _, after, _, shape = resolve_drop(packs[g], g, a, FIXED_TABLE, edits)
         if after < 100 or any("names no listed table" in x for x in shape):
             continue  # no None table to name, the read-back reports it
         st["Dynamic.Drop__DropTable"] = FIXED_TABLE

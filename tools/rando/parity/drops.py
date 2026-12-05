@@ -1304,6 +1304,10 @@ def _after_plan_ops(part, settings, world):
     for extra in extras:
         for section, value in extra.items():
             part[section] = part.get(section, []) + value if isinstance(value, list) else value
+    if hero:  # the green rupees the hearts' table entries now name can't make a green-rupee spot drop it less often
+        fixed = drop_tools.fixed_drop_ops(part.get("placements", []), edits=_drops_hearts.survey()["tables"])
+        if fixed:
+            part["_drops_fixed"] = dict(sorted({**part.get("_drops_fixed", {}), **fixed}.items()))
     return part
 
 
