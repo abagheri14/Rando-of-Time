@@ -514,10 +514,16 @@ def verify(patch, plan, romfs):
                     continue
             if fc is not None and item is not None:
                 by = {x["name"]: x for x in fc["events"]}
-                tiers = len(table["scrub_items"].get(str(item.get("note", "")).rsplit("sell ", 1)[-1], {})
-                            .get("tiers") or [None])
-                got = [((by.get(c["event"]) or {}).get("params") or {}).get("items", {}).get("Price", {}).get("value")
-                       for c in e["calls"][:tiers]]
+                price = lambda ev: ((by.get(ev) or {}).get("params") or {}).get("items", {}).get("Price", {}) \
+                    .get("value")
+                trap = next((x for x in plan.get("events", []) if x.get("add_graph") in (e["graph"], e["graph"] + "_Ice")
+                             and "sale" in (x.get("nodes") or {})), None)
+                if trap is not None:  # a trap's own sale, a copy of the first call (shops.py _ice_ops)
+                    got = [price(f"{trap['add_graph']}_sale")]
+                else:
+                    tiers = len(table["scrub_items"].get(str(item.get("note", "")).rsplit("sell ", 1)[-1], {})
+                                .get("tiers") or [None])
+                    got = [price(c["event"]) for c in e["calls"][:tiers]]
                 if any(g != p for g in got):
                     problems.append(f"extras_prices: {name}: its sale calls charge {got}, planned {p}")
                 continue
