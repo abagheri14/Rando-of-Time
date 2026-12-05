@@ -39,6 +39,7 @@ EMPTY_AT = (("GetPouchContent", "Event0", "PouchSystemActor.EventTriggerAddOrRem
             ("Dm_SY_Get", "Event35", "PouchContentGuestPerformer.EventTriggerAddOwnToPouch", "Event181"),
             ("Dm_SY_Get_WithoutPlayer", "Event11", "UISystemActor.EventTriggerRequestOpenPickUpWindow", "Event1"))
 GRAPH = "Rando_FastFountain"
+CHAIN_FILE = "GetPouchContent"  # its step after the add is parity/_after_add.py's chain when extras_qol builds one
 
 
 def _check_steps(fs):
@@ -55,19 +56,33 @@ def _check_steps(fs):
             raise RuntimeError(f"{file}: no PouchSystemActor")
 
 
-def zora_fast_plan(fs):
-    """Plan sections for zora_fountain 'fast'."""
+def _letter_nodes(after):
+    return {"q": {"actor": "PouchSystemActor", "query": "EventQueryIsExistBottleTypeInPouch",
+                  "params": {"BottleItem": LETTER_BOTTLE}, "cases": {0: "empty", 1: after}},
+            "empty": {"actor": "PouchSystemActor", "action": "EventTriggerRemoveFromSpecificBottle",
+                      "params": {"Item": LETTER_BOTTLE}, "next": after}}
+
+
+def pouch_segment(after):
+    """The letter step as a segment of the after-the-pouch-add chain (parity/_after_add.py), which extras_qol builds
+    when it has segments of its own (extras_qol.pouch_chain). Hooking GetPouchContent Event0 next to that chain would
+    leave only the hook applied last, and Full Wallets or the goal messages would never run."""
+    return GRAPH, _letter_nodes(after), "q"
+
+
+def zora_fast_plan(fs, chained=False):
+    """Plan sections for zora_fountain 'fast'. `chained`: GetPouchContent's letter step is a segment of extras_qol's
+    after-the-add chain (pouch_segment), so it isn't hooked here."""
     from parity import _story_conditions as C
     _check_steps(fs)
     king = C.enum_after("Step_Get_StoneOfWater", "Step06") + [[C.BOOL, LETTER_FLAG], [C.OR]]
     wall = [[C.BOOL, WALL_FLAG], [C.BOOL, LETTER_FLAG], [C.OR]]
     events = []
     for file, ev, _, after in EMPTY_AT:
-        events.append({"file": file, "flowchart": file, "add_graph": GRAPH, "start": "q", "nodes": {
-            "q": {"actor": "PouchSystemActor", "query": "EventQueryIsExistBottleTypeInPouch",
-                  "params": {"BottleItem": LETTER_BOTTLE}, "cases": {0: "empty", 1: f"@{after}"}},
-            "empty": {"actor": "PouchSystemActor", "action": "EventTriggerRemoveFromSpecificBottle",
-                      "params": {"Item": LETTER_BOTTLE}, "next": f"@{after}"}}})
+        if chained and file == CHAIN_FILE:
+            continue
+        events.append({"file": file, "flowchart": file, "add_graph": GRAPH, "start": "q",
+                       "nodes": _letter_nodes(f"@{after}")})
         events.append({"file": file, "flowchart": file, "event": ev, "next": f"{GRAPH}_q"})
     return {
         "gamedata": [{"boolexp": {KING_EXP: king}}, {"add_boolexp": {WALL_EXP: wall}}],
@@ -75,7 +90,8 @@ def zora_fast_plan(fs):
             "Presence": {"FlagName": WALL_EXP, "IsCheckLazy": False, "IsNegation": True}}}],
         "events": events,
         "_gaps": {"zora_fountain_fast": {"king": [KING_EXP, king], "wall": [WALL_EXP, wall, list(WALL)],
-                                         "empty_at": [[f, ev, after] for f, ev, _, after in EMPTY_AT]}},
+                                         "empty_at": [[f, ev, after] for f, ev, _, after in EMPTY_AT],
+                                         "chained": chained}},
     }
 
 
@@ -87,7 +103,8 @@ def world_plan(settings, world):
     if ws.zora_fountain == "fast":
         fs = Romfs(os.environ.get("REMAKE_ROMFS") or __import__("romtools").longshot_romfs(),
                    os.path.join(HERE, "original"))
-        out = zora_fast_plan(fs)
+        qol = sys.modules.get("parity.extras_qol")
+        out = zora_fast_plan(fs, chained=qol is not None and qol.pouch_chain(ws))
     return out
 
 
@@ -120,7 +137,10 @@ def verify_zora_fast(patch, note, romfs):
     for file, ev, after in note["empty_at"]:
         fc = Evfl(fs.read(f"Event/EventFlow/{file}.bfevfl.zs")).flowcharts[0]
         evs = {e["name"]: e for e in fc["events"]}
-        q = evs.get(ev) and fc["events"][evs[ev]["next"]]
+        if note.get("chained") and file == CHAIN_FILE:  # a chain segment: extras_qol's read-back checks the links
+            q = evs.get(f"{GRAPH}_q")
+        else:
+            q = evs.get(ev) and fc["events"][evs[ev]["next"]]
         if q is None or q["type"] != "switch" or \
                 fc["actors"][q["actor"]]["queries"][q["query"]] != "EventQueryIsExistBottleTypeInPouch":
             bad.append(f"{file}: {ev} doesn't go on to the letter check")

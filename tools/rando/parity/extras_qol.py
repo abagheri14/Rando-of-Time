@@ -302,6 +302,21 @@ def active(settings):
     return {k: value(settings, k) for k in REMAKE_SETTINGS if value(settings, k) != REMAKE_DEFAULTS[k]}
 
 
+def pouch_chain(settings):
+    """True if world_plan builds the chain of steps after the pouch add (parity/_after_add.py) for these settings:
+    Full Wallets, or goal messages with a goal to tell. The story plugin's zora_fountain 'fast' letter step then joins
+    it as the last segment (_gaps_story.pouch_segment) instead of hooking GetPouchContent Event0 itself, since two
+    hooks on one step leave only the one applied last."""
+    if not active(settings):
+        return False
+    if value(settings, "remake_full_wallets"):
+        return True
+    if value(settings, "remake_goal_messages"):
+        from parity import _goal_messages
+        return bool(_goal_messages.goals(settings))
+    return False
+
+
 def claimed_rows(world):
     """Scene IDs (config/scene_rows.json) this seed takes for itself: Navi's return scene. parity/chests.py budgets
     the rows."""
@@ -1117,6 +1132,13 @@ def world_plan(settings, world):
             notes.append(f"remake_more_enemies {value(settings, 'remake_more_enemies')}: {len(pl)} copies of plain "
                          f"enemies")
 
+    ws = getattr(world, "settings", settings)
+    if bool(after_add) != pouch_chain(ws):
+        raise RuntimeError("extras_qol: pouch_chain doesn't match the steps after the pouch add world_plan builds")
+    if after_add and getattr(ws, "zora_fountain", None) == "fast":  # Ruto's Letter empties last (pouch_chain)
+        from parity import _gaps_story
+        after_add.append(("zora_fast", _gaps_story.pouch_segment))
+        readback["zora_fast"] = {}
     if after_add:
         from parity import _after_add
         import romtools
