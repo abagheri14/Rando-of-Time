@@ -159,6 +159,17 @@ def _avoid_vanilla(out_dir):
         return no_vanilla.DEFAULT
 
 
+def _empty_mode(out_dir):
+    """The seed's remake_empty_object_contents (settings_used.json, else the default)."""
+    from parity import drops as P
+    key = "remake_empty_object_contents"
+    try:
+        s = json.load(open(os.path.join(out_dir, "settings_used.json"), encoding="utf-8"))["settings"]
+        return s.get(key, P.REMAKE_DEFAULTS[key])
+    except (OSError, ValueError, KeyError, TypeError):
+        return P.REMAKE_DEFAULTS[key]
+
+
 def main(out_dir, romfs=D.DEFAULT_ROMFS):
     m = D._map()
     plan = json.load(open(os.path.join(out_dir, "plan.json"), encoding="utf-8"))
@@ -181,6 +192,7 @@ def main(out_dir, romfs=D.DEFAULT_ROMFS):
     tables = m.get("dropper_tables", {})
     scene_notes = {x.split(":")[0] for x in plan.get("_notes_drops_get_scene", [])}
     avoid = _avoid_vanilla(out_dir)  # hidden vanilla only counts with remake_avoid_vanilla_spots on
+    empty = _empty_mode(out_dir)  # what OoTR's "Nothing" gives in an object
     problems, named = [], []
     got = []  # (location, item, named entry): drops.verify_heart_looks
     gifts = D.plan_scene_gifts(plan, m)
@@ -213,9 +225,11 @@ def main(out_dir, romfs=D.DEFAULT_ROMFS):
         same = res == van or (res <= HEARTS and van <= HEARTS)
         if avoid and e.get("vanilla") and no_vanilla.look(it) != no_vanilla.look(e["vanilla"]) and same:
             problems.append(f"hidden vanilla: {n} holds {it} but gives {sorted(res)}, as in the vanilla game")
-        if it == "Nothing" and e.get("kind") == "drop" and res == van:
+        if it == "Nothing" and empty == "vanilla" and e.get("vanilla") != "Nothing":
+            problems.append(f"{n}: Nothing keeps the object's own drop {sorted(van)}, which isn't a random one")
+        elif it == "Nothing" and empty != "vanilla" and e.get("kind") == "drop" and res == van:
             problems.append(f"{n}: Nothing, but the object keeps its own drop {sorted(van)} "
-                            f"(remake_empty_object_contents 'vanilla')")
+                            f"(only remake_empty_object_contents 'vanilla' does that, this seed has {empty!r})")
         if it == "Ice Trap" and not any(r[0] == "scene" or r[1] in (disguise.get("actor"),) + TRAPS for r in res):
             problems.append(f"{n}: Ice Trap, but the spot gives {sorted(res)} (a stand-in pickup)")
         if has_name(e):
