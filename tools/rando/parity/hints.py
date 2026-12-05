@@ -153,6 +153,82 @@ def before_build(settings):
     (_hints_stones.install)."""
     from . import _hints_stones as S
     S.install()
+    _install_dry_fallback()
+
+
+DRY_FALLBACK = ("random", "junk")  # what fills the stones left once a distribution's own hint types run out
+
+
+class _DryPicker:
+    """Hints' `random` while it builds a world's stones. Same module and same rolls, except when every weighted hint
+    type has run out with stones still empty. OoTR crashes there (zero weights). We hand it the first fallback type
+    that still has hints instead. The fallback types sit at the end of the list with weight 0, and they're cut off
+    before any normal roll, so a seed that worked before rolls exactly the same."""
+
+    def __init__(self, module, added, dry):
+        self._module, self._added, self._dry = module, added, dry
+
+    def __getattr__(self, name):
+        return getattr(self._module, name)
+
+    def choices(self, population, weights=None, **kw):
+        pop = list(population)
+        n = len(pop)
+        while n and pop[n - 1] in self._added:
+            n -= 1
+        if weights is None or n == len(pop):
+            return self._module.choices(population, weights=weights, **kw)
+        weights = list(weights)
+        left = [t for t in pop[n:] if t not in self._dry]
+        if not any(weights[:n]) and left:
+            return [left[0]] * kw.get("k", 1)
+        return self._module.choices(pop[:n], weights=weights[:n], **kw)
+
+
+def _install_dry_fallback():
+    """Every stone gets a hint, even when the distribution's own types run dry. That happens with the distributions
+    whose only weighted types are location hints (mw_path, mw_woth, league, coop, scrubs, sgl, important_checks,
+    the very_strong ones) once the hintable places are few: Key Item Locations keeps hints off the unticked places,
+    and No Logic leaves no Way of the Hero or goal hints. OoTR would crash. Here the stones left get OoTR's own random
+    location hints, then junk hints, one copy each. A seed that never runs dry doesn't change at all."""
+    import Hints
+    if getattr(Hints.build_world_gossip_hints, "remake_dry_fallback", False):
+        return
+    orig = Hints.build_world_gossip_hints
+
+    def build_world_gossip_hints(spoiler, world, *a, _orig=orig, **kw):
+        dist = world.hint_dist_user.get("distribution") or {}
+        active = {t for t, e in dist.items() if (e.get("order") or 0) > 0}
+        added = [t for t in DRY_FALLBACK if t not in active]
+        if not added:
+            return _orig(spoiler, world, *a, **kw)
+        top = max((int(e["order"]) for t, e in dist.items() if t in active), default=0)
+        saved = {t: dist.get(t) for t in added}
+        funcs = {t: Hints.hint_func[t] for t in added}
+        dry = set()
+
+        def tracked(sp, w, checked, _t=None):
+            r = funcs[_t](sp, w, checked)
+            if r is None:
+                dry.add(_t)
+            return r
+        rnd = Hints.random
+        try:
+            for i, t in enumerate(added):
+                dist[t] = {"order": top + 1 + i, "weight": 0.0, "fixed": 0, "copies": 1}
+                Hints.hint_func[t] = lambda sp, w, checked, _t=t: tracked(sp, w, checked, _t)
+            Hints.random = _DryPicker(rnd, set(added), dry)
+            return _orig(spoiler, world, *a, **kw)
+        finally:
+            Hints.random = rnd
+            for t in added:
+                Hints.hint_func[t] = funcs[t]
+                if saved[t] is None:
+                    dist.pop(t, None)
+                else:
+                    dist[t] = saved[t]
+    build_world_gossip_hints.remake_dry_fallback = True
+    Hints.build_world_gossip_hints = build_world_gossip_hints
 
 
 def before_fill(world, settings):
