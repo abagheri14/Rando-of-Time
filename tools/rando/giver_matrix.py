@@ -30,10 +30,10 @@ ITEMS = ("Small Key (Forest Temple)", "Boss Key (Fire Temple)", "Map (Deku Tree)
          "Biggoron Sword", "Mirror Shield", "Deku Shield", "Goron Tunic", "Iron Boots", "Fire Arrows", "Dins Fire",
          "Megaton Hammer", "Double Defense", "Stone of Agony", "Ice Trap", "Magic Bean", "Bombchus")
 
-# what the forced seed can't have: the entries of items it took out, masks nobody can own, and chest sizes that were
+# what the forced seed can't have: the entries of items it took out, and chest sizes that were
 # picked for the items the fill had put there
 GONE = re.compile(r"GetPouchContent:Rando_(SR_Silver_\d+|IceTrapFool), which isn't there$")
-FORCED = re.compile(r"mask button: .* isn't owned there$|appearance: .*: became \w+ but opens with ")
+FORCED = re.compile(r"appearance: .*: became \w+ but opens with ")
 
 
 def force(world, name):

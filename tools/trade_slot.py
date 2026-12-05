@@ -150,23 +150,13 @@ def spec(order, picker=True):
 
 
 def plan_spec(section):
-    """spec() from a plan's "trade_slot" section. Plans from before the mode existed had the picker. A "masks" part
-    (seeds where Link can own several masks) is the mask button's picker (tools/mask_slot.py), hooked by the same
-    stage (stage2_next)."""
-    sp = spec(section["order"], section.get("picker", True))
-    if section.get("masks"):
-        import mask_slot
-        sp["masks"] = mask_slot.plan_spec(section["masks"])
-    return sp
+    """spec() from a plan's "trade_slot" section. Plans from before the mode existed had the picker."""
+    return spec(section["order"], section.get("picker", True))
 
 
 def files(sp):
-    """The event files make_patch opens for this mode (and the mask button's, tools/mask_slot.py)."""
-    out = data()["files"] if sp["picker"] else data()["timed_files"]
-    if sp.get("masks"):
-        import mask_slot
-        out = sorted(set(out) | set(mask_slot.files(sp["masks"])))
-    return out
+    """The event files make_patch opens for this mode."""
+    return data()["files"] if sp["picker"] else data()["timed_files"]
 
 
 def claimed_flags():
@@ -392,21 +382,6 @@ def hook_name(kind, event_name):
 
 
 def stage2_next(ev, file_base, sp, load_fc=None):
-    """Event ops for one event file as already patched (an evfl.Evfl), or None when it's done.
-    First come the trade button's (_trade_next), then once those are in, the mask button's (tools/mask_slot.py
-    stage2_next, seeds with a "masks" part). That way the mask hooks land on the file the way the trade hooks left
-    it."""
-    ops = _trade_next(ev, file_base, sp, load_fc)
-    if ops or not sp.get("masks"):
-        return ops
-    import mask_slot
-    try:
-        return mask_slot.stage2_next(ev, file_base, sp["masks"])
-    except ValueError as e:
-        raise ValueError(f"mask button: {e}")
-
-
-def _trade_next(ev, file_base, sp, load_fc=None):
     """Event ops for one event file as already patched (an evfl.Evfl), or None when it's done.
     That's the ShowItem entries and the picker's hook, or every trade check, hand-in and timed removal of the file
     (and the Claim Check's hand-in) hooked at once, in one graph per flowchart (HOOKS), so the file only gets rebuilt

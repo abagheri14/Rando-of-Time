@@ -497,10 +497,11 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     `remake_skip_pickup_text`, `remake_faster_blocks`, `remake_dpad_gear` (hold the D-pad to switch accessories and
     boots, `parity/_extras_dpad.py`, or open the game's own unfinished accessory and boots wheels, which a code patch
     finishes: `parity/_extras_wheel.py`, with a tunic wheel on D-pad left as one more choice, where a tap still plays
-    the ocarina) and `remake_navi_return` (D-pad right asks Navi for a trip back to the dungeon's entrance, or home,
-    like the N64 save warp: `parity/_extras_navi.py`), `remake_skip_movies` (the opening and credits movies can be
-    skipped), `remake_fishing_any_fish` (the pond owner's prizes for any fish), `remake_faster_skull_kid` (one 6-note
-    turn of the Skull Kids' ocarina game) and `remake_native_tracker` (the tracker in the game's own map: every check
+    the ocarina; with masks shuffled or a mask to start with you always get at least Hold to switch, since the
+    pause menu only ever shows your first mask) and `remake_navi_return` (D-pad right asks Navi for a trip back to
+    the dungeon's entrance, or home, like the N64 save warp: `parity/_extras_navi.py`), `remake_skip_movies` (the
+    opening and credits movies can be skipped), `remake_fishing_any_fish` (the pond owner's prizes for any fish),
+    `remake_faster_skull_kid` (one 6-note turn of the Skull Kids' ocarina game) and `remake_native_tracker` (the tracker in the game's own map: every check
     is an icon on the pause map and the minimap, gone once you get it; "on" shows every check from the start, and
     with "compass" a dungeon's icons wait for its compass. `rando/native_tracker.py` makes the icons from the seed's
     tracker data, and a code patch, `parity/_native_tracker_code.py`, makes room for them. If the map gets too busy,

@@ -36,7 +36,6 @@ GAMEDATA = "GameData/GameDataList.Product.110.byml.zs"
 
 CLAIM_FILES = {"extras_npcs": "extras_npcs.json", "extras_souls": "extras_souls_data.json",
                "songs_trade": "songs_trade_slot.json",  # the trade button's owned record (tools/trade_slot.py)
-               "songs_trade_masks": "songs_trade_masks.json",  # the mask button's (tools/mask_slot.py)
                "songs_trade_cows": "songs_trade_flags.json"}  # the remake-only GF Cow's give flag (shuffle_cows)
 HELD = None  # {feature: flags} once a feature of the seed being made has said what it holds
 

@@ -575,7 +575,9 @@ UI = {
                          "let go, so holding never does; it changes the game's code, so build the game again in "
                          "Longshot after installing. Wheel + tunics on D-pad left: the same, and holding D-pad left "
                          "opens a wheel of your tunics once you have the Goron or Zora Tunic; a tap on D-pad left "
-                         "still plays the ocarina, when you let go."),
+                         "still plays the ocarina, when you let go. With masks shuffled or a mask to start with, "
+                         "Off still gets you Hold to switch, since that's how you switch masks: the pause menu only "
+                         "ever shows your first one."),
     "remake_native_tracker": ("enhance_map_compass", "Tracker in the Game's Map",
                               {"off": "Off", "on": "On", "compass": "Dungeons need the compass"},
                               "Every check of the seed shows on the game's own maps, the pause map and the minimap, "

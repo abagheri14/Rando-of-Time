@@ -233,8 +233,6 @@ def before_build(settings):
     import free_flags
     import trade_slot
     free_flags.hold("songs_trade", trade_slot.claimed_flags() if trade_slot.needs_picker(settings) else [])
-    import mask_slot  # the mask button's owned record (tools/mask_slot.py), where Link can own several masks
-    free_flags.hold("songs_trade_masks", mask_slot.claimed_flags() if mask_slot.needs_picker(settings) else [])
     # the remake-only GF Cow's give flag comes from the shared pool (songs_trade_flags.json "flags_claimed"). It's
     # held while cows are shuffled so the drops and fairies plugins never pick it.
     gf = COWS.get("gf")
@@ -1013,20 +1011,6 @@ def world_plan(settings, world):
         out["text"] = out.get("text", []) + o.text
     if child.plan_gamedata(o):
         out["gamedata"] = child.plan_gamedata(o)
-    # the mask button (tools/mask_slot.py, hooked by the same stage). Where Link can own several masks it gets the
-    # picker (Navi's button), the owned record and the hooked checks and sales. Its saved flags are held in
-    # before_build.
-    import mask_slot
-    if mask_slot.needs_picker(settings):
-        msp = mask_slot.spec()
-        out["trade_slot"]["masks"] = mask_slot.plan_section(settings)
-        out["text"] = out.get("text", []) + mask_slot.text_ops()
-        out["ainb"] = out.get("ainb", []) + mask_slot.ainb_ops(msp)
-        redefined = {k for op in (out.get("gamedata") or []) for k in (op.get("boolexp") or {})}
-        out["gamedata"] = list(out.get("gamedata") or []) + mask_slot.gamedata_ops(msp, skip=redefined)
-        held = free_flags.held_plan("songs_trade_masks").get("_flags_held") or {}
-        if held:
-            out["_flags_held"] = dict(out.get("_flags_held") or {}, **held)
     held = free_flags.held_plan("songs_trade_cows").get("_flags_held") or {}  # GF Cow's give flag (before_build)
     if held:
         out["_flags_held"] = dict(out.get("_flags_held") or {}, **held)
@@ -1407,10 +1391,7 @@ def verify(patch, plan, romfs):
     import trade_slot  # the trade button's picker, owned record and hooked hand-ins, and the seed's trades walked
     slot_bad, slot_notes = trade_slot.verify(patch, plan, romfs)
     verify.notes = slot_notes
-    import mask_slot  # the mask button's picker, owned record, hooked checks and sales, the seed's mask uses walked
-    mask_bad, mask_notes = mask_slot.verify(patch, plan, romfs)
-    verify.mask_notes = mask_notes
     if plan.get("_songs_fishing"):
         from parity import _fishing
         bad += _fishing.verify(patch, plan["_songs_fishing"], romfs)
-    return bad + slot_bad + [f"mask button: {x}" for x in mask_bad]
+    return bad + slot_bad

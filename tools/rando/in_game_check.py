@@ -316,8 +316,6 @@ def main(out_dir, romfs=D.DEFAULT_ROMFS):
         trade_notes = getattr(importlib.import_module("parity.songs_trade").verify, "notes", None)
         for line in trade_notes or []:
             print(f"  trade button: {line}")
-        for line in getattr(importlib.import_module("parity.songs_trade").verify, "mask_notes", None) or []:
-            print(f"  mask button: {line}")  # the mask button's read-back (tools/mask_slot.py)
     if os.path.isdir(patch) and plan.get("_drops_no_hearts"):  # no_collectible_hearts: no drop gives a heart
         from parity import _drops_hearts
         problems += [f"patch: hearts: {x}" for x in _drops_hearts.verify(patch, plan["_drops_no_hearts"], romfs, plan)]

@@ -66,7 +66,8 @@ Settings (value: default first):
   hold never toggles it. That one is a code patch too, so the game has to be built again in Longshot
   (parity/_extras_wheel.py), and the gear's pouch rows get their item kinds (the wheel's icons). "wheel_tunics": the
   wheels, plus holding D-pad left opens one on the adult's tunics (once you have the Goron or Zora tunic); D-pad left
-  is the ocarina's, so a tap there plays it when you let go. No gear slot greys out in water.
+  is the ocarina's, so a tap there plays it when you let go. No gear slot greys out in water. "off" reads as "hold"
+  where Link can own two masks at once (_extras_dpad.owns_masks), since that's how you switch masks.
 - remake_navi_return "off" | "dungeons" | "everywhere": D-pad right asks Navi for a trip back,
   the way the N64 game's save and quit did: to a dungeon's entrance, and with "everywhere" also home from the overworld
   (Kokiri Forest as a child, the Temple of Time as an adult). The details are in parity/_extras_navi.py.
@@ -294,7 +295,12 @@ def logic():
 
 
 def value(settings, key):
-    return (getattr(settings, "remake", None) or {}).get(key, REMAKE_DEFAULTS[key])
+    v = (getattr(settings, "remake", None) or {}).get(key, REMAKE_DEFAULTS[key])
+    if key == "remake_dpad_gear" and v == "off":
+        from parity import _extras_dpad
+        if _extras_dpad.owns_masks(settings):
+            return "hold"  # the D-pad is how you switch masks (parity/_extras_dpad.py)
+    return v
 
 
 def active(settings):
@@ -839,10 +845,9 @@ def world_plan(settings, world):
             kinds = dict(d["dpad"]["kinds"], **(d["dpad"]["tunic_kinds"] if tunics else {}))
             byml.append({"file": POUCH_INFO, "set": {f"[__RowId={a}].AssignableItem": k for a, k in kinds.items()}})
             readback["kinds"] = kinds
-        sections, readback["dpad"] = _extras_dpad.plan(d["dpad"], settings, wheel=wheel, tunics=tunics)
+        sections, readback["dpad"] = _extras_dpad.plan(d["dpad"], wheel=wheel, tunics=tunics)
         gamedata.update(sections["gamedata"])
         ainb += sections["ainb"]
-        aside = readback["dpad"]["flags"]
         if tunics:
             notes.append("remake_dpad_gear wheel_tunics: holding D-pad left opens the wheel on the adult's tunics; a tap "
                          "plays the ocarina when you let go")
@@ -852,7 +857,9 @@ def world_plan(settings, world):
         else:
             notes.append(f"remake_dpad_gear: hold D-pad up for the next of {len(d['dpad']['gear']['head'])} "
                          f"accessories, down for the next of {len(d['dpad']['gear']['boots'])} boots"
-                         + (f"; the mask picker's {len(aside)} put-aside masks count too" if aside else ""))
+                         + ("; on for the masks you can own together"
+                            if (getattr(settings, "remake", None) or {}).get("remake_dpad_gear", "off") == "off"
+                            else ""))
 
     if value(settings, "remake_fishing_any_fish"):
         from parity import _fishing

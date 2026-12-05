@@ -18,13 +18,17 @@ If you have nothing else, nothing happens: the second time round skips the item 
 
 "Have" is the menu's own rule, IsGet plus a pouch count above 0, for the ages the Equipment table allows (both boots
 are adult only, every accessory works at both ages in the remake). That means a mask you sold or traded is never
-offered. When the seed has the mask picker (tools/mask_slot.py), a mask the picker put aside counts too, and
-switching to it puts it back in the pouch and clears its flag first, the same two steps as the picker's own put-back.
+offered.
+
+It's also how you switch masks. All eight share one button in the pause menu, and it only ever shows the first one
+you have (Mask of Truth, Goron, Zora, Gerudo, Bunny Hood, Spooky, Skull, Keaton). Vanilla lends one at a time, so
+that's fine there. But once you can own two at once (owns_masks: masks shuffled, or one to start with) an owned
+Mask of Truth, Goron, Zora or Gerudo Mask would hide the Skull Mask for good, and Deku Theater needs it. So those
+seeds always get at least "hold", even with the option off (extras_qol.value).
 
 The hook, the timer and the write-then-sync are a known working way in game. On top of that,
-names get matched with the game's own StringSelector, gear you've sold or traded is never offered, the
-picker's put-aside masks count, the ages come from the Equipment table and the amiibo masks are in. The little hop
-when you change boots stays.
+names get matched with the game's own StringSelector, gear you've sold or traded is never offered, the ages come
+from the Equipment table and the amiibo masks are in. The little hop when you change boots stays.
 """
 import os
 import random
@@ -39,29 +43,30 @@ PREP = FIRE - 3.0  # wheel mode: PREP..FIRE sets the wheel's category a few fram
 FRAME_STEP = 1.0  # SeqQueryGetGameFrameStepRate at normal speed, for the read-back's timing
 WHEEL = (1.0, 9999.0)  # the counter values that open the item wheel (node 20)
 BOOL, AND, OR, NOT, EXP, INT_EQ, INT_CONST, INT_LT, INT_GT = 0, 3, 4, 5, 10, 15, 16, 18, 19  # BoolExp opcodes
+MASKS = ("Mask of Truth", "Goron Mask", "Zora Mask", "Gerudo Mask", "Bunny Hood", "Spooky Mask", "Skull Mask",
+         "Keaton Mask")
+
+
+def owns_masks(settings):
+    """Whether Link can own two masks at once. That's any mask shuffled (OoTR's shuffle_child_trade, which
+    Archipelago's mask shuffles set too), since the shop no longer takes the old one back
+    (parity/_songs_trade_child.py), or a mask to start with next to a rented one."""
+    masks = set(MASKS)
+    return bool(masks & set(getattr(settings, "shuffle_child_trade", None) or ())) or \
+        bool(masks & set(getattr(settings, "starting_items", None) or {}))
 
 
 def exp_name(actor):
     return f"Rando_Dpad_{actor}_Exp"
 
 
-def picker_flags(settings):
-    """{mask: its put-aside flag} when the seed has the mask picker, else {}."""
-    import mask_slot
-    if not mask_slot.needs_picker(settings):
-        return {}
-    return {m: f for m, f in mask_slot.data()["flags_claimed"].items() if m in mask_slot.data()["order"]}
-
-
-def expressions(d, flags):
+def expressions(d):
     """{expression name: steps}: you have this piece of gear and may use it at your age."""
     out = {}
     for gear in d["gear"].values():
         for g in gear:
             a = g["actor"]
             steps = [[BOOL, f"IsGet.{a}"], [INT_GT, f"PouchData.{a}.StockNum"], [INT_CONST, 0], [AND]]
-            if a in flags:
-                steps += [[BOOL, flags[a]], [OR]]
             if not g["child"]:
                 steps += [[BOOL, CHILD], [NOT], [AND]]
             if not g["adult"]:
@@ -122,7 +127,7 @@ class _Graph:
         self.edits.append({"add_child": {"parent": r, "child": fire, "range": [FIRE, CEIL]}})
         return r
 
-    def cycle(self, slot, flags, sync, index):
+    def cycle(self, slot, sync, index):
         """The switch for one slot: the StringSelector on the equipped name, into the doubled list."""
         d, dummy = self.d, self.d["nodes"]["dummy"]
         gear, name = d["gear"][slot], d["slots"][slot]
@@ -133,15 +138,8 @@ class _Graph:
         have = [self.copy("get_exp", GameDataFullName=exp_name(g["actor"])) for g in gear]
         sets = []
         for g in gear:
-            a = g["actor"]
-            write = self.copy("set_s64", GameDataFullName=name, Value=a)
-            put_on = self.sim([write, sync, index])
-            if a in flags:  # put aside by the picker: back into the pouch first
-                aside = self.copy("get_bool", GameDataFullName=flags[a])
-                push = self.copy("push", ActorName=f"Work/Actor/{a}.engine__actor__ActorParam.gyml")
-                clear = self.copy("set_bool", GameDataFullName=flags[a], Value=False)
-                put_on = self.bool_sel(aside, "Value", self.sim([push, clear, write, sync, index]), put_on)
-            sets.append(put_on)
+            write = self.copy("set_s64", GameDataFullName=name, Value=g["actor"])
+            sets.append(self.sim([write, sync, index]))
         steps = [None] * (2 * n - 1)
         for i in range(2 * n - 2, -1, -1):
             j = i % n
@@ -265,7 +263,7 @@ def wheel_edits(d, tunics=False):
     return [{"file": w["file"], "edits": e}]
 
 
-def plan(d, settings, wheel=False, tunics=False):
+def plan(d, wheel=False, tunics=False):
     """(plan sections, read-back notes) for the option. wheel: holding the D-pad opens the game's item wheel on the
     accessories or boots (the code patch in parity/_extras_wheel.py) instead of switching straight away. tunics (with
     wheel): holding D-pad left opens it on the adult's tunics (a tap still plays the ocarina, on release)."""
@@ -274,18 +272,16 @@ def plan(d, settings, wheel=False, tunics=False):
     n = d["nodes"]
     g = _Graph(d)
     if wheel:
-        flags = {}
         start = g.copy("reset", Value=START)
         again = g.copy("reset", Value=AGAIN)
         head, boots = _open_wheel(g, "head", again), _open_wheel(g, "boots", again)
         fire_head, fire_boots = (lambda: head), (lambda: boots)
         prep = {"head": _prep_wheel(g, "head", tunics), "boots": _prep_wheel(g, "boots", tunics)}
     else:
-        flags = picker_flags(settings)
         sync = g.copy("sync", IsOnlyPouchPlayer=False)  # Link himself, not just the menu's model
         index = g.copy("index")
-        head = g.cycle("head", flags, sync, index)
-        boots = g.cycle("boots", flags, sync, index)
+        head = g.cycle("head", sync, index)
+        boots = g.cycle("boots", sync, index)
         start = g.copy("reset", Value=START)
         again = g.copy("reset", Value=AGAIN)
         fire_head, fire_boots = (lambda: g.sim([head, again])), (lambda: g.sim([boots, again]))
@@ -312,10 +308,10 @@ def plan(d, settings, wheel=False, tunics=False):
                                  "add_ints": {W.GEAR_CLOCK: 0},
                                  "add_seeded_ints": {"seed": W.GEAR_SEED, "rows": used}},
                     "ainb": [{"file": d["file"], "edits": g.edits}] + wheel_edits(d, tunics)}
-        return sections, {"flags": {}, "exps": wheel_expressions(d), "wheel": True, "tunics": tunics}
-    exps = expressions(d, flags)
+        return sections, {"exps": wheel_expressions(d), "wheel": True, "tunics": tunics}
+    exps = expressions(d)
     sections = {"gamedata": {"add_boolexp": exps}, "ainb": [{"file": d["file"], "edits": g.edits}]}
-    return sections, {"flags": flags, "exps": exps}
+    return sections, {"exps": exps}
 
 
 # Read-back: replays presses and holds through the built graph, for every age, equipped item and a spread of what
@@ -608,29 +604,23 @@ def verify(patch, note, romfs, d):
     if note.get("wheel"):
         tunics = bool(note.get("tunics"))
         return sorted(set(_verify_wheel(patch, romfs, with_tunics(d) if tunics else d, a, gd, tunics)))
-    flags = note["flags"]
-    names = {}
+    names = {murmur3_32(CHILD): CHILD}
     for gear in d["gear"].values():
         for g in gear:
             for x in (f"IsGet.{g['actor']}", f"PouchData.{g['actor']}.StockNum"):
                 names[murmur3_32(x)] = x
-    for x in list(flags.values()) + [CHILD]:
-        names[murmur3_32(x)] = x
     r = _Run(a, exps, d)
     start = next(pl["node"] for pl in a.nodes[n["hook"]]["plugs"][2] if pl["name"] == "False")
     rnd = random.Random(1)
 
-    def state(age_child, have, aside, current, slot):
+    def state(age_child, have, current, slot):
         st = {"trig": set(), "hold": set(), "counter": 0.0, "names": names, "strings": {d["slots"][slot]: current},
               "bools": {CHILD: age_child}, "ints": {}}
         for gear in d["gear"].values():
             for g in gear:
                 a_ = g["actor"]
-                owned = a_ in have
-                st["bools"][f"IsGet.{a_}"] = owned or a_ in aside
-                st["ints"][f"PouchData.{a_}.StockNum"] = 1 if owned and a_ not in aside else 0
-                if a_ in flags:
-                    st["bools"][flags[a_]] = a_ in aside
+                st["bools"][f"IsGet.{a_}"] = a_ in have
+                st["ints"][f"PouchData.{a_}.StockNum"] = 1 if a_ in have else 0
         return st
 
     def hold(st, button, frames):
@@ -655,10 +645,9 @@ def verify(patch, note, romfs, d):
         for child in (True, False):
             for have in haves:
                 for current in actors + [""]:
-                    aside = {x for x in have if x in flags and rnd.random() < 0.5}
                     usable = {g["actor"] for g in gear if g["actor"] in have and g["child" if child else "adult"]}
                     want = _expected(gear, usable, current)
-                    st = state(child, have, aside, current, slot)
+                    st = state(child, have, current, slot)
                     frames = hold(st, button, 50)
                     checked += 1
                     first = frames[0][1] if frames and frames[0][0] == 0 else []
@@ -684,18 +673,13 @@ def verify(patch, note, romfs, d):
                     tail = [x for x in acts if x[0] in ("sync", "index")]
                     if tail != [("sync", False), ("index",)] or acts[-1] != ("counter", AGAIN):
                         bad.append(f"{slot} {want}: switch steps {acts}")
-                    put_back = [x for x in acts if x[0] in ("push", "bool")]
-                    if want in aside:
-                        exp_back = [("push", f"Work/Actor/{want}.engine__actor__ActorParam.gyml", 1),
-                                    ("bool", flags[want], False)]
-                        if put_back != exp_back:
-                            bad.append(f"{slot} {want} (put aside): {put_back}, not put back first")
-                    elif put_back:
-                        bad.append(f"{slot} {want}: {put_back} with nothing put aside")
+                    extra = [x for x in acts if x[0] in ("push", "bool")]
+                    if extra:
+                        bad.append(f"{slot} {want}: the switch also does {extra}")
                     if len(fires) > 1 and fires[1][0] - f not in (30, 31, 32):
                         bad.append(f"{slot}: the next switch came {fires[1][0] - f} frames later")
     # a frame with nothing held resets the counter, as the game does
-    st = state(False, set(), set(), "", "head")
+    st = state(False, set(), "", "head")
     st["counter"] = -1020.0
     if _frame(r, st, start) != [("counter", 0.0)] or st["counter"] != 0.0:
         bad.append("with nothing held the counter isn't reset to 0 any more")
