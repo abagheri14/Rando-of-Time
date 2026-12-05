@@ -603,6 +603,59 @@ def install_rule_fill():
     Fill.fast_fill = fast_fill
 
 
+SHUFFLE_SETTING = {"Map": "shuffle_map", "Compass": "shuffle_compass", "SmallKey": "shuffle_smallkeys",
+                   "SmallKeyRing": "shuffle_smallkeys", "HideoutSmallKey": "shuffle_hideoutkeys",
+                   "HideoutSmallKeyRing": "shuffle_hideoutkeys", "TCGSmallKey": "shuffle_tcgkeys",
+                   "TCGSmallKeyRing": "shuffle_tcgkeys", "BossKey": "shuffle_bosskeys",
+                   "GanonBossKey": "shuffle_ganon_bosskey", "SilverRupee": "shuffle_silver_rupees",
+                   "DungeonReward": "shuffle_dungeon_rewards"}  # (OoTR's Region.can_fill)
+
+
+def install_overworld_first():
+    """A ludicrous pool makes nearly every item a major one, and OoTR's main fill takes the items that have to go in
+    the overworld (small keys, boss keys, maps... set to "overworld") in random order among them. The majors have
+    filled the overworld by the time the last of those comes up, so no attempt ever ends. With that pool they go
+    first, the way OoTR places dungeon-bound items: an assumed fill with every other item in hand. Other pools leave
+    room, and their fill stays OoTR's own.
+    It runs right after OoTR's Distribution.fill (the plando step), on the same pools and spots OoTR's fill goes on
+    with, so Archipelago's snapshot there (tools/archipelago/world.py) still has every spot."""
+    import Plandomizer
+    fill = Plandomizer.Distribution.fill
+    if getattr(fill, "remake_overworld_first", False):
+        return
+
+    def dist_fill(self, worlds, location_pools, item_pools, _original=fill):
+        out = _original(self, worlds, location_pools, item_pools)
+        if worlds[0].settings.item_pool_value == "ludicrous":
+            _overworld_first(worlds, location_pools[2], item_pools)
+        return out
+    dist_fill.remake_overworld_first = True
+    Plandomizer.Distribution.fill = dist_fill
+
+
+def _overworld_first(worlds, fill_locations, item_pools):
+    """item_pools: OoTR's [shop items, dungeon-bound items, songs, progression, priority, the rest]."""
+    import Fill
+    from Hints import HintArea
+    from Search import Search
+    settings = worlds[0].settings
+    pools = item_pools[3:]  # (shop items, dungeon-bound items and songs have fills of their own)
+    first = [it for pool in pools for it in pool
+             if getattr(settings, SHUFFLE_SETTING.get(it.type, ""), None) == "overworld"]
+    if not first:
+        return
+    picked = {id(it) for it in first}  # (done again by a second wrapper, this finds nothing left)
+    for pool in pools:
+        pool[:] = [it for it in pool if id(it) not in picked]
+    spots = [loc for loc in fill_locations if loc.item is None and not HintArea.at(loc).is_dungeon]
+    search = Search([w.state for w in worlds])
+    search.collect_all([it for pool in item_pools for it in pool])  # every item still to place but these
+    search.collect_locations()
+    Fill.fill_restrictive(worlds, search, list(spots), first)
+    placed = {id(loc) for loc in spots if loc.item is not None}
+    fill_locations[:] = [loc for loc in fill_locations if id(loc) not in placed]
+
+
 def plugin_item(mods, item, location, world):
     """What the plan puts at `location` for OoTR's `item`. That's a plugin's answer (item_for(item, location, world) ->
     actor name or reward spec dict, or None), else config/item_map.json."""
@@ -737,6 +790,7 @@ def build_unfilled(ctx, attempt=1):
         loc.item_rule = (lambda location, item, prev=prev: item.name not in PROGRESSIVE and prev(location, item))
         guarded.append(name)
     install_rule_fill()
+    install_overworld_first()
     for m in mods:
         if hasattr(m, "before_fill"):
             m.before_fill(world, settings)
