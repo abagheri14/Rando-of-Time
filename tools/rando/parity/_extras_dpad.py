@@ -457,8 +457,8 @@ def _verify_wheel(patch, romfs, d, a, gd, tunics=False):
     from parity import _extras_wheel as W
     bad = []
     exps = {int(e["Hash"]): [[int(v) for v in s] for s in e["Values"]] for e in gd["Data"]["BoolExp"]}
-    for name in HAVE_ANY.values():
-        if murmur3_32(name) not in exps:
+    for slot, name in HAVE_ANY.items():
+        if slot in d["gear"] and murmur3_32(name) not in exps:  # (the tunic wheel only with "wheel_tunics")
             bad.append(f"save data: no expression {name}")
     ints = {int(e["Hash"]): e for e in gd["Data"]["Int"]}
     want = {murmur3_32(W.GEAR_CLOCK): W.GEAR_CLOCK}
