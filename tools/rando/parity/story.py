@@ -215,6 +215,13 @@ BIG_GORON_WAIT = ("Event82", "Event71", "Event115", "Event116")  # Claim Check: 
 CELL_DOORS = {"013": "3863558049542520938", "014": "12201947902126135747", "015": "13654920463841843247",
               "016": "13796324535605592497"}
 CELL_THIEF_ENTRY = {"013": "Event119", "014": "Event113", "015": "Event116", "016": "Event204"}
+# the windows you can peek into two cells through: the check prompt (CheckAttentionActor_GerudoWindow), the Navi
+# hint it asks for (GerudoFortress_Help_01 / _04) and the carpenter's help balloon. The game removes them once that
+# cell's thief is beaten (GerudoFortress_DestroyGerudoThief_*), which never happens for a carpenter saved from the
+# start, so they stay only while he isn't saved.
+CELL_WINDOW = {"013": ("2706849826204169124", "15359222436326900112", "3787304031447400047"),
+               "016": ("16004202779136182644", "13754632852144587522", "2034194541597190144")}
+FORTRESS_STATIC = "Banc/GerudoFortress/GerudoFortress_Adult_Static.bcett.byml.zs"
 MASTER_SWORD_LOCATIONS = ("event/DoorOfTime/Weapon_Sword_Master", "event/Dm_TimeTemple_0030/Weapon_Sword_Master")
 MS_LOCATION = "ToT Master Sword"
 MS_ITEM = "Master Sword"
@@ -846,6 +853,9 @@ def world_plan(settings, world):
             # prompt was what called the thief fight; that entry still ends at once in case anything else asks.
             p.defaults[f"IsChainLockDoorOpen.{CELL_DOORS[c]}"] = True
             _end_now(p, "SageOfSpirit_RescueCarpenter", CELL_THIEF_ENTRY[c])
+            for h in CELL_WINDOW.get(c, ()):  # no window prompt or help balloon for him either
+                p.placements.append({"file": FORTRESS_STATIC, "hash": h, "set": {"Presence": {
+                    "FlagName": f"GerudoFortress_Saved_Npc_Hylia_{c}_Adult", "IsCheckLazy": False, "IsNegation": True}}})
         if ws.gerudo_fortress == "open":
             p.start.append(progress("SageOfSpirit", "Step02"))
             guard_challenge(p, "SageOfSpirit")
