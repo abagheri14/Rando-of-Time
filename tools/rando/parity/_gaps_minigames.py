@@ -33,6 +33,12 @@ In OoTR the adult calls Epona with her song without racing Ingo.
     guards -> Event86).
     Don't make it a separate graph rerouted in world_plan. world_plan runs after the Plan is assembled, so the
     reroute takes the predecessor edge from the order guard and leaves it orphaned in every no_epona_race seed.
+  - Child Malon's lesson. Taking out the ocarina next to her only teaches the song while Forbid_MelodyGet_Epona is
+    off, and the one thing that turns it off is Area_9a63 in the child ranch logic (LESSON), which only exists while
+    Get_Epona is exactly at ReadyForGetEponaSong. Registering Epona finishes Get_Epona from whatever step it's at, so
+    a child who hadn't had the lesson yet lost the Song from Malon check for good. The area now also exists once
+    Get_Epona is complete and the lesson hasn't played (LESSON_EXP). Child Malon and the foal stand at the ranch
+    whatever Get_Epona's step, and the lesson's own step write is skipped once it's complete (above).
   - Logic (data/rando/logic/story.json, helper can_ride_epona): OoTR precollects its Epona event at the start
     (ItemPool.py) and this module has no hook before the fill. So with the setting on, the helper stops reading that
     event and asks for at('Lon Lon Ranch', is_adult and can_play(Eponas_Song) and at_day) instead, which is OoTR's
@@ -87,6 +93,11 @@ REGISTER_STEPS = (("reg", "Event202", "Animal_Epona_Adult.EventCopyAndRegisterOw
 # Steps that can rewind Get_Epona once it's complete: (file, step, StepName of the action)
 KEEP_COMPLETE = (("Dm_MelodyGet_Epona", "Event82", "AfterGetEponaSong"),
                  ("Npc_Hylia_Malon_Adult", "Event86", "AfterTalkMalon"))
+# Child Malon's lesson area: (file, the area node, the step check feeding its Logic_Create, the new expression), and
+# the BoolExp reader node copied in for it (SHEIK's in _story_traps, a HoldGameDataGetBoolExpSimple)
+LESSON = ("Logic/LonLonRanch_Child_NoTerrain_Prefab_5286.logic.module.ainb", 0, 4, "Rando_MalonLesson_Exp")
+LESSON_READER = ("Logic/Market_Adult_Prefab_7f43.logic.module.ainb", 2)
+LESSON_PLAYED = "HavePlayedEvent.Dm_MelodyGet_Epona"
 DISTANCE = {"ActorNameA": "Player_Event", "InstanceNameA": "", "IsAnchorActorA": False,
             "ActorNameB": "Animal_Epona_Adult", "InstanceNameB": "", "IsAnchorActorB": False,
             "CheckDistance": CALL_RANGE, "IsTargetPlayingAllEvent": False}  # as Dampe's Event333 sets them
@@ -194,6 +205,35 @@ def epona_plan(fs):
     return events, note
 
 
+def lesson_exp():
+    """Get_Epona at ReadyForGetEponaSong (the vanilla rule), or complete with the lesson still to come."""
+    from parity import _story_conditions as C
+    from romtools import murmur3_32
+    return [[C.ENUM_EQ, "Step_Get_Epona"], [C.ENUM_CONST, murmur3_32("ReadyForGetEponaSong")],
+            [C.EXP, COMPLETE], [C.BOOL, LESSON_PLAYED], [C.NOT], [C.AND], [C.OR]]
+
+
+def lesson_plan(fs):
+    """The lesson area's AI edit and its expression, checked against the vanilla files."""
+    import ainb
+    file, area, step, exp = LESSON
+    a = ainb.Ainb(fs.raw(file))
+    names = [nd["name"] or ainb.NODE_TYPES.get(nd["type"], "") for nd in a.nodes]
+    _, src = a._input(area, "Logic_Create")
+    if names[area] != "ActorLogicAreaActor" or src["node"] != step or names[step] != "HoldChallengeCurrentStepCheckOrder" \
+            or a._input(step, "ChallengeStepName")[1]["value"] != "ReadyForGetEponaSong":
+        raise RuntimeError(f"{file}: the lesson area is no longer created at Get_Epona ReadyForGetEponaSong (game update?)")
+    rfile, rnode = LESSON_READER
+    r = ainb.Ainb(fs.raw(rfile))
+    if (r.nodes[rnode]["name"] or ainb.NODE_TYPES.get(r.nodes[rnode]["type"], "")) != "HoldGameDataGetBoolExpSimple":
+        raise RuntimeError(f"{rfile}: node {rnode} is no longer a HoldGameDataGetBoolExpSimple (game update?)")
+    ops = [{"file": file, "edits": [
+        {"copy": {"from": {"file": rfile}, "nodes": [rnode], "label": "lesson", "follow": False}},
+        {"set_input": {"node": f"lesson:{rnode}", "name": "GameDataNameBoolExp", "value": exp}},
+        {"feed": {"from": f"lesson:{rnode}", "output": "Bool", "to": area, "input": "Logic_Create"}}]}]
+    return ops, {"add_boolexp": {exp: lesson_exp()}}, [file, area, exp]
+
+
 def hooks(p, settings, world):
     """no_epona_race's keep-complete guards, put on the story plugin's Plan. story.world_plan calls this before it
     assembles, so they chain with any other guard on the same steps (_story_traps' order guards)."""
@@ -221,7 +261,7 @@ def ruto_plan(fs):
 def world_plan(settings, world):
     """This module's plan sections for the seed's settings ({} when none applies)."""
     ws = getattr(world, "settings", settings)
-    events, packs, gaps = [], [], {}
+    events, packs, gaps, ainb_ops, gamedata = [], [], {}, [], None
     if getattr(ws, "skip_some_minigame_phases", False):
         import generate
         if "chests" not in generate.enabled_plugins():
@@ -234,6 +274,7 @@ def world_plan(settings, world):
         fs = fs or _fs()
         ev, note = epona_plan(fs)
         events += ev
+        ainb_ops, gamedata, note["lesson"] = lesson_plan(fs)
         gaps["no_epona_race"] = note
     if getattr(ws, "ruto_already_f1_jabu", False):
         fs = fs or _fs()
@@ -246,6 +287,10 @@ def world_plan(settings, world):
         out["events"] = events
     if packs:
         out["packs"] = packs
+    if ainb_ops:
+        out["ainb"] = ainb_ops
+    if gamedata:
+        out["gamedata"] = gamedata
     if gaps:
         out["_gaps"] = gaps
     return out
@@ -398,6 +443,20 @@ def verify_epona(patch, note, romfs):
                     got = k.next(e)
             if not (got or "").startswith(graph) or not ok or not _reaches(k, got, ok[0]["name"]):
                 bad.append(f"{kfile}: {where} doesn't go through the {COMPLETE} guard to {kstep} ({got})")
+    if note.get("lesson"):
+        import ainb
+        from romtools import byml_load, murmur3_32
+        lfile, area, exp = note["lesson"]
+        a = ainb.Ainb(fs.raw(lfile))
+        src = a._input(area, "Logic_Create")[1]["node"]
+        got = a._input(src, "GameDataNameBoolExp")[1]["value"] if src >= 0 and any(
+            e["name"] == "GameDataNameBoolExp" for e in a.nodes[src]["inputs"]["string"]) else None
+        if got != exp:
+            bad.append(f"{lfile}: the lesson area's Logic_Create reads {got!r} (node {src}), planned {exp}")
+        gd, _ = byml_load(fs.read("GameData/GameDataList.Product.110.byml.zs"), allow_big=True)
+        row = next((r for r in gd["Data"]["BoolExp"] if r["Hash"] == murmur3_32(exp)), None)
+        if row is None or len(row["Values"]) != len(lesson_exp()):
+            bad.append(f"save data: no expression {exp} with {len(lesson_exp())} steps")
     logic = json.load(open(os.path.join(HERE, "data", "rando", "logic", "story.json"), encoding="utf-8"))
     if "no_epona_race" not in (logic.get("helpers") or {}).get("can_ride_epona", ""):
         bad.append("data/rando/logic/story.json: can_ride_epona no longer asks for the ranch with no_epona_race")
