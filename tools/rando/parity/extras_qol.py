@@ -844,6 +844,7 @@ def world_plan(settings, world):
         byml += sections["byml"]
         ainb += sections["ainb"]
         text += sections["text"]
+        defaults.update(sections["defaults"])
         notes.append(f"remake_navi_return {value(settings, 'remake_navi_return')}: D-pad right asks Navi for a trip "
                      f"back (scene {_extras_navi.FLOW}:{_extras_navi.ENTRY} on scene ID {_extras_navi.ROW}; Navi's area "
                      f"tutorial hints are replaced by it)")

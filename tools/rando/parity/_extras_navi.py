@@ -8,6 +8,9 @@ How it's wired (every node and row is checked against the vanilla files at plan 
   hint's file name). The game never clears an area hint once it's registered, so node 9's "no area hint" case now
   goes the same way (node 21), and node 19 asks for our scene instead. So the area tutorial hints are gone (Navi's
   enemy hints while you target something stay as they were).
+- That whole sequence only runs once ActionGuide_IsEnd.Navi is set (node 36), and so does Link's own Navi call. The
+  game only sets it with Navi's tutorial the first time you walk into the Deku Tree, so in a seed that skips the Deku
+  Tree she'd never answer. A new file starts with that tutorial marked as seen (GUIDE).
 - Our scene is a new entry of Navi's own flow (NaviHint, ENTRY) on a reused scene ID (ROW, config/scene_rows.json,
   make_patch clears that row from its vanilla chest), set up as a Navi talk event like her tutorial hints
   (NaviFieldTalkEvent), so it can talk and change the map.
@@ -41,6 +44,8 @@ ASK = {"dungeon": "Want to head back to the entrance?",
        "adult": "Want to head back to the Temple of Time?"}
 SEQ = "Sequence/NaviHintEvent.module.ainb"
 AREA_SELECTOR, AREA_PATH, REQUEST = 9, 21, 19  # the area hint's BoolSelector, the D-pad path, its event request
+GUIDE_GATE = 35  # the sequence's read of ActionGuide_IsEnd's Navi
+GUIDE = {"ActionGuide_IsEnd.Navi": True, "ActionGuide_IsNew.Navi": True}  # Navi's call tutorial, seen (still new)
 DUNGEONS = (("InsideTheDekuTree", "Entrance"), ("DodongoCavern", "DodongoCavern_MountainTrailSide"),
             ("InsideJabuJabuBelly", "InsideJabuJabuBelly_FromZoraFountain"), ("ForestTemple", "ForestTemple"),
             ("FireTemple", "FireTemple"), ("WaterTemple", "WaterTemple_FromLakeHylia"), ("ShadowTemple", "Entrance"),
@@ -127,6 +132,7 @@ def plan(mode):
             {"set_child": {"parent": AREA_SELECTOR, "which": "False", "child": AREA_PATH}},
             {"cut": {"node": REQUEST, "input": "EventName", "value": ROW}}]}],
         "text": text,
+        "defaults": dict(GUIDE),
     }, {"mode": mode, "row": ROW, "entry": ENTRY, "asks": [LABEL[a] for a in asks],
         "dungeons": [list(d) for d in DUNGEONS], "overworld": overworld() if mode == "everywhere" else []}
 
@@ -145,6 +151,8 @@ def check_sources(romfs):
     for i, nm in want.items():
         if i >= len(names) or names[i] != nm:
             bad.append(f"{SEQ}: node {i} is {names[i] if i < len(names) else 'missing'}, not {nm}")
+    if GUIDE_GATE >= len(names) or a._input(GUIDE_GATE, "GameDataName")[1]["value"] != "Navi":
+        bad.append(f"{SEQ}: node {GUIDE_GATE} doesn't read Navi's ActionGuide_IsEnd")
     rows = {r["__RowId"]: r for r in byml_load(fs.read(EVENT_SETTING), allow_big=True)[0]}
     if ROW not in rows or ROW_FROM not in rows:
         bad.append(f"{EVENT_SETTING}: no row {ROW} or {ROW_FROM}")
