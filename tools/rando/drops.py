@@ -6444,9 +6444,24 @@ def verify_pickup_save(patch_dir, droppers, pickups, romfs=DEFAULT_ROMFS):
         old = dropper_ai_bytes(van, base) if base in NEW_AI_DROPPERS else sarc_files(van.read(pack))[inner]
         return ainb.Ainb(old), ainb.Ainb(sarc_files(new.read(pack))[inner])
 
+    def hooked(a, b, i):
+        """Whether node i is the Simultaneous calling the damage colour module and only gained children. That's
+        remake_enemy_regen and remake_fairy_helps_enemies (parity/_difficulty.py enemy_hook), in the Gold Skulltula's
+        own graph too."""
+        from parity._difficulty import HOOK_MODULES
+        plugs = b.nodes[i]["plugs"]
+        old, new = a.nodes[i]["plugs"][ainb.PLUG_CHILD], plugs[ainb.PLUG_CHILD]
+        if not any(a.nodes[pl["node"]]["name"] in HOOK_MODULES for pl in old) or len(new) <= len(old):
+            return False
+        plugs[ainb.PLUG_CHILD] = new[:len(old)]  # (read it without the new children)
+        try:
+            return ainb.describe_node(a, i) == ainb.describe_node(b, i)
+        finally:
+            plugs[ainb.PLUG_CHILD] = new
+
     def same_old(a, b, where, root_changes=()):
         for i in range(len(a.nodes)):
-            if i not in root_changes and ainb.describe_node(a, i) != ainb.describe_node(b, i):
+            if i not in root_changes and ainb.describe_node(a, i) != ainb.describe_node(b, i) and not hooked(a, b, i):
                 bad.append(f"{where}: vanilla node {i} changed")
 
     def chain_to(b, drop, s32=None):
