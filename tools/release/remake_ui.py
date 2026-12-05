@@ -686,7 +686,7 @@ DEFAULTS = {
 # [value, label] choices, where "enemies" means the enemizer's types. A "default" here is the app's, since the app
 # only writes a setting when it differs.
 TYPES = {}
-for _kind in ("shop", "scrub", "merchant"):
+for _kind in ("shop", "scrub", "merchant", "fairy"):
     for _p in ("fixed", "range_1", "range_2"):
         TYPES[f"remake_{_kind}_price_{_p}"] = {"type": "int", "min": 0, "max": 500, "step": 5}
     for _w in ("none", "child", "adult", "giant"):
@@ -737,7 +737,7 @@ CHOICE_RULES = {"free_bombchu_drops": [{"when": "False", "setting": "remake_bomb
 for _box, (_by, _vals) in _pool_key_items.UNSHUFFLED.items():  # Key Item Locations boxes with nothing shuffled
     for _v in _vals:
         CHOICE_RULES.setdefault(_by, []).append({"when": str(_v), "setting": _pool_key_items.KEY, "choices": [_box]})
-for _kind in ("shop", "scrub", "merchant"):
+for _kind in ("shop", "scrub", "merchant", "fairy"):
     _k = f"remake_{_kind}_price"
     RULES[f"{_k}s"] = ([{"when": "!fixed", "settings": [f"{_k}_fixed"]},
                         {"when": "!range", "settings": [f"{_k}_range_1", f"{_k}_range_2"]},

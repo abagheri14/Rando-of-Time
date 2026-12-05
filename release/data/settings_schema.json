@@ -2583,6 +2583,48 @@
          "giant_wallet",
          "Up to 500"
         ]
+       ],
+       "disable": [
+        {
+         "when": "!fixed",
+         "settings": [
+          "remake_fairy_price_fixed"
+         ]
+        },
+        {
+         "when": "!range",
+         "settings": [
+          "remake_fairy_price_range_1",
+          "remake_fairy_price_range_2"
+         ]
+        },
+        {
+         "when": "!wallet",
+         "settings": [
+          "remake_fairy_price_weight_none",
+          "remake_fairy_price_weight_child",
+          "remake_fairy_price_weight_adult",
+          "remake_fairy_price_weight_giant"
+         ]
+        },
+        {
+         "when": "ootr",
+         "settings": [
+          "remake_fairy_prices_affordable"
+         ]
+        },
+        {
+         "when": "fixed",
+         "settings": [
+          "remake_fairy_prices_affordable"
+         ]
+        },
+        {
+         "when": "affordable",
+         "settings": [
+          "remake_fairy_prices_affordable"
+         ]
+        }
        ]
       },
       {
@@ -2590,49 +2632,66 @@
        "label": "Great Fairies: Fixed Price",
        "tooltip": "Rupees, 0-500 (mode Fixed).",
        "default": 50,
-       "type": "json"
+       "type": "int",
+       "min": 0,
+       "max": 500,
+       "step": 5
       },
       {
        "name": "remake_fairy_price_range_1",
        "label": "Great Fairies: Range From",
        "tooltip": "Rupees, 0-500 (mode Range).",
        "default": 50,
-       "type": "json"
+       "type": "int",
+       "min": 0,
+       "max": 500,
+       "step": 5
       },
       {
        "name": "remake_fairy_price_range_2",
        "label": "Great Fairies: Range To",
        "tooltip": "Rupees, 0-500 (mode Range).",
        "default": 500,
-       "type": "json"
+       "type": "int",
+       "min": 0,
+       "max": 500,
+       "step": 5
       },
       {
        "name": "remake_fairy_price_weight_none",
        "label": "Great Fairies: Weight, Free",
        "tooltip": "0-100 (mode By wallet weights).",
        "default": 10,
-       "type": "json"
+       "type": "int",
+       "min": 0,
+       "max": 100
       },
       {
        "name": "remake_fairy_price_weight_child",
        "label": "Great Fairies: Weight, Child's Wallet",
        "tooltip": "0-100 (mode By wallet weights).",
        "default": 10,
-       "type": "json"
+       "type": "int",
+       "min": 0,
+       "max": 100
       },
       {
        "name": "remake_fairy_price_weight_adult",
        "label": "Great Fairies: Weight, Adult's Wallet",
        "tooltip": "0-100 (mode By wallet weights).",
        "default": 10,
-       "type": "json"
+       "type": "int",
+       "min": 0,
+       "max": 100
       },
       {
        "name": "remake_fairy_price_weight_giant",
        "label": "Great Fairies: Weight, Giant's Wallet",
        "tooltip": "0-100 (mode By wallet weights).",
        "default": 10,
-       "type": "json"
+       "type": "int",
+       "min": 0,
+       "max": 100
       },
       {
        "name": "remake_fairy_prices_affordable",
