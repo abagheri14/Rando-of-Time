@@ -799,6 +799,9 @@ def world_plan(settings, world):
     p = Plan()
     xs = sys.modules.get("parity.extras_story")
     p.outer = xs.hook_graphs(world) if xs is not None else []
+    qol = sys.modules.get("parity.extras_qol")  # Skip Waking Talon's castle-story guards join our hooks
+    for file, event, exp in (qol.story_guards(settings) if qol is not None else []):
+        p.guard(file, event, exp)
 
     gate_fixes(p, ws, bowling_mode(settings))
     bridge(p, ws)

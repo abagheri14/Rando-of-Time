@@ -346,6 +346,19 @@ def talon_on(settings):
     return bool(value(settings, "remake_skip_talon")) and not _skip_child_zelda(settings)
 
 
+def story_guards(settings):
+    """[(file, step, expression)] the story plugin puts in front of castle-story steps for remake_skip_talon. The story
+    plugin guards some of the same steps (the first Market walk), and two plans each sending a step's way in to their
+    own guard leave only the last one standing. So when it's on, these go in its chain of hooks (story.world_plan),
+    where every guard of a step runs. Without it we make our own (world_plan)."""
+    if not talon_on(settings):
+        return []
+    import generate
+    if "story" not in generate.enabled_plugins():
+        return []
+    return [("Goto_HyruleCastle", event, TALON_EXP) for event in sorted(data()["talon"]["steps"])]
+
+
 def granny_on(settings):
     """remake_early_grannys_shop, only where it changes anything (Granny's item shuffled, the adult trade not)."""
     return (bool(value(settings, "remake_early_grannys_shop"))
@@ -669,7 +682,12 @@ def world_plan(settings, world):
 
     if talon_on(settings):
         t = d["talon"]
+        hosted = story_guards(settings)
         for event, info in sorted(t["steps"].items()):
+            if hosted:
+                readback.setdefault("story_guards", []).append(["Goto_HyruleCastle", t["flowchart"], event,
+                                                                info["preds"]])
+                continue
             events += _guard_ops("Goto_HyruleCastle", t["flowchart"], event, info)
             readback["graphs"].append(["Goto_HyruleCastle", t["flowchart"], f"Rando_Qol_{event}", info["preds"]])
         defaults.update({"Step_Goto_HyruleCastle": "Step04", "Talon_AfterWakeUp": True,
@@ -1411,6 +1429,44 @@ def verify(patch, plan, romfs):
                                and fc["events"][i]["name"] == f"{graph}_g"), None)
             if target != f"{graph}_g":
                 bad.append(f"{file}: {where} does not lead into {graph}")
+    for file, flowchart, event, preds in rb.get("story_guards", []):  # in the story plugin's chain of hooks
+        fc = fc_of(file, flowchart)
+        if fc is None:
+            continue
+        evs = fc["events"]
+        idx = {e["name"]: i for i, e in enumerate(evs)}
+        hooks = (f"Rando_Story_{event}_", f"Rando_Extras_{event}_")
+
+        def links(i):
+            e = evs[i]
+            return [c["next"] for c in e["cases"]] if "cases" in e else [e.get("next")]
+
+        def tests_talon(i, seen):
+            """Whether the hooks from step i on test TALON_EXP and that test's 'not woken yet' case reaches the step."""
+            if i is None or i >= len(evs) or i in seen or not evs[i]["name"].startswith(hooks):
+                return False
+            seen.add(i)
+            e = evs[i]
+            if flat(e.get("params"), {}).get("GameDataName") == TALON_EXP and "cases" in e:
+                return reaches(e["cases"][1]["next"] if len(e["cases"]) > 1 else None, set())
+            return any(tests_talon(n, seen) for n in links(i))
+
+        def reaches(i, seen):
+            if i is None or i >= len(evs) or i in seen:
+                return False
+            if evs[i]["name"] == event:
+                return True
+            seen.add(i)
+            return evs[i]["name"].startswith(hooks) and any(reaches(n, seen) for n in links(i))
+        for kind, where, _ in preds:
+            if kind == "entry":
+                ep = fc["entry_points"].get(where)
+                starts = [ep["main"]] if ep else []
+            else:
+                e = evs[idx[where]] if where in idx else None
+                starts = links(idx[where]) if e else []
+            if not any(tests_talon(s, set()) for s in starts):
+                bad.append(f"{file}: {where} doesn't go through a hook testing {TALON_EXP} before {event}")
     by_pack = {}
     for pack, file, key, want in rb.get("packs", []):
         if (pack, file) not in by_pack:
