@@ -6,7 +6,7 @@
    "set": {"Zora River -> ZR Behind Waterfall": "True"}
   },
   "remake_jabu_mouth=open": {
-   "_why": "Jabu-Jabu opens his mouth for any child who gets to him. In Logic/ZoraFountain_Child_Prefab_41c4 the open-mouth areas exist from Get_StoneOfWater Step08, which is set when the child first reaches him. The first time through, the mouth's doorway plays the first-arrival scene. No fish needed. Adults never meet Jabu-Jabu because the adult fountain is frozen, same as OoTR.",
+   "_why": "Jabu-Jabu opens his mouth for any child who gets to him. In Logic/ZoraFountain_Child_Prefab_41c4 the open-mouth areas are always there, and a new file starts with GaveFishToJabJab on, the flag his own AI waits for before it opens his mouth. The first time through, the mouth's doorway plays the first-arrival scene. No fish needed. Adults never meet Jabu-Jabu because the adult fountain is frozen, same as OoTR.",
    "replace": {"Zoras Fountain -> Jabu Jabus Belly Beginning": ["Fish", "True"]}
   },
   "remake_medallion_trials=true": {

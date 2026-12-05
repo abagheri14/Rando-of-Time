@@ -22,8 +22,10 @@ Settings (value: default first):
   step, Navi), only the intro step changes: it plays the plain arrival and marks the intro played and the place
   visited, and the rest runs as before. Intros that move a quest themselves keep playing. See
   _extras_story_build.py INTRO_NEW_FILE / INTRO_EDITS.
-- remake_jabu_mouth "closed" | "open" (SoH/OoT3DR Jabu-Jabu Open): Jabu-Jabu opens his mouth for a child who
-  reaches him (an edit to the fountain's level logic) and the mouth's doorway plays the first-arrival scene. No fish needed.
+- remake_jabu_mouth "closed" | "open" (SoH/OoT3DR Jabu-Jabu Open): Jabu-Jabu opens his mouth for any child who
+  reaches him and the mouth's doorway plays the first-arrival scene. No fish needed. A new file starts as if he'd been
+  fed a fish once (GaveFishToJabJab, which his own AI waits for, and JabJabOpenedMouth), and the fountain's level logic
+  keeps the open-mouth areas there whatever the Zora quest's step.
 - remake_medallion_trials False | True (SoH Medallion-Locked Trials): each trial's barrier room only opens if you
   have its medallion (the doors' own scenes check IsGet.Item_Medal_*).
 - remake_ganons_soul "off" | "stones" | "medallions" | "dungeons" | "tokens" | "hearts", remake_ganons_soul_count
@@ -589,7 +591,9 @@ def world_plan(settings, world):
 
     if value(settings, "remake_jabu_mouth") == "open":
         for w in d["ainb"]["jabu_open_mouth"]:
-            ainb_edits.setdefault(w["file"], []).append({"feed": w["feed"]})
+            ainb_edits.setdefault(w["file"], []).append({"cut": w["cut"]})
+        defaults["GaveFishToJabJab"] = True  # Jabu-Jabu's AI opens his mouth only once he's been fed
+        defaults["JabJabOpenedMouth"] = True  # the mouth's doorway and no air wall in front of it
         if not _moved(world, "Zoras Fountain -> Jabu Jabus Belly Beginning"):
             # the first entry through the mouth plays Jabu-Jabu's first-arrival scene, like the fish's swallow does. A
             # moved doorway that leads to Jabu-Jabu gets the same two settings from the entrances plugin.

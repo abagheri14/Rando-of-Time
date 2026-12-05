@@ -2192,20 +2192,20 @@
   "jabu_open_mouth": [
    {
     "file": "Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb",
-    "feed": {
-     "from": 6,
-     "output": "IsAfter",
-     "to": 8,
-     "input": "Logic_Create"
+    "cut": {
+     "node": 8,
+     "input": "Logic_Create",
+     "value": true,
+     "default": true
     }
    },
    {
     "file": "Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb",
-    "feed": {
-     "from": 6,
-     "output": "IsAfter",
-     "to": 9,
-     "input": "Logic_Create"
+    "cut": {
+     "node": 9,
+     "input": "Logic_Create",
+     "value": true,
+     "default": true
     }
    }
   ]

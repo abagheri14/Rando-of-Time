@@ -275,18 +275,17 @@ PLACEMENTS = {  # name -> (level file, hash, Gyaml, settings that must be absent
                        {"NomralEvent": "Common_Dungeon_OpenDoorChainLock_UnlockGanonBossRoomMoveTo0",
                         "OpenChainEvent": "Common_Dungeon_OpenDoorChainLock_UnlockGanonBossRoomMoveTo0"}),
 }
-# Jabu-Jabu. The open-mouth areas (nodes 8 and 9) only get created after Get_StoneOfWater Step08 (node 18).
-# Node 6 checks Step07, and its IsEqual is what sets Step08 when the player reaches Jabu-Jabu. So their Logic_Create
-# reads node 6's IsAfter instead. That's make_patch's "feed" edit, which also flags the output "Is Output": node 6
-# never computes IsAfter on its own, and an input reading it would stay false forever.
-AINB = {  # [(file, source node, its output, reading node, its input, the node it reads now)]
-    "jabu_open_mouth": [("Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb", 6, "IsAfter", 8, "Logic_Create", 18),
-                        ("Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb", 6, "IsAfter", 9, "Logic_Create", 18)],
+# Jabu-Jabu. The open-mouth areas (nodes 8 and 9) only get created after Get_StoneOfWater Step08 (node 18). With his
+# mouth open they're always there (their Logic_Create holds True like most actors' do), since our logic lets any child
+# who gets to the fountain in, entrance shuffle included. Jabu-Jabu's own AI (Npc_JabuJabu_DefaultActor) only opens his
+# mouth for Link in those areas once GaveFishToJabJab is set, so extras_story also starts a new file with that flag and
+# JabJabOpenedMouth on, like he'd been fed a fish once.
+AINB = {  # [(file, reading node, its input, the node it reads today)]
+    "jabu_open_mouth": [("Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb", 8, "Logic_Create", 18),
+                        ("Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb", 9, "Logic_Create", 18)],
 }
-AINB_NODES = {  # the nodes those edits read (file, node index, node type, string parameter)
-    "jabu_open_mouth": [("Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb", 6,
-                         "HoldChallengeCurrentStepCheckOrder", "Step07"),
-                        ("Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb", 18,
+AINB_NODES = {  # the nodes those edits cut away from (file, node index, node type, string parameter)
+    "jabu_open_mouth": [("Logic/ZoraFountain_Child_Prefab_41c4.logic.module.ainb", 18,
                          "HoldChallengeCurrentStepCheckOrder", "Step08")],
 }
 ANCHORS = {"light_barrier_door": ("InsideGanonCastle", "room14_lookPos01")}
@@ -390,12 +389,12 @@ def _ainb(fs):
     out = {}
     for key, edits in AINB.items():
         rows = []
-        for rel, src, output, dst, inp, old in edits:
+        for rel, dst, inp, old in edits:
             a = Ainb(fs.raw(rel))
             e = next((e for e in a.nodes[dst]["inputs"]["bool"] if e["name"] == inp), None)
             if e is None or e.get("node") != old:
                 raise SystemExit(f"{rel}: node {dst}'s {inp} isn't read from node {old}")
-            rows.append({"file": rel, "feed": {"from": src, "output": output, "to": dst, "input": inp}})
+            rows.append({"file": rel, "cut": {"node": dst, "input": inp, "value": True, "default": True}})
         for rel, idx, typ, sval in AINB_NODES[key]:
             a = Ainb(fs.raw(rel))
             nd = a.nodes[idx]
