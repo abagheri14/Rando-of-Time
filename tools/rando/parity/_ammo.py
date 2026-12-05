@@ -57,6 +57,14 @@ Two more always-on fixes live here (container_ops, every seed). Another remake r
     the bag (Kaepora a872763, seen in game). LiftGrade becomes None (the bombchu's grade) in the 5 packs that hold
     that file. Bomb flowers keep their own LiftableParam (Obj_BombFlower_Fruit) and still need the bracelet, like
     in OoTR. With Kaepora ff561b1 a child at None then took a bomb out and broke a wall.
+And one of our own (also every seed): only the Magic Meter gives magic. The remake hands the meter's own raise
+(ExpansionAvility MPMaxUP, MPMax 24) to every magic item too: Din's Fire, Farore's Wind, Nayru's Love, the Lens of
+Truth, the three magic arrows, their Pouch_ / Obj_ / Armor_ twins and even the Bow's Pouch_Range_BowAndArrow_* rows.
+Their packs point at the meter's ExpansionAbilityActor file as well. In the plain game you normally have the meter
+first, but a shuffled Din's Fire or Bow found before it gave Link a magic bar. Those rows lose the raise and those
+packs lose the reference (MAGIC_TABLES). The meter's own rows and packs (PouchSpecialDeal FairyBlessMP /
+FairyBlessMPDouble) keep theirs, and the ExpansionAbilityActor file itself isn't touched, since the meter's pack
+holds it too.
 """
 import os
 import sys
@@ -134,6 +142,14 @@ BOMB_LIFT_FILE = "Component/LiftableParam/Item_Bomb.game__component__LiftablePar
 BOMB_LIFT_PACKS = ("Item_Bomb", "Npc_Hylia_ImperialSoldier_Bomb", "Obj_BombFlower_A_01", "Obj_BombFlower_A_04",
                    "Obj_BombFlower_Fruit_For_Break_Obj_DeathMtTrail_BrokenRock_A_01")
 LIFT_LOW, LIFT_NONE = 3655598229, 3069107721  # murmur3 of "Low" (the bracelet's grade) and "None" (the bombchu's)
+# only the Magic Meter gives magic (module doc). The meter's deals keep the raise; the GameParameterTable files of the
+# magic items' packs (each pack of the game holding one gets the edit) lose their ExpansionAbilityActor reference.
+MAGIC_RAISE, MAGIC_KEYS = "MPMaxUP", ("ExpansionAvility", "MPMax")
+METER_DEALS = ("FairyBlessMP", "FairyBlessMPDouble")
+MAGIC_TABLES = tuple(f"GameParameter/GameParameterTable/{a}.engine__actor__GameParameterTable.bgyml"
+                     for a in ("Item_DinFire", "Item_FaroreWind", "Item_NayruLove", "Item_GlassTruth",
+                               "Item_Arrow_Fire", "Item_Arrow_Ice", "Item_Arrow_Light"))
+METER_PARAM = "?GameParameter/ExpansionAbilityActor/Item_FairyBless_MP.game__actor__ExpansionAbilityActor.bgyml"
 
 
 def _work(actor):
@@ -174,10 +190,37 @@ def container_ops(romfs=DEFAULT_ROMFS):
         if int(byml_load(files[BOMB_LIFT_FILE])[0].get("LiftGrade")) != LIFT_LOW:
             raise ValueError(f"{rel}: the bomb's LiftGrade is no longer Low")
         packs.append({"pack": rel, "file": BOMB_LIFT_FILE, "set": {"LiftGrade": LIFT_NONE}})
-    return {"byml": [{"file": POUCH_INFO, "set": sets}], "packs": packs, "_verify_plugins": ["_ammo"],
+    raised = magic_rows(rows)
+    for table in MAGIC_TABLES:
+        own = f"Pack/Actor/{table.rsplit('/', 1)[1].split('.', 1)[0]}.pack.zs"
+        ref = (byml_load(dict(sarc_files(fs.read(own)))[table])[0].get("Components") or {}).get("ExpansionAbilityActor")
+        if ref != METER_PARAM:
+            raise ValueError(f"{own}: {table} no longer points at the meter's raise (game update?)")
+        packs.append({"pack": "*", "file": table, "remove": ["Components.ExpansionAbilityActor"]})
+    return {"byml": [{"file": POUCH_INFO, "set": sets},
+                     {"file": POUCH_INFO, "delete_keys": [f"[__RowId={r}].{k}" for r in raised for k in MAGIC_KEYS]}],
+            "packs": packs, "_verify_plugins": ["_ammo"],
             "_notes_ammo": ["the Bow and the Slingshot bring their small quiver / bullet bag from any source "
                             "(PouchActorInfo fill fields, Kaepora); bombs lift at grade None, no bracelet needed "
-                            "(5 packs, Kaepora)"]}
+                            "(5 packs, Kaepora)",
+                            f"only the Magic Meter gives magic: {len(raised)} pouch rows and "
+                            f"{len(MAGIC_TABLES)} item tables lose the meter's raise"]}
+
+
+def magic_rows(rows):
+    """The PouchActorInfo rows that give the meter's raise without being the meter, checked to be the 24 points of
+    the first meter (anything else means the game changed)."""
+    out = []
+    for rid, r in sorted(rows.items(), key=lambda x: str(x[0])):
+        if r.get(MAGIC_KEYS[0]) != MAGIC_RAISE or r.get("PouchSpecialDeal") in METER_DEALS:
+            continue
+        if r.get(MAGIC_KEYS[1]) != 24:
+            raise ValueError(f"{POUCH_INFO}: {rid} raises magic by {r.get(MAGIC_KEYS[1])}, not 24 (game update?)")
+        out.append(rid)
+    if not any(r.get("PouchSpecialDeal") == METER_DEALS[0] and r.get(MAGIC_KEYS[0]) == MAGIC_RAISE
+               for r in rows.values()):
+        raise ValueError(f"{POUCH_INFO}: the Magic Meter's row no longer raises magic (game update?)")
+    return out
 
 
 def verify(patch, plan, romfs):
@@ -199,6 +242,21 @@ def verify(patch, plan, romfs):
         grade = byml_load(files[BOMB_LIFT_FILE])[0].get("LiftGrade") if BOMB_LIFT_FILE in files else None
         if grade is None or int(grade) != LIFT_NONE:
             bad.append(f"ammo: {rel} bomb LiftGrade is {grade}, not None ({LIFT_NONE})")
+    old_rows = {r.get("__RowId"): r for r in byml_load(van.read(POUCH_INFO))[0]}
+    raised = set(magic_rows(old_rows))
+    for rid, r in old_rows.items():  # only the meter still raises magic, and the stripped rows lost nothing else
+        got = rows.get(rid) or {}
+        if rid in raised and (any(k in got for k in MAGIC_KEYS) or
+                              {k: v for k, v in r.items() if k not in MAGIC_KEYS} != got):
+            bad.append(f"magic: {rid} isn't its old row without the magic raise")
+        elif rid not in raised and r.get(MAGIC_KEYS[0]) == MAGIC_RAISE and got.get(MAGIC_KEYS[1]) != r[MAGIC_KEYS[1]]:
+            bad.append(f"magic: the meter row {rid} lost its raise")
+    import packpaths
+    for table in MAGIC_TABLES:
+        for pack in packpaths.carriers(table, romfs):
+            comp = byml_load(dict(sarc_files(fs.read(pack)))[table])[0].get("Components") or {}
+            if "ExpansionAbilityActor" in comp:
+                bad.append(f"magic: {pack}:{table} still names the meter's raise")
     bad += verify_no_container(fs, plan.get("_ammo_no_container") or DEFAULT)
     return bad
 
