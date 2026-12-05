@@ -406,7 +406,22 @@ def clashes(settings):
         if getattr(settings, what, None) == cond and n > GOLD_SKULLTULAS:
             out.append(f"{label}: {n} Gold Skulltula Tokens ({key}), but there are only {GOLD_SKULLTULAS}")
     out += _trade_clashes(settings)
+    out += _navi_button_clashes(settings)
     return out
+
+
+def _navi_button_clashes(settings):
+    """Return with Navi and the mask picker both take Navi's button (D-pad right with no area hint: _extras_navi,
+    tools/mask_slot.py), and one press can only start one scene, so the edit applied last would quietly switch the
+    other off."""
+    if ((getattr(settings, "remake", None) or {}).get("remake_navi_return") or "off") == "off":
+        return []
+    import mask_slot
+    if not mask_slot.needs_picker(settings):
+        return []
+    return ["Return with Navi (remake_navi_return) needs Navi's button, and so does the mask picker, which you get "
+            "when you can own two masks (shuffled masks or one to start with). Turn on the D-pad gear "
+            "(remake_dpad_gear), which picks masks itself, or turn Return with Navi off"]
 
 
 def _trade_clashes(settings):
