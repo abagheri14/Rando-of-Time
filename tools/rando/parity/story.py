@@ -38,8 +38,8 @@ How each setting is made (values the plugin refuses are listed in OWNS with the 
   open the child's invisible wall is gone, Zora's Domain's first visit is done and Get_StoneOfWater is at Step07
   from a new file (every older step setter is skipped from then on).
 - gerudo_fortress open: the four carpenters are saved and SageOfSpirit is at Step02 (the guards turn friendly
-  from there). fast: three saved, and the carpenter in the one-torch cell (Npc_Hylia_016) is left. The "fight a
-  thief at a saved carpenter's door" entries end at once.
+  from there). fast: three saved, and the carpenter in the one-torch cell (Npc_Hylia_016) is left. A saved
+  carpenter's cell lock starts opened (no locked prompt, no thief), and the door opens like after a rescue.
 - skip_reward_from_rauru free / free_forced, skip_child_zelda (OoTR gives Zelda's Letter as a starting item),
   gerudo_fortress open with the card unshuffled: OoTR gives those locations' items at the start (skipped
   locations). A new file gets them, Rauru's own give step gives a green rupee instead, and Zelda's story starts
@@ -209,6 +209,12 @@ AINB = {
 KING_ZORA_ICE = (("Banc/ZoraDomain/ZoraDomain_Adult_Static.bcett.byml.zs", "5554999686001029434"),
                  ("Banc/ZoraDomain/ZoraDomain_Adult_Alternative_Static.bcett.byml.zs", "3341274640047764997"))
 BIG_GORON_WAIT = ("Event82", "Event71", "Event115", "Event116")  # Claim Check: ElapsedHour 72 -> 0 (OoTR: no wait)
+# Thieves' Hideout cells, by carpenter: the cell door (Obj_Gerudo_SwitchShutter_A_03, GerudoFortress_Adult_Static)
+# whose chain lock saves IsChainLockDoorOpen.<door>, and the SageOfSpirit_RescueCarpenter entry the lock asks for
+# while that cell's thief isn't beaten (GerudoFortress_DoDoor_AnotherKey_Hylia0xx).
+CELL_DOORS = {"013": "3863558049542520938", "014": "12201947902126135747", "015": "13654920463841843247",
+              "016": "13796324535605592497"}
+CELL_THIEF_ENTRY = {"013": "Event119", "014": "Event113", "015": "Event116", "016": "Event204"}
 MASTER_SWORD_LOCATIONS = ("event/DoorOfTime/Weapon_Sword_Master", "event/Dm_TimeTemple_0030/Weapon_Sword_Master")
 MS_LOCATION = "ToT Master Sword"
 MS_ITEM = "Master Sword"
@@ -835,9 +841,11 @@ def world_plan(settings, world):
             p.defaults[f"GerudoFortress_Npc_Hylia_{c}_Adult_IsCallingHelp"] = False
         p.defaults["GerudoFortress_Meet_FourCarpenter_NumOfCarpenterHelped"] = len(saved)
         p.defaults["GerudoFortress_Meet_FourCarpenter_NumOfCarpenterHelped_02"] = 4 - len(saved)
-        doors = {"013": "Event119", "014": "Event113", "015": "Event116", "016": "Event204"}
-        for c in saved:  # pressing a saved carpenter's cell door would call a thief fight
-            _end_now(p, "SageOfSpirit_RescueCarpenter", doors[c])
+        for c in saved:
+            # a saved carpenter's cell lock starts opened, like after a rescue, so the door just opens. Its locked
+            # prompt was what called the thief fight; that entry still ends at once in case anything else asks.
+            p.defaults[f"IsChainLockDoorOpen.{CELL_DOORS[c]}"] = True
+            _end_now(p, "SageOfSpirit_RescueCarpenter", CELL_THIEF_ENTRY[c])
         if ws.gerudo_fortress == "open":
             p.start.append(progress("SageOfSpirit", "Step02"))
             guard_challenge(p, "SageOfSpirit")
