@@ -40,7 +40,9 @@ Settings (value: default first):
   unbound (data "unbound" says why).
   With the enemizer (remake_enemizer), an enemy it swaps takes its NEW family's soul in its Presence, its room
   locks, held items and the logic (seed_view gets enemizer.swaps from the seed, before the fill). A type with no
-  soul (a Poe in a Guay's place) is always there, like every Poe (verify: _verify_retyped).
+  soul (a Poe in a Guay's place) is always there, like every Poe (verify: _verify_retyped). Same for any other plugin
+  that makes something an enemy, like the chaos fake pots: a fake flying pot reads the Flying Pot soul (or its
+  region's), so without it it isn't there, just like the game's own flying pots (_new_enemies).
 - remake_skeleton_key False | True (SoH RSK_SKELETON_KEY): a new item, "Skeleton Key", added to the pool (the
   small keys stay). It opens every small-key door. Its scene adds each dungeon's full key count to that dungeon's
   saved key counter (DungeonInfo.<area>.SmallKeyNum), with the first-key flag and total set like the game's own
@@ -270,6 +272,45 @@ def _vanilla_presence(ps):
             p["presence"] = {"flag": pr["FlagName"], "neg": bool(pr.get("IsNegation")),
                              "lazy": bool(pr.get("IsCheckLazy"))}
         p["presence_read"] = True
+
+
+def _new_enemies(plan, rec, fams, bound):
+    """Placements another plugin's op turns into an enemy of a family with a soul in this seed (the chaos fake pots:
+    a plain pot becomes a flying pot), {(file, hash): (soul flag, vanilla Presence or None)}. Same rule as
+    _verify_retyped: its family's soul with "all", its folder's with "regional", none in the left-out folders or
+    for the unbound places. The vanilla Presence is read from the game files, so finalize can AND the soul with it."""
+    from parity._enemy_souls_build import EXCLUDED_FOLDERS
+    flag_of = {fams[r["key"]].get("region") or r["key"]: r["flag"] for r in rec.values()}
+    regional_souls = any(fams[r["key"]].get("region") for r in rec.values())
+    unbound = {(p["file"], str(p["hash"])) for e in fams.values() if not e.get("region")
+               for p in e.get("unbound") or []}
+    found = {}
+    for op in plan.get("placements", []):
+        k = (op.get("file"), str(op.get("hash")))
+        g = (op.get("set") or {}).get("Gyaml")
+        if g is None or op.get("twin") is not None or k in bound or k in unbound or not g.startswith("Enemy_") or \
+                not str(k[0]).startswith("Banc/") or k[0].split("/")[1] in EXCLUDED_FOLDERS:
+            continue
+        fam = _family_of(g)
+        flag = flag_of.get(k[0].split("/")[1] if regional_souls else fam) if fam else None
+        if flag:
+            found[k] = flag
+    if not found:
+        return {}
+    from romtools import Romfs, byml_load
+    fs = Romfs(os.environ.get("REMAKE_ROMFS") or __import__("romtools").longshot_romfs(),
+               os.path.join(HERE, "original"))
+    out, docs = {}, {}
+    for (f, h), flag in sorted(found.items()):
+        if f not in docs:
+            docs[f] = {str(a.get("Hash")): a for a in byml_load(fs.read(f), allow_big=True)[0].get("Actors") or []}
+        a = docs[f].get(h)
+        if a is None:
+            raise RuntimeError(f"extras_souls: {f} {h}: a plugin makes it an enemy but it's not in the game files")
+        pr = a.get("Presence")
+        out[(f, h)] = (flag, {"FlagName": pr["FlagName"], "IsNegation": bool(pr.get("IsNegation")),
+                              "IsCheckLazy": bool(pr.get("IsCheckLazy"))} if pr else None)
+    return out
 
 
 def regional(settings):
@@ -1178,6 +1219,10 @@ def finalize(plan, settings, world):
             if p.get("presence"):
                 v = p["presence"]
                 vanilla[k] = {"FlagName": v["flag"], "IsNegation": v["neg"], "IsCheckLazy": v["lazy"]}
+    for k, (flag, pres) in _new_enemies(plan, rec, fams, bound).items():  # fake pots and the like read their soul too
+        bound[k] = flag
+        if pres:
+            vanilla[k] = pres
     import drops as drop_tools
     exps, made = {}, {}
 
