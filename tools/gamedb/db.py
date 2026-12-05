@@ -3,7 +3,7 @@
     from gamedb.db import GameDB
     db = GameDB()                       # vanilla; GameDB("seed1") = the game as out/seed1/patch makes it
     db.setters("HyruleField_ArriveEntrance")    # what sets/clears a flag (events, logic modules, new-file default)
-    db.readers("WaterTemple_Room07_00")         # what reads it (presences, logic, events, schedules, expressions)
+    db.readers("WaterTemple_Room07_00")         # what reads it (presences, logic, events, schedules, AIs, expressions)
     db.gates("9829790505452123995")             # what gates a placement (or an InstanceName / actor name)
     db.quest("Get_StoneOfFire")                 # the quest's steps, every request of each step, every reader
     db.backwards("Get_StoneOfFire")             # requests that can move the quest back to an earlier step
@@ -237,13 +237,25 @@ class GameDB:
             out.append(dict(r, via="logic"))
         for actor in (self.summary("logic").get("schedule_conditions") or {}).get(flag, []):
             out.append({"via": "schedule", "actor": actor})
+        for r in self.actor_readers(flag):
+            out.append(dict(r, via="actor AI"))
         for e in self.exp_users.get(flag, []):
             out.append({"via": "expression", "exp": e, "users": len(self.readers_shallow(e))})
         return out
 
+    def actor_readers(self, flag):
+        """AI reads in actor packs. For a struct member (IsChainLockDoorOpen.<hash>) also the reads whose member the
+        placement or actor fills in (IsChainLockDoorOpen.<controller placement hash>)."""
+        rd = self.summary("actors").get("readers") or {}
+        out = list(rd.get(flag, []))
+        struct = flag.split(".", 1)[0] + ".<" if "." in flag else None
+        if struct:
+            out += [r for k, v in rd.items() if k.startswith(struct) for r in v]
+        return out
+
     def readers_shallow(self, flag):
         return (self.presence_readers.get(flag, []) + (self.summary("events").get("readers") or {}).get(flag, [])
-                + (self.summary("logic").get("readers") or {}).get(flag, []))
+                + (self.summary("logic").get("readers") or {}).get(flag, []) + self.actor_readers(flag))
 
     def resolve(self, target):
         """A placement hash, an InstanceName, a gyaml or 'Area/kind/hash' -> [(level rel, hash)]."""

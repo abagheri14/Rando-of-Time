@@ -35,10 +35,15 @@ Record (Pack/Actor/<A>.pack.zs), beyond SCHEMA.md's fields:
            (AI GameData writes; "member" <placement hash> / <actor> / <controller placement hash> for struct members,
            <actor> filled in; "placement Bool64bitKey" for OneShotActorChangeIsRespawn and non-AlwaysRespawn
            ActorGameDataSetting; blackboard U64 *GmdHash keys; DefeatedNumGameDataName counters),
+  "reads": [{"flag"|"key", "how", "struct", "member", "default", "ai", "node"}] (AI GameData queries, GD_READ:
+           the name the same way as a write's; a name fed by the blackboard is "key" plus its "default";
+           "placement instance flag" for QueryInstanceGameDataGetBool),
   "gamedata_refs": [{"flag"|"key", "field", "file"}] (GameData names the actor's files or blackboards carry),
   "ai": [inner ainb paths], "ai_missing": [...], "push": {...} (push/pull blocks).
 Summary: pouch, lift_grades, breakers, breaker_notes, attack_model, holdup_incomplete, holdup_risk, holdup_parts,
-shared_pouch_slots (+ _rule), bottle_contents.
+shared_pouch_slots (+ _rule), bottle_contents, readers ({flag: [{"ai", "node", "how", "actors", "actor_count"}]}, one
+entry per AI node, so an AI many packs share counts once; a struct member the placement or actor fills in keeps its
+placeholder, IsChainLockDoorOpen.<controller placement hash>).
 
 Damage model
 This is a heuristic read from the files. An attack (ATTACKS, damage type + element + attribute) hurts an actor whose
@@ -62,7 +67,7 @@ from common import byml_load, murmur3_32  # noqa: E402
 import ainb as AINB  # noqa: E402  (tools/ is on sys.path through common)
 
 SECTION = "actors"
-VERSION = 1
+VERSION = 2
 # records read these too, so a patch holding one re-indexes every pack (build.py)
 REBUILD_ON = (r"^System/CombinationDataTableData/", r"^Pack/AI\.Global", r"^AI/", r"^GameData/GameDataList",
               r"^UI/Pouch/", r"^RSDB/PouchActorInfo")
@@ -145,6 +150,11 @@ GD_WRITE = re.compile(r"^(OneShot|Execute|EventTrigger)\w*?(Set|Add|Sub|Copy|Mul
 # GameData names a write builds from the actor. The struct member is the placement hash, the actor name, ...
 MEMBER_SOURCES = {"QueryGenericGetInstanceId": "<placement hash>", "QueryGenericGetActorName": "<actor>",
                   "QueryDoorChainLockGetControllerInstanceId": "<controller placement hash>"}
+# GameData reads (queries). QueryGetGameDataPathToName only builds a name for one of these, and the struct queries
+# only hand their struct to a member read (a Bool/Int/... query with ParentStruct), which is the read we list.
+GD_READ = re.compile(r"^Query(Get(NonStruct)?GameData(?!PathToName$|Struct$)\w+|GetTrueCountFromGameDataStructBool"
+                     r"|InstanceGameDataGetBool|CompareGameData\w+|GameDataCheckElapsed\w*Time"
+                     r"|GameDataGetHavePlayedNaviBalloonMessage)$")
 
 _P = {}  # per-process caches
 
@@ -435,7 +445,7 @@ def _ai_find(fs, pk, path):
 
 
 def _ai_info(fs, path, data):
-    """{"modules", "commands", "writes", "bb_gd"} of one AINB (cached per process)."""
+    """{"modules", "commands", "writes", "reads", "bb_gd"} of one AINB (cached per process)."""
     c = _ctx(fs).setdefault("ai", {})
     key = (path, len(data))
     if key in c:
@@ -455,6 +465,7 @@ def _ai_info(fs, path, data):
             if w:
                 w["node"] = i
                 writes.append(w)
+    reads = [dict(r, node=i) for i, n in enumerate(a.nodes) if GD_READ.search(n["name"]) for r in _ai_read(a, n)]
     bbgd = []
     for t, es in a.bb.items():
         for e in es:
@@ -463,9 +474,40 @@ def _ai_info(fs, path, data):
                 bbgd.append({"key": e["name"], "flag": d})
             elif "GmdHash" in e["name"] or "GameData" in e["name"]:
                 bbgd.append({"key": e["name"], **({"default": d} if d not in (None, "", 0, False) else {})})
-    info["writes"], info["bb_gd"] = writes, bbgd
+    info["writes"], info["reads"], info["bb_gd"] = writes, reads, bbgd
     c[key] = info
     return info
+
+
+def _ai_read(a, n):
+    """What one GameData query reads, [{"how", "flag"|"key"|...}]: the name found the way a write's is (_ai_write),
+    both operands of a compare, or the placement's own flag."""
+    name = n["name"]
+    if name == "QueryInstanceGameDataGetBool":
+        return [{"how": name, "key": "placement instance flag"}]
+    if name.startswith("QueryCompareGameData"):
+        out = []
+        for e in n["inputs"].get("string", []):
+            if e["name"] in ("GameDataA", "GameDataB"):
+                s = _src(a, e, "string")
+                if s[0] == "imm" and s[1]:
+                    out.append({"how": name, "flag": s[1]})
+                elif s[0] == "bb":
+                    out.append({"how": name, "key": s[1], **({"default": s[2]} if s[2] else {})})
+                else:
+                    out.append({"how": name, "key": "?"})
+        return out
+    r = _ai_write(None, a, n)
+    r.pop("value", None)
+    if r.get("from") == "QueryGetGameDataPathToName":  # it only turns this same name into its path form
+        e = next((e for e in n["inputs"].get("string", []) if e["name"] in ("GameDataFullName", "GameDataName")), None)
+        if e is not None and isinstance(e.get("value"), str) and e["value"]:
+            r["flag"] = e["value"]
+            r.pop("from")
+            r.pop("flag_via", None)
+    elif "flag_via" in r and "flag" not in r:
+        r["flag"] = r.pop("flag_via")
+    return [r]
 
 
 def _src(a, inp, t):
@@ -676,7 +718,24 @@ def index_pack(fs, rel):
         rec["saves"] = saves
     if refs_gd:
         rec["gamedata_refs"] = refs_gd
+    reads = _reads(rec, ai_infos)
+    if reads:
+        rec["reads"] = reads
     return rec
+
+
+def _reads(rec, ai_infos):
+    out, seen = [], set()
+    for p, info in ai_infos.items():
+        for r in info.get("reads", []):
+            s = dict(r, ai=p)
+            if isinstance(s.get("flag"), str) and s.get("member") == "<actor>":
+                s["flag"] = s["flag"].replace("<actor>", rec["actor"])
+            k = (p, s["node"], s.get("flag"), s.get("key"))
+            if k not in seen:
+                seen.add(k)
+                out.append(s)
+    return out
 
 
 def _holdup(fs, pk, rec, refs, comps, ev_ai, ai_infos):
@@ -1177,4 +1236,20 @@ def finish(fs, by_file):
         "UI/Pouch/PouchTable lists the menu's buttons; every actor under one button shows in that one slot, so the "
         "pouch holds one of them at a time (upgrade tiers, the 5 bottle buttons that each take any bottle content, "
         "and the trade-item button Pa_ItemIcon_23 holding all 14 child and adult trade items).")
+
+    # AI reads by flag, one entry per AI node however many packs use that AI. A name from the blackboard counts
+    # under its default and keeps its "key", since a placement can hand the AI another one.
+    readers = {}
+    for a, r in sorted(packs.items()):
+        for x in r.get("reads") or []:
+            flag = x.get("flag") or x.get("default")
+            if not isinstance(flag, str) or not flag:
+                continue
+            e = readers.setdefault(flag, {}).setdefault((x["ai"], x["node"]), {
+                "ai": x["ai"], "node": x["node"], "how": x["how"], **({"key": x["key"]} if "key" in x else {}),
+                "actors": [], "actor_count": 0})
+            e["actor_count"] += 1
+            if len(e["actors"]) < 5:
+                e["actors"].append(a)
+    summary["readers"] = {f: list(v.values()) for f, v in sorted(readers.items())}
     return summary

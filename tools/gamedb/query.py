@@ -2,7 +2,7 @@
 
 usage: python tools/gamedb/query.py [--tag TAG] [--json] QUESTION ARGS
   setters FLAG          what sets or clears a GameData flag (events, logic modules, actors, new-file default)
-  readers FLAG          what reads it (placement presences, logic, events, NPC schedules, expression flags)
+  readers FLAG          what reads it (placement presences, logic, events, NPC schedules, actor AIs, expressions)
   flag NAME             the GameData row (type, default, reset) and, for an expression, its formula expanded
   gates TARGET          what gates a placement: TARGET = placement hash, InstanceName or actor name (gyaml)
   quest CHALLENGE [STEP]  a quest's steps, every request of each step, every reader of its steps
@@ -22,6 +22,10 @@ from db import GameDB  # noqa: E402
 def ref(r):
     if r.get("fc") is not None or r.get("entry"):
         return f"{os.path.basename(r.get('file', ''))} {r.get('fc')}:{r.get('entry')} {r.get('event')}"
+    if r.get("ai"):  # an actor AI's read, in the packs that use that AI
+        acts, more = r.get("actors") or [], r.get("actor_count", 0) - len(r.get("actors") or [])
+        who = ", ".join(acts) + (f" +{more} more" if more > 0 else "")
+        return f"{r['ai']} node {r.get('node')} {r.get('how')} ({who})"
     if r.get("node") is not None:
         return f"{os.path.basename(str(r.get('file', '')))} node {r.get('node')}"
     if r.get("hash"):
@@ -31,8 +35,8 @@ def ref(r):
 
 def show_ops(rows):
     for r in rows:
-        extra = {k: r[k] for k in ("kind", "value", "step", "ignore_completed", "neg", "exp", "actor", "when", "risk")
-                 if k in r and r[k] not in (None, "")}
+        extra = {k: r[k] for k in ("kind", "value", "step", "ignore_completed", "neg", "exp", "actor", "when", "risk",
+                                   "key") if k in r and r[k] not in (None, "")}
         print(f"  [{r.get('via')}] {ref(r)}  {json.dumps(extra, ensure_ascii=False) if extra else ''}")
         for g in r.get("guards") or []:
             print(f"        if {g.get('call')} {json.dumps(g.get('params'), ensure_ascii=False)[:160]} == {g.get('case')}")

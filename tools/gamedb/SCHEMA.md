@@ -79,9 +79,10 @@ reads):
 ```
 {"actor", "parents": [actor param chain], "holdup": {"event_object_base": bool, "as_getdemo": bool,
  "animation_param": bool}, "lift"?: {...}, "damage"?: {...}, "saves"?: [{"flag"|"key", "how", ...}],
- "ai"?: [inner ainb paths], "components"?: {type: inner path}}
+ "reads"?: [{"flag"|"key", "how", "ai", "node", ...}], "ai"?: [inner ainb paths], "components"?: {type: inner path}}
 ```
-`summary`: `{"pouch": {actor: PouchActorInfo row}, "lift_grades": {...}, "breakers": {...}}`.
+`summary`: `{"pouch": {actor: PouchActorInfo row}, "lift_grades": {...}, "breakers": {...},
+"readers": {flag: [{"ai", "node", "how", "actors", "actor_count"}]}}` (the AI reads, once per AI node).
 
 ## gamedata.json (build_gamedata.py)
 
