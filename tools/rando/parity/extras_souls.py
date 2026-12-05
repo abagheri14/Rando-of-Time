@@ -452,6 +452,7 @@ def before_build(settings):
     free_flags.hold("extras_souls", data()["flags_claimed"][:sum(1 for kind, _ in items(settings).values()
                                                                  if kind not in ("key", "enemy"))])
     _install_has_soul()
+    _install_entrance_step()
     new = items(settings)
     if not new:
         return
@@ -479,22 +480,52 @@ def before_build(settings):
 
 
 # Pool, rules, logic
+def _install_entrance_step():
+    """OoTR checks the world while it sets the entrances (Main.set_entrances). With entrance shuffle on, the game has
+    to stay beatable with the whole pool, and every spot reachable before the shuffle has to stay reachable. The logic
+    files already ask for the bean souls by then (_bean_at_rule), but the souls only take their junk slots in
+    keep_locations, after that step, so the check saw those spots as out of reach and stopped guarding them. Now the
+    souls join the pool right before the step, and keep_locations moves those same items into their slots. Other
+    plugins' pool steps in between only swap out junk, never these."""
+    import Main
+    if getattr(Main.set_entrances, "remake_extras_souls", False):
+        return
+    inner = Main.set_entrances
+
+    def set_entrances(worlds, *args, **kwargs):
+        from Item import ItemFactory
+        for w in worlds:
+            early = [ItemFactory(name, w) for name in sorted(items(w.settings))]
+            w.itempool.extend(early)
+            w.remake_souls_early = early
+        return inner(worlds, *args, **kwargs)
+    set_entrances.remake_extras_souls = True
+    Main.set_entrances = set_entrances
+
+
 def keep_locations(world, settings):
-    """Each soul replaces one junk item of the pool (OoTR's fill needs as many items as locations)."""
+    """Each soul replaces one junk item of the pool (OoTR's fill needs as many items as locations). They've been at
+    the end of the pool since OoTR's entrance step (_install_entrance_step), and move into their slots here."""
     new = items(settings)
     _state[id(world)] = {"items": new}
     _entries.clear()
     _entries.update({n: f"{HOST_FILE}:{_entry(*v)}" for n, v in new.items()})
+    early = getattr(world, "remake_souls_early", None) or []
+    world.remake_souls_early = []
+    pool = world.itempool
+    if early:
+        ids = {id(it) for it in early}
+        pool[:] = [it for it in pool if id(it) not in ids]
     if not new:
         return set()
     from Item import ItemFactory
-    pool = world.itempool
+    made = {it.name: it for it in early}
     for name in sorted(new):
         k = next((i for i in range(len(pool) - 1, -1, -1) if not pool[i].advancement and not pool[i].priority
                   and not pool[i].dungeonitem and pool[i].name not in new), None)
         if k is None:
             raise ValueError(f"extras_souls: no junk item left to make room for {name}")
-        pool[k] = ItemFactory(name, world)
+        pool[k] = made.get(name) or ItemFactory(name, world)
     return set()
 
 
