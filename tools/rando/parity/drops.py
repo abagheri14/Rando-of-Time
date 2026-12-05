@@ -1059,8 +1059,9 @@ def _named_nothing(world, mode):
                 loc.item, item.location = item, loc
                 done.append((loc.name, name))
                 break
-        else:
-            raise ValueError(f"{loc.name}: Nothing, and no named junk item fits here")
+        else:  # where this fill left it, nothing else fits: the fill gets another go
+            from Fill import ShuffleError
+            raise ShuffleError(f"{loc.name}: Nothing, and no named junk item fits here")
 
 
 def _fix_rules(world, settings):
@@ -1085,8 +1086,9 @@ def _fix_rules(world, settings):
                 loc.item.location, other.item.location = loc, other
                 others.remove(other)
                 break
-        else:
-            raise ValueError(f"{name}: no junk that can drop here to swap with {loc.item.name}")
+        else:  # this fill left no junk that fits both spots: it gets another go
+            from Fill import ShuffleError
+            raise ShuffleError(f"{name}: no junk that can drop here to swap with {loc.item.name}")
 
 
 def get_scene_pickups(world):

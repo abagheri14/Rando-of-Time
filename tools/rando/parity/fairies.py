@@ -158,8 +158,9 @@ def after_fill(world, settings):
               and not loc.item.advancement and not loc.item.priority and _allowed(loc.item)]
     for loc in bad:
         swap = next((o for o in others if o.item_rule(o, loc.item)), None)
-        if swap is None:
-            raise ValueError(f"{loc.name}: {loc.item.name} can't be given there and no junk can take its place")
+        if swap is None:  # this fill left no junk that fits both spots: it gets another go
+            from Fill import ShuffleError
+            raise ShuffleError(f"{loc.name}: {loc.item.name} can't be given there and no junk can take its place")
         others.remove(swap)
         a, b = loc.item, swap.item
         loc.item, swap.item = b, a
