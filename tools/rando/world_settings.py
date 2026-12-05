@@ -283,13 +283,31 @@ def heart_deficit(settings):
 
 def add_heart_containers(world, ItemFactory):
     """3 - n Heart Containers take the place of the first junk items in the pool (OoTR's junk, ItemPool
-    junk_pool_base). The pool's order comes from the seed, so the seed still reproduces. Returns the items replaced."""
+    junk_pool_base). The pool's order comes from the seed, so the seed still reproduces. Returns the items replaced.
+    Some pools have no junk left: Ice Traps "onslaught" (or a custom 100%) turns it all into ice traps, so those go
+    next, and the ludicrous pool turns it into spare copies of major items, so then it's one copy of whichever has
+    the most."""
     k = heart_deficit(world.settings)
     if not k:
         return []
-    from ItemPool import junk_pool_base
+    from ItemPool import junk_pool_base, ludicrous_items_base, ludicrous_items_extended
     junk = {name for name, _ in junk_pool_base}
-    spots = [i for i, it in enumerate(world.itempool) if it.name in junk and not it.advancement][:k]
+    pool = world.itempool
+    spots = [i for i, it in enumerate(pool) if it.name in junk and not it.advancement][:k]
+    spots += [i for i, it in enumerate(pool) if it.name == "Ice Trap" and i not in spots][:k - len(spots)]
+    if len(spots) < k and world.settings.item_pool_value == "ludicrous":
+        spares = set(ludicrous_items_base) | set(ludicrous_items_extended)
+        while len(spots) < k:
+            copies = {}
+            for i, it in enumerate(pool):
+                if it.name in spares and i not in spots:
+                    copies.setdefault(it.name, []).append(i)
+            if not copies:
+                break
+            most = max(copies.values(), key=len)  # (ties: the first in pool order, so the seed reproduces)
+            if len(most) < 2:
+                break
+            spots.append(most[-1])
     if len(spots) < k:
         raise ValueError(f"starting_hearts {starting_hearts(world.settings)}: the item pool has {len(spots)} junk "
                          f"items for the {k} Heart Containers that keep 20 hearts reachable")
