@@ -838,6 +838,10 @@ def item_for(item, location, world):
     if hit is None:
         return None
     rid = _scene_locations().get(location)
+    story = sys.modules.get("parity.story")
+    if rid is None and story is not None and location == story.MS_LOCATION:
+        rid = story.MASTER_SWORD_LOCATIONS[0]  # the shuffled Master Sword's pedestal: its first-trip give steps call
+        # the entry, like a dungeon item's there (story.master_sword_plan puts this on both of them)
     if rid is None or location in (st.get("forbidden") or ()):
         raise RuntimeError(f"extras_souls: {item} at {location}, which no scene gives (the item rule should forbid it)")
     from parity import chests
