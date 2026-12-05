@@ -6879,8 +6879,10 @@ def verify_flagless_own(patch_dir, plan, items, romfs=DEFAULT_ROMFS, m=None, avo
 def verify_no_lost_items(patch_dir, plan, items, romfs=DEFAULT_ROMFS, m=None):
     """Checks Missed-item respawn. Returns ([problem, ...], {type: placements}). A problem is a drop-map location
     holding an item (`items`: {location: item}) whose object's built save row never clears, so an item left behind
-    is lost. With checked_on_pickup it's also one whose object comes back but isn't on the respawn model. The second
-    value counts the placements of NO_RESPAWN_MODEL types left out (junk-only spots), for the summary line."""
+    is lost. Without checked_on_pickup (remake_drop_contents junk / safe) objects are checked when they break, so
+    junk and ice traps left behind are gone like in vanilla; only something else counts there. With checked_on_pickup
+    it's also one whose object comes back but isn't on the respawn model. The second value counts the placements of
+    NO_RESPAWN_MODEL types left out (junk-only spots), for the summary line."""
     from romtools import Romfs, byml_load
     m = m or _map()
     fs = Romfs(romfs, os.path.join(HERE, "original"), [patch_dir])
@@ -6909,6 +6911,8 @@ def verify_no_lost_items(patch_dir, plan, items, romfs=DEFAULT_ROMFS, m=None):
                 left[p["actor"]] = left.get(p["actor"], 0) + 1
                 continue
             if not _row_comes_back(row):
+                if not cop and (it == "Ice Trap" or remake_drop(it) in REPEATABLE_JUNK | ONCE_JUNK):
+                    continue
                 bad.append(f"{n} ({p['hash']}, {p['actor']}): {it} is lost if left behind: its row "
                            f"{row and {k: row.get(k) for k in ('ResetTypeValue', 'ExtraByte')}} never clears")
             elif cop and not on_model and not repeatable(it, remake_drop(it)):
