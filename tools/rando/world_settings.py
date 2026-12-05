@@ -281,15 +281,26 @@ def heart_deficit(settings):
     return 3 - getattr(settings, LOW_HEARTS) if getattr(settings, LOW_HEARTS, None) else 0
 
 
-def add_heart_containers(world, ItemFactory):
-    """3 - n Heart Containers take the place of the first junk items in the pool (OoTR's junk, ItemPool
-    junk_pool_base). The pool's order comes from the seed, so the seed still reproduces. Returns the items replaced.
-    Some pools have no junk left: Ice Traps "onslaught" (or a custom 100%) turns it all into ice traps, so those go
-    next, and the ludicrous pool turns it into spare copies of major items, so then it's one copy of whichever has
-    the most."""
-    k = heart_deficit(world.settings)
-    if not k:
-        return []
+# A few of OoTR's heart pieces aren't in the remake (drops.ABSENT), so its pool holds 35 pieces and 8 containers:
+# 19 3/4 hearts, where OoTR's goals go up to 20. When a goal counts hearts, the missing pieces take junk
+# slots (add_heart_containers), so 20 stays reachable like in OoTR.
+MAX_HEARTS = 20
+QUARTERS = {"Piece of Heart": 1, "Piece of Heart (Treasure Chest Game)": 1, "Heart Container": 4}
+
+
+def heart_goal(settings):
+    """Whether a goal counts hearts: the bridge, Ganon's Boss Key, the Light Arrow Cutscene or Ganon's Soul."""
+    remake = getattr(settings, "remake", None) or {}
+    return ("hearts" in (getattr(settings, "bridge", None), getattr(settings, "shuffle_ganon_bosskey", None),
+                         getattr(settings, "lacs_condition", None))
+            or remake.get("remake_ganons_soul") == "hearts")
+
+
+def _junk_spots(world, k):
+    """Pool indices of k items that can give way: OoTR's junk first (ItemPool junk_pool_base), in pool order, so the
+    seed still reproduces. Some pools have no junk left: Ice Traps "onslaught" (or a custom 100%) turns it all into
+    ice traps, so those go next, and the ludicrous pool turns it into spare copies of major items, so then it's one
+    copy of whichever has the most."""
     from ItemPool import junk_pool_base, ludicrous_items_base, ludicrous_items_extended
     junk = {name for name, _ in junk_pool_base}
     pool = world.itempool
@@ -308,14 +319,52 @@ def add_heart_containers(world, ItemFactory):
             if len(most) < 2:
                 break
             spots.append(most[-1])
-    if len(spots) < k:
-        raise ValueError(f"starting_hearts {starting_hearts(world.settings)}: the item pool has {len(spots)} junk "
-                         f"items for the {k} Heart Containers that keep 20 hearts reachable")
+    return spots
+
+
+def add_heart_containers(world, ItemFactory):
+    """With a goal that counts hearts, Pieces of Heart take junk slots until the pool reaches 20 hearts (MAX_HEARTS).
+    Then 3 - n Heart Containers take the next ones for a start below 3 hearts. Returns the items replaced. It runs
+    right before OoTR's entrance step (install_heart_step), which checks the game is beatable with the whole pool."""
+    k = heart_deficit(world.settings)
+    top = 0
+    if heart_goal(world.settings):
+        have = sum(QUARTERS.get(it.name, 0) for it in world.itempool) + \
+            sum(QUARTERS.get(loc.item.name, 0) for loc in world.get_locations() if loc.item is not None)
+        top = max(0, 4 * (MAX_HEARTS - 3) - have)
+    if not k and not top:
+        return []
+    spots = _junk_spots(world, top + k)
+    if len(spots) < top + k:
+        raise ValueError(f"the item pool has {len(spots)} junk items for the {top + k} hearts that keep 20 hearts "
+                         f"reachable")
     replaced = [world.itempool[i].name for i in spots]
-    for i in spots:
-        world.itempool[i] = ItemFactory("Heart Container", world)
-    world.remake_low_hearts = {"hearts": starting_hearts(world.settings), "containers_added": k, "replaced": replaced}
+    for n, i in enumerate(spots):
+        world.itempool[i] = ItemFactory("Piece of Heart" if n < top else "Heart Container", world)
+    if k:
+        world.remake_low_hearts = {"hearts": starting_hearts(world.settings), "containers_added": k,
+                                   "replaced": replaced[top:]}
     return replaced
+
+
+def install_heart_step(ItemFactory):
+    """Adds the hearts (add_heart_containers) right before OoTR's entrance step (Main.set_entrances). That step checks
+    the game is beatable with the whole pool, so with entrance shuffle a hearts goal would fail there without them."""
+    import Main
+    fn = Main.set_entrances
+    while fn is not None:  # (other plugins wrap the same step: look through their wrappers)
+        if getattr(fn, "remake_hearts", False):
+            return
+        fn = getattr(fn, "__wrapped__", None)
+    inner = Main.set_entrances
+
+    def set_entrances(worlds, *args, **kwargs):
+        for w in worlds:
+            add_heart_containers(w, ItemFactory)
+        return inner(worlds, *args, **kwargs)
+    set_entrances.remake_hearts = True
+    set_entrances.__wrapped__ = inner
+    Main.set_entrances = set_entrances
 
 
 def install_low_hearts():

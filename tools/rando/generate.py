@@ -952,9 +952,9 @@ def build_unfilled(ctx, attempt=1):
     for m in mods:  # e.g. hooks on OoTR's entrance shuffle, before OoTR builds the world
         if hasattr(m, "before_build"):
             m.before_build(settings)
+    world_settings.install_heart_step(ctx.ItemFactory)  # (hearts goals and 1 or 2 starting hearts: 20 stay reachable)
     worlds = Main.build_world_graphs(settings)
     world = worlds[0]
-    world_settings.add_heart_containers(world, ctx.ItemFactory)  # (1 or 2 starting hearts: 20 stay reachable)
     extra = set().union(*(m.keep_locations(world, settings) for m in mods if hasattr(m, "keep_locations")))
     made = lock_unpatchable(world, ctx.ItemFactory, ctx.keep | extra)
     apply_group_logic(world, ctx.chest_map, ctx.modes)

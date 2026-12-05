@@ -488,8 +488,11 @@ def _install_entrance_step():
     souls join the pool right before the step, and keep_locations moves those same items into their slots. Other
     plugins' pool steps in between only swap out junk, never these."""
     import Main
-    if getattr(Main.set_entrances, "remake_extras_souls", False):
-        return
+    fn = Main.set_entrances
+    while fn is not None:  # (other steps wrap it too: look through their wrappers)
+        if getattr(fn, "remake_extras_souls", False):
+            return
+        fn = getattr(fn, "__wrapped__", None)
     inner = Main.set_entrances
 
     def set_entrances(worlds, *args, **kwargs):
@@ -500,6 +503,7 @@ def _install_entrance_step():
             w.remake_souls_early = early
         return inner(worlds, *args, **kwargs)
     set_entrances.remake_extras_souls = True
+    set_entrances.__wrapped__ = inner
     Main.set_entrances = set_entrances
 
 
