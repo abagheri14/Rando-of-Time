@@ -578,6 +578,8 @@ def verify(romfs, out_dir):
     ops = [op for op in plan.get("text", []) if op.get("file") == GOSSIP_FILE and op["label"].startswith("GOSSIP_")]
     by_label = defaultdict(list)
     for op in ops:
+        if op.get("note") is None:  # text_shuffle 'complete' moves the stones' own rumours too (_hints_shuffle)
+            continue
         by_label[op["label"]].append(op)
         if op.get("note") not in gs:
             bad.append(f"{op['label']}: op for {op.get('note')!r}, not a spoiler stone")
@@ -609,11 +611,11 @@ def verify(romfs, out_dir):
                 ok = new.get(label) == want.get(label)
             checked += 1
             if not ok:
-                bad.append(f"{lang} {label}: built text differs from {op['note']}'s op")
+                bad.append(f"{lang} {label}: built text differs from {op.get('note') or 'text shuffle'}'s op")
             plain = msbt.plain(new.get(label))
             if re.search(r"[\x00-\x09\x0b-\x1f\x7f-\x9f]", plain):
                 bad.append(f"{lang} {label}: unprintable character in {plain!r}")
-            if lang == "USen":
+            if lang == "USen" and op.get("note") is not None:
                 shown[op["note"]] = (label, plain.replace("\n", " "))
         for label in new.labels:  # stones with no hint keep their vanilla rumour
             if label.startswith("GOSSIP_") and label not in lang_ops and new.get(label) != old.get(label):
