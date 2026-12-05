@@ -516,9 +516,10 @@ def verify(patch, plan, romfs):
                 by = {x["name"]: x for x in fc["events"]}
                 price = lambda ev: ((by.get(ev) or {}).get("params") or {}).get("items", {}).get("Price", {}) \
                     .get("value")
-                trap = next((x for x in plan.get("events", []) if x.get("add_graph") in (e["graph"], e["graph"] + "_Ice")
-                             and "sale" in (x.get("nodes") or {})), None)
-                if trap is not None:  # a trap's own sale, a copy of the first call (shops.py _ice_ops)
+                trap = next((x for x in plan.get("events", []) if x.get("add_graph") in (
+                    e["graph"], e["graph"] + "_Ice", e["graph"] + "_DI") and "sale" in (x.get("nodes") or {})), None)
+                if trap is not None:  # a trap's own sale or the carpet salesman's dungeon-item sale, a copy of the
+                    # first call (shops.py _ice_ops, _dungeon_merchant_ops)
                     got = [price(f"{trap['add_graph']}_sale")]
                 else:  # the calls its sale graph goes to: one per tier, or just the first for an item sold through
                     # its own give entry (shops.py call_marker), like a progressive item with more tiers than calls
