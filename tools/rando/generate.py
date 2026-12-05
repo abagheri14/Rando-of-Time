@@ -613,12 +613,15 @@ SHUFFLE_SETTING = {"Map": "shuffle_map", "Compass": "shuffle_compass", "SmallKey
                    "DungeonReward": "shuffle_dungeon_rewards"}  # (OoTR's Region.can_fill)
 
 
+FIRST = ("fortress", "regional", "any_dungeon", "overworld")  # (narrowest area first)
+
+
 def install_overworld_first():
-    """A ludicrous pool makes nearly every item a major one, and OoTR's main fill takes the items that have to go in
-    the overworld (small keys, boss keys, maps... set to "overworld") in random order among them. The majors have
-    filled the overworld by the time the last of those comes up, so no attempt ever ends. With that pool they go
-    first, the way OoTR places dungeon-bound items: an assumed fill with every other item in hand. Other pools leave
-    room, and their fill stays OoTR's own.
+    """A ludicrous pool makes nearly every item a major one. The items kept to an area (small keys, boss keys, maps...
+    set to the fortress, a region, any dungeon or the overworld) are "priority" in OoTR, and its main fill places those
+    last. The majors have filled the area by then, so no attempt ever ends. With that pool they go first, the narrowest
+    area first, the way OoTR places dungeon-bound items: an assumed fill with every other item in hand. Other pools
+    leave room, and their fill stays OoTR's own.
     It runs right after OoTR's Distribution.fill (the plando step), on the same pools and spots OoTR's fill goes on
     with, so Archipelago's snapshot there (tools/archipelago/world.py) still has every spot."""
     import Plandomizer
@@ -643,20 +646,26 @@ def _overworld_first(worlds, fill_locations, item_pools):
     from Search import Search
     settings = worlds[0].settings
     pools = item_pools[3:]  # (shop items, dungeon-bound items and songs have fills of their own)
-    first = [it for pool in pools for it in pool
-             if getattr(settings, SHUFFLE_SETTING.get(it.type, ""), None) == "overworld"]
-    if not first:
+    groups = [[it for pool in pools for it in pool if getattr(settings, SHUFFLE_SETTING.get(it.type, ""), None) == area]
+              for area in FIRST]
+    picked = {id(it) for group in groups for it in group}  # (done again by a second wrapper, this finds nothing left)
+    if not picked:
         return
-    picked = {id(it) for it in first}  # (done again by a second wrapper, this finds nothing left)
     for pool in pools:
         pool[:] = [it for it in pool if id(it) not in picked]
-    spots = [loc for loc in fill_locations if loc.item is None and not HintArea.at(loc).is_dungeon]
-    search = Search([w.state for w in worlds])
-    search.collect_all([it for pool in item_pools for it in pool])  # every item still to place but these
-    search.collect_locations()
-    Fill.fill_restrictive(worlds, search, list(spots), first)
-    placed = {id(loc) for loc in spots if loc.item is not None}
-    fill_locations[:] = [loc for loc in fill_locations if id(loc) not in placed]
+    for i, (area, group) in enumerate(zip(FIRST, groups)):
+        if not group:
+            continue
+        # OoTR's Region.can_fill keeps each item to its area, so the fortress's and a region's items can look anywhere
+        spots = [loc for loc in fill_locations if loc.item is None and (
+            area in ("fortress", "regional") or HintArea.at(loc).is_dungeon == (area == "any_dungeon"))]
+        search = Search([w.state for w in worlds])
+        # every item still to place but these
+        search.collect_all([it for pool in item_pools for it in pool] + [it for later in groups[i + 1:] for it in later])
+        search.collect_locations()
+        Fill.fill_restrictive(worlds, search, list(spots), group)
+        placed = {id(loc) for loc in spots if loc.item is not None}
+        fill_locations[:] = [loc for loc in fill_locations if id(loc) not in placed]
 
 
 LUDICROUS_KEEP = 8  # copies a name always keeps (more than any item needs: Fire Temple has 8 small keys)
