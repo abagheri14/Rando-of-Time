@@ -642,6 +642,71 @@ def install_overworld_first():
     Plandomizer.Distribution.fill = dist_fill
 
 
+def install_unique_item_order():
+    """Dungeons Have One Major Item: OoTR's pass (Fill.fill_dungeon_unique_item) moves the major items that can't go
+    in the overworld (boss keys in any dungeon, say) to the end of its list so they're placed first, and stops the
+    seed if any are left over. It asks the Root region whether an item can go in the overworld, and that broke it, in
+    OoTR too:
+    - Items kept to an area outside the dungeons (fortress keys kept to the fortress) can't go in a dungeon, so they
+      were always left over. OoTR doesn't count those as a dungeon's major item: they skip the pass and go with the
+      rest of the fill, which keeps them to their area.
+    - Items kept to a region (keys set to "regional") can go in its overworld spots, but Root isn't in their region,
+      so the pass forced them into dungeons and stopped the seed with any left. For the pass they count as items the
+      overworld can take, which they are, and the rest of the fill keeps them out of the dungeons' spots.
+    - Fill.fill_restrictive sorts "priority" items to the front of the list, and every item kept to an area is one,
+      so the dungeon-only ones came last and never got placed. In the pass they drop the flag, so OoTR's own order
+      holds. For them the flag only picks spots out of the ones Location.can_fill allows anyway.
+    Seeds that worked before don't change: every item this touches made the pass fail."""
+    import Fill
+    if getattr(Fill.fill_dungeon_unique_item, "remake_unique_order", False):
+        return
+    inner = Fill.fill_dungeon_unique_item
+
+    def fill_dungeon_unique_item(worlds, search, fill_locations, itempool):
+        from Hints import HintArea
+        inside = set()
+        for w in worlds:
+            for r in w.regions:
+                try:
+                    if HintArea.at(r).is_dungeon:
+                        inside.add(id(r))
+                except Exception:  # noqa: BLE001  (a region with no hint area, as in OoTR's own pass)
+                    pass
+        spots = ([loc for loc in fill_locations if id(loc.parent_region) in inside],
+                 [loc for loc in fill_locations if id(loc.parent_region) not in inside])
+        roots = {w.id: w.get_region("Root") for w in worlds}
+        where = {}  # (world, name) -> (a dungeon spot can take it, a spot outside can)
+
+        def fits(it):
+            key = (it.world.id, it.name)
+            if key not in where:
+                where[key] = tuple(any(loc.can_fill_fast(it) for loc in group) for group in spots)
+            return where[key]
+        bound = [it for it in itempool if it.majoritem and not roots[it.world.id].can_fill(it)]
+        skipped = [it for it in bound if not fits(it)[0]]
+        outside = {id(it) for it in bound if fits(it)[0] and fits(it)[1]}
+        flagged = [it for it in bound if it.priority and fits(it)[0] and not fits(it)[1]]
+        if skipped:
+            gone = {id(it) for it in skipped}
+            itempool[:] = [it for it in itempool if id(it) not in gone]
+            search = search.copy()  # (an assumed fill: the pass counts them as in hand, like any item not yet placed)
+            search.collect_all(skipped)
+        for it in flagged:
+            it.priority = False
+        for root in roots.values():
+            root.can_fill = (lambda item, manual=False, _own=root.can_fill: id(item) in outside or _own(item, manual))
+        try:
+            return inner(worlds, search, fill_locations, itempool)
+        finally:
+            for root in roots.values():
+                del root.can_fill
+            for it in flagged:
+                it.priority = True
+            itempool.extend(skipped)
+    fill_dungeon_unique_item.remake_unique_order = True
+    Fill.fill_dungeon_unique_item = fill_dungeon_unique_item
+
+
 def _overworld_first(worlds, fill_locations, item_pools):
     """item_pools: OoTR's [shop items, dungeon-bound items, songs, progression, priority, the rest]."""
     import Fill
@@ -976,6 +1041,7 @@ def build_unfilled(ctx, attempt=1):
         guarded.append(name)
     install_rule_fill()
     install_overworld_first()
+    install_unique_item_order()
     for m in mods:
         if hasattr(m, "before_fill"):
             m.before_fill(world, settings)
@@ -1043,6 +1109,14 @@ def generate(seed, settings_path, preset=None, settings_string=None, cfg=None):
             if os.environ.get("RANDO_DEBUG"):
                 print(f"attempt {attempt} failed: {e}", file=sys.stderr)
     why = [w for m in mods if hasattr(m, "fill_failed") for w in [m.fill_failed(settings, last)] if w]
+    stuck = re.search(r"No more spots to place (.+?) \[World", str(last))
+    if settings.one_item_per_dungeon and stuck:  # (install_unique_item_order: area-bound items had their area left)
+        from ItemList import item_table
+        kind = item_table.get(stuck.group(1), (None,))[0]
+        if getattr(settings, SHUFFLE_SETTING.get(kind, ""), None) in ("regional", "fortress", "any_dungeon"):
+            why.append(f"Dungeons Have One Major Item keeps other major items out of a dungeon once it has its one, so "
+                       f"{stuck.group(1)} ran out of places in its area. Turn Dungeons Have One Major Item off, or let "
+                       f"those items go further")
     raise SeedError(f"no beatable fill in 20 attempts: {last}" + "".join(f" {w}." for w in why))
 
 
