@@ -296,29 +296,42 @@ def heart_goal(settings):
             or remake.get("remake_ganons_soul") == "hearts")
 
 
+def spare_copy(world, taken=()):
+    """A ludicrous pool turns its junk into spare copies of major items. This is the pool index of one copy (the last)
+    of whichever has the most copies beyond what the logic can ever need (OoTR's World.max_progressions: 3 Strength
+    upgrades, 5 of a silver rupee...), skipping the indices in taken (ties: the first in pool order, so the seed
+    reproduces). None when there's none to spare or the pool isn't ludicrous. For the steps that swap an item into the
+    pool in place of junk, when there's no junk left."""
+    if world.settings.item_pool_value != "ludicrous":
+        return None
+    from ItemPool import ludicrous_items_base, ludicrous_items_extended
+    spares = set(ludicrous_items_base) | set(ludicrous_items_extended)
+    need = getattr(world, "max_progressions", None) or {}
+    copies = {}
+    for i, it in enumerate(world.itempool):
+        if it.name in spares and i not in taken:
+            copies.setdefault(it.name, []).append(i)
+
+    def surplus(name):
+        return len(copies[name]) - max(need.get(name, 1), 1)
+    best = max(copies, key=surplus, default=None)
+    return copies[best][-1] if best is not None and surplus(best) > 0 else None
+
+
 def _junk_spots(world, k):
     """Pool indices of k items that can give way: OoTR's junk first (ItemPool junk_pool_base), in pool order, so the
     seed still reproduces. Some pools have no junk left: Ice Traps "onslaught" (or a custom 100%) turns it all into
-    ice traps, so those go next, and the ludicrous pool turns it into spare copies of major items, so then it's one
-    copy of whichever has the most."""
-    from ItemPool import junk_pool_base, ludicrous_items_base, ludicrous_items_extended
+    ice traps, so those go next, and the ludicrous pool turns it into spare copies of major items (spare_copy)."""
+    from ItemPool import junk_pool_base
     junk = {name for name, _ in junk_pool_base}
     pool = world.itempool
     spots = [i for i, it in enumerate(pool) if it.name in junk and not it.advancement][:k]
     spots += [i for i, it in enumerate(pool) if it.name == "Ice Trap" and i not in spots][:k - len(spots)]
-    if len(spots) < k and world.settings.item_pool_value == "ludicrous":
-        spares = set(ludicrous_items_base) | set(ludicrous_items_extended)
-        while len(spots) < k:
-            copies = {}
-            for i, it in enumerate(pool):
-                if it.name in spares and i not in spots:
-                    copies.setdefault(it.name, []).append(i)
-            if not copies:
-                break
-            most = max(copies.values(), key=len)  # (ties: the first in pool order, so the seed reproduces)
-            if len(most) < 2:
-                break
-            spots.append(most[-1])
+    while len(spots) < k:
+        i = spare_copy(world, set(spots))
+        if i is None:
+            break
+        spots.append(i)
     return spots
 
 
@@ -336,8 +349,9 @@ def add_heart_containers(world, ItemFactory):
         return []
     spots = _junk_spots(world, top + k)
     if len(spots) < top + k:
-        raise ValueError(f"the item pool has {len(spots)} junk items for the {top + k} hearts that keep 20 hearts "
-                         f"reachable")
+        import generate
+        raise generate.SeedError(f"the item pool has {len(spots)} junk items for the {top + k} hearts that keep 20 "
+                                 f"hearts reachable")
     replaced = [world.itempool[i].name for i in spots]
     for n, i in enumerate(spots):
         world.itempool[i] = ItemFactory("Piece of Heart" if n < top else "Heart Container", world)

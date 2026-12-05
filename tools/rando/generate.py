@@ -289,9 +289,14 @@ def lock_unpatchable(world, ItemFactory, keep):
             continue
         if not loc.vanilla_item:  # nothing to keep (an empty pot...): junk, so OoTR puts nothing else there
             junk = next((it for it in pool if not it.advancement and not it.priority and not it.dungeonitem), None)
-            if junk is None:
-                raise SeedError(f"{loc.name}: no junk left to fill a location the patcher can't change")
-            pool.remove(junk)
+            if junk is not None:
+                pool.remove(junk)
+            else:  # a ludicrous pool has no junk: a spare major copy gives way to a fresh one
+                i = world_settings.spare_copy(world)
+                if i is None:
+                    raise SeedError(f"{loc.name}: no junk left to fill a location the patcher can't change")
+                del pool[i]
+                junk = ItemFactory("Recovery Heart", world)
             world.push_item(loc, junk)
             loc.locked = True
             continue
@@ -312,12 +317,17 @@ def lock_unpatchable(world, ItemFactory, keep):
             made.append(f"{loc.name}: {loc.vanilla_item}")
         world.push_item(loc, item)
         loc.locked = True
-    # Each fresh item replaces one the pool no longer needs, so we drop the same number of junk items.
+    # Each fresh item replaces one the pool no longer needs, so we drop the same number of junk items (in a ludicrous
+    # pool, which has none, spare copies of majors: world_settings.spare_copy).
     junk = [it for it in pool if not it.advancement and not it.priority and not it.dungeonitem]
     for _ in made:
-        if not junk:
+        if junk:
+            pool.remove(junk.pop())
+            continue
+        i = world_settings.spare_copy(world)
+        if i is None:
             raise SeedError("the item pool has no junk left to balance locked vanilla items")
-        pool.remove(junk.pop())
+        del pool[i]
     return made
 
 

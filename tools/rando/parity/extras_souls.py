@@ -523,12 +523,16 @@ def keep_locations(world, settings):
     if not new:
         return set()
     from Item import ItemFactory
+    import world_settings
     made = {it.name: it for it in early}
     for name in sorted(new):
         k = next((i for i in range(len(pool) - 1, -1, -1) if not pool[i].advancement and not pool[i].priority
                   and not pool[i].dungeonitem and pool[i].name not in new), None)
+        if k is None:  # (a ludicrous pool has none: one of its spare copies goes instead)
+            k = world_settings.spare_copy(world)
         if k is None:
-            raise ValueError(f"extras_souls: no junk item left to make room for {name}")
+            import generate
+            raise generate.SeedError(f"{name}: the item pool has no junk item left for the souls to take the place of")
         pool[k] = made.get(name) or ItemFactory(name, world)
     return set()
 

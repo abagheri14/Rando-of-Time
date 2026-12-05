@@ -310,8 +310,13 @@ def keep_locations(world, settings):
         pool = world.itempool
         k = next((i for i in range(len(pool) - 1, -1, -1) if not pool[i].advancement and not pool[i].priority
                   and not pool[i].dungeonitem), None)
+        if k is None:  # (a ludicrous pool has none: one of its spare copies goes instead)
+            import world_settings
+            k = world_settings.spare_copy(world)
         if k is None:
-            raise ValueError("remake_shuffle_fishing_pole: no junk item left to make room for the Fishing Pole")
+            import generate
+            raise generate.SeedError("remake_shuffle_fishing_pole: the item pool has no junk item left for the Fishing "
+                                     "Pole to take the place of")
         pool[k] = ItemFactory(POLE, world)
     dg = sys.modules.get("parity.dungeons")
     if dg is not None and hasattr(dg, "CALL_LOCATIONS"):
