@@ -4300,8 +4300,8 @@ def resolve_drop(files, actor, drop_actor, drop_table=None, edits=None):
     naming it, it's created as named (100).
     Shapes past vanilla's (VANILLA_MAX_TABLES, VANILLA_MAX_ITEMS, an actor named at 0 %, chances past 100 in one
     sub-table) are problems, because the engine was never shown to take them.
-    `edits` is {sub-table file: {"Items.<i>.<key>": value}}, pack edits the plan makes to the sub-tables (read as if
-    they were already in `files`)."""
+    `edits` is {sub-table file: {"Items.<i>.<key>" or "Items": value}}, pack edits the plan makes to the sub-tables
+    (read as if they were already in `files`)."""
     from romtools import byml_load
     shape, cur, seen, lst = [], _inner(_components(files, actor).get("DropRef") or ""), set(), None
     while cur and cur in files and cur not in seen and lst is None:
@@ -4329,9 +4329,11 @@ def resolve_drop(files, actor, drop_actor, drop_table=None, edits=None):
                 shape.append(f"sub-table {sf} missing from its pack")
                 continue
             items = list(byml_load(files[sf])[0].get("Items") or [])
-            for path, v in ((edits or {}).get(sf) or {}).items():
+            for path, v in sorted(((edits or {}).get(sf) or {}).items(), key=lambda kv: kv[0] != "Items"):
                 k = path.split(".")
-                if len(k) == 3 and k[0] == "Items" and int(k[1]) < len(items):
+                if path == "Items":  # the whole list (remake_limited_ammo's shorter one), before any entry's edit
+                    items = list(v)
+                elif len(k) == 3 and k[0] == "Items" and int(k[1]) < len(items):
                     items[int(k[1])] = {**items[int(k[1])], k[2]: v}
             if len(items) > VANILLA_MAX_ITEMS:
                 shape.append(f"{sf.split('/')[-1].split('.')[0]}: {len(items)} items (vanilla at most "

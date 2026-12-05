@@ -58,6 +58,7 @@ read back from the built patch (verify).
 import math
 import os
 import sys
+from functools import lru_cache
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path.insert(0, os.path.join(HERE, "tools"))
@@ -353,14 +354,22 @@ def _is_ammo(e):
     return e.get("Type") in AMMO_TYPES or (e.get("Type") == ACTOR_TYPE and actor in AMMO_ACTORS)
 
 
-def _ammo_sets(d):
-    """{path: value} turning sub-table `d`'s ammo entries into green rupees (and its lowest-on lists into magic)."""
+def _ammo_sets(d, hearts=False):
+    """{path: value} turning sub-table `d`'s ammo entries into green rupees (and its lowest-on lists into magic).
+    An Items entry at 0 % only ever drops when you're low on that ammo (DropGlobalParam DepletedInfoData adds to its
+    chance). As a green rupee at 0 % it would be a shape no vanilla table has (drops.py Drop preloading: a table naming
+    actors at 0 % once made pots drop nothing), so it goes instead, and "Items" is set whole, a shorter list like vanilla
+    has. Only entries at the end go, so every other entry keeps its index (no_collectible_hearts edits them by index).
+    With `hearts` (no_collectible_hearts on) that list has the hearts' green rupees too (_drops_hearts.table_sets), so
+    the result doesn't hang on which edit comes first."""
     sets = {}
+    items = d.get("Items") if isinstance(d.get("Items"), list) else []
+    gone = [i for i, e in enumerate(items) if isinstance(e, dict) and _is_ammo(e) and not e.get("DropProbability")]
     for key in DROP_LISTS:
         c = d.get(key)
         entries = c if isinstance(c, list) else [c] if isinstance(c, dict) else []
         for i, e in enumerate(entries):
-            if not isinstance(e, dict):
+            if not isinstance(e, dict) or (key == "Items" and i in gone):
                 continue
             at = f"{key}.{i}" if isinstance(c, list) else key
             if _is_ammo(e):
@@ -369,28 +378,62 @@ def _ammo_sets(d):
             elif e.get("Type") == LOWEST_TYPE and any(t in AMMO_TYPES for t in e.get("MostDepletedResource") or []):
                 sets[f"{at}.MostDepletedResource"] = [t for t in e["MostDepletedResource"] if t not in AMMO_TYPES] \
                     or [MAGIC_TYPE]
+    if gone:
+        keep = len(items) - len(gone)
+        if gone != list(range(keep, len(items))):
+            raise RuntimeError(f"remake_limited_ammo: a 0 % ammo entry before others ({gone} of {len(items)})")
+        new = [dict(e) for e in items[:keep]]
+        more = {}
+        if hearts:
+            from . import _drops_hearts
+            more = _drops_hearts.table_sets(d)
+        for path, v in [*sets.items(), *more.items()]:
+            if path.startswith("Items."):
+                _, i, k = path.split(".")
+                new[int(i)][k] = v
+        sets = {k: v for k, v in sets.items() if not k.startswith("Items.")}
+        sets["Items"] = new
     return sets
 
 
-def ammo_plan(romfs):
-    """(packs ops, read-back [pack, file, key, value]) for remake_limited_ammo."""
+@lru_cache(maxsize=4)
+def _ammo_tables(romfs, hearts=False):
+    """((sub-table file, its packs, sets), ...) for remake_limited_ammo, read once (ammo_plan, ammo_edits)."""
     import packpaths
     import romtools
     fs = _fs(romfs)
-    ops, rows = [], []
+    out = []
     for inner, packs in sorted(packpaths.index(romfs).items()):
         if not inner.startswith(DROP_TABLES) or not packs:
             continue
         name = inner[len(DROP_TABLES):].split(".")[0]
         if name.startswith(KEEP_AMMO):
             continue
-        sets = _ammo_sets(romtools.byml_load(romtools.sarc_files(fs.read(packs[0]))[inner], allow_big=True)[0])
+        d = romtools.byml_load(romtools.sarc_files(fs.read(packs[0]))[inner], allow_big=True)[0]
+        sets = _ammo_sets(d, hearts)
         if sets:
-            ops.append({"pack": list(packs), "file": inner, "set": sets, "note": "remake_limited_ammo"})
-            rows += [[pk, inner, k, v] for pk in packs for k, v in sorted(sets.items())]
+            out.append((inner, tuple(packs), sets))
+    return tuple(out)
+
+
+def ammo_plan(romfs, hearts=False):
+    """(packs ops, read-back [pack, file, key, value]) for remake_limited_ammo (`hearts`: no_collectible_hearts is
+    on too, _ammo_sets)."""
+    import copy
+    ops, rows = [], []
+    for inner, packs, sets in _ammo_tables(romfs, hearts):
+        ops.append({"pack": list(packs), "file": inner, "set": copy.deepcopy(sets), "note": "remake_limited_ammo"})
+        rows += [[pk, inner, k, copy.deepcopy(v)] for pk in packs for k, v in sorted(sets.items())]
     if not ops:
         raise RuntimeError("remake_limited_ammo: no drop table gives ammo")
     return ops, rows
+
+
+def ammo_edits(romfs, hearts=False):
+    """{sub-table file: sets} of remake_limited_ammo, for parity/drops.py: its green-rupee spots read the tables with
+    these (drops.resolve_drop's edits)."""
+    import copy
+    return {inner: copy.deepcopy(sets) for inner, _, sets in _ammo_tables(romfs, hearts)}
 
 
 # Lose a heart on death: Try Again after a game over reloads your last save, so a heart taken at the game over screen

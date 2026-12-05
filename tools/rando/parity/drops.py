@@ -1295,7 +1295,7 @@ def _after_plan_ops(part, settings, world):
     Tree scrubs' scene for scrubs whose heart or rupee the seed uses (_drops_scrubs.py), and adds no_collectible_hearts
     (OoTR's Hero Mode), the heart-drop edits of _drops_hearts.py. Its twins of heart droppers get the green rupee in
     place."""
-    from . import _drops_hearts, _drops_scrubs
+    from . import _difficulty, _drops_hearts, _drops_scrubs
     hero = bool(getattr(settings, "no_collectible_hearts", False))
     kept = {n: (_lookup(n), world.get_location(n).item.name) for n in _kept.get(id(world), set())}
     extras = [_drops_scrubs.plan(kept, part.get("placements", []), hero)]
@@ -1304,8 +1304,16 @@ def _after_plan_ops(part, settings, world):
     for extra in extras:
         for section, value in extra.items():
             part[section] = part.get(section, []) + value if isinstance(value, list) else value
-    if hero:  # the green rupees the hearts' table entries now name can't make a green-rupee spot drop it less often
-        fixed = drop_tools.fixed_drop_ops(part.get("placements", []), edits=_drops_hearts.survey()["tables"])
+    # The table entries no_collectible_hearts (hearts) and remake_limited_ammo (ammo, extras_qol) turn into green
+    # rupees can't make a green-rupee spot drop its rupee less often (Guaranteed named drops)
+    edits = {}
+    for on, tables in ((hero, lambda: _drops_hearts.survey()["tables"]),
+                       ((getattr(settings, "remake", None) or {}).get("remake_limited_ammo"),
+                        lambda: _difficulty.ammo_edits(drop_tools.DEFAULT_ROMFS, hero))):
+        for inner, sets in (tables() if on else {}).items():
+            edits.setdefault(inner, {}).update(sets)
+    if edits:
+        fixed = drop_tools.fixed_drop_ops(part.get("placements", []), edits=edits)
         if fixed:
             part["_drops_fixed"] = dict(sorted({**part.get("_drops_fixed", {}), **fixed}.items()))
     return part

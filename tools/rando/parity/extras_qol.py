@@ -909,7 +909,7 @@ def world_plan(settings, world):
             notes.append("remake_no_dupe_bottles: catching, buying or milking is refused when a bottle already holds "
                          "that")
         if ammo:
-            ops, rows = _difficulty.ammo_plan(romfs)
+            ops, rows = _difficulty.ammo_plan(romfs, bool(getattr(settings, "no_collectible_hearts", False)))
             packs += ops
             readback["packs"] += rows
             notes.append(f"remake_limited_ammo: {len(ops)} drop tables give a green rupee for ammo (the game's own "
