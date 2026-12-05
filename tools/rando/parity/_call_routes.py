@@ -16,7 +16,8 @@ location holds, and the two have to agree:
 3. the get-scene hook (Dm_SY_Get). Standing, a location's tag branch (songs_trade_notes "... tag N") calls its
    item's entry, and in the air or water its own entry copies the give (a soul's flag or message, the bean pack's
    add, the tier entry next to the get window). OoTR's "Nothing" (remake_empty_object_contents "nothing") reaches
-   no give at all.
+   no give at all. With "vanilla" it's config/item_map.json's junk_for green rupee there, like at any spot that
+   isn't an object, so that's a normal give.
 4. the hideout jails' and the Treasure Chest Game salesman's give steps call the planned entry, reached from the
    vanilla step they follow.
 5. every entry called exists (Dm_SY_GetInEvent / GetPouchContent), a tier entry names each tier of its item, and
@@ -62,8 +63,9 @@ def _expected(item, plan, child_wallet):
     return None
 
 
-def verify(patch, plan, items, romfs=DEFAULT_ROMFS):
-    """[problem, ...] (see the module docstring). items: {OoTR location: item} (the spoiler)."""
+def verify(patch, plan, items, romfs=DEFAULT_ROMFS, empty="nothing"):
+    """[problem, ...] (see the module docstring). items: {OoTR location: item} (the spoiler). empty: the seed's
+    remake_empty_object_contents ("junk" and "ice_trap" turn OoTR's Nothing into a real item before it gets here)."""
     sys.path[:0] = [p for p in (os.path.join(HERE, "tools"), os.path.join(HERE, "tools", "rando"))
                     if p not in sys.path]
     from romtools import Romfs, byml_load
@@ -197,7 +199,7 @@ def verify(patch, plan, items, romfs=DEFAULT_ROMFS):
     hook = fc_of(HOOK)
     sw = next((e for e in (hook or {}).get("events", []) if e["name"] == "RandoST_LakePickups_tag"), None)
     for loc, item, tag in tags:
-        nothing = item == "Nothing"
+        nothing = item == "Nothing" and empty == "nothing"
         want = None if nothing else _expected(item, plan, child_wallet)
         if want is None and not nothing:
             continue
@@ -402,7 +404,8 @@ def main(argv):
     locs = locs.get("World 1", locs)
     items = {n: (v if isinstance(v, str) else v.get("item")) for n, v in locs.items()}
     from parity import _call_routes as me
-    bad = me.verify(patch, plan, items, romfs)
+    from in_game_check import _empty_mode
+    bad = me.verify(patch, plan, items, romfs, _empty_mode(out_dir))
     for b in bad:
         print(b)
     print(f"call routes: {getattr(me.verify, 'counts', {})} checked, {len(bad)} problem(s)")

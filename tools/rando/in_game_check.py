@@ -428,7 +428,7 @@ def main(out_dir, romfs=D.DEFAULT_ROMFS):
     n_calls = None
     if os.path.isdir(patch):  # items a give step hands over by calling an entry of their own (souls, the bean pack,
         from parity import _call_routes  # tier entries, OoTR's Nothing by the get scene)
-        problems += [f"patch: calls: {x}" for x in _call_routes.verify(patch, plan, item, romfs)]
+        problems += [f"patch: calls: {x}" for x in _call_routes.verify(patch, plan, item, romfs, _empty_mode(out_dir))]
         n_calls = sum(getattr(_call_routes.verify, "counts", {}).values())
     n_traps = None
     if os.path.isdir(patch):  # every trap plays the kind the spoiler names (chests by their scene, the others by their
