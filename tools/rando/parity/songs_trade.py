@@ -43,9 +43,9 @@ are in data/rando/songs_trade_cows.json and the save flags in data/rando/songs_t
   OoTR's. Its other two parts (the loach always there, the lure from the start) need code, so they stay vanilla.
   The logic is the same.
 - shuffle_gerudo_card: the card location is a core scene location. The guards, gatekeeper, Training Ground keeper
-  and horseback archery follow SageOfSpirit > Step01 (set by the card scene at the last rescue), not the card. So
-  with the card shuffled every OoTR use of the card also needs the carpenters freed. data/rando/logic/songs_trade.json
-  redefines Gerudo_Membership_Card as a helper, the item and 'Remake Carpenters Freed'.
+  and horseback archery follow SageOfSpirit > Step01 (set by the card scene at the last rescue), not the card, so
+  _songs_trade_card.py makes the card count too: the guards stop watching for a card holder, and the member
+  schedules and the archery area read "past Step01 or the card". OoTR's card rules hold as they are.
 - shuffle_gerudo_fortress_heart_piece: the remake has no heart piece above the jail, so the location stays out of
   play for every value.
 - Two-step NPC rewards the core leaves vanilla (LW target, both shooting galleries, bombchu bowling bomb bag, HBA
@@ -82,6 +82,7 @@ from . import _songs_trade_npcs as npcs
 from . import _songs_trade_child as child
 from . import _songs_trade_adult as adult
 from . import _songs_trade_lake as lake
+from . import _songs_trade_card as card
 from . import _show_models as show_models
 
 DATA = ops.load("songs_trade_data.json")
@@ -1011,6 +1012,14 @@ def world_plan(settings, world):
         out["text"] = out.get("text", []) + o.text
     if child.plan_gamedata(o):
         out["gamedata"] = child.plan_gamedata(o)
+    if settings.shuffle_gerudo_card:  # the card makes Link a member (_songs_trade_card.py)
+        ainb_ops, byml_ops, packs_ops, exps, note = card.plan(card.romfs())
+        out["ainb"] = out.get("ainb", []) + ainb_ops
+        out["byml"] = out.get("byml", []) + byml_ops
+        out["packs"] = out.get("packs", []) + packs_ops
+        gd = out.get("gamedata") or []
+        out["gamedata"] = ([gd] if isinstance(gd, dict) else list(gd)) + [{"add_boolexp": exps}]
+        out["_songs_card"] = note
     held = free_flags.held_plan("songs_trade_cows").get("_flags_held") or {}  # GF Cow's give flag (before_build)
     if held:
         out["_flags_held"] = dict(out.get("_flags_held") or {}, **held)
@@ -1394,4 +1403,6 @@ def verify(patch, plan, romfs):
     if plan.get("_songs_fishing"):
         from parity import _fishing
         bad += _fishing.verify(patch, plan["_songs_fishing"], romfs)
+    if plan.get("_songs_card"):
+        bad += card.verify(fs, Romfs(romfs, os.path.join(ops.HERE, "original"), []), plan["_songs_card"])
     return bad + slot_bad

@@ -622,6 +622,10 @@ def gate_fixes(p, ws, bowling="open"):
     # arrival, Requiem). The first Colossus arrival from the wasteland sets Step04, so only after the carpenters,
     # because the jail carpenters can only be freed at Step01.
     p.guard("Npc_Gerudo_006", "Event61", "SageOfSpirit_IsAfter_Step02_Exp")
+    if ws.shuffle_gerudo_card:
+        # a card holder can talk to her before the rescue (parity/_songs_trade_card.py). Only the rescue moves the
+        # quest to Step02 then, so the jail guards and the card scene still come in their order.
+        p.skip_unless("Npc_Gerudo_006", "Event61", "SageOfSpirit_IsAfter_Step01_Exp")
     p.guard("Dm_SY_BancChangeArrive", "Event76", "SageOfSpirit_IsAfter_Step04_Exp")
     p.skip_unless("Dm_SY_BancChangeArrive", "Event76", "SageOfSpirit_IsAfter_Step01_Exp")
     # Requiem: Step05 once the carpenters are free, at the end of Sheik's scene or, if he taught it first, with
