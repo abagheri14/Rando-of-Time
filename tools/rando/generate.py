@@ -792,6 +792,43 @@ def best_fit(breadth=None):
     Fill.random = _BestFit(breadth) if breadth else random
 
 
+def trap_looks(worlds):
+    """After OoTR's fill: ice traps dressed up as an item that isn't in the seed get a look from the seed's own items.
+    OoTR picks each trap's look from the item pool left when its fill starts (Fill.distribute_items_restrictive, by
+    ice_trap_appearance). When that pool has none of the kind, it falls back to every major or junk item OoTR knows,
+    which happens when Key Item Locations places the key items first. Those include things this game doesn't have
+    (the single Ocarina buttons), which no shop, chest or text can show, and an item that isn't in the seed gives the
+    trap away. So those traps draw again the way OoTR does, from every item of the kind the fill placed. Its own random
+    stream keeps everything else where it was, and a trap whose look is in the seed (every other seed) stays as is."""
+    from ItemPool import remove_junk_items
+    placed = [loc for w in worlds for loc in w.get_filled_locations()]
+    have = {loc.item.name for loc in placed}
+    traps = sorted((loc for loc in placed if loc.item.name == "Ice Trap" and loc.item.looks_like_item is not None
+                    and loc.item.looks_like_item.name not in have), key=lambda loc: (loc.world.id, loc.name))
+    if not traps:
+        return 0
+    s = worlds[0].settings
+    mode = s.ice_trap_appearance
+    junk = set(remove_junk_items) - {"Ice Trap"}
+
+    def in_pool(loc):  # OoTR's pool at that point: no shop items, songs only with shuffle_song_items "any", nothing
+        it = loc.item  # placed before the fill and nothing kept to its dungeon or region
+        return (it.name != "Ice Trap" and it.type not in ("Shop", "Event", "Drop") and not loc.locked
+                and (it.type != "Song" or s.shuffle_song_items == "any") and not no_vanilla.confined(it, loc.world.settings))
+    kinds = sorted((loc.item for loc in placed if in_pool(loc)
+                    and (loc.item.majoritem if mode == "major_only" else loc.item.name in junk if mode == "junk_only"
+                         else True)), key=lambda it: (it.world.id, it.name))
+    if not kinds:
+        return 0
+    fake = []
+    while len(fake) < len(traps):
+        fake.extend(kinds)
+    rng = random.Random(f"{worlds[0].settings.seed}:trap_looks")
+    for loc, look in zip(traps, rng.sample(fake, len(traps))):
+        loc.item.looks_like_item = look
+    return len(traps)
+
+
 def plugin_item(mods, item, location, world):
     """What the plan puts at `location` for OoTR's `item`. That's a plugin's answer (item_for(item, location, world) ->
     actor name or reward spec dict, or None), else config/item_map.json."""
@@ -960,6 +997,7 @@ def generate(seed, settings_path, preset=None, settings_string=None, cfg=None):
                 Main.place_items(worlds)
             finally:
                 best_fit(None)  # (a ludicrous fill's spot order ends with the fill)
+            trap_looks(worlds)
             progress.report(0.26)
             # Nothing keeps its own vanilla item by chance. The swaps keep every rule and the logic, and they run before
             # the plugins' fix-ups so those see the final placements.
