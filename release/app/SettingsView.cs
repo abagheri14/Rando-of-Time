@@ -16,7 +16,7 @@ namespace RandoOfTime
         public List<string[]> Choices = new List<string[]>();
         public int Min, Max = 1000, Step = 1;
         public string MinLabel;  // shown instead of a number box's lowest value (Enemy Health's Insta-kill)
-        public List<KeyValuePair<string, List<string>>> Disable = new List<KeyValuePair<string, List<string>>>();
+        public List<DisableRule> Disable = new List<DisableRule>();
         public List<ChoiceRule> DisableChoices = new List<ChoiceRule>();  // choices of another setting this one rules out
         public HashSet<string> OffChoices = new HashSet<string>();  // this setting's choices ruled out right now
         // Display state: B for bool, I for int, C for choice index, On for list membership, T for text.
@@ -28,10 +28,18 @@ namespace RandoOfTime
         public bool Off;  // greyed out by another setting (OoTR's disable rules)
     }
 
+    class DisableRule
+    {
+        public string When;  // while this setting is When ("!v": anything but v), Settings are greyed out
+        public List<string> Settings = new List<string>();
+        public List<string[]> And = new List<string[]>();  // other settings that have to be their value too: [name, when]
+    }
+
     class ChoiceRule
     {
         public string When, Target;  // while this setting is When ("!v": anything but v), Target can't take Choices
         public List<string> Choices = new List<string>();
+        public List<string[]> And = new List<string[]>();  // other settings that have to be their value too: [name, when]
     }
 
     class Page

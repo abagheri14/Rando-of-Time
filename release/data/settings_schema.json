@@ -82,6 +82,15 @@
          ]
         }
        ],
+       "disable_choices": [
+        {
+         "when": "none",
+         "setting": "remake_hint_distribution",
+         "choices": [
+          "3ds_playthrough"
+         ]
+        }
+       ],
        "type": "choice",
        "choices": [
         [
@@ -360,6 +369,12 @@
          "settings": [
           "bridge_hearts"
          ]
+        },
+        {
+         "when": "hearts",
+         "settings": [
+          "remake_lose_heart_on_death"
+         ]
         }
        ],
        "type": "choice",
@@ -485,6 +500,15 @@
        "label": "Shuffle Dungeon Entrances",
        "tooltip": "Shuffle the pool of dungeon entrances, including Bottom of the Well, Ice Cavern, and Gerudo Training Ground. Additionally, the entrances of Deku Tree, Fire Temple and Bottom of the Well are opened for both adult and child. With Dungeon and Ganon selected, all dungeons including Ganon's castle will be shuffled. Thieves' Hideout is controlled by a separate setting.",
        "default": "off",
+       "disable_choices": [
+        {
+         "when": "!off",
+         "setting": "open_forest",
+         "choices": [
+          "fast"
+         ]
+        }
+       ],
        "type": "choice",
        "choices": [
         [
@@ -816,6 +840,12 @@
           "remake_triforce_lacs",
           "remake_triforce_lacs_count"
          ]
+        },
+        {
+         "when": "True",
+         "settings": [
+          "remake_vanilla_items"
+         ]
         }
        ],
        "type": "bool"
@@ -938,6 +968,14 @@
        "label": "Shuffle Songs",
        "tooltip": "This restricts where song items can appear. 'Song Locations': Song will only appear at locations that normally teach songs. In Multiworld, songs will only appear in their own world. 'Dungeon Rewards': Songs appear at the end of dungeons. For major dungeons, they will be at the boss heart container location. The remaining 4 songs are placed at: - Zelda's Lullaby Location - Ice Cavern's Serenade of Water Location - Bottom of the Well's Lens of Truth Location - Gerudo Training Ground's Ice Arrow Location If some dungeons are pre-completed, songs that would have been located inside these dungeons are given for free along with the free dungeon rewards. 'Anywhere': Songs can appear in any location.",
        "default": "song",
+       "disable": [
+        {
+         "when": "!song",
+         "settings": [
+          "remake_vanilla_songs"
+         ]
+        }
+       ],
        "disable_choices": [
         {
          "when": "song",
@@ -990,6 +1028,20 @@
           "special_deal_price_distribution",
           "special_deal_price_min",
           "special_deal_price_max"
+         ]
+        },
+        {
+         "when": "off",
+         "settings": [
+          "remake_shop_prices",
+          "remake_shop_price_fixed",
+          "remake_shop_price_range_1",
+          "remake_shop_price_range_2",
+          "remake_shop_prices_affordable",
+          "remake_shop_price_weight_none",
+          "remake_shop_price_weight_child",
+          "remake_shop_price_weight_adult",
+          "remake_shop_price_weight_giant"
          ]
         }
        ],
@@ -1501,6 +1553,20 @@
        "label": "Shuffle Child Trade Sequence Items",
        "tooltip": "Select the items to shuffle in the child trade sequence. To skip Child Zelda, do not shuffle Zelda's Letter and add it as a starting item.",
        "default": [],
+       "disable": [
+        {
+         "when": "Weird Egg",
+         "settings": [
+          "remake_skip_talon"
+         ]
+        },
+        {
+         "when": "Chicken",
+         "settings": [
+          "remake_skip_talon"
+         ]
+        }
+       ],
        "type": "list",
        "choices": [
         [
@@ -2214,7 +2280,15 @@
        "label": "Shuffle Gossip Stone Fairies",
        "tooltip": "Playing a song for a Gossip Stone gives an item along with its fairy: one for Zelda's Lullaby, Epona's Song, the Sun's Song or the Song of Time, another for the Song of Storms (Ship of Harkinian's Shuffle Stone Fairies: 80 checks).",
        "default": false,
-       "type": "bool"
+       "type": "bool",
+       "disable": [
+        {
+         "when": "True",
+         "settings": [
+          "remake_no_gossip_fairies"
+         ]
+        }
+       ]
       },
       {
        "name": "remake_shuffle_fountain_fairies",
@@ -2279,14 +2353,30 @@
        "label": "Shuffle the Master Sword",
        "tooltip": "The Master Sword is an item somewhere in the world: pulling it from the pedestal needs it.",
        "default": false,
-       "type": "bool"
+       "type": "bool",
+       "disable": [
+        {
+         "when": "False",
+         "settings": [
+          "remake_progressive_swords"
+         ]
+        }
+       ]
       },
       {
        "name": "remake_progressive_swords",
        "label": "Progressive Swords",
        "tooltip": "Kokiri Sword, Master Sword, Giant's Knife, Biggoron Sword in that order. Needs the Master Sword shuffled.",
        "default": false,
-       "type": "bool"
+       "type": "bool",
+       "disable": [
+        {
+         "when": "True",
+         "settings": [
+          "remake_progressive_goron_sword"
+         ]
+        }
+       ]
       },
       {
        "name": "remake_progressive_goron_sword",
@@ -2314,21 +2404,45 @@
        "label": "Shuffle the Deku Stick Bag",
        "tooltip": "You can't carry Deku Sticks until you find the bag (Ship of Harkinian).",
        "default": false,
-       "type": "bool"
+       "type": "bool",
+       "disable": [
+        {
+         "when": "True",
+         "settings": [
+          "start_with_consumables"
+         ]
+        }
+       ]
       },
       {
        "name": "remake_shuffle_deku_nut_bag",
        "label": "Shuffle the Deku Nut Bag",
        "tooltip": "You can't carry Deku Nuts until you find the bag (Ship of Harkinian).",
        "default": false,
-       "type": "bool"
+       "type": "bool",
+       "disable": [
+        {
+         "when": "True",
+         "settings": [
+          "start_with_consumables"
+         ]
+        }
+       ]
       },
       {
        "name": "remake_shuffle_child_wallet",
        "label": "Shuffle the Child's Wallet",
        "tooltip": "You can't carry rupees until you find the first wallet (Ship of Harkinian).",
        "default": false,
-       "type": "bool"
+       "type": "bool",
+       "disable": [
+        {
+         "when": "True",
+         "settings": [
+          "start_with_rupees"
+         ]
+        }
+       ]
       },
       {
        "name": "remake_ammo_without_container",
@@ -2366,6 +2480,28 @@
        "label": "Shuffle Expensive Merchants",
        "tooltip": "Enabling this adds a Giant's Knife and a pack of Bombchus to the item pool and changes Medigoron, Granny's Potion Shop, and the Haunted Wasteland Carpet Salesman to sell a random item once at the same price as their vanilla items.",
        "default": false,
+       "disable": [
+        {
+         "when": "False",
+         "and": [
+          [
+           "shuffle_beans",
+           "False"
+          ]
+         ],
+         "settings": [
+          "remake_merchant_prices",
+          "remake_merchant_price_fixed",
+          "remake_merchant_price_range_1",
+          "remake_merchant_price_range_2",
+          "remake_merchant_prices_affordable",
+          "remake_merchant_price_weight_none",
+          "remake_merchant_price_weight_child",
+          "remake_merchant_price_weight_adult",
+          "remake_merchant_price_weight_giant"
+         ]
+        }
+       ],
        "type": "bool"
       },
       {
@@ -2747,6 +2883,14 @@
        "label": "Shuffle Hyrule Loach Reward",
        "tooltip": "Enabling this shuffles the reward for catching the Hyrule Loach at the fishing pond into the item pool Vanilla Behavior shuffles the reward for catching the loach but otherwise keeps all behavior the same as in the vanilla game. The loach will spawn every fourth play of the fishing minigame and the sinking lure will become available only after obtaining the fishing prize for link's current age. Easier Behavior shuffles the loach reward but also modifies some behavior in order to make the loach easier to catch. When enabled the loach will always spawn at the fishing pond, the sinking lure will be available immediately at all four possible positions, and the child/adult fishing prizes are still obtainable if you use the sinking lure.",
        "default": "off",
+       "disable": [
+        {
+         "when": "off",
+         "settings": [
+          "remake_loach_hint"
+         ]
+        }
+       ],
        "type": "choice",
        "choices": [
         [
@@ -2836,6 +2980,26 @@
        "label": "Shuffle Dungeon Rewards",
        "tooltip": "This controls where Medallions and Spiritual Stones can appear. 'Vanilla Locations': Medallions and Spiritual Stones will appear in their vanilla locations. 'Dungeon Reward Locations': Medallions and Spiritual Stones will be awarded when stepping into the blue warps of boss rooms, but not necessarily the boss's vanilla reward. In Multiworld, dungeon rewards will only appear in their own world. If you use one of the following options, note that after receiving the last required medallion for the Burning Kakariko cutscene while already in Kakariko, the cutscene doesn't play until you leave and reenter Kakariko (or enter and exit a building). 'Own Dungeon': Each dungeon reward appears in its respective dungeon, but not necessarily on the boss. If boss entrances are mixed, boss rooms that aren't in a dungeon can't have dungeon rewards. The Light Medallion appears in the Temple of Time, or may be a starting item if the \"Free Reward from Rauru\" setting is enabled. 'Regional': Dungeon rewards can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). <a href=\"https://wiki.ootrandomizer.com/index.php?title=Hints#Hint_Regions\" target=\"_blank\">The Wiki has a list of corresponding regions here.</a> 'Overworld Only': Dungeon rewards can only appear outside of dungeons. 'Any Dungeon': Dungeon rewards can only appear inside of dungeons. 'Anywhere': Dungeon rewards can appear anywhere in the world.",
        "default": "reward",
+       "disable": [
+        {
+         "when": "dungeon",
+         "settings": [
+          "remake_links_pocket_reward"
+         ]
+        },
+        {
+         "when": "regional",
+         "settings": [
+          "remake_links_pocket_reward"
+         ]
+        },
+        {
+         "when": "any_dungeon",
+         "settings": [
+          "remake_links_pocket_reward"
+         ]
+        }
+       ],
        "disable_choices": [
         {
          "when": "vanilla",
@@ -2849,6 +3013,52 @@
          "setting": "remake_key_item_locations",
          "choices": [
           "rewards"
+         ]
+        },
+        {
+         "when": "vanilla",
+         "setting": "remake_links_pocket",
+         "choices": [
+          "advancement",
+          "anything",
+          "nothing"
+         ]
+        },
+        {
+         "when": "reward",
+         "setting": "remake_links_pocket",
+         "choices": [
+          "advancement",
+          "anything",
+          "nothing"
+         ]
+        },
+        {
+         "when": "dungeon",
+         "setting": "remake_links_pocket",
+         "choices": [
+          "reward"
+         ]
+        },
+        {
+         "when": "regional",
+         "setting": "remake_links_pocket",
+         "choices": [
+          "reward"
+         ]
+        },
+        {
+         "when": "any_dungeon",
+         "setting": "remake_links_pocket",
+         "choices": [
+          "reward"
+         ]
+        },
+        {
+         "when": "vanilla",
+         "setting": "remake_links_pocket_reward",
+         "choices": [
+          "stone"
          ]
         }
        ],
@@ -2929,6 +3139,22 @@
          "when": "nothing",
          "settings": [
           "remake_links_pocket_reward"
+         ]
+        },
+        {
+         "when": "ootr",
+         "settings": [
+          "remake_links_pocket_reward"
+         ],
+         "and": [
+          [
+           "shuffle_dungeon_rewards",
+           "!vanilla"
+          ],
+          [
+           "shuffle_dungeon_rewards",
+           "!reward"
+          ]
          ]
         }
        ]
@@ -3331,6 +3557,14 @@
          "regional",
          "Regional"
         ]
+       ],
+       "disable": [
+        {
+         "when": "regional",
+         "settings": [
+          "remake_shuffle_boss_souls"
+         ]
+        }
        ]
       },
       {
@@ -3367,6 +3601,12 @@
          "when": "!hearts",
          "settings": [
           "ganon_bosskey_hearts"
+         ]
+        },
+        {
+         "when": "hearts",
+         "settings": [
+          "remake_lose_heart_on_death"
          ]
         }
        ],
@@ -3508,6 +3748,12 @@
          "when": "off",
          "settings": [
           "remake_ganons_soul_count"
+         ]
+        },
+        {
+         "when": "!off",
+         "settings": [
+          "remake_shuffle_ganons_soul"
          ]
         }
        ]
@@ -14290,6 +14536,14 @@
          "settings": [
           "bingosync_url"
          ]
+        },
+        {
+         "when": "!balanced",
+         "settings": [
+          "remake_hint_distribution",
+          "remake_hint_specificity",
+          "remake_bonus_gossip_hints"
+         ]
         }
        ],
        "type": "choice",
@@ -14879,6 +15133,14 @@
        "label": "Damage Multiplier",
        "tooltip": "Changes the amount of damage taken. 'OHKO': Link dies in one hit.",
        "default": "normal",
+       "disable": [
+        {
+         "when": "!normal",
+         "settings": [
+          "remake_damage_multiplier"
+         ]
+        }
+       ],
        "type": "choice",
        "choices": [
         [
@@ -15453,7 +15715,130 @@
        "label": "Items Stay in Their Vanilla Spots",
        "tooltip": "Every item goes back to its own spot (OoT3D Randomizer's Vanilla logic). Needs vanilla keys, maps and compasses, vanilla rewards and songs, and \"No item in its own spot\" off.",
        "default": false,
-       "type": "bool"
+       "type": "bool",
+       "disable": [
+        {
+         "when": "True",
+         "settings": [
+          "remake_avoid_vanilla_spots"
+         ]
+        }
+       ],
+       "disable_choices": [
+        {
+         "when": "True",
+         "setting": "shuffle_smallkeys",
+         "choices": [
+          "dungeon",
+          "regional",
+          "overworld",
+          "any_dungeon",
+          "keysanity"
+         ]
+        },
+        {
+         "when": "True",
+         "setting": "shuffle_bosskeys",
+         "choices": [
+          "dungeon",
+          "regional",
+          "overworld",
+          "any_dungeon",
+          "keysanity"
+         ]
+        },
+        {
+         "when": "True",
+         "setting": "shuffle_map",
+         "choices": [
+          "dungeon",
+          "regional",
+          "overworld",
+          "any_dungeon",
+          "keysanity"
+         ]
+        },
+        {
+         "when": "True",
+         "setting": "shuffle_compass",
+         "choices": [
+          "dungeon",
+          "regional",
+          "overworld",
+          "any_dungeon",
+          "keysanity"
+         ]
+        },
+        {
+         "when": "True",
+         "setting": "shuffle_hideoutkeys",
+         "choices": [
+          "fortress",
+          "regional",
+          "overworld",
+          "any_dungeon",
+          "keysanity"
+         ]
+        },
+        {
+         "when": "True",
+         "setting": "shuffle_tcgkeys",
+         "choices": [
+          "regional",
+          "overworld",
+          "any_dungeon",
+          "keysanity"
+         ]
+        },
+        {
+         "when": "True",
+         "setting": "shuffle_ganon_bosskey",
+         "choices": [
+          "dungeon",
+          "regional",
+          "overworld",
+          "any_dungeon",
+          "keysanity",
+          "on_lacs",
+          "stones",
+          "medallions",
+          "dungeons",
+          "tokens",
+          "hearts"
+         ]
+        },
+        {
+         "when": "True",
+         "setting": "shuffle_silver_rupees",
+         "choices": [
+          "dungeon",
+          "regional",
+          "overworld",
+          "any_dungeon",
+          "anywhere"
+         ]
+        },
+        {
+         "when": "True",
+         "setting": "shuffle_dungeon_rewards",
+         "choices": [
+          "reward",
+          "dungeon",
+          "regional",
+          "overworld",
+          "any_dungeon",
+          "anywhere"
+         ]
+        },
+        {
+         "when": "True",
+         "setting": "shuffle_song_items",
+         "choices": [
+          "dungeon",
+          "any"
+         ]
+        }
+       ]
       },
       {
        "name": "remake_remove_double_defense",

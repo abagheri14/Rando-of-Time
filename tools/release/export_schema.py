@@ -165,6 +165,24 @@ class Prober:
         return not (set(self.problems(over)) - self.base_problems)
 
 
+def _finish_rules(tabs):
+    """A remake_ui.CHOICE_RULES rule that names the choices it keeps ("keep") gets the rest of its setting's choices as
+    "choices". A rule naming a setting the app doesn't show stops the export, since the app would never grey it out."""
+    by = {e["name"]: e for t in tabs for s in t["sections"] for e in s["settings"]}
+    for e in by.values():
+        for r in e.get("disable", []) + e.get("disable_choices", []):
+            for name, _ in r.get("and", []):
+                if name not in by:
+                    sys.exit(f"remake_ui.py: a rule on {e['name']} needs {name}, which the app doesn't show")
+        for r in e.get("disable_choices", []):
+            if r["setting"] not in by:
+                sys.exit(f"remake_ui.py: a rule on {e['name']} rules out choices of {r['setting']}, which the app "
+                         f"doesn't show")
+            if "keep" in r:
+                keep = r.pop("keep")
+                r["choices"] = [c[0] for c in by[r["setting"]].get("choices") or [] if c[0] not in keep]
+
+
 def _enemy_choices():
     """[actor name, plain name] of every enemy type the enemizer can swap (data/rando/enemizer.json)."""
     import re
@@ -514,6 +532,7 @@ def main(out=OUT):
         print(f"note: remake settings without a label in tools/release/remake_ui.py: {', '.join(unlabelled)}")
     import glitch_ui  # explains Logic Rules' Glitched, remake glitches get their own Detailed Logic section
     glitch_ui.apply(tabs)
+    _finish_rules(tabs)
     presets = []
     pd = os.path.join(HERE, "vendor", "ootr", "data", "presets_default.json")
     if os.path.exists(pd):

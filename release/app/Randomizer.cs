@@ -1327,62 +1327,102 @@ namespace RandoOfTime
         // does.
         void ApplyDisables()
         {
-            var off = new HashSet<string>();
-            for (int round = 0; round < 3; round++)
+            var byName = new Dictionary<string, Setting>();
+            foreach (var st in settings) byName[st.Name] = st;
+            bool changed = false;
+            // A choice that goes back to its default can grey out or free other rows, so then it all runs again.
+            for (int pass = 0; pass < 3; pass++)
             {
-                var now = new HashSet<string>();
+                var off = new HashSet<string>();
+                for (int round = 0; round < 3; round++)
+                {
+                    var now = new HashSet<string>();
+                    foreach (var st in settings)
+                    {
+                        if (off.Contains(st.Name) || st.Disable.Count == 0) continue;
+                        object v = Value(st);
+                        foreach (var rule in st.Disable)
+                            if (Holds(v, rule.When) && AllHold(rule.And, byName, o => off.Contains(o.Name)))
+                                foreach (var n in rule.Settings) now.Add(n);
+                    }
+                    if (now.SetEquals(off)) break;
+                    off = now;
+                }
                 foreach (var st in settings)
                 {
-                    if (off.Contains(st.Name) || st.Disable.Count == 0) continue;
-                    string v = Key(Value(st));
-                    foreach (var rule in st.Disable)
+                    bool o = off.Contains(st.Name);
+                    if (st.Off != o)
                     {
-                        bool neg = rule.Key.StartsWith("!");
-                        string want = neg ? rule.Key.Substring(1) : rule.Key;
-                        if ((v == want) != neg) foreach (var n in rule.Value) now.Add(n);
+                        st.Off = o;
+                        changed = true;
                     }
                 }
-                if (now.SetEquals(off)) break;
-                off = now;
-            }
-            bool changed = false;
-            foreach (var st in settings)
-            {
-                bool o = off.Contains(st.Name);
-                if (st.Off != o)
+                // Single choices another setting rules out (With the Bombchu Bag needs Add Bombchu Bag and Drops).
+                // They're greyed out in the list, and a setting left on one goes back to its default, like a greyed-out
+                // row.
+                var offChoices = new Dictionary<string, HashSet<string>>();
+                foreach (var st in settings)
                 {
-                    st.Off = o;
-                    changed = true;
+                    if (st.Off || st.DisableChoices.Count == 0) continue;
+                    object v = Value(st);
+                    foreach (var rule in st.DisableChoices)
+                    {
+                        if (!Holds(v, rule.When) || !AllHold(rule.And, byName, o => o.Off)) continue;
+                        HashSet<string> set;
+                        if (!offChoices.TryGetValue(rule.Target, out set)) offChoices[rule.Target] = set = new HashSet<string>();
+                        set.UnionWith(rule.Choices);
+                    }
                 }
-            }
-            // Single choices another setting rules out (With the Bombchu Bag needs Add Bombchu Bag and Drops). They're
-            // greyed out in the list, and a setting left on one goes back to its default, like a greyed-out row.
-            var offChoices = new Dictionary<string, HashSet<string>>();
-            foreach (var st in settings)
-            {
-                if (st.Off || st.DisableChoices.Count == 0) continue;
-                string v = Key(Value(st));
-                foreach (var rule in st.DisableChoices)
+                bool reset = false;
+                foreach (var st in settings)
                 {
-                    bool neg = rule.When.StartsWith("!");
-                    string want = neg ? rule.When.Substring(1) : rule.When;
-                    if ((v == want) == neg) continue;
                     HashSet<string> set;
-                    if (!offChoices.TryGetValue(rule.Target, out set)) offChoices[rule.Target] = set = new HashSet<string>();
-                    set.UnionWith(rule.Choices);
+                    st.OffChoices = offChoices.TryGetValue(st.Name, out set) ? set : new HashSet<string>();
+                    if (st.Type != "choice" || st.C < 0 || st.C >= st.Choices.Count || !st.OffChoices.Contains(st.Choices[st.C][0])) continue;
+                    int d = st.Choices.FindIndex(c => c[0] == Key(st.Default));
+                    if (d < 0 || st.OffChoices.Contains(st.Choices[d][0])) d = st.Choices.FindIndex(c => !st.OffChoices.Contains(c[0]));
+                    if (d >= 0 && d != st.C)
+                    {
+                        st.C = d;
+                        reset = true;
+                    }
                 }
-            }
-            foreach (var st in settings)
-            {
-                HashSet<string> set;
-                st.OffChoices = offChoices.TryGetValue(st.Name, out set) ? set : new HashSet<string>();
-                if (st.Type != "choice" || st.C < 0 || st.C >= st.Choices.Count || !st.OffChoices.Contains(st.Choices[st.C][0])) continue;
-                int d = st.Choices.FindIndex(c => c[0] == Key(st.Default));
-                if (d < 0 || st.OffChoices.Contains(st.Choices[d][0])) d = st.Choices.FindIndex(c => !st.OffChoices.Contains(c[0]));
-                if (d >= 0) st.C = d;
+                if (!reset) break;
             }
             if (changed) view.Rebuild(); else view.Invalidate();
             tabs.Invalidate();
+        }
+
+        // a rule's value: v is when, or with "!when" anything but it. On a list, when is one of its choices ticked.
+        static bool Holds(object v, string when)
+        {
+            bool neg = when.StartsWith("!");
+            string want = neg ? when.Substring(1) : when;
+            bool hit = v is System.Collections.IEnumerable && !(v is string)
+                ? ((System.Collections.IEnumerable)v).Cast<object>().Any(x => Convert.ToString(x) == want)
+                : Key(v) == want;
+            return hit != neg;
+        }
+
+        // a rule's other conditions, each [setting, when]. A greyed-out setting counts as its default, since that's
+        // what the seed gets.
+        bool AllHold(List<string[]> and, Dictionary<string, Setting> byName, Func<Setting, bool> isOff)
+        {
+            foreach (var c in and)
+            {
+                Setting o;
+                if (!byName.TryGetValue(c[0], out o) || !Holds(isOff(o) ? o.Default : Value(o), c[1])) return false;
+            }
+            return true;
+        }
+
+        static List<string[]> AndConditions(Dictionary<string, object> rule)
+        {
+            var out_ = new List<string[]>();
+            object v;
+            if (rule.TryGetValue("and", out v) && v is ArrayList)
+                foreach (ArrayList c in (ArrayList)v) out_.Add(new[] { Convert.ToString(c[0]), Convert.ToString(c[1]) });
+            return out_;
         }
 
         Setting MakeSetting(Dictionary<string, object> e)
@@ -1396,10 +1436,10 @@ namespace RandoOfTime
                 foreach (ArrayList c in (ArrayList)v) st.Choices.Add(new[] { Convert.ToString(c[0]), Convert.ToString(c[1]) });
             if (e.TryGetValue("disable", out v) && v is ArrayList)
                 foreach (Dictionary<string, object> r in (ArrayList)v)
-                    st.Disable.Add(new KeyValuePair<string, List<string>>(Convert.ToString(r["when"]), ((ArrayList)r["settings"]).Cast<object>().Select(Convert.ToString).ToList()));
+                    st.Disable.Add(new DisableRule { When = Convert.ToString(r["when"]), Settings = ((ArrayList)r["settings"]).Cast<object>().Select(Convert.ToString).ToList(), And = AndConditions(r) });
             if (e.TryGetValue("disable_choices", out v) && v is ArrayList)
                 foreach (Dictionary<string, object> r in (ArrayList)v)
-                    st.DisableChoices.Add(new ChoiceRule { When = Convert.ToString(r["when"]), Target = Convert.ToString(r["setting"]), Choices = ((ArrayList)r["choices"]).Cast<object>().Select(Convert.ToString).ToList() });
+                    st.DisableChoices.Add(new ChoiceRule { When = Convert.ToString(r["when"]), Target = Convert.ToString(r["setting"]), Choices = ((ArrayList)r["choices"]).Cast<object>().Select(Convert.ToString).ToList(), And = AndConditions(r) });
             if (st.Type == "text") st.Max = e.TryGetValue("max", out v) ? Convert.ToInt32(v) : 1000;  // its length
             if (st.Type == "int")
             {

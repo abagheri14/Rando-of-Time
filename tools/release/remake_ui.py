@@ -20,6 +20,7 @@ for _p in (os.path.join(_HERE, "vendor", "ootr"), os.path.join(_HERE, "tools", "
         sys.path.append(_p)
 from parity import _cosmetics_parts  # noqa: E402
 from parity import _pool_key_items  # noqa: E402
+from parity import extras_pool  # noqa: E402
 
 LEVELS = {"off": "Off", "dungeons": "Dungeons only", "overworld": "Overworld only", "all": "Everywhere"}
 
@@ -744,6 +745,69 @@ for _kind in ("shop", "scrub", "merchant", "fairy"):
                         {"when": "!wallet", "settings": [f"{_k}_weight_{w}" for w in ("none", "child", "adult",
                                                                                      "giant")]}]
                        + [{"when": v, "settings": [f"{_k}s_affordable"]} for v in ("ootr", "fixed", "affordable")])
+
+
+# Pairs the generator turns down (the plugins' check_settings), greyed out so the app never writes one. Whichever
+# does nothing under the other is the one that greys out. A rule's "and" lists other settings that have to have their
+# value too ([setting, value], "!v" works there as well). On a list setting the value is one of its choices being
+# ticked. A greyed-out row doesn't grey out its own rows, so a rule that greys a row with rows under it names them
+# too. In CHOICE_RULES, "keep" names the choices that stay (the export turns the rest into "choices").
+def _price_rows(kind):
+    k = f"remake_{kind}_price"
+    return [f"{k}s", f"{k}_fixed", f"{k}_range_1", f"{k}_range_2", f"{k}s_affordable"] + [
+        f"{k}_weight_{w}" for w in ("none", "child", "adult", "giant")]
+
+
+def _add(table, name, *rules):
+    table.setdefault(name, []).extend(rules)
+
+
+# only shopsanity puts items in the shops, and only Expensive Merchants or Magic Beans in a merchant's hands
+_add(OOTR_RULES, "shopsanity", {"when": "off", "settings": _price_rows("shop")})
+_add(OOTR_RULES, "shuffle_expensive_merchants",
+     {"when": "False", "and": [["shuffle_beans", "False"]], "settings": _price_rows("merchant")})
+_add(OOTR_RULES, "shuffle_loach_reward", {"when": "off", "settings": ["remake_loach_hint"]})
+_add(OOTR_RULES, "shuffle_song_items", {"when": "!song", "settings": ["remake_vanilla_songs"]})
+# OoTR's own damage and Gossip Stone settings come first, the remake's extra ones only work on top of their defaults
+_add(OOTR_RULES, "damage_multiplier", {"when": "!normal", "settings": ["remake_damage_multiplier"]})
+_add(OOTR_RULES, "hint_dist", {"when": "!balanced", "settings": [
+    "remake_hint_distribution", "remake_hint_specificity", "remake_bonus_gossip_hints"]})
+_add(CHOICE_RULES, "logic_rules",
+     {"when": "none", "setting": "remake_hint_distribution", "choices": ["3ds_playthrough"]})
+for _goal in ("bridge", "shuffle_ganon_bosskey"):  # losing a heart for good could leave a hearts goal out of reach
+    _add(OOTR_RULES, _goal, {"when": "hearts", "settings": ["remake_lose_heart_on_death"]})
+# the Deku Tree's mouth only opens in the child's first visit
+_add(CHOICE_RULES, "shuffle_dungeon_entrances", {"when": "!off", "setting": "open_forest", "choices": ["fast"]})
+_add(RULES, "remake_shuffle_master_sword", {"when": "False", "settings": ["remake_progressive_swords"]})
+_add(RULES, "remake_progressive_swords", {"when": "True", "settings": ["remake_progressive_goron_sword"]})
+_add(RULES, "remake_shuffle_child_wallet", {"when": "True", "settings": ["start_with_rupees"]})
+for _bag in ("remake_shuffle_deku_stick_bag", "remake_shuffle_deku_nut_bag"):
+    _add(RULES, _bag, {"when": "True", "settings": ["start_with_consumables"]})
+_add(RULES, "remake_shuffle_stone_fairies", {"when": "True", "settings": ["remake_no_gossip_fairies"]})
+# Talon awake from the start skips Malon's castle egg, so a shuffled egg or chicken would never show up
+_add(OOTR_RULES, "shuffle_child_trade",
+     *[{"when": t, "settings": ["remake_skip_talon"]} for t in ("Weird Egg", "Chicken")])
+_add(RULES, "remake_ganons_soul", {"when": "!off", "settings": ["remake_shuffle_ganons_soul"]})
+_add(RULES, "remake_shuffle_enemy_souls", {"when": "regional", "settings": ["remake_shuffle_boss_souls"]})
+# Vanilla items keeps the dungeon items, rewards and songs where OoT3DR's Vanilla logic does
+_add(RULES, "remake_vanilla_items", {"when": "True", "settings": ["remake_avoid_vanilla_spots"]})
+for _name, _ok in extras_pool.VANILLA_ITEM_SETTINGS.items():
+    _add(CHOICE_RULES, "remake_vanilla_items", {"when": "True", "setting": _name, "keep": list(_ok)})
+# Triforce Hunt makes Ganon's Boss Key the hunt's, which Vanilla items doesn't keep
+_add(OOTR_RULES, "triforce_hunt", {"when": "True", "settings": ["remake_vanilla_items"]})
+# Link's Pocket: OoTR keeps a reward at Rauru while the rewards stay at the bosses, and otherwise his item is the
+# pocket's. A reward kind only means something while he gives a reward.
+_add(OOTR_RULES, "shuffle_dungeon_rewards",
+     *[{"when": v, "settings": ["remake_links_pocket_reward"]} for v in ("dungeon", "regional", "any_dungeon")])
+_add(RULES, "remake_links_pocket", {"when": "ootr", "settings": ["remake_links_pocket_reward"], "and": [
+    ["shuffle_dungeon_rewards", "!vanilla"], ["shuffle_dungeon_rewards", "!reward"]]})
+for _v in ("vanilla", "reward"):
+    _add(CHOICE_RULES, "shuffle_dungeon_rewards",
+         {"when": _v, "setting": "remake_links_pocket", "choices": ["advancement", "anything", "nothing"]})
+for _v in ("dungeon", "regional", "any_dungeon"):  # they keep the rewards in dungeons or their regions
+    _add(CHOICE_RULES, "shuffle_dungeon_rewards", {"when": _v, "setting": "remake_links_pocket", "choices": ["reward"]})
+_add(CHOICE_RULES, "shuffle_dungeon_rewards",  # vanilla rewards: Rauru's is the Light Medallion
+     {"when": "vanilla", "setting": "remake_links_pocket_reward", "choices": ["stone"]})
 
 # remake_trap_weights is the chests plugin's {kind: weight} table, and the app shows it as one number per trap kind.
 # The app writes remake_trap_weight_<kind> and config/setting_aliases.json folds those back into the table. The whole
