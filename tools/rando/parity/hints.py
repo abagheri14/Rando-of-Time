@@ -678,7 +678,6 @@ def _misc_alias_ops(world, wanted):
 
 # Plan
 def world_plan(settings, world):
-    from . import _hints_shuffle
     _pending["ops"], _pending["notes"] = [], []
     misc = set(settings.misc_hints or [])
     ops = []
@@ -690,9 +689,10 @@ def world_plan(settings, world):
     ops += warp_ops(world)
     ops += seed_info_ops(world)
     ops += extra_ops(world, settings)
-    if settings.text_shuffle != "none":
-        exempt = {(op["file"], op["label"]) for op in ops}
-        ops = _hints_shuffle.shuffle_ops(settings.text_shuffle, exempt, settings.seed) + ops
+    _pending["shuffle"] = None
+    if settings.text_shuffle != "none":  # (built in finish_plan, once every plugin's text is in)
+        _pending["shuffle"] = (settings.text_shuffle, {(op["file"], op["label"]) for op in ops}, settings.seed,
+                               {id(op) for op in ops})
     _pending["ops"] = ops
     out = {}
     if ops:
@@ -700,6 +700,21 @@ def world_plan(settings, world):
     if _pending["notes"]:
         out["_notes_hints"] = list(_pending["notes"])
     return out
+
+
+def finish_plan(settings, plan, cfg):
+    """text_shuffle: the lines trade places (_hints_shuffle). A line another feature rewrites (the fishing pond's
+    "no rod" line, a shop's, a story step's) stays where it is with that text, so the shuffle leaves it out, like our
+    own hint lines in except_hints. The Gossip Stones' file goes by the hints' rules there. It's built here because
+    the plugins after this one write their text after our world_plan."""
+    job = _pending.pop("shuffle", None)
+    if not job:
+        return
+    from . import _hints_shuffle
+    mode, exempt, seed, own = job
+    keep = {(op.get("lang", "*"), op["file"], op["label"]) for op in plan.get("text", [])
+            if id(op) not in own and "label" in op and op.get("file") != "EventFlowMsg/GossipStone.msbt"}
+    plan["text"] = _hints_shuffle.shuffle_ops(mode, exempt, seed, keep) + plan.get("text", [])
 
 
 # Gossip Stones

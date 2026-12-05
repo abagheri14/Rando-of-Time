@@ -14,6 +14,8 @@ TODO: text with tags inside has to stay put because the tags can't follow the te
 plugin's targets), the cucco and poe counts' lines (variables), and shop and price lines (variables).
 'complete' shuffles the vanilla lines of the Gossip Stone and hint-target messages too. The hints are then written
 over their own labels, so hints stay readable where they are (OoTR's complete mode moves hint text too).
+Both modes keep every line another feature rewrites in place with that text (hints.finish_plan): the pond owner's
+"no rod" line, a shop's, an honest reward line.
 The game's text is read through romtools.Romfs: ./original (vanilla copies), then the romfs named by the
 REMAKE_ROMFS environment variable or the project's default (README).
 """
@@ -52,9 +54,10 @@ def _eligible(m, label):
     return text
 
 
-def shuffle_ops(mode, exempt, seed):
+def shuffle_ops(mode, exempt, seed, keep=()):
     """Text ops for text_shuffle mode ('except_hints' or 'complete'). exempt is the {(file, label)} set the hints plugin
-    writes, kept in place for except_hints."""
+    writes, kept in place for except_hints. keep is the {(lang or "*", file, label)} set other features rewrite, kept
+    in place in both modes."""
     import msbt
     from romtools import Romfs
     root = romfs()
@@ -73,6 +76,8 @@ def shuffle_ops(mode, exempt, seed):
             m = msbt.Msbt(files[name])
             for label in m.labels:
                 if mode == "except_hints" and (name, label) in exempt:
+                    continue
+                if (lang, name, label) in keep or ("*", name, label) in keep:
                     continue
                 text = _eligible(m, label)
                 if text is None:
