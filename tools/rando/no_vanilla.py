@@ -10,7 +10,9 @@ Before the fill, items a setting keeps to a few locations (dungeon items in thei
 fortress) refuse their own vanilla location, so OoTR's dungeon fill places them around it (install_rules).
 After OoTR's fill, every other location holding its own vanilla item swaps it with another location's item:
 - Both locations must take the other's item under every rule OoTR and the plugins set: item rules (the patcher's
-  limits), dungeon and region restrictions, minor-only spots, song spots (shuffle_song_items "song" or "dungeon").
+  limits), dungeon and region restrictions, minor-only spots, song spots (shuffle_song_items "song" or "dungeon"),
+  boss spots (shuffle_dungeon_rewards "reward": a boss's own reward swaps only with another boss's, and "vanilla"
+  keeps them all).
 - Neither may end up with its own vanilla item.
 - When either item is progression, the swap is kept only if the game is still beatable and every location that was
   reachable before still is.
@@ -136,6 +138,31 @@ def _song_spots(world, settings):
     return out
 
 
+def _boss_spots(world):
+    """The spots OoTR's World.fill_bosses fills before the fill (shuffle_dungeon_rewards 'vanilla' or 'reward'), and
+    the mode. OoTR doesn't lock them, so this pass keeps them apart itself: with 'vanilla' they stay as they are, with
+    'reward' a reward on its own boss only swaps with another boss's reward. Anywhere else a reward breaks the setting,
+    and OoTR's goal hints (Goals.replace_goal_names) only name rewards they find on these spots."""
+    mode = getattr(world.settings, "shuffle_dungeon_rewards", None)
+    if mode not in ("vanilla", "reward"):
+        return set(), mode
+    from LocationList import location_groups
+    out = set()
+    for name in location_groups["Boss"]:
+        try:
+            out.add(world.get_location(name))
+        except KeyError:
+            pass
+    return out, mode
+
+
+def _empty_reward(world, item):
+    """With empty_dungeons_mode 'rewards', the dungeons whose boss holds one of these rewards are the empty ones
+    (World.set_empty_dungeon_rewards, before the fill), so a swap keeps every such reward on a boss that had one."""
+    s = world.settings
+    return getattr(s, "empty_dungeons_mode", None) == "rewards" and item.name in (s.empty_dungeons_rewards or ())
+
+
 def _movable(loc):
     return (loc.item is not None and not loc.locked and not loc.is_disabled and loc.parent_region is not None
             and not any(loc.type.startswith(t) for t in SKIP_TYPES) and not _planned(loc))
@@ -202,7 +229,11 @@ def fix(world, settings, tries=40):
     if not enabled(settings):
         return out
     snap = _shop.get(id(world), {})
-    locs = [loc for loc in world.get_locations() if _movable(loc)]
+    bosses, rewards = _boss_spots(world)
+    if rewards == "vanilla":
+        for loc in bosses:
+            _why[loc.name] = KEPT_REWARD
+    locs = [loc for loc in world.get_locations() if _movable(loc) and not (rewards == "vanilla" and loc in bosses)]
     bad = [loc for loc in locs if is_vanilla(loc)]
     if not bad:
         return out
@@ -220,6 +251,8 @@ def fix(world, settings, tries=40):
             continue
         x, shop = a.item, a.name in snap
         cands = [b for b in locs if b is not a and b.item.name != x.name and (b in songs) == (a in songs)
+                 and (b in bosses) == (a in bosses) and (a not in bosses or _empty_reward(world, x) ==
+                                                         _empty_reward(world, b.item))
                  and (b.name in snap) == shop and _takes(a, b.item) and _takes(b, x)]
         random.shuffle(cands)
         # Junk swaps go first, since they need no logic search outside shops. Within each group the same area
@@ -268,6 +301,7 @@ def fix(world, settings, tries=40):
 ONLY_OWN = ("only its own kind of item fits here under these settings (e.g. a Skulltula spot takes only tokens "
             "unless remake_drop_contents is 'all'; an auto-collected rupee only rupees)")
 NO_LOGIC = "every swap that fits the rules would break the logic (e.g. an early key the dungeon's doors need)"
+KEPT_REWARD = "shuffle_dungeon_rewards 'vanilla' keeps every boss's own reward"
 _why = {}    # location name -> why it stays vanilla (this fill)
 _areas = {}  # id(location) -> OoTR hint area (this fill)
 
