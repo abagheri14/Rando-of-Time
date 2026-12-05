@@ -816,5 +816,5 @@ _add(CHOICE_RULES, "shuffle_dungeon_rewards",  # vanilla rewards: Rauru's is the
 TRAP_KIND_LABELS = {"ice": "Ice Trap Weight", "shock": "Shock Trap Weight", "fire": "Fire Trap Weight",
                     "rupee": "Rupee Trap Weight"}
 TRAP_KIND_TIPS = {k: f"How often a trap is {'an' if k == 'ice' else 'a'} {k} trap, against the other kinds' numbers "
-                     f"(0: never)." for k in TRAP_KIND_LABELS}
+                     f"(0: never{', unless they are all 0' if k == 'ice' else ''})." for k in TRAP_KIND_LABELS}
 

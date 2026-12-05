@@ -14,10 +14,10 @@ What it reads, from the built patch over the game's files (and not from the plan
 2. The effects. Each effect entry reached creates its kind's attacker (ice: ConditionSensorActor, shock and fire:
    _chests_scenes.SENSORS) or takes rupees (rupee). Each kind's attacker is in the patch with its rows and an
    AttackParam of its element (_chests_scenes.ELEMENTS).
-3. Other locations. remake_trap_weights without ice draws no Ice Trap, so an Ice Trap in the spoiler is one a path
-   gave no kind. Only the disguised drop spots, which can't hand a kind on, keep the ice trap, and the spoiler names
-   them that way. Where the plan records a location's give step (scene and NPC rewards' calls, the get scene's tags
-   in Dm_SY_Get as patched, silver-rupee spots), that step has to call its kind's effect.
+3. Other locations. remake_trap_weights without ice (and another kind above 0) draws no Ice Trap, so an Ice Trap in
+   the spoiler is one a path gave no kind. Only the disguised drop spots, which can't hand a kind on, keep the ice
+   trap, and the spoiler names them that way. Where the plan records a location's give step (scene and NPC rewards'
+   calls, the get scene's tags in Dm_SY_Get as patched, silver-rupee spots), that step has to call its kind's effect.
 """
 import json
 import os
@@ -345,7 +345,7 @@ def verify(patch, plan, items, romfs):
                            encoding="utf-8"))["settings"].get("remake_trap_weights")
     except (OSError, ValueError, KeyError, TypeError):
         w = None
-    if isinstance(w, dict) and not w.get("ice"):
+    if isinstance(w, dict) and not w.get("ice") and any(w.values()):  # (every kind at 0 is the plain ice trap)
         disguised = {x.split(":")[0] for x in plan.get("_notes_drops_disguise", [])}
         for loc in sorted(n for n, k in traps.items() if k == "ice"):
             if loc in disguised:

@@ -17,10 +17,11 @@ data/rando/logic/chests.json (new OoTR locations), data/rando/chests_scenes.json
   rewards, Great Fairies) get it from item_for as a "call" reward spec. songs_trade, shops (scrubs and the carpet
   salesman, which also get Rando_IceTrap_Pay and copies of their sale routines) and drops make their own.
 - remake_trap_weights (remake setting, default {"ice": 1}, OoT3DR's trap types): each Ice Trap draws a kind by
-  weight (ice, shock, fire, rupee) from its own seed-and-location generator. In _chests_scenes.py trap_graph, shock
-  and fire are the ice trap's attacker with their element. Every path plays the kind it drew. Chests use the ice
-  trap's scene IDs, told apart by a stand-in of the kind's own (_chests_scenes.with_kinds). Scene and NPC
-  locations, scrubs, the carpet salesman, special deals, the hideout jails, silver-rupee spots, fairies, the
+  weight (ice, shock, fire, rupee) from its own seed-and-location generator. Every kind at 0 means plain ice
+  traps, the way Ship of Harkinian falls back to the ice trap when no trap type is ticked. In _chests_scenes.py
+  trap_graph, shock and fire are the ice trap's attacker with their element. Every path plays the kind it drew.
+  Chests use the ice trap's scene IDs, told apart by a stand-in of the kind's own (_chests_scenes.with_kinds). Scene
+  and NPC locations, scrubs, the carpet salesman, special deals, the hideout jails, silver-rupee spots, fairies, the
   extras' NPC checks, heart spots, scene gifts and drop spots that hand their tag on (one get-scene tag per kind)
   call the kind's effect. Only a disguised drop spot that can't hand a tag on keeps the ice trap, and it draws no
   kind. The spoiler names the kind (Shock Trap, Fire Trap, Rupee Trap).
@@ -282,10 +283,9 @@ def check_settings(settings):
     """Checks remake_trap_weights, the remake setting with the weights of the trap kinds every OoTR Ice Trap draws from
     (default {"ice": 1})."""
     w = (getattr(settings, "remake", None) or {}).get("remake_trap_weights", TRAP_DEFAULTS)
-    if (not isinstance(w, dict) or set(w) - set(TRAP_KINDS) or not any(w.values()) or any(
+    if (not isinstance(w, dict) or set(w) - set(TRAP_KINDS) or any(
             isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0 for v in w.values())):
-        return [f"remake_trap_weights = {w!r}: a table of non-negative weights for {', '.join(TRAP_KINDS)}, at least "
-                f"one above 0"]
+        return [f"remake_trap_weights = {w!r}: a table of non-negative weights for {', '.join(TRAP_KINDS)}"]
     return []
 
 
@@ -474,8 +474,10 @@ _traps = {}  # id(world) -> {"weights", "seed", "kind": {loc: kind}, "calls": {l
 
 
 def trap_weights(settings):
+    """The kinds a trap can be, with their weights. With every kind at 0 that's the plain ice trap."""
     w = (getattr(settings, "remake", None) or {}).get("remake_trap_weights", TRAP_DEFAULTS)
-    return {k: float(v) for k, v in w.items() if v} if isinstance(w, dict) else dict(TRAP_DEFAULTS)
+    w = {k: float(v) for k, v in w.items() if v} if isinstance(w, dict) else {}
+    return w or dict(TRAP_DEFAULTS)
 
 
 def _trap_state(world):

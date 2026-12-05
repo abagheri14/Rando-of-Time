@@ -15958,7 +15958,7 @@
        "max": 100,
        "default": 1,
        "label": "Ice Trap Weight",
-       "tooltip": "How often a trap is an ice trap, against the other kinds' numbers (0: never)."
+       "tooltip": "How often a trap is an ice trap, against the other kinds' numbers (0: never, unless they are all 0)."
       },
       {
        "name": "remake_trap_weight_shock",
