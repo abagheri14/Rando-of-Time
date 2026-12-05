@@ -2973,9 +2973,14 @@ def lock_vanilla_scrubs(world, ItemFactory):
             item = ItemFactory(want[0], world)
             junk = next((it for it in pool if it.type != "Shop" and not it.advancement and not it.priority
                          and not it.dungeonitem), None)
-            if junk is None:
-                raise ShopError("no junk left to balance a locked scrub")
-            pool.remove(junk)
+            if junk is not None:
+                pool.remove(junk)
+            else:  # (a ludicrous pool has none: one of its spare copies goes instead)
+                import world_settings
+                k = world_settings.spare_copy(world)
+                if k is None:
+                    raise ShopError("no junk left to balance a locked scrub")
+                del pool[k]
         world.push_item(loc, item)
         loc.locked = True
         locked.append(loc.name)
@@ -3012,10 +3017,14 @@ def lock_vanilla_shops(world, ItemFactory):
     for it in buy[:extra]:
         pool.remove(it)
     junk = [it for it in pool if it.type != "Shop" and not it.advancement and not it.priority and not it.dungeonitem]
-    if len(junk) < len(locked) - extra:
-        raise ShopError("shop pool: not enough junk to balance the vanilla shop slots")
     for it in junk[:len(locked) - extra]:
         pool.remove(it)
+    for _ in range(len(locked) - extra - len(junk)):  # (a ludicrous pool has no junk: its spare copies go instead)
+        import world_settings
+        k = world_settings.spare_copy(world)
+        if k is None:
+            raise ShopError("shop pool: not enough junk to balance the vanilla shop slots")
+        del pool[k]
     return [loc.name for loc in locked]
 
 

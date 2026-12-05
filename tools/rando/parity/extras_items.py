@@ -308,13 +308,23 @@ def _install_pool_hook():
     Main.place_items = place_items
 
 
-def _junk_index(pool):
-    """The last plain junk item of the pool (rupees, ammo...): never an ice trap, a key or anything logic uses."""
+def _junk_index(world, new):
+    """For one more copy of `new`, the last plain junk item of the pool (rupees, ammo...): never a key or anything
+    logic uses. Ice traps only when there's nothing else (Ice Traps "onslaught"), and a ludicrous pool's spare copies
+    when there's no junk at all (world_settings.spare_copy)."""
+    import world_settings
+    pool = world.itempool
     for i in range(len(pool) - 1, -1, -1):
         it = pool[i]
         if not (it.advancement or it.priority or it.dungeonitem or it.name == "Ice Trap" or it.type != "Item"):
             return i
-    raise ValueError("extras_items: the item pool has no junk left to turn into an extra item")
+    i = next((i for i in range(len(pool) - 1, -1, -1) if pool[i].name == "Ice Trap"), None)
+    if i is None:
+        i = world_settings.spare_copy(world)
+    if i is None:
+        import generate
+        raise generate.SeedError(f"the item pool has no junk left to turn into another {new}")
+    return i
 
 
 def _swap_pool(world, st):
@@ -334,7 +344,7 @@ def _swap_pool(world, st):
         n = sum(1 for it in pool if it.name == new) + sum(
             1 for loc in world.get_locations() if loc.item is not None and loc.item.name == new)
         while total is not None and n < total:
-            pool[_junk_index(pool)] = ItemFactory(new, world)
+            pool[_junk_index(world, new)] = ItemFactory(new, world)
             n += 1
         done.append(f"{new}: {n} in the world (from {', '.join(olds) or 'junk'})")
     for name in st.get("to_junk", ()):

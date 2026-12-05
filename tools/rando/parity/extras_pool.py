@@ -155,8 +155,12 @@ def _junk_out(world):
     pool = world.itempool
     k = next((i for i in range(len(pool) - 1, -1, -1) if not pool[i].advancement and not pool[i].priority
               and pool[i].type not in ("Shop", "Song") and not pool[i].dungeonitem), None)
+    if k is None:  # (a ludicrous pool has none: one of its spare copies goes instead)
+        import world_settings
+        k = world_settings.spare_copy(world)
     if k is None:
-        raise RuntimeError("extras_pool: no junk item left in the pool")
+        import generate
+        raise generate.SeedError("the item pool has no junk left to balance the items kept in their vanilla spots")
     pool.pop(k)
 
 
