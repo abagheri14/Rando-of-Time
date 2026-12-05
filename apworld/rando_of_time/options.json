@@ -6631,7 +6631,7 @@
 {
 "name": "remake_lose_heart_on_death",
 "label": "Lose a Heart on Death",
-"help": "Each time you pick Try Again after a game over, you lose a heart container, down to 3 hearts. A fairy reviving you doesn't count, and neither does going back to the title. Not with a bridge, Ganon's Boss Key or Light Arrow cutscene that wants hearts.",
+"help": "Each time you pick Try Again after a game over, you lose a heart container, down to 3 hearts. A fairy reviving you doesn't count, and neither does going back to the title. Not with a bridge, Ganon's Boss Key or Light Arrow cutscene that wants hearts. You can use it with Ganon's Soul on Hearts, but if you die too much you might not have enough hearts left to open Ganon's door.",
 "our_default": false,
 "kind": "bool",
 "default": false

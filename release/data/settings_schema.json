@@ -15294,7 +15294,7 @@
       {
        "name": "remake_lose_heart_on_death",
        "label": "Lose a Heart on Death",
-       "tooltip": "Each time you pick Try Again after a game over, you lose a heart container, down to 3 hearts. A fairy reviving you doesn't count, and neither does going back to the title. Not with a bridge, Ganon's Boss Key or Light Arrow cutscene that wants hearts.",
+       "tooltip": "Each time you pick Try Again after a game over, you lose a heart container, down to 3 hearts. A fairy reviving you doesn't count, and neither does going back to the title. Not with a bridge, Ganon's Boss Key or Light Arrow cutscene that wants hearts. You can use it with Ganon's Soul on Hearts, but if you die too much you might not have enough hearts left to open Ganon's door.",
        "default": false,
        "type": "bool"
       },
@@ -25238,5 +25238,22 @@
   "S9 Tournament",
   "SGL 2026 Tournament",
   "Scrub Tournament"
+ ],
+ "warnings": [
+  {
+   "when": [
+    [
+     "remake_lose_heart_on_death",
+     "True"
+    ],
+    [
+     "remake_ganons_soul",
+     "hearts"
+    ]
+   ],
+   "heading": "This seed could end up unbeatable",
+   "text": "Lose a Heart on Death is on, and Ganon's Soul wants hearts. Every Try Again after a game over takes a heart container away for good, so if you die too much you might not have enough hearts left to open Ganon's door, and then you can't finish the seed.",
+   "ok": "Make it anyway"
+  }
  ]
 }

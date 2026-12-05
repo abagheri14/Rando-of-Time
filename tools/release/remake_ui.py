@@ -501,7 +501,8 @@ UI = {
                                    "Each time you pick Try Again after a game over, you lose a heart container, down "
                                    "to 3 hearts. A fairy reviving you doesn't count, and neither does going back to "
                                    "the title. Not with a bridge, Ganon's Boss Key or Light Arrow cutscene that "
-                                   "wants hearts."),
+                                   "wants hearts. You can use it with Ganon's Soul on Hearts, but if you die too "
+                                   "much you might not have enough hearts left to open Ganon's door."),
     "remake_enemy_regen": ("damage_multiplier", "Enemy Regeneration", None,
                            "Enemies slowly heal while they're alive, a little every few seconds and never past their "
                            "full health. Bosses too, so don't dawdle."),
@@ -776,6 +777,17 @@ _add(CHOICE_RULES, "logic_rules",
      {"when": "none", "setting": "remake_hint_distribution", "choices": ["3ds_playthrough"]})
 for _goal in ("bridge", "shuffle_ganon_bosskey"):  # losing a heart for good could leave a hearts goal out of reach
     _add(OOTR_RULES, _goal, {"when": "hearts", "settings": ["remake_lose_heart_on_death"]})
+
+# Pairs you're allowed to pick, but should hear about first: the app asks before it makes a seed with all of a
+# warning's settings at those values ("when": [setting, value] pairs, like a rule's "and").
+WARNINGS = [
+    {"when": [["remake_lose_heart_on_death", "True"], ["remake_ganons_soul", "hearts"]],
+     "heading": "This seed could end up unbeatable",
+     "text": "Lose a Heart on Death is on, and Ganon's Soul wants hearts. Every Try Again after a game over takes a "
+             "heart container away for good, so if you die too much you might not have enough hearts left to open "
+             "Ganon's door, and then you can't finish the seed.",
+     "ok": "Make it anyway"},
+]
 # the Deku Tree's mouth only opens in the child's first visit
 _add(CHOICE_RULES, "shuffle_dungeon_entrances", {"when": "!off", "setting": "open_forest", "choices": ["fast"]})
 _add(RULES, "remake_shuffle_master_sword", {"when": "False", "settings": ["remake_progressive_swords"]})

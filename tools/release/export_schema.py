@@ -538,8 +538,13 @@ def main(out=OUT):
     if os.path.exists(pd):
         presets = sorted(json.load(open(pd, encoding="utf-8")))
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    json.dump({"format": 1, "tabs": tabs, "presets": presets}, open(out, "w", encoding="utf-8"), indent=1,
-              ensure_ascii=False)
+    shown = {e["name"] for t in tabs for s in t["sections"] for e in s["settings"]}
+    for w in remake_ui.WARNINGS:
+        for name, _ in w["when"]:
+            if name not in shown:
+                sys.exit(f"remake_ui.py: a warning needs {name}, which the app doesn't show")
+    json.dump({"format": 1, "tabs": tabs, "presets": presets, "warnings": remake_ui.WARNINGS},
+              open(out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     n = sum(len(s["settings"]) for t in tabs for s in t["sections"])
     print(f"{out}: {len(tabs)} tabs, {n} settings; {probed['values']} values tried, not offered: "
           f"{', '.join(probed['dropped']) or 'none'}")
