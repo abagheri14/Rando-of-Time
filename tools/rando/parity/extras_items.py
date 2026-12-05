@@ -266,8 +266,11 @@ def before_build(settings):
         if sword:
             _register_item(sword)
             esc = sword.replace(" ", "_")
-            for rule_name, count in SWORD_RULES[sword].items():  # a rule naming the item counts the progressive copies
-                _aliases[rule_name] = lambda _old, r=f"({esc}, {count})": r
+            # A rule naming the item counts the progressive copies. OoTR shuffles entrances while it builds the world,
+            # before the pool swap (Main.place_items), so its checks there still see the plain item: that counts too.
+            # Quoted, it's the item itself and not this alias again.
+            for (rule_name, count), item in zip(SWORD_RULES[sword].items(), SWORD_ITEMS[sword]):
+                _aliases[rule_name] = lambda _old, r=f"(({esc}, {count}) or '{item}')": r
         for bag in _bags(settings):
             _, cap, helper = BAGS[bag]
             _register_item(bag)
