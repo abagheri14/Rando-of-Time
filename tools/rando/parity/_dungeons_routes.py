@@ -57,9 +57,13 @@ def note(world, settings):
     calls = {loc.name: loc.item.name for loc in world.get_locations()
              if loc.item is not None and ((dg.chest_call_item(loc.item.name) and dg.chest_calls_ok(loc.name))
                                           or (hasattr(dg, "story_prog") and dg.story_prog(loc.item.name, loc.name)))}
-    return {"items": dict(sorted(items.items())), "tags": dict(sorted(tags.items())),
-            "chest_calls": dict(sorted(calls.items())),
-            "silver_credit": getattr(settings, "shuffle_silver_rupees", "vanilla") in dg.silver_shuffle.SHUFFLED}
+    out = {"items": dict(sorted(items.items())), "tags": dict(sorted(tags.items())),
+           "chest_calls": dict(sorted(calls.items())),
+           "silver_credit": getattr(settings, "shuffle_silver_rupees", "vanilla") in dg.silver_shuffle.SHUFFLED}
+    ex = sys.modules.get("parity.extras_items")
+    if ex is not None and ex.target_name("Progressive Wallet") != "Progressive Wallet":
+        out["child_wallet"] = True  # (a story chest's wallet calls the Kokiri Wallet's tier entry: verify)
+    return out
 
 
 def _credit_mark(dg, item):
@@ -168,6 +172,8 @@ def verify(patch, note, romfs, plan_files=None):
     from romtools import Romfs, byml_load
     from . import dungeons as dg
     dg.silver_shuffle._state["credit"] = bool(note.get("silver_credit"))
+    from . import extras_items  # the wallet's tier entry (dungeons.host_call) is the Kokiri Wallet's in a child-wallet seed
+    extras_items._seed["child_wallet"] = bool(note.get("child_wallet"))
     fs = Romfs(romfs, os.path.join(HERE, "original"), [patch])
     van = Romfs(romfs, os.path.join(HERE, "original"))
     flows = _Flows(fs, van)
