@@ -28,6 +28,9 @@ import random
 import re
 import sys
 
+if __name__ == "__main__":  # plugins `import generate`: they get this run's module, not a second copy whose
+    sys.modules.setdefault("generate", sys.modules[__name__])  # SeedError the seed error message below misses
+
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(HERE, "vendor", "ootr"))
 sys.path.insert(0, os.path.join(HERE, "tools"))
