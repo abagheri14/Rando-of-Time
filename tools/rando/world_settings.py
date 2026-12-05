@@ -410,18 +410,23 @@ def clashes(settings):
 
 
 def _trade_clashes(settings):
-    """Starting adult trade items OoTR can't take out of the pool (Plandomizer.alter_pool, WorldDistribution
+    """Starting trade items OoTR can't take out of the pool (Plandomizer.alter_pool, WorldDistribution
     configure_effective_starting_items). With adult_trade_shuffle off the pool has a single trade item, the one
     adult_trade_start picks for the Pocket Egg's spot, so only one can be a starting item. Either way a starting
-    trade item has to be one of adult_trade_start."""
-    from ItemPool import trade_items
-    start = [k for k, v in (getattr(settings, "starting_items", None) or {}).items()
-             if k in trade_items and getattr(v, "count", v)]
+    adult trade item has to be one of adult_trade_start. A starting child trade item has to be shuffled
+    (shuffle_child_trade), Zelda's Letter aside."""
+    from ItemPool import child_trade_items, trade_items
+    starting = {k: v for k, v in (getattr(settings, "starting_items", None) or {}).items() if getattr(v, "count", v)}
+    shuffled = set(getattr(settings, "shuffle_child_trade", None) or ())
+    out = [f"Starting item {k}: it's a child trade item that isn't shuffled (shuffle_child_trade). Shuffle it or "
+           f"don't start with it" for k in starting
+           if k in child_trade_items and k != "Zeldas Letter" and k not in shuffled]
+    start = [k for k in starting if k in trade_items]
     if not start:
-        return []
+        return out
     allowed = list(getattr(settings, "adult_trade_start", None) or [])
-    out = [f"Starting item {k}: it's an adult trade item that isn't in play (adult_trade_start). Add it there or don't "
-           f"start with it" for k in start if k not in allowed]
+    out += [f"Starting item {k}: it's an adult trade item that isn't in play (adult_trade_start). Add it there or "
+            f"don't start with it" for k in start if k not in allowed]
     if not getattr(settings, "adult_trade_shuffle", False) and len(start) > (1 if allowed else 0):
         out.append(f"Starting items {', '.join(start)}: with the adult trade items not shuffled (adult_trade_shuffle) "
                    + ("the seed has just one of them, so start with one, or shuffle them" if allowed else
