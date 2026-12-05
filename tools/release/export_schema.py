@@ -52,6 +52,9 @@ WIDER = {"starting_hearts": ((1, 20), "Start the game with the selected number o
                                       "and Pieces of Heart are removed from the item pool in equal proportion. Below 3, "
                                       "Heart Containers are added to the item pool in place of junk, so you can still "
                                       "reach 20 hearts.")}
+# Token goals stop at the tokens there are (world_settings.GOLD_SKULLTULAS). OoTR's go to 999, and past 100 no seed
+# can ever be made.
+TOKEN_GOALS = {"bridge_tokens", "lacs_tokens", "ganon_bosskey_tokens"}
 NO_PROBE = {"disabled_locations"}  # 2,000+ spots, any of them can be left out
 # Settings files use these but OoTR's GUI never shows them (its tabs split them up), so they go in a tab's last section
 EXTRA_IN_TAB = {"starting_tab": ["starting_items"],  # (OoTR: its general tab)
@@ -327,6 +330,8 @@ def main(out=OUT):
             if name in WIDER:  # the remake's wider range, OoTR's values are inside it
                 lo, hi = WIDER[name][0]
                 e["tooltip"] = WIDER[name][1]
+            if name in TOKEN_GOALS:
+                hi = min(hi, world_settings.GOLD_SKULLTULAS)
             if ok is not None:
                 lo, hi = max(lo, min(ok)), min(hi, max(ok))
             elif test:
