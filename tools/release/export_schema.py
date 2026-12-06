@@ -44,7 +44,7 @@ REMAKE_TIPS = {"shuffle_beehives": "Enabling this will let beehives drop items. 
               # OoTR's wonder item kinds, see parity/drops.py. The remake has no invisible item actor, so there's
               # nothing to shuffle.
               "shuffle_wonderitems": "In the original game, wonder items are invisible items that drop something when "
-                                     "Link touches a spot or hits it (OoTR's Shuffle Wonderitems). The remake doesn't "
+                                     "Link touches a spot or hits it. The remake doesn't "
                                      "use them, so this setting has nothing to shuffle and changes nothing."}
 # OoTR settings where the remake allows a wider range than OoTR does, with our own text. starting_hearts goes 1-20.
 # OoTR stops at 3, but Ship of Harkinian and the 3DS randomizer go down to 1 (world_settings.LOW_HEARTS).
@@ -77,17 +77,17 @@ REMAKE_DEFAULTS = {
                                  "in logic without a Bomb Bag. Shops' Bombchu shelves only sell once you have the "
                                  "bag. So does the Wasteland carpet merchant when his item isn't shuffled. When the "
                                  "bowling Bombchus aren't shuffled, that prize is a Purple Rupee until you have the "
-                                 "bag. On by default, like OoTR."),
+                                 "bag. On by default."),
 }
-EXTRA_LABELS = {"starting_items": ("Other starting items", 'Item names and counts, as OoTR writes them in a settings '
-                                   'file, e.g. {"Bottle": 1, "Piece of Heart": 4}. Adds to the lists above.'),
+EXTRA_LABELS = {"starting_items": ("Other starting items", 'Item names and counts, e.g. {"Bottle": 1, "Piece of '
+                                   'Heart": 4}. Adds to the lists above.'),
                 "create_spoiler": ("Create Spoiler Log", "On by default. Turning it off changes the seed, and the "
                                    "seed folder's spoiler.json only gets the settings: no items, no playthrough, no "
                                    "hints. The tracker can't show the items either. Only turn it off if you don't "
                                    "want any help with this seed. The password lock needs it on (the password is "
                                    "in the spoiler log)."),
-                "show_seed_info": ("Show Seed Info", "A new file's first text box shows OoTR's version, the seed "
-                                   "number and the seed's hash (the five icons at the top of the spoiler log), so "
+                "show_seed_info": ("Show Seed Info", "A new file's first text box shows the randomizer's version, "
+                                   "the seed number and the seed's hash (the five icons at the top of the spoiler log), so "
                                    "you can check you're playing the seed you made."),
                 "user_message": ("User-Configurable Message", "A line of your own (up to 42 characters) under the seed info in a "
                                  "new file's first text box. Needs Show Seed Info."),

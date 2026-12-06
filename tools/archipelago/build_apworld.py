@@ -117,6 +117,8 @@ def option_specs(schema_path=None):
                         print(f"note: {name}: default {x['default']!r} is not one of its choices: extra_settings only")
                         continue
                     spec.update(kind="choice", values=values, default_index=ours.index(x["default"]))
+                    if x.get("same_as"):  # choices the app folds into an equal one: still good in a YAML
+                        spec["aliases"] = [[ap_name(v, taken), ours.index(eq)] for v, eq in x["same_as"].items()]
                 elif kind == "int" and "min" in x and "max" in x:
                     spec.update(kind="range", min=int(x["min"]), max=int(x["max"]),
                                 default=min(max(int(x["default"]), int(x["min"])), int(x["max"])))

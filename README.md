@@ -12,7 +12,7 @@ checks**.
 
 - **Every OoT Randomizer setting is here.** All 235 of OoTR's settings, seed and cosmetic, are mapped to the remake
   in [PARITY.md](PARITY.md), and all but 42 of them take every value OoTR offers. On top of that there are 203 remake
-  settings, including most of what Ship of Harkinian and the 3DS randomizer add.
+  settings made for the remake.
 - **Enemy souls and boss souls.** Turn on enemy souls and 39 enemy families (872 enemies in all) stay out of the
   world until you find their soul. Every dungeon boss waits for its own soul before you can fight it. There's a
   regional mode too, with one soul per area. Rooms that lock you in until their enemies are beaten stay open until
@@ -25,20 +25,20 @@ checks**.
   song's colour, the Ocarina note items are gold buttons labelled with the button that plays the note on your
   controller, and the Master Sword gets its own standing model. Progressive items show the tier you'll get next, and
   small items are scaled up so you can actually see them.
-- **You can tell what's left.** Unchecked pots and grass get a blue tint, crates and rocks can take OoTR's colours,
-  and chests change size and look to match what's inside, down to the ornate chest for boss keys. Traps look like
+- **You can tell what's left.** Unchecked pots and grass get a blue tint, crates and rocks can show by colour what
+  they hold, and chests change size and look to match what's inside, down to the ornate chest for boss keys. Traps look like
   real items, and there are four kinds: ice, shock, fire and rupee traps.
-- **Logic made for the remake.** If the remake lets you reach a check or break an object in more ways than OoTR's
-  logic counts, mine counts them too. Remake-only content is in the shuffle as well: the Gerudo Fortress cow, 14
+- **Logic made for the remake.** If the remake lets you reach a check or break an object in ways the original game
+  didn't, the logic counts them. Remake-only content is in the shuffle as well: the Gerudo Fortress cow, 14
   chests OoT never had, and the objects only the remake has.
 - **Every object can hold an item.** Pots, crates, beehives, grass, bushes, rocks, boulders, silver rocks, trees,
   icicles, red ice, palm fruit, fairies, silver rupees, signs, fish and more. A checked object comes back as its
-  vanilla self, the way OoTR and Ship of Harkinian do it, so you never re-check something you already got.
+  vanilla self, so you never re-check something you already got.
 - **Triforce Hunt with a real Triforce piece.** Each piece is a golden triangle cut from the Triforce relief in the
   Temple of Time. The hunt can also make you beat Ganon once you have the pieces, and the rainbow bridge and the
   Light Arrow cutscene can each ask for pieces too.
 - **The remake's own traps are fixed on every seed.** A randomized remake has a few ways to soft-lock or freeze, and
-  players of the other remake randomizers ran into a lot of them first (thanks to them). Every seed fixes:
+  every seed fixes them:
   - the shared trade button hiding the Cucco behind the Pocket Egg
   - a Bow or Slingshot from anywhere but a chest coming with no quiver or bullet bag
   - bombs needing the Goron Bracelet
@@ -71,19 +71,17 @@ checks**.
 - **One app for everything.** Pick your settings and press one button, and the seed installs as a Longshot mod you
   can take out again. It also builds seeds for Rekarina, Switch emulators and modded Switch consoles.
 
-As far as I know, no other remake randomizer does all of this in one place.
-
 ## What gets shuffled
 
-- **Every OoTR location type:** chests, NPC gifts, songs, boss rewards, Great Fairies, freestanding items, heart
+- **All the classic checks:** chests, NPC gifts, songs, boss rewards, Great Fairies, freestanding items, heart
   pieces, Gold Skulltula tokens, cows, frogs, beans, the Treasure Chest Game, minigames and the 100-Skulltula reward.
-- **Shops, scrubs and merchants:** 48 shop shelves, the Business Scrubs and the carpet salesman, with OoTR's, Ship of
-  Harkinian's and the 3DS randomizer's price modes.
+- **Shops, scrubs and merchants:** 48 shop shelves, the Business Scrubs and the carpet salesman, with a dozen ways to
+  set their prices.
 - **Dungeon items:** small keys, boss keys, the Gerudo Fortress keys, maps, compasses and all 80 silver rupees,
-  anywhere OoTR can put them. Plus every Ganon's boss key mode, and a Triforce Hunt with its own Triforce piece model.
+  in their own dungeon, any dungeon, their region or anywhere. Plus every Ganon's boss key mode, and a Triforce Hunt with its own Triforce piece model.
 - **Objects:** pots, crates, beehives, grass tufts, the Hyrule Field bushes, rocks, bomb boulders, silver rocks,
   trees, icicles, red ice and palm fruit.
-- **Fairies:** Ship of Harkinian's five fairy shuffles, with over 160 fairy spots.
+- **Fairies:** Gossip Stone, fountain, bean plant, Fairy Note and butterfly fairies, over 160 fairy spots in all.
 - **NPCs and extras:** the beggar, the nine Fire Temple Gorons, the Big Poes, 35 signs, the fishing pole, the
   fisherman's hat and the Gerudo Fortress cow.
 - **Fishsanity:** the fishing pond and the overworld fish.
@@ -96,8 +94,7 @@ As far as I know, no other remake randomizer does all of this in one place.
 
 ## Everything else you can change
 
-- **Hints:** OoTR's Gossip Stone hints in all 16 languages, with OoTR's, Ship of Harkinian's and the 3DS randomizer's
-  hint mixes, plus extra hints like the scrubs and the loach. In the Skulltula House each cursed child names its own
+- **Hints:** Gossip Stone hints in all 16 languages, with two dozen hint mixes to pick from, plus extra hints like the scrubs and the loach. In the Skulltula House each cursed child names its own
   reward. An NPC hint for a reward that's really a trap names what the trap looks like, so a hint never gives it away.
 - **Key Item Locations:** tick the kinds of places that can hold what you need to beat the game (chests, songs, NPC
   rewards, pots and 24 more kinds), and the rest only get junk or things you never need. An item no ticked place
@@ -109,7 +106,7 @@ As far as I know, no other remake randomizer does all of this in one place.
   magic meter, sword, boomerang and bombchu trails, and Navi's colour.
 - **Glitch logic:** the remake's own glitches as optional tricks (62 routes so far), plus a Glitched logic mode.
   Every trick is off by default.
-- **No Logic:** OoTR's No Logic, plus Ensure No Locked-Out Items, which swaps anything sitting behind itself (the
+- **No Logic:** items can go anywhere, plus Ensure No Locked-Out Items, which swaps anything sitting behind itself (the
   Song of Storms in a Song of Storms grotto) with junk at a spot you reach without it. No Logic also opens the ways
   the game only gives the other age: the adult walks into the Deku Tree and the Bottom of the Well, you can leave the
   Water Temple without a Scale or Iron Boots, and with entrances shuffled the child gets past the walls in front of
@@ -163,9 +160,8 @@ the wording, and organize everything so it reads clearly.
 - Longshot and its launcher, the recomp the game runs on.
 - [OotrR](https://github.com/Mozencaz/OotrR) by Mozencaz (MIT): the Archipelago client's connection and live-memory
   code started as a port of theirs (`tools/archipelago/client`, licence included there).
-- Ship of Harkinian and the OoT 3DS randomizer, whose settings I matched where the remake allows.
-- The other remake randomizers (Kaepora, Clawshot, Barajador de Hyrule, NX2-ZOOTR and more): their players'
-  in-game findings saved me a lot of guessing. From the GPL ones I took facts only, no code.
+- The players of the other remake randomizers, whose in-game findings saved me a lot of guessing. I took facts
+  only from them, no code.
 
 ## License
 
@@ -331,7 +327,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
 - **Cosmetics plugin** (`parity/cosmetics.py`).
   - Sound: music, fanfares and battle music, 19 sound effects, Link's voices and the ocarina sound. The sound links
     are in `SLink2`. A shuffled track plays whole and loops on its own loop points, because the music graph's segment
-    nodes lose their fixed length (`_cosmetics_bgm.py`). Fanfares are one pool, like in OoTR and Ship of Harkinian.
+    nodes lose their fixed length (`_cosmetics_bgm.py`). Fanfares are one pool.
     `remake_shuffle_all_sfx` shuffles every sound effect within its own archive and kind.
   - The Kokiri tunic colour covers every tunic texture, child and adult: the plaid, both vests, the cloth parts and
     the trims. Only the green in each one gets recoloured, in place, at its own brightness against the shirt. ASTC
@@ -375,7 +371,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
 - **Choosing settings.** Use `--settings FILE` with OoTR setting names (a file can name a `"base"` file),
   `--preset NAME` for OoTR's presets (`vendor/ootr/data/presets_default.json`), or `--settings-string STRING` for
   OoTR's settings strings. The remake's own settings also take familiar names, so instead of the `remake_*` key or
-  the OoTR value you can use the Ship of Harkinian (or OoT3D Randomizer) setting with its option strings. For example
+  the OoTR value you can use a shorter name with plain option strings. For example
   `"shuffle_grass": "Overworld"`, `"shuffle_rocks": true`, `"mysterious_shuffled_items": false` or
   `"containers_match_contents": true`. The table is `config/setting_aliases.json`, and `generate.py apply_aliases`
   applies it. `PARITY.md` lists every setting with its familiar name.
@@ -388,7 +384,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     file through a "packs" op with `"new_from"`, so both potion shops get shuffled.
   - `remake_shuffle_bowling_bombchus` (same default) shuffles the bowling's first prize, and the keeper announces the
     seed's prizes in every language.
-  - `remake_shop_shields_tunics_after_found` (off, from Ship of Harkinian) only sells shop shields and tunics once
+  - `remake_shop_shields_tunics_after_found` (off) only sells shop shields and tunics once
     you've found one.
   - Blue Fire from either potion keeper is only in logic once you've had Blue Fire, because the game won't sell it
     before that.
@@ -404,15 +400,15 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
   - Dungeon logic: the Fire Temple boss-key loop uses OoTR's rule, since its door starts open with vanilla or
     dungeon keys. The Water Temple's first door needs 3 keys. With keys in their own dungeon, the layout can still
     force the Water Temple, the Forest Temple's first room and one Fire Temple chest to keep a key.
-- **Extras from Ship of Harkinian and the 3DS randomizer.** Each one is a remake setting, off by default, and with
+- **Extras.** Each one is a remake setting, off by default, and with
   all of them off a seed comes out byte-identical.
   - `parity/extras_story.py` has `remake_sleeping_waterfall` (open),
     `remake_skip_four_poes`, `remake_skip_lake_owl`, `remake_skip_area_intros`, `remake_jabu_mouth`
     (open), `remake_medallion_trials` (each trial's barrier-room door needs its medallion), `remake_ganons_soul`
     (stones/medallions/dungeons/tokens/hearts, with `remake_ganons_soul_count`), `remake_king_zora_speed` (fast),
     `remake_racing` and `remake_skip_story` (`parity/_extras_story_skip.py`).
-  - `parity/songs_trade.py` has `remake_fast_song_lessons` (OoTR's speed learning: you watch the teacher play and
-    get the song without playing it back).
+  - `parity/songs_trade.py` has `remake_fast_song_lessons` (you watch the teacher play and get the song without
+    playing it back).
   - `parity/extras_items.py` has `remake_progressive_goron_sword` (Giant's
     Knife, then Biggoron Sword), `remake_progressive_swords` (Kokiri Sword, Master Sword, Giant's Knife, Biggoron
     Sword, and it needs `remake_shuffle_master_sword`), `remake_gk_durability`, `remake_remove_double_defense`,
@@ -424,41 +420,40 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     `remake_shuffle_big_poes` (10, given when you bottle each soul) and `remake_shuffle_signs` (35 spots, each with
     its own scene row). The hints plugin's `remake_extra_hints` adds the static NPC hints in every language, and
     with `great_fairies` each Great Fairy says what she grants before she asks for her offering.
-  - Fishsanity is in `parity/extras_npcs.py` too, and works like Ship of Harkinian's.
+  - Fishsanity is in `parity/extras_npcs.py` too.
     The settings are `remake_fishsanity` (off / pond / overworld / both),
-    `remake_fishsanity_pond_count` (0-17) and `remake_fishsanity_age_split`, also under SoH's names `fishsanity`
+    `remake_fishsanity_pond_count` (0-17) and `remake_fishsanity_age_split`, also as `fishsanity`
     ("Shuffle Fishing Pond"...), `fishsanity_pond_count` and `fishsanity_age_split`.
     In the pond, every catch ends in `MiniGame_Fishing:Step01_CatchFish_Child` / `_Adult`, and those hand over the
-    first unclaimed check on the age's list (the child list for both ages without the split), like SoH does for
-    counts 1-16. Count 17 uses the same order, since no pond fish has an identity of its own.
+    first unclaimed check on the age's list (the child list for both ages without the split). Count 17
+    uses the same order as the others, since no pond fish has an identity of its own.
     In the overworld, the five fish in the child Zora's Domain layout get placement Names, and the pouch event AI
     (`AI/PouchContent.event.root.ainb`) answers the tag query for them. The bottle scene asks the caught actor's tag
     after its attention step and keeps the fish number in `SimpleShop_Price`. Both catch endings then give that
     fish's item once, before the Big Poe checks.
-    SoH's nine grotto fish don't exist here, because the remake's grottos have no fish. SoH's "Shuffle only Hyrule
-    Loach" is OoTR's `shuffle_loach_reward`. Fishsanity claims 38 flags in `data/rando/extras_npcs.json`, and
+    There are no grotto fish, because the remake's grottos have no fish. The loach on its own is OoTR's
+    `shuffle_loach_reward`. Fishsanity claims 38 flags in `data/rando/extras_npcs.json`, and
     `in_game_check` reads it back (`extras_npcs.verify_fish`).
   - `parity/enemizer.py` (`remake_enemizer`) swaps enemy types, but only among the ones their level already places.
     An enemy that a room or module watches only takes a twin with the same weapons. With enemy souls on, a swapped
     enemy takes its new family's soul and the logic knows it. A Poe it places has no soul, so it's always there.
-    The enemizer's `remake_enemizer_vanilla` keeps the listed enemy types out of the swap (OoT3DR's per-enemy
-    "Vanilla").
+    The enemizer's `remake_enemizer_vanilla` keeps the listed enemy types out of the swap.
   - `parity/gs_positions.py` (`remake_gs_positions`) moves 13 Gold Skulltulas to grass tufts in their own level, with
     logic per spot.
-  - `parity/extras_prices.py` has SoH's and OoT3DR's price modes for
+  - `parity/extras_prices.py` has more price modes for
     shop special deals, Business Scrubs and merchants, and the same modes for the Great Fairies' offerings.
     The settings are `remake_shop_prices` / `remake_scrub_prices` / `remake_merchant_prices` /
-    `remake_fairy_prices` (SoH's names `shopsanity_prices`, `scrubs_prices`, `merchant_prices`... and
+    `remake_fairy_prices` (also as `shopsanity_prices`, `scrubs_prices`, `merchant_prices`... and
     `fairy_prices`). The modes are
     vanilla, cheap_balanced, balanced, fixed, range, wallet weights, affordable and child / adult / giant wallet caps,
     with their fixed price, range, weights and affordable switch. Prices go from 0 to 500, since there's no tycoon's
     wallet.
   - `parity/extras_pool.py` has `remake_links_pocket` / `_reward` (Rauru's reward),
     `remake_vanilla_songs`, `remake_vanilla_freestanding_rupees` / `_hearts`, `remake_wonderitems_area` and
-    `remake_vanilla_items` (OoT3DR's Vanilla logic).
+    `remake_vanilla_items` (every item in its own spot).
   - `parity/extras_hints.py` has `remake_scrub_text_hint`, `remake_loach_hint`
-    and `remake_hint_distribution`. That last one gives SoH's and OoT3DR's Gossip Stone mixes, and OoT3DR's
-    Playthrough with `remake_hint_specificity` and `remake_bonus_gossip_hints`. It also has
+    and `remake_hint_distribution`. That last one gives more Gossip Stone mixes, and the
+    Playthrough mix with `remake_hint_specificity` and `remake_bonus_gossip_hints`. It also has
     `remake_honest_npc_rewards` (minigame hosts and reward NPCs stop naming the game's own prize: "a mystery item"
     until you've won it, then the real one, in every language, the Goron kid's hidden pot included:
     `parity/_prize_text.py`) and
@@ -515,8 +510,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     `remake_shuffle_bean_souls`, `remake_shuffle_ganons_soul` (Ganon's Soul as an item) and `remake_skeleton_key`.
     The souls are only given at core scene locations.
   - Entrance extras (decoupled and mixed pools) aren't done yet.
-- **Respawn model** (`tools/rando/drops.py` CHECKED_ARRAY). This is how OoTR and Ship of Harkinian do it, and it's
-  what I wanted. A shuffled pot, crate, grass tuft, rock, beehive, icicle or palm fruit respawns like in vanilla
+- **Respawn model** (`tools/rando/drops.py` CHECKED_ARRAY). This is what I wanted. A shuffled pot, crate, grass tuft, rock, beehive, icicle or palm fruit respawns like in vanilla
   and drops its item every time, until you take the item. From the next load on, its vanilla twin stands there
   instead, with the vanilla drop, no blue marker and vanilla respawning. Breaks save like in vanilla, so a broken pot
   stays broken for the visit.
@@ -659,13 +653,12 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
 - **Drops plugin** (`parity/drops.py`, pairing in `tools/rando/drops.py`). It shuffles Gold Skulltula tokens,
   freestanding items, pots and crates (tokensanity, shuffle_freestanding_items, shuffle_pots, shuffle_crates), plus
   the remake's own grass, rocks, boulders and other objects (remake_shuffle_grass / _rocks / _boulders / _misc).
-  - What a drop spot can hold is `remake_drop_contents`. "all" is the default, like OoTR and Ship of Harkinian (see
-    below). "safe" means junk and repeat-safe items, and placed pickups take any pickup their level places, heart
+  - What a drop spot can hold is `remake_drop_contents`. "all" is the default (see below). "safe" means junk and repeat-safe items, and placed pickups take any pickup their level places, heart
     pieces included. The third value is "junk".
   - With "all", pots, small crates, grass, small rocks and Gold Skulltulas are "checked on pickup". That's the
     **respawn model** above: the object keeps its vanilla respawning until you take its item, then its vanilla twin
     stands there. They take anything with a world pickup (heart pieces, tokens, own-dungeon small keys, Ruto's
-    Letter...) and every other item the get scene can give, like Ship of Harkinian allows.
+    Letter...) and every other item the get scene can give.
   - **Scene drops** (`drops.py` "scene drops"). Major items have no world pickup in the remake, so for those the
     object drops the disguise carrier (a heart piece) with a tag of its own for that item. The tag is the
     placement's `Drop__RandoTag`, an F32 instance parameter we add to the shared Drop table (195 packs), and the
@@ -682,7 +675,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     pots' reverse links to it and its `GmdReset` entry. The object's flag is then made permanent like any other.
     Seed 2323 frees 338 objects from 109 groups, and `in_game_check` reads it back (`drops.verify_ungroup`).
     `respawn` gives the old behaviour (byte-identical plan).
-  - **Object shuffles**, from Ship of Harkinian's Shuffle Trees / Icicles / Red Ice, all off by default.
+  - **Object shuffles**: trees, icicles and red ice, all off by default.
     `remake_shuffle_trees` has 59 trees in 8 areas, counted per age layout, and you get one by rolling into it or
     with a blast (`can_bonk or can_blast_or_smash`). `remake_shuffle_icicles` has the 216 icicles in the Ice Cavern
     and the water trial. Stalagmites need a sword or explosives, and stalactites fall on their own.
@@ -703,7 +696,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     its root AI marks the tree as already shaken while the flag is set (`drops._tree_edits`). `in_game_check` reads
     all of it back (`drops.verify_object_drops`). With every object shuffle on, one of my seeds has 80
     flagless drops and 171 scene drops.
-  - **Bushes** (`remake_shuffle_bushes`, On/Off, default off). It's Ship of Harkinian's Shuffle Bushes, alias
+  - **Bushes** (`remake_shuffle_bushes`, On/Off, default off). Also as
     `shuffle_bushes`. The 26 Hyrule Field bushes are `RemakeBush` locations (`can_cut_shrubs`). That's 13 per age
     layout, all `Land_kokiri_Plant_A_02_DropFixed_03`, the only bush in the remake with a drop. The type has no AI
     and no save flag, so the patch gives it an AI (`drops.NEW_AI_DROPPERS`). It's the bronze boulder's 8-node root AI
@@ -711,7 +704,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     carries the usual hand-over. Each spot borrows a flag (flagless "presence"). The bush drops the carrier once, then
     a vanilla twin (bugs) stands there. An unshuffled bush still counts as a bug source. Seed 2929 read back with 0
     problems.
-  - **Fairy shuffles**, Ship of Harkinian's five settings, On/Off, default off, with aliases like
+  - **Fairy shuffles**, five settings, On/Off, default off, with aliases like
     `shuffle_stone_fairies`. `tools/rando/fairies.py` builds `data/rando/fairy_map.json` and
     `data/rando/logic/fairies.json`, and the plugin is `tools/rando/parity/fairies.py`.
     The vanilla fairy still comes and heals you, and the item comes once
@@ -723,9 +716,9 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
       The HF, SFM and ZR fairy grottos have 8 each, given the first time you enter, through the reused scene IDs
       `WaterTemple_GetMap`, `SpiritTemple_GetCompass` and `FireTemple_GetMap`, which the chests plugin's scene-ID
       budget then leaves alone. The Graveyard Shield Grave's 8 work the same way, the first time you enter the grave
-      whose corridor ends at the fountain room's bombable wall (scene ID `InsideTheDekuTree_GetSlingShot`). We kept
-      SoH's rule there, so you have to break the wall. The last 8 are in Ganon's Castle's fountain room under the
-      lobby's fake floor, SoH's "Scrubs Fairy 1-8", given when you enter the fountain. No event plays there, so a
+      whose corridor ends at the fountain room's bombable wall (scene ID `InsideTheDekuTree_GetSlingShot`). You have
+      to break the wall first. The last 8 are in Ganon's Castle's fountain room under the
+      lobby's fake floor, given when you enter the fountain. No event plays there, so a
       copy of the fountain's music Area and a copied requester run Gerudo Valley's vanilla area-event module as a new
       logic group (make_patch plan section `groups`, scene ID `ForestTemple_GetBow`). A lazy Presence hides the area
       copy once the gift has played.
@@ -854,7 +847,7 @@ item and any extra settings.
 `parity/_hints_check.py` checks every text edit, hints and the FOOL text included. `parity/_hints_stones.py --verify`
 checks the Gossip Stone pairings, and `parity/_appearance_check.py` checks the appearance plugin's chest types and
 colours. Plugins listed under `_verify_plugins` in the plan run their own `verify(patch, plan, romfs)` checks, the
-SoH and 3DR extras too. This read-back doesn't cover entrance shuffle yet, but you can run `parity/_entrances_verify.py` by
+extras too. This read-back doesn't cover entrance shuffle yet, but you can run `parity/_entrances_verify.py` by
 hand, and it builds a separate patch.
 
 ## Known limits of the catalog

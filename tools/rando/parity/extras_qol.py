@@ -389,8 +389,7 @@ def check_settings(settings):
             continue
     if remake.get("remake_skip_talon") is True and _child_trade(settings) & {"Weird Egg", "Chicken"}:
         out.append("remake_skip_talon with a shuffled Weird Egg or Chicken: Talon starts awake, so Malon's castle egg "
-                   "(and its check) is skipped; Ship of Harkinian's Skip Waking Talon is a third Weird Egg value, "
-                   "not shuffled")
+                   "(and its check) is skipped, so leave the Weird Egg and Chicken unshuffled")
     if remake.get("remake_no_gossip_fairies") is True and remake.get("remake_shuffle_stone_fairies") is True:
         out.append("remake_no_gossip_fairies with remake_shuffle_stone_fairies: the stones' items come from the fairy "
                    "that no_gossip_fairies takes away; leave one off")
@@ -411,7 +410,7 @@ def untested(settings):
             out.append("extras_qol: remake_skip_talon has no effect (skip child Zelda already wakes Talon)")
         elif k == "remake_early_grannys_shop" and not granny_on(settings):
             out.append("extras_qol: remake_early_grannys_shop has no effect (it needs shuffle_expensive_merchants on "
-                       "and adult_trade_shuffle off, as in Ship of Harkinian)")
+                       "and adult_trade_shuffle off)")
         else:
             out.append(f"extras_qol: {k} = {v!r}")
     return out

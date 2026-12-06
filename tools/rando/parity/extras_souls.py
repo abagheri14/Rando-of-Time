@@ -374,7 +374,7 @@ def check_settings(settings):
             continue
     if remake.get(GANON) is True and remake.get("remake_ganons_soul", "off") != "off":
         out.append(f"{GANON} with remake_ganons_soul {remake['remake_ganons_soul']!r}: both gate the door to "
-                   f"Ganondorf; choose one (SoH's Ganon's Soul is either an item or a count)")
+                   f"Ganondorf; choose one (Ganon's Soul is either an item or a count)")
     if remake.get(BOSS) is True and remake.get(ENEMY) == "regional":
         out.append(f"{BOSS} with {ENEMY} 'regional': a regional soul already lets you fight its dungeon's boss; "
                    f"choose one")

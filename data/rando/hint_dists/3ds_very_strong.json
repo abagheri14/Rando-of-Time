@@ -1,7 +1,7 @@
 {
  "name": "3ds_very_strong",
- "gui_name": "Very Strong (OoT3D Randomizer)",
- "description": "Very Strong (OoT3D Randomizer): the weights, copies and dungeon limits of that randomizer's distribution (facts only), as an OoT Randomizer custom distribution.",
+ "gui_name": "Very Strong, Fewer Song Hints",
+ "description": "Very Strong, with a little less about songs and areas.",
  "add_locations": [],
  "remove_locations": [],
  "add_items": [],

@@ -27,6 +27,8 @@ def _option_class(spec):
     if kind == "choice":
         for index, (ap_name, _value) in enumerate(spec["values"]):
             attrs["option_" + ap_name] = index
+        for ap_name, index in spec.get("aliases", []):  # an old value that does the same as one above
+            attrs["alias_" + ap_name] = index
         attrs["default"] = spec["default_index"]
         return type(name, (Choice,), attrs)
     if kind == "range":

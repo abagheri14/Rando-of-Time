@@ -1,7 +1,7 @@
 {
  "name": "soh_balanced",
- "gui_name": "Balanced (Ship of Harkinian)",
- "description": "Balanced (Ship of Harkinian): the weights, copies and dungeon limits of that randomizer's distribution (facts only), as an OoT Randomizer custom distribution.",
+ "gui_name": "Balanced, No Entrance Hints",
+ "description": "Balanced, without entrance hints.",
  "add_locations": [],
  "remove_locations": [],
  "add_items": [],

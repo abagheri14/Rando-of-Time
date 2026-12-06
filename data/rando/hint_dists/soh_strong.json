@@ -1,7 +1,7 @@
 {
  "name": "soh_strong",
- "gui_name": "Strong (Ship of Harkinian)",
- "description": "Strong (Ship of Harkinian): the weights, copies and dungeon limits of that randomizer's distribution (facts only), as an OoT Randomizer custom distribution.",
+ "gui_name": "Strong, No Entrance Hints",
+ "description": "Strong, without entrance hints, and with more hints about items, songs and areas.",
  "add_locations": [],
  "remove_locations": [],
  "add_items": [],

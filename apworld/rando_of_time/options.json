@@ -3,7 +3,7 @@
 {
 "name": "logic_rules",
 "label": "Logic Rules",
-"help": "How the randomizer makes sure every seed can be beaten. Glitchless: no glitch is ever needed; the tricks you turn on in the Logic tab may be. Glitched (remake glitches): Glitchless plus every remake glitch with a route shown to work in this remake (jump slash cancels, actor jumps, the child Shadow Temple, the King Zora and Gerudo Card skips and more: Logic > Glitches lists them and where they apply). A seed may need any of them. OoT Randomizer's own glitched logic is for the N64 game, whose glitches don't work here, so it isn't offered. No Logic: items go anywhere and nothing is checked, so the seed may be impossible to beat.",
+"help": "How the randomizer makes sure every seed can be beaten. Glitchless: no glitch is ever needed; the tricks you turn on in the Logic tab may be. Glitched (remake glitches): Glitchless plus every remake glitch with a route shown to work in this remake (jump slash cancels, actor jumps, the child Shadow Temple, the King Zora and Gerudo Card skips and more: Logic > Glitches lists them and where they apply). A seed may need any of them. Glitch logic for the N64 game isn't offered, since its glitches don't work here. No Logic: items go anywhere and nothing is checked, so the seed may be impossible to beat.",
 "our_default": "glitchless",
 "kind": "choice",
 "values": [
@@ -163,7 +163,7 @@
 {
 "name": "remake_sleeping_waterfall",
 "label": "Zora's River Waterfall",
-"help": "'Open': the waterfall to Zora's Domain is parted from the start, so getting in needs no Zelda's Lullaby (Ship of Harkinian's Sleeping Waterfall).",
+"help": "'Open': the waterfall to Zora's Domain is parted from the start, so getting in needs no Zelda's Lullaby.",
 "our_default": "closed",
 "kind": "choice",
 "values": [
@@ -181,7 +181,7 @@
 {
 "name": "remake_jabu_mouth",
 "label": "Jabu-Jabu's Mouth",
-"help": "Ship of Harkinian's / OoT3D Randomizer's open Jabu.",
+"help": "'Open': Jabu-Jabu lets you in from the start, without a fish.",
 "our_default": "closed",
 "kind": "choice",
 "values": [
@@ -237,7 +237,7 @@
 {
 "name": "remake_bombchu_bowling",
 "label": "Bombchu Bowling Opens",
-"help": "When the Bombchu Bowling Alley lets you play. From the start is OoTR's way. After King Dodongo is the remake's own. With a Bomb Bag waits until you've had one (with Add Bombchu Bag and Drops, the Bombchu Bag counts too). With the Bombchu Bag waits for that bag and needs Add Bombchu Bag and Drops. The logic follows.",
+"help": "When the Bombchu Bowling Alley lets you play: from the start, or after King Dodongo as in the game. With a Bomb Bag waits until you've had one (with Add Bombchu Bag and Drops, the Bombchu Bag counts too). With the Bombchu Bag waits for that bag and needs Add Bombchu Bag and Drops. The logic follows.",
 "our_default": "open",
 "kind": "choice",
 "values": [
@@ -387,7 +387,7 @@
 {
 "name": "remake_medallion_trials",
 "label": "Medallion-Locked Trials",
-"help": "Each trial's barrier room opens only with its medallion (Ship of Harkinian).",
+"help": "Each trial's barrier room opens only once you have its medallion.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -605,7 +605,7 @@
 {
 "name": "remake_ganons_soul",
 "label": "Ganon's Soul",
-"help": "The door to Ganondorf at the top of Ganon's Tower only opens once you have Ganon's Soul. An item to find: Ganon's Soul is somewhere in the world, like any other item. The others: you get it once you hold enough Spiritual Stones, Medallions, dungeon rewards, Gold Skulltula Tokens or hearts (the number below; 0 means all of that kind). From Ship of Harkinian.",
+"help": "The door to Ganondorf at the top of Ganon's Tower only opens once you have Ganon's Soul. An item to find: Ganon's Soul is somewhere in the world, like any other item. The others: you get it once you hold enough Spiritual Stones, Medallions, dungeon rewards, Gold Skulltula Tokens or hearts (the number below; 0 means all of that kind).",
 "our_default": "off",
 "kind": "choice",
 "values": [
@@ -780,7 +780,7 @@
 {
 "name": "remake_enemizer_vanilla",
 "label": "Enemies the Randomizer Leaves Alone",
-"help": "These enemies stay where they are and replace no other enemy (OoT3D Randomizer's enemy list, \"Vanilla\").",
+"help": "These enemies stay where they are and replace no other enemy.",
 "our_default": [],
 "kind": "set",
 "keys": [
@@ -862,7 +862,7 @@
 {
 "name": "remake_vanilla_songs",
 "label": "Songs Stay Vanilla",
-"help": "Every song is taught where the vanilla game teaches it (Ship of Harkinian's Shuffle Songs: Off). Needs songs on song locations.",
+"help": "Every song is taught where the vanilla game teaches it. Needs songs on song locations.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -894,7 +894,7 @@
 {
 "name": "remake_progressive_goron_sword",
 "label": "Progressive Goron Sword",
-"help": "Giant's Knife then Biggoron Sword (Ship of Harkinian / OoT3D Randomizer).",
+"help": "You find the Giant's Knife first, then the Biggoron Sword.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -918,7 +918,7 @@
 {
 "name": "remake_shuffle_deku_stick_bag",
 "label": "Shuffle the Deku Stick Bag",
-"help": "You can't carry Deku Sticks until you find the bag (Ship of Harkinian).",
+"help": "You can't carry Deku Sticks until you find the bag.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -926,7 +926,7 @@
 {
 "name": "remake_shuffle_deku_nut_bag",
 "label": "Shuffle the Deku Nut Bag",
-"help": "You can't carry Deku Nuts until you find the bag (Ship of Harkinian).",
+"help": "You can't carry Deku Nuts until you find the bag.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -934,7 +934,7 @@
 {
 "name": "remake_shuffle_child_wallet",
 "label": "Shuffle the Child's Wallet",
-"help": "You can't carry rupees until you find the first wallet (Ship of Harkinian).",
+"help": "You can't carry rupees until you find the first wallet.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -942,7 +942,7 @@
 {
 "name": "remake_ammo_without_container",
 "label": "Ammo Without Its Bag",
-"help": "Bombs, arrows or Deku Seeds you get before their bag, quiver or seed bag. OoTR gives a Blue Rupee instead. Nothing adds no ammo and shows 0/0.",
+"help": "What bombs, arrows or Deku Seeds give before you have their bag, quiver or seed bag: a Blue Rupee instead, or nothing (no ammo, and it shows 0/0).",
 "our_default": "blue_rupee",
 "kind": "choice",
 "values": [
@@ -968,7 +968,7 @@
 {
 "name": "remake_shuffle_bean_souls",
 "label": "Shuffle Bean Souls",
-"help": "A magic bean soil (and its Gold Skulltula and leaf platform) only appears once you find its soul (Ship of Harkinian's Shuffle Bean Souls: 10 souls).",
+"help": "A magic bean soil (and its Gold Skulltula and leaf platform) only appears once you find its soul. There are 10 bean souls.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -1014,7 +1014,7 @@
 {
 "name": "special_deal_price_distribution",
 "label": "Shop Prices",
-"help": "What the shuffled items on shop shelves cost. Vanilla: the price of the item that's there in the original game. Weighted: mostly around the middle of Lowest to Highest, rarely very cheap or very dear. Even: any price from Lowest to Highest, in steps of 5. The rest are Ship of Harkinian's and OoT3D Randomizer's price modes: Cheap (0-95) and Balanced (0-295) favour cheap prices, Fixed is one price, Range is any price between two, By wallet weights draws how often a price needs no wallet, the child's, the adult's or the giant's, and Up to 99/200/500 stay under that. Every price is 0-500.",
+"help": "What the shuffled items on shop shelves cost. Vanilla: the price of the item that's there in the original game. Weighted: mostly around the middle of Lowest to Highest, rarely very cheap or very dear. Even: any price from Lowest to Highest, in steps of 5. Cheap (0-95) and Balanced (0-295) favour cheap prices, Fixed is one price, Range is any price between two, By wallet weights draws how often a price needs no wallet, the child's, the adult's or the giant's, and Up to 99/200/500 stay under that. Every price is 0-500.",
 "our_default": "betavariate",
 "kind": "choice",
 "values": [
@@ -1162,7 +1162,7 @@
 {
 "name": "remake_shop_prices_affordable",
 "label": "Shop Prices: Affordable",
-"help": "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees (Ship of Harkinian; not with a fixed price).",
+"help": "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees. Not with a fixed price.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -1170,7 +1170,7 @@
 {
 "name": "remake_shop_shields_tunics_after_found",
 "label": "Shops Sell Shields and Tunics Only Once Found",
-"help": "Shields and tunics appear in shops only after you've found one (Ship of Harkinian).",
+"help": "Shields and tunics appear in shops only after you've found one.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -1212,7 +1212,7 @@
 {
 "name": "remake_scrub_prices",
 "label": "Scrub Prices",
-"help": "What Business Scrubs ask for their shuffled items. Balanced and the \"up to\" modes favour cheap prices; by wallet weights draws how often a price needs no wallet, the child's, the adult's or the giant's wallet. Every price is 0-500 (Ship of Harkinian's and OoT3D Randomizer's price modes).",
+"help": "What Business Scrubs ask for their shuffled items. Balanced and the \"up to\" modes favour cheap prices; by wallet weights draws how often a price needs no wallet, the child's, the adult's or the giant's wallet. Every price is 0-500.",
 "our_default": "ootr",
 "kind": "choice",
 "values": [
@@ -1336,7 +1336,7 @@
 {
 "name": "remake_scrub_prices_affordable",
 "label": "Scrub Prices: Affordable",
-"help": "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees (Ship of Harkinian; not with a fixed price).",
+"help": "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees. Not with a fixed price.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -1406,7 +1406,7 @@
 {
 "name": "remake_merchant_prices",
 "label": "Merchant Prices",
-"help": "What merchants ask for their shuffled items. Balanced and the \"up to\" modes favour cheap prices; by wallet weights draws how often a price needs no wallet, the child's, the adult's or the giant's wallet. Every price is 0-500 (Ship of Harkinian's and OoT3D Randomizer's price modes).",
+"help": "What merchants ask for their shuffled items. Balanced and the \"up to\" modes favour cheap prices; by wallet weights draws how often a price needs no wallet, the child's, the adult's or the giant's wallet. Every price is 0-500.",
 "our_default": "ootr",
 "kind": "choice",
 "values": [
@@ -1530,7 +1530,7 @@
 {
 "name": "remake_merchant_prices_affordable",
 "label": "Merchant Prices: Affordable",
-"help": "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees (Ship of Harkinian; not with a fixed price).",
+"help": "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees. Not with a fixed price.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -1538,7 +1538,7 @@
 {
 "name": "remake_early_grannys_shop",
 "label": "Early Granny's Shop",
-"help": "With expensive merchants shuffled and the adult trade not, Granny's item is in logic from the start (Ship of Harkinian).",
+"help": "With expensive merchants shuffled and the adult trade not, Granny's item is in logic from the start.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -1666,7 +1666,7 @@
 {
 "name": "remake_fairy_prices_affordable",
 "label": "Great Fairy Prices: Affordable",
-"help": "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees (Ship of Harkinian; not with a fixed price).",
+"help": "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees. Not with a fixed price.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -1674,7 +1674,7 @@
 {
 "name": "remake_shuffle_beggar",
 "label": "Shuffle the Market Beggar",
-"help": "The beggar in the Market gives an item for a bottled item (Ship of Harkinian).",
+"help": "The beggar in the Market gives an item for a bottled item.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -1706,7 +1706,7 @@
 {
 "name": "remake_shuffle_big_poes",
 "label": "Shuffle Big Poes",
-"help": "Each of Hyrule Field's ten Big Poes gives an item when its soul is bottled (OoT3D Randomizer).",
+"help": "Each of Hyrule Field's ten Big Poes gives an item when its soul is bottled.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -1714,7 +1714,7 @@
 {
 "name": "remake_shuffle_fire_gorons",
 "label": "Shuffle Fire Temple Gorons",
-"help": "Each freed Goron in the Fire Temple gives an item after his thank-you (Ship of Harkinian).",
+"help": "Each freed Goron in the Fire Temple gives an item after his thank-you.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -1756,7 +1756,7 @@
 {
 "name": "remake_gs_positions",
 "label": "Gold Skulltula Positions",
-"help": "Gold Skulltulas that can move take another spot of their area (OoT3D Randomizer).",
+"help": "Gold Skulltulas that can move take another spot of their area.",
 "our_default": "off",
 "kind": "choice",
 "values": [
@@ -1812,7 +1812,7 @@
 {
 "name": "remake_vanilla_freestanding_rupees",
 "label": "Freestanding Rupees Stay Vanilla",
-"help": "With freestanding items shuffled, the rupees lying around stay rupees (OoT3D Randomizer's Shuffle Standing Rupees: Off).",
+"help": "With freestanding items shuffled, the rupees lying around stay rupees.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -1820,7 +1820,7 @@
 {
 "name": "remake_vanilla_freestanding_hearts",
 "label": "Recovery Hearts Stay Vanilla",
-"help": "With freestanding items shuffled, the recovery hearts lying around stay hearts (OoT3D Randomizer's Shuffle Recovery Hearts: Off).",
+"help": "With freestanding items shuffled, the recovery hearts lying around stay hearts.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -1864,7 +1864,7 @@
 {
 "name": "remake_gc_pot_prize",
 "label": "Goron City Spinning Pot Prize",
-"help": "The prize of Goron City's big spinning pot (OoTR's GC Pot Freestanding PoH). 'Any item': it gives the seed's item, held up; 'Its heart piece': it stays the heart piece.",
+"help": "The prize of Goron City's big spinning pot. 'Any item': it gives the seed's item, held up; 'Its heart piece': it stays the heart piece.",
 "our_default": "any",
 "kind": "choice",
 "values": [
@@ -1968,7 +1968,7 @@
 {
 "name": "remake_reset_group_objects",
 "label": "Pots That Refill with the Room",
-"help": "Pots and crates the game refills together (dungeons, Kakariko, the Market). \"Hold any item\" lets them hold anything, as OoTR's pot checks; \"Hold junk only\" keeps the game's refills and gives them junk.",
+"help": "Pots and crates the game refills together (dungeons, Kakariko, the Market). \"Hold any item\" makes each one a check of its own that can hold anything; \"Hold junk only\" keeps the game's refills and gives them junk.",
 "our_default": "one_time",
 "kind": "choice",
 "values": [
@@ -1986,7 +1986,7 @@
 {
 "name": "remake_empty_object_contents",
 "label": "Empty Pots and Crates Give",
-"help": "What a shuffled pot or crate that OoTR leaves empty (\"Nothing\") gives.",
+"help": "What a shuffled pot or crate gives when the seed leaves it empty.",
 "our_default": "ice_trap",
 "kind": "choice",
 "values": [
@@ -2020,7 +2020,7 @@
 {
 "name": "remake_shuffle_grass",
 "label": "Shuffle Grass",
-"help": "Grass tufts and bushes hold items (Ship of Harkinian's Shuffle Grass). A tuft keeps growing back with its item until you take it; after that it's normal grass.",
+"help": "Grass tufts and bushes hold items. A tuft keeps growing back with its item until you take it; after that it's normal grass.",
 "our_default": "off",
 "kind": "choice",
 "values": [
@@ -2046,7 +2046,7 @@
 {
 "name": "remake_shuffle_rocks",
 "label": "Shuffle Small Rocks",
-"help": "Small rocks you can lift hold items (Ship of Harkinian's Shuffle Rocks).",
+"help": "Small rocks you can lift hold items.",
 "our_default": "off",
 "kind": "choice",
 "values": [
@@ -2098,7 +2098,7 @@
 {
 "name": "remake_shuffle_bushes",
 "label": "Shuffle Bushes",
-"help": "The 13 bushes in Hyrule Field hold items (Ship of Harkinian's Shuffle Bushes). Cut one with a sword, the Boomerang or the hammer; after its item is taken it's a normal bush.",
+"help": "The 13 bushes in Hyrule Field hold items. Cut one with a sword, the Boomerang or the hammer; after its item is taken it's a normal bush.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -2106,7 +2106,7 @@
 {
 "name": "remake_shuffle_trees",
 "label": "Shuffle Trees",
-"help": "Rolling into a tree drops an item (Ship of Harkinian's Shuffle Trees).",
+"help": "Rolling into a tree drops an item.",
 "our_default": "off",
 "kind": "choice",
 "values": [
@@ -2132,7 +2132,7 @@
 {
 "name": "remake_shuffle_icicles",
 "label": "Shuffle Icicles",
-"help": "Falling icicles hold items (Ship of Harkinian's Shuffle Icicles).",
+"help": "Falling icicles hold items.",
 "our_default": "off",
 "kind": "choice",
 "values": [
@@ -2158,7 +2158,7 @@
 {
 "name": "remake_shuffle_red_ice",
 "label": "Shuffle Red Ice",
-"help": "Red ice melted with blue fire holds items (Ship of Harkinian's Shuffle Red Ice).",
+"help": "Red ice melted with blue fire holds items.",
 "our_default": "off",
 "kind": "choice",
 "values": [
@@ -2210,7 +2210,7 @@
 {
 "name": "remake_shuffle_signs",
 "label": "Shuffle Signs",
-"help": "Reading a sign, tablet or grave the first time gives an item (Ship of Harkinian's Shuffle Signs: 35 spots).",
+"help": "Reading a sign, tablet or grave the first time gives an item (35 spots).",
 "our_default": "off",
 "kind": "choice",
 "values": [
@@ -2236,7 +2236,7 @@
 {
 "name": "remake_drop_contents",
 "label": "What Shuffled Objects May Hold",
-"help": "\"Anything\" is OoTR's and Ship of Harkinian's: an object comes back with its item until you take it.",
+"help": "What shuffled objects can hold. Anything is safe: an object comes back with its item until you take it.",
 "our_default": "all",
 "kind": "choice",
 "values": [
@@ -2258,7 +2258,7 @@
 {
 "name": "remake_shuffle_stone_fairies",
 "label": "Shuffle Gossip Stone Fairies",
-"help": "Playing a song for a Gossip Stone gives an item along with its fairy: one for Zelda's Lullaby, Epona's Song, the Sun's Song or the Song of Time, another for the Song of Storms (Ship of Harkinian's Shuffle Stone Fairies: 80 checks).",
+"help": "Playing a song for a Gossip Stone gives an item along with its fairy: one for Zelda's Lullaby, Epona's Song, the Sun's Song or the Song of Time, another for the Song of Storms (80 checks).",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -2266,7 +2266,7 @@
 {
 "name": "remake_shuffle_fountain_fairies",
 "label": "Shuffle Fairy Fountains",
-"help": "The Desert Colossus oasis, the Hyrule Field, Sacred Forest Meadow and Zora's River fairy grottos and the Graveyard's fairy grave give items: the oasis after its Song of Storms scene, a grotto or the grave the first time you drop in (Ship of Harkinian's Shuffle Fountain Fairies: 39 checks).",
+"help": "The Desert Colossus oasis, the Hyrule Field, Sacred Forest Meadow and Zora's River fairy grottos and the Graveyard's fairy grave give items: the oasis after its Song of Storms scene, a grotto or the grave the first time you drop in (39 checks).",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -2274,7 +2274,7 @@
 {
 "name": "remake_shuffle_bean_fairies",
 "label": "Shuffle Bean Plant Fairies",
-"help": "Playing the Song of Storms over a planted bean (as a child) gives three items along with its fairy (Ship of Harkinian's Shuffle Bean Fairies: 30 checks).",
+"help": "Playing the Song of Storms over a planted bean (as a child) gives three items along with its fairy (30 checks).",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -2282,7 +2282,7 @@
 {
 "name": "remake_shuffle_song_fairies",
 "label": "Shuffle Fairy Note Spots",
-"help": "Playing the Sun's Song or the Song of Storms at a Fairy Note gives an item along with its fairy (Ship of Harkinian's Shuffle Song Fairies: 9 checks).",
+"help": "Playing the Sun's Song or the Song of Storms at a Fairy Note gives an item along with its fairy (9 checks).",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -2290,7 +2290,7 @@
 {
 "name": "remake_shuffle_butterfly_fairies",
 "label": "Shuffle Butterfly Fairies",
-"help": "The butterflies that turn into a fairy at a child's Deku Stick drop an item instead (Ship of Harkinian's Shuffle Butterfly Fairies: 15 checks).",
+"help": "The butterflies that turn into a fairy at a child's Deku Stick drop an item instead (15 checks).",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -2298,7 +2298,7 @@
 {
 "name": "remake_fishsanity",
 "label": "Fishsanity",
-"help": "Fish hold items: the fishing pond's fish (show one to the owner) and the fish in Zora's Domain (net one with a bottle). Ship of Harkinian's Fishsanity.",
+"help": "Fish hold items: the fishing pond's fish (show one to the owner) and the fish in Zora's Domain (net one with a bottle).",
 "our_default": "off",
 "kind": "choice",
 "values": [
@@ -2364,7 +2364,7 @@
 {
 "name": "remake_loach_hint",
 "label": "Pond Owner Names the Loach Prize",
-"help": "The fishing pond owner tells what keeping the Hyrule loach gives (Ship of Harkinian). Needs the loach prize shuffled.",
+"help": "The fishing pond owner tells what keeping the Hyrule loach gives. Needs the loach prize shuffled.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -2372,7 +2372,7 @@
 {
 "name": "remake_shuffle_fishing_pole",
 "label": "Shuffle the Fishing Pole",
-"help": "The pond owner rents no rod until you find the Fishing Pole (Ship of Harkinian).",
+"help": "The pond owner rents no rod until you find the Fishing Pole.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -2380,7 +2380,7 @@
 {
 "name": "remake_shuffle_fishermans_hat",
 "label": "Shuffle the Fishing Pond Owner's Hat",
-"help": "Giving the pond owner's hat back gives an item (Ship of Harkinian).",
+"help": "Giving the pond owner's hat back gives an item.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -2396,7 +2396,7 @@
 {
 "name": "remake_shuffle_boss_souls",
 "label": "Shuffle Boss Souls",
-"help": "Each dungeon boss can only be fought once you find its soul (Ship of Harkinian's Shuffle Boss Souls). Without it, entering its arena sends you back to the dungeon's entrance.",
+"help": "Each dungeon boss can only be fought once you find its soul. Without it, entering its arena sends you back to the dungeon's entrance.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -2464,7 +2464,7 @@
 {
 "name": "remake_avoid_vanilla_spots",
 "label": "No Item in Its Own Spot",
-"help": "Off by default, as in OoT Randomizer, whose fill may put an item back in its own spot. Switch it on so that no check keeps its own vanilla item by chance.",
+"help": "Off by default, so an item can land back in its own spot by chance, like anywhere else. Switch it on so that no check keeps its own vanilla item.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -2472,7 +2472,7 @@
 {
 "name": "remake_vanilla_items",
 "label": "Items Stay in Their Vanilla Spots",
-"help": "Every item goes back to its own spot (OoT3D Randomizer's Vanilla logic). Needs vanilla keys, maps and compasses, vanilla rewards and songs, and \"No item in its own spot\" off.",
+"help": "Every item goes back to its own spot. Needs vanilla keys, maps and compasses, vanilla rewards and songs, and \"No item in its own spot\" off.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -2480,7 +2480,7 @@
 {
 "name": "remake_remove_double_defense",
 "label": "No Double Defense",
-"help": "Double Defense becomes junk (OoT3D Randomizer).",
+"help": "Double Defense becomes junk.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -2664,7 +2664,7 @@
 {
 "name": "remake_links_pocket",
 "label": "Link's Pocket",
-"help": "What Rauru's reward in the Chamber of Sages is (with \"skip Rauru's reward\" free, you start with it). Anything but OoTR's rules needs the rewards shuffled (Ship of Harkinian / OoT3D Randomizer's Link's Pocket).",
+"help": "What Rauru's reward in the Chamber of Sages is (with \"skip Rauru's reward\" free, you start with it). Set by Dungeon Rewards: a Spiritual Stone or Medallion while the rewards stay at the bosses, else anything. An item you may need, Anything and Junk need the rewards shuffled.",
 "our_default": "ootr",
 "kind": "choice",
 "values": [
@@ -2694,7 +2694,7 @@
 {
 "name": "remake_links_pocket_reward",
 "label": "Link's Pocket Reward",
-"help": "Which reward Link's Pocket holds when it holds one (Ship of Harkinian).",
+"help": "Which reward Link's Pocket holds when it holds one.",
 "our_default": "any",
 "kind": "choice",
 "values": [
@@ -2986,7 +2986,7 @@
 {
 "name": "remake_skeleton_key",
 "label": "Skeleton Key",
-"help": "One extra item that opens every small-key door in every dungeon and the Thieves' Hideout (Ship of Harkinian's Skeleton Key).",
+"help": "One extra item that opens every small-key door in every dungeon and the Thieves' Hideout.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -5392,7 +5392,7 @@
 {
 "name": "allowed_tricks",
 "label": "Tricks",
-"help": "OoT Randomizer's tricks the logic may expect: a seed may need any trick you turn on here, never one left off. The remake's glitches have their own list (Glitches).",
+"help": "Tricks the logic may expect: a seed may need any trick you turn on here, never one left off. The remake's glitches have their own list (Glitches).",
 "our_default": [],
 "kind": "set",
 "keys": [
@@ -5872,7 +5872,7 @@
 {
 "name": "starting_items",
 "label": "Other Starting Items",
-"help": "Item names and counts, as OoTR writes them in a settings file, e.g. {\"Bottle\": 1, \"Piece of Heart\": 4}. Adds to the lists above.",
+"help": "Item names and counts, e.g. {\"Bottle\": 1, \"Piece of Heart\": 4}. Adds to the lists above.",
 "our_default": {},
 "kind": "dict",
 "default": {}
@@ -5912,7 +5912,7 @@
 {
 "name": "remake_fast_song_lessons",
 "label": "Fast Song Lessons",
-"help": "When someone teaches you a song, you watch them play it and then get it, without playing it back yourself (OoT Randomizer's speed learning). Works the same when the spot holds something other than a song.",
+"help": "When someone teaches you a song, you watch them play it and then get it, without playing it back yourself. Works the same when the spot holds something other than a song.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -5920,7 +5920,7 @@
 {
 "name": "remake_skip_song_replays",
 "label": "Skip Song Replays",
-"help": "A played song takes effect right away; its tune still plays (OoT3D Randomizer).",
+"help": "A played song takes effect right away; its tune still plays.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -5928,7 +5928,7 @@
 {
 "name": "remake_skip_pickup_text",
 "label": "Skip Pickup Messages",
-"help": "No \"You got...\" box the first time you pick up a rupee, a heart, a magic jar, arrows, seeds, nuts, sticks, bombs or bombchus (Ship of Harkinian). You start with an empty nut bag and stick bag, since the first nut and stick were what gave them.",
+"help": "No \"You got...\" box the first time you pick up a rupee, a heart, a magic jar, arrows, seeds, nuts, sticks, bombs or bombchus. You start with an empty nut bag and stick bag, since the first nut and stick were what gave them.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -5982,7 +5982,7 @@
 {
 "name": "remake_skip_four_poes",
 "label": "Skip the Forest Temple's Four Poes Cutscene",
-"help": "The first time you enter the Forest Temple's main hall, the scene of the four Poes taking the flames is skipped; what it changes in the temple still happens (OoT3D Randomizer).",
+"help": "The first time you enter the Forest Temple's main hall, the scene of the four Poes taking the flames is skipped; what it changes in the temple still happens.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -5990,7 +5990,7 @@
 {
 "name": "remake_skip_lake_owl",
 "label": "Skip the Lake Hylia Owl",
-"help": "Agreeing to fly with the owl at Lake Hylia skips the flight: you go straight to the landing, or to the owl's shuffled destination (OoT3D Randomizer).",
+"help": "Agreeing to fly with the owl at Lake Hylia skips the flight: you go straight to the landing, or to the owl's shuffled destination.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -6014,7 +6014,7 @@
 {
 "name": "remake_skip_talon",
 "label": "Skip Waking Talon",
-"help": "Talon starts awake at Lon Lon Ranch (Ship of Harkinian). Malon's castle egg is skipped; needs the Weird Egg and Chicken unshuffled.",
+"help": "Talon starts awake at Lon Lon Ranch. Malon's castle egg is skipped; needs the Weird Egg and Chicken unshuffled.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -6082,7 +6082,7 @@
 {
 "name": "remake_frog_song_timer",
 "label": "Frog Song Time per Note",
-"help": "1 (vanilla) to 4 times the time per note in the frogs' final song (OoT3D Randomizer).",
+"help": "1 (vanilla) to 4 times the time per note in the frogs' final song.",
 "our_default": 1,
 "kind": "range",
 "min": 1,
@@ -6108,7 +6108,7 @@
 {
 "name": "remake_faster_blocks",
 "label": "Faster Block Push",
-"help": "Push blocks move twice as fast and still stop in the same spots (Ship of Harkinian).",
+"help": "Push blocks move twice as fast and still stop in the same spots.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -6180,7 +6180,7 @@
 {
 "name": "remake_king_zora_speed",
 "label": "King Zora Moves",
-"help": "OoT3D Randomizer's King Zora speed.",
+"help": "How fast King Zora shuffles aside once he has Ruto's Letter.",
 "our_default": "vanilla",
 "kind": "choice",
 "values": [
@@ -6376,7 +6376,7 @@
 {
 "name": "free_bombchu_drops",
 "label": "Add Bombchu Bag and Drops",
-"help": "Bombchus get a bag of their own. The first Bombchu pack you find is the Bombchu Bag and holds what that pack gives, up to 50. After that, Bombchus drop from grass, pots, crates and some enemies (not with Limited Ammo), and Bombchus count in logic without a Bomb Bag. Shops' Bombchu shelves only sell once you have the bag. So does the Wasteland carpet merchant when his item isn't shuffled. When the bowling Bombchus aren't shuffled, that prize is a Purple Rupee until you have the bag. On by default, like OoTR.",
+"help": "Bombchus get a bag of their own. The first Bombchu pack you find is the Bombchu Bag and holds what that pack gives, up to 50. After that, Bombchus drop from grass, pots, crates and some enemies (not with Limited Ammo), and Bombchus count in logic without a Bomb Bag. Shops' Bombchu shelves only sell once you have the bag. So does the Wasteland carpet merchant when his item isn't shuffled. When the bowling Bombchus aren't shuffled, that prize is a Purple Rupee until you have the bag. On by default.",
 "our_default": true,
 "kind": "bool",
 "default": true
@@ -6384,7 +6384,7 @@
 {
 "name": "remake_full_wallets",
 "label": "Full Wallets",
-"help": "Every wallet comes full, and a new file starts with a full wallet (Ship of Harkinian).",
+"help": "Every wallet comes full, and a new file starts with a full wallet.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -6408,7 +6408,7 @@
 {
 "name": "remake_slingshot_beehives",
 "label": "Slingshot Breaks Beehives",
-"help": "The Slingshot breaks beehives as the Bow already does (Ship of Harkinian).",
+"help": "The Slingshot breaks beehives as the Bow already does.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -6416,7 +6416,7 @@
 {
 "name": "remake_gk_durability",
 "label": "Giant's Knife Durability",
-"help": "How many hits the Giant's Knife takes before it breaks (OoT3D Randomizer's GK Durability; one number per seed).",
+"help": "How many hits the Giant's Knife takes before it breaks (one number per seed).",
 "our_default": "vanilla",
 "kind": "choice",
 "values": [
@@ -6491,7 +6491,7 @@
 {
 "name": "hint_dist",
 "label": "Hint Distribution",
-"help": "<b>Balanced</b>: Recommended hint spread. <b>Bingo</b>: Hints locations for items required for most bingo goals. Can be made board-specific by entering a Bingosync URL. <b>Chaos!!!</b>: A completely randomized hint distribution with single copies <b>Chaos!!! (no goal hints)</b>: Like \"Chaos!!!\", but without goal hints. Useful for large multiworld seeds. <b>Co-op</b>: Tournament hints used for Season 3 Co-op Tournament Races. <b>DDR Season 2</b>: Hint distribution for DDR Season 2. <b>Important Checks</b>: Hint Distribution important check hints. 6 Path hints 1 each and 34 important check hints at 1 each telling you how many major items are in an area. <b>League</b>: Hint Distribution for the S10 of League. 6 Always, 5 Path, 3 Important Checks, 3 Sometimes, 2 Dual Hints, 30/40/50 skull hints in house of skulltula <b>MW Season 5</b>: Hints used for the Multiworld Tournament Season 5. <b>MW Season 5 (WotH)</b>: Hints used for the Multiworld Tournament Season 5. WotH replacing goal hints. <b>Scrubs</b>: Tournament hints used for Scrubs Races. Duplicates of each hint except foolish which are placed at ToT. Skull Mask, Ice Cavern Final Room, Frogs Rewards and Castle Great Fairies are always hinted, 5 Path (no path priority), 4 Foolish (2 Dungeons), 8 sometimes (2 Dual), HC(Storms) & HF(Cow Grotto) junked. <b>SGL 2026</b>: Hint distribution used for SGL 2026. <b>Strong</b>: More useful hints. <b>Tournament</b>: Hint Distribution for the S9 Tournament: 5 Always, 5 Goal, 2 Barren, 2 Important Check, 1 Song, 2 Dual, 3 Sometimes; House of Skulltula (30/40/50), Light Arrows at Dampe Diary. <b>Useless</b>: Only junk hints. <b>Very Strong</b>: Many powerful hints. <b>Very Strong with Magic</b>: Like the Very Strong hint distribution, but a fixed goal hint with two copies for a Magic Meter is added. All other goals are removed. <b>Battle Royale S2</b>: Battle Royale S2 The Ship of Harkinian and OoT3D Randomizer mixes are those randomizers' own Gossip Stone hint spreads. OoT3D Randomizer's Playthrough mix has two more options below.",
+"help": "<b>Balanced</b>: Recommended hint spread. <b>Bingo</b>: Hints locations for items required for most bingo goals. Can be made board-specific by entering a Bingosync URL. <b>Chaos!!!</b>: A completely randomized hint distribution with single copies <b>Chaos!!! (no goal hints)</b>: Like \"Chaos!!!\", but without goal hints. Useful for large multiworld seeds. <b>Co-op</b>: Tournament hints used for Season 3 Co-op Tournament Races. <b>DDR Season 2</b>: Hint distribution for DDR Season 2. <b>Important Checks</b>: Hint Distribution important check hints. 6 Path hints 1 each and 34 important check hints at 1 each telling you how many major items are in an area. <b>League</b>: Hint Distribution for the S10 of League. 6 Always, 5 Path, 3 Important Checks, 3 Sometimes, 2 Dual Hints, 30/40/50 skull hints in house of skulltula <b>MW Season 5</b>: Hints used for the Multiworld Tournament Season 5. <b>MW Season 5 (WotH)</b>: Hints used for the Multiworld Tournament Season 5. WotH replacing goal hints. <b>Scrubs</b>: Tournament hints used for Scrubs Races. Duplicates of each hint except foolish which are placed at ToT. Skull Mask, Ice Cavern Final Room, Frogs Rewards and Castle Great Fairies are always hinted, 5 Path (no path priority), 4 Foolish (2 Dungeons), 8 sometimes (2 Dual), HC(Storms) & HF(Cow Grotto) junked. <b>SGL 2026</b>: Hint distribution used for SGL 2026. <b>Strong</b>: More useful hints. <b>Tournament</b>: Hint Distribution for the S9 Tournament: 5 Always, 5 Goal, 2 Barren, 2 Important Check, 1 Song, 2 Dual, 3 Sometimes; House of Skulltula (30/40/50), Light Arrows at Dampe Diary. <b>Useless</b>: Only junk hints. <b>Very Strong</b>: Many powerful hints. <b>Very Strong with Magic</b>: Like the Very Strong hint distribution, but a fixed goal hint with two copies for a Magic Meter is added. All other goals are removed. <b>Battle Royale S2</b>: Battle Royale S2 Balanced, Strong and Very Strong, No Entrance Hints: never hint where an entrance leads. The two Strong ones without entrance hints also give more hints about items, songs and areas, and so does Strong, More Item Hints. Very Strong, Fewer Song Hints: a little less about songs and areas. Playthrough: every item on the way to the end gets one hint, on a stone you can reach without it, and every other stone is junk. It has two more options below.",
 "our_default": "balanced",
 "kind": "choice",
 "values": [
@@ -6568,10 +6568,6 @@
 "battle_royale"
 ],
 [
-"soh_useless",
-"soh_useless"
-],
-[
 "soh_balanced",
 "soh_balanced"
 ],
@@ -6582,14 +6578,6 @@
 [
 "soh_very_strong",
 "soh_very_strong"
-],
-[
-"3ds_useless",
-"3ds_useless"
-],
-[
-"3ds_balanced",
-"3ds_balanced"
 ],
 [
 "3ds_strong",
@@ -6604,12 +6592,26 @@
 "3ds_playthrough"
 ]
 ],
-"default_index": 0
+"default_index": 0,
+"aliases": [
+[
+"soh_useless",
+14
+],
+[
+"3ds_useless",
+14
+],
+[
+"3ds_balanced",
+0
+]
+]
 },
 {
 "name": "remake_hint_specificity",
 "label": "Playthrough Hints Name",
-"help": "With the Playthrough mix: hints name an item's area or its exact spot (OoT3D Randomizer).",
+"help": "With the Playthrough mix: hints name an item's area or its exact spot.",
 "our_default": "area",
 "kind": "choice",
 "values": [
@@ -6627,7 +6629,7 @@
 {
 "name": "remake_bonus_gossip_hints",
 "label": "Bonus Song Hints",
-"help": "With the Playthrough mix: the Sun's Song and warp songs get hints too (OoT3D Randomizer).",
+"help": "With the Playthrough mix: the Sun's Song and warp songs get hints too.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -6669,7 +6671,7 @@
 {
 "name": "remake_extra_hints",
 "label": "People Who Name Their Reward",
-"help": "Hints beyond OoTR's that this seed shows.",
+"help": "More hints this seed shows, on top of the ones above.",
 "our_default": [],
 "kind": "set",
 "keys": [
@@ -6693,7 +6695,7 @@
 {
 "name": "remake_scrub_text_hint",
 "label": "Scrubs Name Their Item",
-"help": "Every Business Scrub with a shuffled item says what it sells (Ship of Harkinian).",
+"help": "Every Business Scrub with a shuffled item says what it sells.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -6904,7 +6906,7 @@
 {
 "name": "damage_multiplier",
 "label": "Damage Multiplier",
-"help": "How much damage you take. x8 and x16 come from Ship of Harkinian and OoT3D Randomizer, and the logic treats them like One-Hit KO. None (God Mode): nothing that hurts Link takes a heart and hits don't knock him back, though wind still pushes him and falling into a pit or lava still costs a heart. Logic stays as it is.",
+"help": "How much damage you take. The logic treats x8 and x16 like One-Hit KO. None (God Mode): nothing that hurts Link takes a heart and hits don't knock him back, though wind still pushes him and falling into a pit or lava still costs a heart. Logic stays as it is.",
 "our_default": "normal",
 "kind": "choice",
 "values": [

@@ -169,8 +169,7 @@ def remake_section():
     out = ["## Remake settings (features OoTR doesn't have)", "",
            "These keys all start with `remake_`. A settings file can also use the familiar name from the second column, "
            "with the",
-           "values shown there. That's the Ship of Harkinian setting, or an OoTR-style name for a feature OoTR doesn't "
-           "have.", "",
+           "values shown there.", "",
            "| Setting | Familiar name (values) | Choices | Default | Plugin |", "|---|---|---|---|---|"]
     with contextlib.redirect_stdout(io.StringIO()):
         importlib.import_module("generate").ootr()
@@ -184,7 +183,7 @@ def remake_section():
         rs, d = getattr(mod, "REMAKE_SETTINGS", None) or {}, getattr(mod, "REMAKE_DEFAULTS", None) or {}
         for k, ch in rs.items():
             fam = "; ".join(f"`{al}`" + (f" ({', '.join(a['values'])})" if a.get("values") else "")
-                            + (f" from {a['source']}" if a.get("source") else "") for al, a in names.get(k, []))
+                            for al, a in names.get(k, []))
             choices = ", ".join(map(str, ch)) if isinstance(ch, (tuple, list)) else "see plugin"
             dflt = d.get(k) if d.get(k) is not None else (
                 "off" if isinstance(ch, (tuple, list)) and "off" in ch else "see the plugin")
@@ -221,7 +220,7 @@ def main():
             ch = (", ".join(map(str, list(ch)[:8])) + (" ..." if len(ch) > 8 else "")) if isinstance(ch, dict) else ""
             st = status(n, owns)
             if n in familiar:
-                st += "; also as " + ", ".join(f"`{al}` (Ship of Harkinian)" for al in familiar[n])
+                st += "; also as " + ", ".join(f"`{al}`" for al in familiar[n])
             todo += _short(n, owns, infos[n])
             out.append(f"| `{n}` | {ch} | {st} |")
         out.append("")

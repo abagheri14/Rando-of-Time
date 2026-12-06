@@ -139,11 +139,11 @@ def check_settings(settings):
             out.append(f"remake_hint_distribution = {dist!r} with hint_dist = {settings.hint_dist!r}: give one Gossip "
                        f"Stone distribution (leave hint_dist at its default, 'balanced')")
         if dist == "3ds_playthrough" and getattr(settings, "logic_rules", "glitchless") == "none":
-            out.append("remake_hint_distribution 3ds_playthrough needs logic (OoT3DR: not compatible with No Logic)")
+            out.append("remake_hint_distribution 3ds_playthrough needs logic: the Playthrough mix doesn't work with No Logic")
     if dist != "3ds_playthrough":
         for k in ("remake_hint_specificity", "remake_bonus_gossip_hints"):
             if k in remake and remake[k] != REMAKE_DEFAULTS[k]:
-                out.append(f"{k} only applies to remake_hint_distribution '3ds_playthrough' (OoT3DR shows it there only)")
+                out.append(f"{k} only applies to remake_hint_distribution '3ds_playthrough' (the Playthrough mix)")
     if remake.get("remake_npcs_reveal_rewards") is True and remake.get("remake_honest_npc_rewards") is not True:
         out.append("remake_npcs_reveal_rewards needs remake_honest_npc_rewards")
     if remake.get("remake_loach_hint") is True and getattr(settings, "shuffle_loach_reward", "off") == "off":

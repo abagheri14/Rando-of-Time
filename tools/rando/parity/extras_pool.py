@@ -147,7 +147,7 @@ def check_settings(settings):
         for name, ok in VANILLA_ITEM_SETTINGS.items():
             v = getattr(settings, name, ok[0])
             if v not in ok:
-                out.append(f"remake_vanilla_items: {name} = {v!r}; OoT3DR's Vanilla logic keeps it "
+                out.append(f"remake_vanilla_items: {name} = {v!r}; every item in its own spot needs it "
                            f"{' or '.join(map(repr, ok))}")
     return out
 

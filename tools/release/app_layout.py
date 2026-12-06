@@ -192,11 +192,14 @@ MERGED = {
     "lacs_condition": ["vanilla", "stones", "medallions", "dungeons", "tokens", "hearts", "triforce"],
     "remake_ganons_soul": ["off", "item", "stones", "medallions", "dungeons", "tokens", "hearts"],
     "damage_multiplier": ["god", "half", "normal", "double", "quadruple", "x8", "x16", "ohko"],
-    "hint_dist": None,  # OoTR's own, then the other randomizers' mixes
+    "hint_dist": None,  # OoTR's own, then the remake's mixes
     "special_deal_price_distribution": ["vanilla", "betavariate", "uniform", "cheap_balanced", "balanced", "fixed",
                                         "range", "wallet", "affordable", "child_wallet", "adult_wallet",
                                         "giant_wallet"],
 }
+# Merged choices that do exactly what one of the row's own choices does. Settings files and Archipelago YAMLs can
+# still use them (the apworld takes them as aliases), but the app shows the row's own. {row: {value: its equal}}
+SAME_CHOICES = {"hint_dist": {"soh_useless": "useless", "3ds_useless": "useless", "3ds_balanced": "balanced"}}
 
 LABELS = {
     "bridge": "Rainbow Bridge",
@@ -246,20 +249,20 @@ TOOLTIPS = {  # added to the end of the tooltip ("+") or in its place
     "remake_ganons_soul": "The door to Ganondorf at the top of Ganon's Tower only opens once you have Ganon's Soul. An "
                           "item to find: Ganon's Soul is somewhere in the world, like any other item. The others: "
                           "you get it once you hold enough Spiritual Stones, Medallions, dungeon rewards, Gold "
-                          "Skulltula Tokens or hearts (the number below; 0 means all of that kind). From Ship of "
-                          "Harkinian.",
-    "damage_multiplier": "How much damage you take. x8 and x16 come from Ship of Harkinian and OoT3D Randomizer, and "
-                         "the logic treats them like One-Hit KO. None (God Mode): nothing that hurts Link takes a "
+                          "Skulltula Tokens or hearts (the number below; 0 means all of that kind).",
+    "damage_multiplier": "How much damage you take. The logic treats x8 and x16 like One-Hit KO. None (God Mode): nothing that hurts Link takes a "
                          "heart and hits don't knock him back, though wind still pushes him and falling into a pit or "
                          "lava still costs a heart. Logic stays as it is.",
-    "hint_dist": "+ The Ship of Harkinian and OoT3D Randomizer mixes are those randomizers' own Gossip Stone hint "
-                 "spreads. OoT3D Randomizer's Playthrough mix has two more options below.",
+    "hint_dist": "+ Balanced, Strong and Very Strong, No Entrance Hints: never hint where an entrance leads. "
+                 "The two Strong ones without entrance hints also give more hints about items, songs and areas, "
+                 "and so does Strong, More Item Hints. Very Strong, Fewer Song Hints: a little less "
+                 "about songs and areas. Playthrough: every item on the way to the end gets one hint, on a "
+                 "stone you can reach without it, and every other stone is junk. It has two more options below.",
     "special_deal_price_distribution": "What the shuffled items on shop shelves cost. Vanilla: the price of the item "
                                        "that's there in the original game. Weighted: mostly around the middle of "
                                        "Lowest to Highest, rarely very cheap or very dear. Even: any price from "
-                                       "Lowest to Highest, in steps of 5. The rest are Ship of Harkinian's and OoT3D "
-                                       "Randomizer's price modes: Cheap (0-95) and Balanced (0-295) favour cheap "
-                                       "prices, Fixed is one price, Range is any price between two, By wallet "
+                                       "Lowest to Highest, in steps of 5. Cheap (0-95) and Balanced (0-295) favour "
+                                       "cheap prices, Fixed is one price, Range is any price between two, By wallet "
                                        "weights draws how often a price needs no wallet, the child's, the adult's "
                                        "or the giant's, and Up to 99/200/500 stay under that. Every price is 0-500.",
 }
@@ -286,8 +289,7 @@ SUMMARIES = {
     "triforce_hunt": "Find Triforce Pieces around the world to win.",
     "triforce_count_per_world": "How many Triforce Pieces are out there.",
     "triforce_goal_per_world": "How many of them you need.",
-    "plandomized_locations": "Put items of your choice in spots of your choice, as OoTR writes them in a settings "
-                             "file.",
+    "plandomized_locations": "Put items of your choice in spots of your choice.",
     "shuffle_song_items": "Where songs can be: on the song spots, in dungeons, or anywhere.",
     "shopsanity": "Shop shelves sell shuffled items.",
     "special_deal_price_distribution": "What the shuffled items on shop shelves cost.",
@@ -463,7 +465,7 @@ def fold(d, aliases):
             continue
         for value, targets in (aliases.get(name, {}).get("on_values") or {}).items():
             if all(d.get(k) == v for k, v in targets.items()):
-                d[name] = value
+                d[name] = SAME_CHOICES.get(name, {}).get(value, value)
                 for k in targets:
                     d.pop(k)
     for (key, value), (name, mine, unless) in FOLD_SAME.items():
@@ -504,6 +506,12 @@ def apply(tabs, aliases):
                 gone[key] = f"merged into {name}"
                 src = {k: lbl for k, lbl in by[key].get("choices") or []}
                 extra[value] = CHOICE_LABELS.get(name, {}).get(value) or src.get(str(v)) or value
+        same = SAME_CHOICES.get(name, {})
+        if same:
+            if not set(same) <= set(extra) or not set(same.values()) <= set(own):
+                sys.exit(f"app_layout.py: SAME_CHOICES[{name!r}] names a choice {name} doesn't have")
+            extra = {k: v for k, v in extra.items() if k not in same}
+            e["same_as"] = dict(same)
         if order is None:
             order = list(own) + [v for v in extra if v not in own]
         missing = set(own) | set(extra)

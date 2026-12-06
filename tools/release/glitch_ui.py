@@ -25,10 +25,10 @@ LOGIC_RULES_TIP = (
     "Glitched (remake glitches): Glitchless plus every remake glitch with a route shown to work in this remake "
     "(jump slash cancels, actor jumps, the child Shadow Temple, the King Zora and Gerudo Card skips and more: Logic > "
     "Glitches lists them and where they apply). A seed may need any of them. "
-    "OoT Randomizer's own glitched logic is for the N64 game, whose glitches don't work here, so it isn't offered. "
+    "Glitch logic for the N64 game isn't offered, since its glitches don't work here. "
     "No Logic: items go anywhere and nothing is checked, so the seed may be impossible to beat.")
 ALLOWED_TRICKS_TIP = (
-    "OoT Randomizer's tricks the logic may expect: a seed may need any trick you turn on here, never one left off. "
+    "Tricks the logic may expect: a seed may need any trick you turn on here, never one left off. "
     "The remake's glitches have their own list (Glitches).")
 GLITCHED_NOTE = "Glitched logic already includes every remake glitch with a route in logic."
 
