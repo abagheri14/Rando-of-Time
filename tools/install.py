@@ -4,8 +4,9 @@ usage:
   python tools/install.py status  ROMFS_DIR
   python tools/install.py install ROMFS_DIR PATCH_DIR
   python tools/install.py restore ROMFS_DIR
-  python tools/install.py mod-install ROMFS_DIR PATCH_DIR [--no-merge]   (Longshot 3.1.0 and later: as a mod)
+  python tools/install.py mod-install ROMFS_DIR PATCH_DIR [--no-merge] [--take-out-old]   (Longshot 3.1.0 and later)
   python tools/install.py mod-remove  ROMFS_DIR
+  python tools/install.py mod-remove-old ROMFS_DIR   (Longshot 4.0: only the seeds in your other profiles)
   python tools/install.py mod-status  ROMFS_DIR
 
 On Longshot 4.0 and later ROMFS_DIR is our game files folder (tools/longshot_game.py export) and the mod goes into
@@ -37,7 +38,9 @@ install makes (tools/longshot_game.py make_profile), so your Default profile kee
 needs no restore: you pick the profile in the launcher. The seed goes to <that profile>/mods/rando-of-time and gets
 its line in the list: the line it had stays where it was (and on or off as you left it), a new one goes at the
 bottom. A seed an older version put in your Default profile stays there (you can finish it there) until mod-remove,
-which takes the seeds out of every profile and leaves the profiles themselves, saves and all.
+which takes the seeds out of every profile and leaves the profiles themselves, saves and all, or mod-remove-old,
+which takes out just those older ones. The app asks about them at each new seed while one is there, and
+mod-install --take-out-old takes them out once the new seed is in.
 The folder gets a mod.toml of its own (main_mod_toml): id local/rando-of-time, the id the launcher gave our 3.x mod
 when it brought it over, so the copy it made of that (mods/local~rando-of-time) is ours and the install takes it out;
 order = "last", so the seed's files win over every other mod's; and the map tracker's switches as the mod's settings,
@@ -779,6 +782,27 @@ def old_seeds(game):
     return out
 
 
+def old_seed_on(game):
+    """Is our seed switched on in that profile's Mods list (so the profile plays it, not the game as it is)?"""
+    import longshot_game
+    prof = longshot_game._json(os.path.join(game.profile, "profile.json"))
+    return longshot_game.MOD_ID in longshot_game._on_ids(prof if isinstance(prof, dict) else {})
+
+
+def remove_old_seeds(game):
+    """Longshot 4.0: takes out the seeds in the player's other profiles (old_seeds), with their lines in those
+    profiles' Mods lists. The profiles stay, saves and all. True when there was one."""
+    import longshot_game
+    removed = False
+    for g, d in old_seeds(game):
+        shutil.rmtree(d)
+        print(f"  removed   {d}")
+        if longshot_game.drop_mod(g, longshot_game.MOD_ID):
+            print(f"  removed   its line in the Mods list of your {profile_name(g)} profile")
+        removed = True
+    return removed
+
+
 def profile_name(game):
     """The profile's name in the launcher."""
     import longshot_game
@@ -887,13 +911,7 @@ def mod_remove(romfs, everywhere=False):
         removed = True
     if game and everywhere:  # (an install keeps them: their lines hold your switches)
         removed = remove_code_mods(game) or removed
-        import longshot_game
-        for g, d in old_seeds(game):
-            shutil.rmtree(d)
-            print(f"  removed   {d}")
-            if longshot_game.drop_mod(g, longshot_game.MOD_ID):
-                print(f"  removed   its line in the Mods list of your {profile_name(g)} profile")
-            removed = True
+        removed = remove_old_seeds(game) or removed
     return removed
 
 
@@ -907,8 +925,9 @@ def long_paths(d, files):
     return (len(bad), max(bad, key=len)) if bad else None
 
 
-def mod_install(romfs, patch_dir, sums, merge=True):
-    """Installs `patch_dir` as Longshot's mod (see "As a mod" in the module docstring)."""
+def mod_install(romfs, patch_dir, sums, merge=True, take_out_old=False):
+    """Installs `patch_dir` as Longshot's mod (see "As a mod" in the module docstring). take_out_old: on Longshot 4.0
+    the seeds an older version put in the player's other profiles come out once this one is in (old_seeds)."""
     if game_running():
         sys.exit("Stopped, nothing changed: Longshot's game is running (close it first: mods are read at its start)")
     import longshot_game
@@ -1043,11 +1062,22 @@ def mod_install(romfs, patch_dir, sums, merge=True):
         print(f"  made the {profile_name(game)} profile in Longshot's launcher for your seeds, with your Default's "
               f"game, upscalers and settings (not its saves or mods)")
     if game:
+        if take_out_old:  # the new seed is in, so a problem here only leaves the older one where it is
+            try:
+                remove_old_seeds(game)
+            except OSError as e:
+                print(f"  WARNING  the older seed couldn't be taken out ({e}): the new one is in all the same")
+        older = old_seeds(game)
+        on = sorted({profile_name(g) for g, _ in older if old_seed_on(g)})
+        but = (f", except {' and '.join(on)}, which still {'has' if len(on) == 1 else 'have'} an older seed switched on"
+               if on else "")
         print(f"  to play it, pick the {profile_name(game)} profile in Longshot's launcher and press Play. Your "
-              f"other profiles play the game as it is")
-        for g, old in old_seeds(game):
-            print(f"  NOTE: an older seed is still in your {profile_name(g)} profile ({old}), so that one isn't the "
-                  f"plain game. You can finish it there; Restore the original game takes it out")
+              f"other profiles play the game as it is{but}")
+        for g, old in older:
+            how = (", switched on, so that one isn't the plain game" if old_seed_on(g)
+                   else ", switched off, so that one plays the game as it is")
+            print(f"  NOTE: an older seed is still in your {profile_name(g)} profile ({old}){how}. You can finish "
+                  f"it there; Restore the original game or tools/install.py mod-remove-old takes it out")
     if listed == "added":
         print("  added to the bottom of Longshot's Mods list, switched on")
     for line in merge_lines + button_lines:
@@ -1092,7 +1122,8 @@ def mod_status(romfs):
     game = game_of(romfs)
     if game:  # Longshot 4.0: seeds an older version put in the player's other profiles
         for g, old in old_seeds(game):
-            print(f"  an older seed is in your {profile_name(g)} profile: {old}")
+            print(f"  an older seed is in your {profile_name(g)} profile: {old} "
+                  f"({'on' if old_seed_on(g) else 'off'} in its Mods list)")
     if rec is None:
         print("installed as a mod: none")
         return
@@ -1190,11 +1221,20 @@ def main(cmd, romfs, patch_dir=None, *flags):
                 removed = True
         print("done" if removed else "no mod installed")
         return
+    if cmd == "mod-remove-old":
+        if game_running():
+            sys.exit("Stopped, nothing changed: Longshot's game is running (close it first)")
+        game = game_of(romfs)
+        removed = bool(game) and remove_old_seeds(game)
+        print("done: your other profiles play the game as it is" if removed
+              else "no older seed in your other profiles")
+        return
     if cmd == "mod-install":
         # the originals only matter for a patch installed the old way, which keeps them. None kept means nothing
         # to undo
         has = os.path.exists(os.path.join(ORIGINAL, "SHA256SUMS.txt"))
-        mod_install(romfs, patch_dir, original_sums() if has else {}, merge="--no-merge" not in flags)
+        mod_install(romfs, patch_dir, original_sums() if has else {}, merge="--no-merge" not in flags,
+                    take_out_old="--take-out-old" in flags)
         return
     sums = original_sums()
     state = load_state(romfs)
@@ -1275,7 +1315,9 @@ def main(cmd, romfs, patch_dir=None, *flags):
 
 if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[1] not in ("status", "install", "restore", "mod-install", "mod-remove",
-                                                "mod-status") or \
-            (sys.argv[1] == "install" and len(sys.argv) != 4) or             (sys.argv[1] == "mod-install" and (len(sys.argv) not in (4, 5) or sys.argv[4:] not in ([], ["--no-merge"]))):
+                                                "mod-remove-old", "mod-status") or \
+            (sys.argv[1] == "install" and len(sys.argv) != 4) or \
+            (sys.argv[1] == "mod-install" and
+             (len(sys.argv) < 4 or not set(sys.argv[4:]) <= {"--no-merge", "--take-out-old"})):
         sys.exit(__doc__)
     main(*sys.argv[1:])

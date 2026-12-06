@@ -190,6 +190,61 @@ namespace RandoOfTime
             return found;
         }
 
+        // Longshot 4.0: a seed an older version put in one of the player's profiles, before we had our own: its
+        // folder, that profile's name, the seed (from its record or seed.txt, else null), and whether it's switched on
+        // there (so that profile plays it, not the game as it is)
+        public class OlderSeed { public string Dir, ProfileName, Seed; public bool On; }
+
+        // The older seeds there are, or will be once the first install makes our profile: until then the seed in the
+        // player's own profile counts too (tools/install.py old_seeds, after that install).
+        public List<OlderSeed> OlderSeeds()
+        {
+            var found = new List<OlderSeed>();
+            if (!Four) return found;
+            var dirs = new List<string>();
+            if (!OurProfile)
+            {
+                if (File.Exists(RecordIn(ModDir)) || File.Exists(Path.Combine(ModDir, "randomizer_files.txt"))) dirs.Add(ModDir);
+                if (Directory.Exists(ImportedCopy)) dirs.Add(ImportedCopy);
+            }
+            dirs.AddRange(OldSeeds());
+            foreach (var d in dirs)
+            {
+                string prof = Path.GetDirectoryName(Path.GetDirectoryName(d));
+                var top = Json(Path.Combine(prof, "profile.json"));
+                var s = new OlderSeed { Dir = d, ProfileName = (top != null ? Str(top, "name") : null) ?? Path.GetFileName(prof), Seed = SeedIn(d) };
+                object mods;
+                if (top != null && top.TryGetValue("mods", out mods) && mods is IEnumerable)
+                    foreach (var m in ((IEnumerable)mods).OfType<Dictionary<string, object>>())
+                    {
+                        object on, copied;
+                        m.TryGetValue("on", out on);
+                        m.TryGetValue("copied", out copied);
+                        // as tools/longshot_game.py _on_ids: on unless it says false, and not a copy Longshot found and left off
+                        if (Str(m, "id") == ModId4 && !(on is bool && !(bool)on) && (copied == null || (copied is bool && !(bool)copied))) s.On = true;
+                    }
+                found.Add(s);
+            }
+            return found;
+        }
+
+        // the seed a mod folder holds: its record's patch (out\seed_<seed>\patch), else its seed.txt's first line
+        static string SeedIn(string dir)
+        {
+            try
+            {
+                var rec = Json(RecordIn(dir));
+                string patch = rec != null ? Str(rec, "patch") : null;
+                string parent = patch != null ? Path.GetFileName(Path.GetDirectoryName(patch.TrimEnd('\\', '/'))) : null;
+                if (parent != null && parent.StartsWith("seed_")) return parent.Substring(5);
+                string txt = Path.Combine(dir, "seed.txt");
+                string first = File.Exists(txt) ? File.ReadLines(txt).FirstOrDefault() ?? "" : "";
+                if (first.StartsWith("Seed ") && first.Length > 5) return first.Substring(5).Trim();
+            }
+            catch (Exception) { }
+            return null;
+        }
+
         public static string RecordIn(string modDir)
         {
             string now = Path.Combine(modDir, Record), old = Path.Combine(modDir, OldRecord);
@@ -1240,6 +1295,7 @@ namespace RandoOfTime
         string shownTarget;
         string longshotNote;  // the saved Longshot folder was moved to the launcher folder (MigrateSavedLongshot)
         bool testing;
+        internal bool TestTakeOutOlder;  // the self-test's answer to "Still playing your older seed?" (testing asks nothing)
         string lastOut;
         Thread worker;
         RunProgress runProgress;   // the seed being made (null between runs), for the Make button's bar and the log's
@@ -1451,6 +1507,45 @@ namespace RandoOfTime
             left.Invalidate();
         }
 
+        // "A", "A and B", "A, B and C"
+        static string And(List<string> names)
+        {
+            return names.Count <= 1 ? string.Join("", names) : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[names.Count - 1];
+        }
+
+        // Longshot 4.0: what the player's other profiles play, for the notes: the game as it is, but for any still
+        // holding an older seed that's switched on there (LongshotGame.OlderSeeds)
+        static string OthersPlay(List<LongshotGame.OlderSeed> older)
+        {
+            var on = older.Where(s => s.On).Select(s => s.ProfileName).Distinct().ToList();
+            return "your other profiles play the game as it is"
+                 + (on.Count == 0 ? "" : ", except " + And(on) + (on.Count == 1 ? ", which still has" : ", which still have") + " an older seed switched on");
+        }
+
+        // The question when making a seed finds older seeds: keep them (finish them there) or take them out
+        static string OlderQuestion(List<LongshotGame.OlderSeed> older)
+        {
+            bool one = older.Count == 1;
+            var sb = new StringBuilder();
+            foreach (var s in older)
+                sb.Append((sb.Length > 0 ? "\n\n" : "") + "Your " + s.ProfileName + " profile still has " + (s.Seed != null ? "seed " + s.Seed : "a seed")
+                          + " from before the randomizer had a profile of its own. "
+                          + (s.On ? "It's switched on there, so " + s.ProfileName + " plays that seed and not the game as it is."
+                                  : "It's switched off there, so " + s.ProfileName + " plays the game as it is."));
+            sb.Append("\n\nKeep " + (one ? "it" : "them") + " if you're still playing, and finish " + (one ? "it" : "them") + " there. Take " + (one ? "it" : "them")
+                      + " out and " + (one ? "it's" : "they're") + " gone from " + (one ? "that profile" : "those profiles") + ": your saves stay, but a run on "
+                      + (one ? "that seed" : "those seeds") + " can't go on once " + (one ? "it's" : "they're") + " out.");
+            sb.Append("\n\nThe new seed goes in the " + LongshotGame.OurProfileName + " profile either way.");
+            return sb.ToString();
+        }
+
+        AskDialog OlderDialog(List<LongshotGame.OlderSeed> older)
+        {
+            bool one = older.Count == 1;
+            return new AskDialog(one ? "Still playing your older seed?" : "Still playing your older seeds?", OlderQuestion(older),
+                                 one ? "Take it out" : "Take them out", one ? "Keep it" : "Keep them", ButtonKind.Primary) { ForceDpi = ForceDpi };
+        }
+
         // Under the Longshot box we show the game the seed goes to (the launcher's default build, or the folder
         // picked), so a launcher folder never hides which build that is.
         void ShowLongshotGame()
@@ -1464,11 +1559,19 @@ namespace RandoOfTime
                      : g.Why != null ? g.Why + "."
                      : "No Longshot game there: pick the launcher's folder (the one with library.json, or builds.json before Longshot 4.0) or a game folder (with romfs and bin).";
             else if (g.Four && g.OurProfile)
+            {
+                var older = g.OlderSeeds();
                 text = "Game: " + g.Short() + " (" + (g.Default ? "the launcher's default version" : "the profile's version") + "), profile " + g.ProfileName
-                     + ". The seed goes in its Mods list, as a mod. Your other profiles play the game as it is.";
+                     + ". The seed goes in its Mods list, as a mod. Y" + OthersPlay(older).Substring(1) + (older.Any(s => s.On) ? ": the next seed you make asks whether to keep it." : ".");
+            }
             else if (g.Four)
+            {
+                var on = g.OlderSeeds().Where(s => s.On).Select(s => s.ProfileName).Distinct().ToList();
                 text = "Game: " + g.Short() + " (" + (g.Default ? "the launcher's default version" : "the profile's version") + "). The seed goes in a profile of its own, "
-                     + LongshotGame.OurProfileName + ", made beside your " + g.ProfileName + " profile at the first install, so " + g.ProfileName + " keeps playing the game as it is.";
+                     + LongshotGame.OurProfileName + ", made beside your " + g.ProfileName + " profile at the first install, "
+                     + (on.Count == 0 ? "so " + g.ProfileName + " keeps playing the game as it is."
+                                      : "and " + And(on) + (on.Count == 1 ? " still has" : " still have") + " an older seed switched on: making the seed asks whether to keep it.");
+            }
             else if (g.Picked)
                 text = "The seed goes in this game's mods folder, as a mod. Longshot's own game files aren't changed.";
             else
@@ -2542,11 +2645,12 @@ namespace RandoOfTime
         // a licence and a settings folder, whose Mods list has our id switched off on the launcher's copy of a 3.x
         // seed (mods\local~rando-of-time). "Make the seed" unpacks the game files into
         // DIR\LongshotHome4\rando-of-time\romfs and installs the seed into our own profile, which it makes beside
-        // Default (Default's game, upscalers and settings, not its licence), leaving Default as it was, with the
-        // D-pad wheels' and unequip's code in mods of their own under the seed's line when the seed has them. Then
-        // mod-status, and "Restore the original game" (mod-remove), which takes the seed and those mods out of our
-        // profile and the old one out of Default, and keeps both profiles. DIR\selftest.log gets OK or FAILED, each check, then the
-        // app's log. The junction and the unpacked files are removed at the end.
+        // Default (Default's game, upscalers and settings, not its licence), leaving Default as it was (the answer to
+        // "Still playing your older seed?" is keep it), with the D-pad wheels' and unequip's code in mods of their own
+        // under the seed's line when the seed has them. Then mod-status, the seed again answering take it out (the old
+        // one and its line leave Default, the other mod stays), and "Restore the original game" (mod-remove), which
+        // takes the seed and those mods out of our profile and keeps both profiles. DIR\selftest.log gets OK or
+        // FAILED, each check, then the app's log. The junction and the unpacked files are removed at the end.
         public void SelfTestLongshot4(string dir, string seed, string settingsFile, string real)
         {
             testing = true;
@@ -2653,6 +2757,19 @@ namespace RandoOfTime
                 check(LongshotGame.Find(old3).Four, "an old 3.x build folder under it: the launcher's 4.0 game");
                 Directory.Delete(Path.Combine(home, "builds"), true);  // empty fakes
                 check(g.SwitchedOff() == Path.Combine(profile, "profile.json"), "the seed's line switched off in the profile is noticed");
+                var older = g.OlderSeeds();
+                check(older.Count == 1 && older[0].Dir == copy && older[0].ProfileName == "Self-test" && !older[0].On && older[0].Seed == null,
+                      "the older seed, before our profile is made: the launcher's copy in Self-test, switched off, no seed number");
+                string asked = OlderQuestion(older);
+                check(asked.Contains("Your Self-test profile still has a seed from before") && asked.Contains("It's switched off there, so Self-test plays the game as it is")
+                      && asked.Contains("Keep it if you're still playing") && asked.Contains("in the " + LongshotGame.OurProfileName + " profile either way"),
+                      "the question about it names the profile and says it's switched off");
+                var onOne = new List<LongshotGame.OlderSeed> { new LongshotGame.OlderSeed { Dir = copy, ProfileName = "Self-test", Seed = "1234", On = true } };
+                check(OlderQuestion(onOne).Contains("still has seed 1234") && OlderQuestion(onOne).Contains("It's switched on there, so Self-test plays that seed and not the game as it is"),
+                      "for one switched on, it says that profile plays that seed");
+                check(OthersPlay(onOne) == "your other profiles play the game as it is, except Self-test, which still has an older seed switched on"
+                      && OthersPlay(older) == "your other profiles play the game as it is",
+                      "the notes say which other profile still plays an older seed, and nothing for one switched off");
                 string bare = Path.Combine(dir, "LongshotHome4Bare");
                 Directory.CreateDirectory(Path.Combine(bare, "versions"));
                 File.WriteAllText(Path.Combine(bare, "library.json"), "{\"default\": \"none\", \"format\": 1}");
@@ -2666,9 +2783,11 @@ namespace RandoOfTime
                 check(left.RomfsTitle.Contains(g.Short()) && left.RomfsTitle.Contains("Self-test") && left.RomfsTitle.Contains(LongshotGame.OurProfileName),
                       "the note under the box names the version, the player's profile and ours: " + left.RomfsTitle);
                 left.Seed.Text = seed;
+                TestTakeOutOlder = false;
                 Run(null, ok =>
                 {
                     check(ok, "Make the seed: made, and installed as a Longshot mod");
+                    check(LogText().Contains("Older seed: a seed in your Self-test profile. You said keep it"), "the log says the older seed was kept");
                     check(File.Exists(Path.Combine(unpacked, "romfs", ".rando-of-time-game.json")) && Directory.Exists(Path.Combine(unpacked, "romfs", "Pack")),
                           "the game files the tools read are unpacked in " + Path.Combine(unpacked, "romfs"));
                     // our own profile, made beside Default
@@ -2756,17 +2875,36 @@ namespace RandoOfTime
                             check(plan.HasMod && !plan.OldInstall && plan.Message.Contains(ourMod) && plan.Message.Contains(seed) && plan.Message.Contains(copy)
                                   && splitNow.All(c => plan.Message.Contains(Path.Combine(mine, "mods", c[1]))),
                                   "the restore question names the seed, its mod folder, its code mods and Default's older seed");
-                            Restore(false, ok2 =>
+                            // the seed again, this time saying take the older seed out
+                            TestTakeOutOlder = true;
+                            Run(null, ok3 =>
                             {
-                                check(ok2, "Restore the original game: done");
-                                check(!Directory.Exists(ourMod) && oursIn(mine) == null && File.Exists(Path.Combine(mine, "profile.json"))
-                                      && LongshotGame.CodeMods4.All(c => !Directory.Exists(Path.Combine(mine, "mods", c[1]))) && listedIn(mine).Count == 0,
-                                      "the mod folder, its code mods and their lines are gone from our profile, which stays");
-                                check(!Directory.Exists(copy) && ours() == null && listed().Count == 1, "Default's older seed and its line are gone, the other mod's stays");
+                                check(ok3, "Make the seed again, taking the older seed out: made");
+                                var took = LogText().Split('\n');
+                                check(took.Any(l => l.Contains("removed") && l.Contains("local~rando-of-time")) && took.Any(l => l.Contains("its line in the Mods list of your Self-test profile")),
+                                      "the log shows the older seed and its line taken out");
+                                string afterTake = LogText().Substring(Math.Max(0, LogText().LastIndexOf("You said take it out")));
+                                check(!afterTake.Contains("NOTE: an older seed is still") && afterTake.Contains("press Play. Your other profiles play the game as it is")
+                                      && !afterTake.Contains("play the game as it is, except"),
+                                      "and from then on it doesn't say the older seed is still there");
+                                check(!Directory.Exists(copy) && ours() == null && listed().Count == 1 && Directory.Exists(Path.Combine(mods, "another-mod")),
+                                      "Default's older seed and its line are gone, the other mod and its line stay");
+                                var again = oursIn(mine);
+                                check(File.Exists(record) && InstalledSeed(record) == seed && again != null && again["on"] is bool && (bool)again["on"], "our seed and its line (on) stay");
+                                check(LongshotGame.Find(home).OlderSeeds().Count == 0 && File.Exists(Path.Combine(profile, "profile.json")), "no older seed left, and Default stays");
                                 check(realState() == before, "the real game folder and profiles are still unchanged");
-                                var after = PlanRestore("longshot", home);
-                                check(after.Nothing != null, "afterwards there's nothing to restore");
-                                end();
+                                Restore(false, ok2 =>
+                                {
+                                    check(ok2, "Restore the original game: done");
+                                    check(!Directory.Exists(ourMod) && oursIn(mine) == null && File.Exists(Path.Combine(mine, "profile.json"))
+                                          && LongshotGame.CodeMods4.All(c => !Directory.Exists(Path.Combine(mine, "mods", c[1]))) && listedIn(mine).Count == 0,
+                                          "the mod folder, its code mods and their lines are gone from our profile, which stays");
+                                    check(!Directory.Exists(copy) && ours() == null && listed().Count == 1, "Default's older seed and its line are still gone, the other mod's stays");
+                                    check(realState() == before, "the real game folder and profiles are still unchanged");
+                                    var after = PlanRestore("longshot", home);
+                                    check(after.Nothing != null, "afterwards there's nothing to restore");
+                                    end();
+                                });
                             });
                         });
                     }) { IsBackground = true };
@@ -3136,6 +3274,18 @@ namespace RandoOfTime
                     finish(false);
                     return;
                 }
+            // Longshot 4.0: a seed an older version put in one of the player's profiles. Keep it there, or take it out
+            // once the new one is in (tools/install.py mod-install --take-out-old)
+            var older = unpack ? lsGame.OlderSeeds() : new List<LongshotGame.OlderSeed>();
+            bool takeOutOlder = false;
+            if (older.Count > 0)
+            {
+                if (testing) takeOutOlder = TestTakeOutOlder;
+                else using (var d = OlderDialog(older)) takeOutOlder = d.ShowDialog(this) == DialogResult.OK;
+                string named = And(older.Select(s => (s.Seed != null ? "seed " + s.Seed : "a seed") + " in your " + s.ProfileName + " profile").ToList());
+                Log(takeOutOlder ? "Older seed: " + named + ". You said take it out, so it comes out once the new seed is in."
+                                 : "Older seed: " + named + ". You said keep it, so you can finish it there. \"Restore the original game\" takes it out later.");
+            }
             stepRomfs = romfs;
             stepOriginal = OriginalStore(target, romfs);
             string final = Path.Combine(root, "out", "seed_" + seed), outDir = final + ".new";
@@ -3219,13 +3369,13 @@ namespace RandoOfTime
                         if (Running(target))
                         { result = "Longshot is running: close the game, then press \"Make the seed\" again."; Log(result); return; }
                         var game = LongshotGame.Find(dest);
-                        if (Step("Installing the seed as a Longshot mod", "tools/install.py mod-install " + Q(romfs) + " " + Q(patch), "install") != 0)
+                        if (Step("Installing the seed as a Longshot mod", "tools/install.py mod-install " + Q(romfs) + " " + Q(patch) + (takeOutOlder ? " --take-out-old" : ""), "install") != 0)
                         { result = "The seed couldn't be installed: " + (string.IsNullOrEmpty(lastStepLine) ? "see the log." : lastStepLine); Log(result); return; }
                         if (game.Four) game = LongshotGame.Find(dest);  // the first install on 4.0 makes our own profile
                         try { File.WriteAllText(Path.Combine(game.ModDir, "seed.txt"), "Seed " + seed + Environment.NewLine + "Made " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + Environment.NewLine + "Files: " + final + Environment.NewLine); }
                         catch (Exception) { }
                         result = "Done: seed " + seed + " is installed as a Longshot mod, in " + game.ModDir + ". Longshot's own game files are untouched. "
-                               + (game.Four ? "Pick the " + game.ProfileName + " profile in Longshot's launcher, press Play and begin a NEW file (your other profiles play the game as it is). Its Mods list"
+                               + (game.Four ? "Pick the " + game.ProfileName + " profile in Longshot's launcher, press Play and begin a NEW file (" + OthersPlay(game.OlderSeeds()) + "). Its Mods list"
                                             : "Start the game from Longshot and begin a NEW file. Longshot's Mods tab (F1 in game)") + " lists the seed; "
                                + "\"Restore the original game\" takes it out.";
                         Log(result);
@@ -4006,6 +4156,12 @@ namespace RandoOfTime
         {
             if (kind == "warning" && warnings.Count > 0)  // every setting it names as if it holds
                 return new AskDialog(warnings[0].Heading, warnings[0].For(c => true), warnings[0].Ok, "Cancel", ButtonKind.Primary) { ForceDpi = ForceDpi };
+            if (kind == "older-seed")  // the box's game's older seeds, else a made-up one switched on
+            {
+                var older = LongshotGame.Find(Clean(left.PathBox.Text)).OlderSeeds();
+                if (older.Count == 0) older.Add(new LongshotGame.OlderSeed { ProfileName = "Default", Seed = "1234", On = true });
+                return OlderDialog(older);
+            }
             SaveTarget();
             var plan = PlanRestore(cfg.Target, Clean(left.PathBox.Text));
             AskDialog d;
