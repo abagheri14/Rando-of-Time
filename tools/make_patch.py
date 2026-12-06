@@ -3345,7 +3345,7 @@ def main(romfs, out_dir, *plan_paths):
     print(f"{len(written)} game files written to {out_dir}" + (" + size table" if written else ""))
     if exefs:
         print(f"{len(exefs)} code patch(es) written to {exefs_dir(out_dir)}: the game has to be built again in "
-              f"Longshot after installing")
+              f"Longshot after installing (Longshot 4.0 does that when you press Play, once you allow the seed's code)")
     if cheats:
         print(f"cheats file written to {cheats_dir(out_dir)} (switches in Longshot's Insert menu, the Mods tab)")
 

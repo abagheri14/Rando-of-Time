@@ -500,7 +500,7 @@ UI = {
     "remake_unequip_gear": ("damage_multiplier", "Unequip Sword and Shield", None,
                             "In the Equipment menu, pick the sword or shield you have on to take it off, and pick it "
                             "again to put it back on (done with a code patch: build the game again in Longshot after "
-                            "installing)."),
+                            "installing, or on Longshot 4.0 allow the seed's code when Play asks)."),
     "remake_unbreakable_bowling_grass": ("damage_multiplier", "Unbreakable Bowling Grass", None,
                                          "The bushes in the Bombchu Bowling lanes can't be broken, so you steer your "
                                          "Bombchus round them."),
@@ -561,7 +561,8 @@ UI = {
                          "one every second, and a tap puts the gear on or takes it off. Wheel: the game's item wheel "
                          "opens on just that gear, letting go puts your pick on, and a tap toggles the gear when you "
                          "let go, so holding never does; it changes the game's code, so build the game again in "
-                         "Longshot after installing. Wheel + tunics on D-pad left: the same, and holding D-pad left "
+                         "Longshot after installing (on Longshot 4.0, allow the seed's code when Play asks). Wheel + "
+                         "tunics on D-pad left: the same, and holding D-pad left "
                          "opens a wheel of your tunics once you have the Goron or Zora Tunic; a tap on D-pad left "
                          "still plays the ocarina, when you let go. With masks shuffled or a mask to start with, "
                          "Off still gets you Hold to switch, since that's how you switch masks: the pause menu only "
@@ -575,8 +576,8 @@ UI = {
                               "dungeon's checks only show once you have its compass. Too busy? Longshot's Insert menu "
                               "has a switch for each kind (Gossip Stones, pots, grass, rupees...) in the Mods tab, "
                               "under Rando of Time: turn one on to hide those icons, any time while you play. It "
-                              "changes the game's code, so build the game again in Longshot after installing. The "
-                              "tracker app still works too."),
+                              "changes the game's code, so build the game again in Longshot after installing (on "
+                              "Longshot 4.0, allow the seed's code when Play asks). The tracker app still works too."),
     "remake_navi_return": ("blue_fire_arrows", "Return with Navi",
                            {"off": "Off", "dungeons": "Dungeons", "everywhere": "Everywhere"},
                            "Press D-pad right and Navi offers a trip back, like the N64 game's save and quit. "
