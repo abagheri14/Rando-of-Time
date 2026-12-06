@@ -13,6 +13,7 @@ with no such home go at the end of OoTR's "Other" tab.
 import importlib
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -23,7 +24,21 @@ OUT = os.path.join(HERE, "release", "data", "settings_schema.json")
 SKIP_TABS = {"general_tab", "general_tab_web_patcher"}  # ROM paths and output types are the app's job
 EXCLUDE = {"randomize_settings"}  # OoTR's "randomize main rules" picks any value, also ones the remake can't make
 # typos in OoTR's own tooltips, fixed in what the app shows (shuffle_gerudo_valley_river_exit: "where the the")
-TOOLTIP_TYPOS = {"Randomize where the the ": "Randomize where the "}
+TOOLTIP_TYPOS = {"Randomize where the the ": "Randomize where the ",
+                 "with single copies <b>": "with single copies. <b>",  # hint_dist runs two mixes together
+                 "house of skulltula <b>": "House of Skulltula. <b>",
+                 "<b>Battle Royale S2</b>: Battle Royale S2": "<b>Battle Royale S2</b>: Battle Royale S2.",
+                 "any color the N64 can draw": "any color"}  # the remake isn't limited to the N64's colours
+_LINK = re.compile(r"\s*<a\b[^>]*>.*?</a>")  # a link to OoTR's wiki, with the sentence that is its text
+_MARKUP = re.compile(r"</?(?:b|i|u|em|strong)>")
+
+
+def plain_text(name, tip):
+    """OoTR's tooltips are HTML for its web GUI, but the app shows plain text."""
+    tip = _MARKUP.sub("", _LINK.sub("", tip))
+    if re.search(r"</?[a-z][^>]*>", tip):
+        sys.exit(f"export_schema.py: {name}'s tooltip still has markup: {tip}")
+    return tip
 # OoTR tooltips that describe the original game's spots, which the remake doesn't have, reworded for the remake.
 # shuffle_beehives: OoTR has 32 hives in many grottos. The remake has 7, with a set for each age (drop_map
 # "beehive", 14 locations), and all of them need can_break_upper_beehive: Boomerang, Hookshot, Bow, Din's Fire
@@ -334,7 +349,7 @@ def main(out=OUT):
         tip = " ".join((info.gui_tooltip or "").split())
         for typo, fixed in TOOLTIP_TYPOS.items():  # typos in OoTR's own text, vendor/ootr stays untouched
             tip = tip.replace(typo, fixed)
-        tip = REMAKE_TIPS.get(name, tip)
+        tip = REMAKE_TIPS.get(name, plain_text(name, tip))
         e = {"name": name, "label": info.gui_text or name, "tooltip": tip, "default": _plain(info.default)}
         if name in EXTRA_LABELS:
             e["label"], e["tooltip"] = EXTRA_LABELS[name]

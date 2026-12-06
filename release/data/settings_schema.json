@@ -2203,7 +2203,7 @@
       {
        "name": "adult_trade_start",
        "label": "Shuffle Adult Trade Items",
-       "tooltip": "Select the Adult Trade Sequence items to shuffle. If \"Shuffle All Selected Adult Trade Items\" is enabled, every selected item will be shuffled. If \"Shuffle All Selected Adult Trade Items\" is disabled, only one of the selected items will be shuffled. If the Odd Mushroom, Eyeball Frog, or Eyedrops is removed from the player's inventory due to an expired timer or game reset, that item can be reacquired from its <i>non-shuffled</i> location.",
+       "tooltip": "Select the Adult Trade Sequence items to shuffle. If \"Shuffle All Selected Adult Trade Items\" is enabled, every selected item will be shuffled. If \"Shuffle All Selected Adult Trade Items\" is disabled, only one of the selected items will be shuffled. If the Odd Mushroom, Eyeball Frog, or Eyedrops is removed from the player's inventory due to an expired timer or game reset, that item can be reacquired from its non-shuffled location.",
        "default": [
         "Pocket Egg",
         "Pocket Cucco",
@@ -4061,7 +4061,7 @@
       {
        "name": "shuffle_dungeon_rewards",
        "label": "Shuffle Dungeon Rewards",
-       "tooltip": "This controls where Medallions and Spiritual Stones can appear. 'Vanilla Locations': Medallions and Spiritual Stones will appear in their vanilla locations. 'Dungeon Reward Locations': Medallions and Spiritual Stones will be awarded when stepping into the blue warps of boss rooms, but not necessarily the boss's vanilla reward. In Multiworld, dungeon rewards will only appear in their own world. If you use one of the following options, note that after receiving the last required medallion for the Burning Kakariko cutscene while already in Kakariko, the cutscene doesn't play until you leave and reenter Kakariko (or enter and exit a building). 'Own Dungeon': Each dungeon reward appears in its respective dungeon, but not necessarily on the boss. If boss entrances are mixed, boss rooms that aren't in a dungeon can't have dungeon rewards. The Light Medallion appears in the Temple of Time, or may be a starting item if the \"Free Reward from Rauru\" setting is enabled. 'Regional': Dungeon rewards can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). <a href=\"https://wiki.ootrandomizer.com/index.php?title=Hints#Hint_Regions\" target=\"_blank\">The Wiki has a list of corresponding regions here.</a> 'Overworld Only': Dungeon rewards can only appear outside of dungeons. 'Any Dungeon': Dungeon rewards can only appear inside of dungeons. 'Anywhere': Dungeon rewards can appear anywhere in the world.",
+       "tooltip": "This controls where Medallions and Spiritual Stones can appear. 'Vanilla Locations': Medallions and Spiritual Stones will appear in their vanilla locations. 'Dungeon Reward Locations': Medallions and Spiritual Stones will be awarded when stepping into the blue warps of boss rooms, but not necessarily the boss's vanilla reward. In Multiworld, dungeon rewards will only appear in their own world. If you use one of the following options, note that after receiving the last required medallion for the Burning Kakariko cutscene while already in Kakariko, the cutscene doesn't play until you leave and reenter Kakariko (or enter and exit a building). 'Own Dungeon': Each dungeon reward appears in its respective dungeon, but not necessarily on the boss. If boss entrances are mixed, boss rooms that aren't in a dungeon can't have dungeon rewards. The Light Medallion appears in the Temple of Time, or may be a starting item if the \"Free Reward from Rauru\" setting is enabled. 'Regional': Dungeon rewards can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). 'Overworld Only': Dungeon rewards can only appear outside of dungeons. 'Any Dungeon': Dungeon rewards can only appear inside of dungeons. 'Anywhere': Dungeon rewards can appear anywhere in the world.",
        "default": "reward",
        "disable": [
         {
@@ -4279,7 +4279,7 @@
       {
        "name": "shuffle_map",
        "label": "Maps",
-       "tooltip": "'Remove': Maps are removed. This will add a small amount of money and refill items to the pool. 'Start With': Maps are given to you from the start. This will add a small amount of money and refill items to the pool. 'Vanilla': Maps will appear in their vanilla locations. 'Own Dungeon': Maps can only appear in their respective dungeon. 'Regional': Maps can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). <a href=\"https://wiki.ootrandomizer.com/index.php?title=Hints#Hint_Regions\" target=\"_blank\">The Wiki has a list of corresponding regions here.</a> 'Overworld Only': Maps can only appear outside of dungeons. 'Any Dungeon': Maps can only appear in a dungeon, but not necessarily the dungeon they are for. 'Anywhere': Maps can appear anywhere in the world. Setting 'Remove', 'Start With', 'Overworld', or 'Anywhere' will add 1 more possible location to each Dungeon. This makes dungeons more profitable, especially Ice Cavern, Water Temple, and Jabu Jabu's Belly. Regardless of the selected option, maps from pre-completed dungeons won't be placed outside their respective dungeons and maps from other dungeons won't be placed inside pre-completed dungeons.",
+       "tooltip": "'Remove': Maps are removed. This will add a small amount of money and refill items to the pool. 'Start With': Maps are given to you from the start. This will add a small amount of money and refill items to the pool. 'Vanilla': Maps will appear in their vanilla locations. 'Own Dungeon': Maps can only appear in their respective dungeon. 'Regional': Maps can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). 'Overworld Only': Maps can only appear outside of dungeons. 'Any Dungeon': Maps can only appear in a dungeon, but not necessarily the dungeon they are for. 'Anywhere': Maps can appear anywhere in the world. Setting 'Remove', 'Start With', 'Overworld', or 'Anywhere' will add 1 more possible location to each Dungeon. This makes dungeons more profitable, especially Ice Cavern, Water Temple, and Jabu Jabu's Belly. Regardless of the selected option, maps from pre-completed dungeons won't be placed outside their respective dungeons and maps from other dungeons won't be placed inside pre-completed dungeons.",
        "default": "dungeon",
        "type": "choice",
        "choices": [
@@ -4321,7 +4321,7 @@
       {
        "name": "shuffle_compass",
        "label": "Compasses",
-       "tooltip": "'Remove': Compasses are removed. This will add a small amount of money and refill items to the pool. 'Start With': Compasses are given to you from the start. This will add a small amount of money and refill items to the pool. 'Vanilla': Compasses will appear in their vanilla locations. 'Own Dungeon': Compasses can only appear in their respective dungeon. 'Regional': Compasses can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). <a href=\"https://wiki.ootrandomizer.com/index.php?title=Hints#Hint_Regions\" target=\"_blank\">The Wiki has a list of corresponding regions here.</a> 'Overworld Only': Compasses can only appear outside of dungeons. 'Any Dungeon': Compasses can only appear in a dungeon, but not necessarily the dungeon they are for. 'Anywhere': Compasses can appear anywhere in the world. Setting 'Remove', 'Start With', 'Overworld', or 'Anywhere' will add 1 more possible location to each Dungeon. This makes dungeons more profitable, especially Ice Cavern, Water Temple, and Jabu Jabu's Belly. Regardless of the selected option, compasses from pre-completed dungeons won't be placed outside their respective dungeons and compasses from other dungeons won't be placed inside pre-completed dungeons.",
+       "tooltip": "'Remove': Compasses are removed. This will add a small amount of money and refill items to the pool. 'Start With': Compasses are given to you from the start. This will add a small amount of money and refill items to the pool. 'Vanilla': Compasses will appear in their vanilla locations. 'Own Dungeon': Compasses can only appear in their respective dungeon. 'Regional': Compasses can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). 'Overworld Only': Compasses can only appear outside of dungeons. 'Any Dungeon': Compasses can only appear in a dungeon, but not necessarily the dungeon they are for. 'Anywhere': Compasses can appear anywhere in the world. Setting 'Remove', 'Start With', 'Overworld', or 'Anywhere' will add 1 more possible location to each Dungeon. This makes dungeons more profitable, especially Ice Cavern, Water Temple, and Jabu Jabu's Belly. Regardless of the selected option, compasses from pre-completed dungeons won't be placed outside their respective dungeons and compasses from other dungeons won't be placed inside pre-completed dungeons.",
        "default": "dungeon",
        "type": "choice",
        "choices": [
@@ -4391,7 +4391,7 @@
       {
        "name": "shuffle_smallkeys",
        "label": "Small Keys",
-       "tooltip": "'Remove': Small Keys are removed. All locked doors in dungeons will be unlocked. An easier mode. 'Vanilla': Small Keys will appear in their vanilla locations. You start with 3 keys in Spirit Temple MQ because the vanilla key layout is not beatable in logic. You start with 2 keys in Vanilla/MQ Shadow Temple with its dungeon shortcut enabled to prevent softlocks. 'Own Dungeon': Small Keys can only appear in their respective dungeon. If Fire Temple is not a Master Quest dungeon, the door to the Boss Key chest will be unlocked. 'Regional': Small Keys can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). <a href=\"https://wiki.ootrandomizer.com/index.php?title=Hints#Hint_Regions\" target=\"_blank\">The Wiki has a list of corresponding regions here.</a> 'Overworld Only': Small Keys can only appear outside of dungeons. You may need to enter a dungeon multiple times to gain items to access the overworld locations with the keys required to finish a dungeon. 'Any Dungeon': Small Keys can only appear inside of any dungeon, but won't necessarily be in the dungeon that the key is for. A difficult mode since it is more likely to need to enter a dungeon multiple times. 'Anywhere': Small Keys can appear anywhere in the world. A difficult mode since it is more likely to need to enter a dungeon multiple times. Try different combination out, such as: 'Small Keys: Dungeon' + 'Boss Keys: Anywhere' for a milder Keysanity experience. Regardless of the selected option, small keys from pre-completed dungeons won't be placed outside their respective dungeons and small keys from other dungeons won't be placed inside pre-completed dungeons.",
+       "tooltip": "'Remove': Small Keys are removed. All locked doors in dungeons will be unlocked. An easier mode. 'Vanilla': Small Keys will appear in their vanilla locations. You start with 3 keys in Spirit Temple MQ because the vanilla key layout is not beatable in logic. You start with 2 keys in Vanilla/MQ Shadow Temple with its dungeon shortcut enabled to prevent softlocks. 'Own Dungeon': Small Keys can only appear in their respective dungeon. If Fire Temple is not a Master Quest dungeon, the door to the Boss Key chest will be unlocked. 'Regional': Small Keys can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). 'Overworld Only': Small Keys can only appear outside of dungeons. You may need to enter a dungeon multiple times to gain items to access the overworld locations with the keys required to finish a dungeon. 'Any Dungeon': Small Keys can only appear inside of any dungeon, but won't necessarily be in the dungeon that the key is for. A difficult mode since it is more likely to need to enter a dungeon multiple times. 'Anywhere': Small Keys can appear anywhere in the world. A difficult mode since it is more likely to need to enter a dungeon multiple times. Try different combination out, such as: 'Small Keys: Dungeon' + 'Boss Keys: Anywhere' for a milder Keysanity experience. Regardless of the selected option, small keys from pre-completed dungeons won't be placed outside their respective dungeons and small keys from other dungeons won't be placed inside pre-completed dungeons.",
        "default": "dungeon",
        "disable": [
         {
@@ -4626,7 +4626,7 @@
       {
        "name": "shuffle_bosskeys",
        "label": "Boss Keys",
-       "tooltip": "'Remove': Boss Keys are removed. All locked doors in dungeons will be unlocked. An easier mode. 'Vanilla': Boss Keys will appear in their vanilla locations. 'Own Dungeon': Boss Keys can only appear in their respective dungeon. 'Regional': Boss Keys can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). <a href=\"https://wiki.ootrandomizer.com/index.php?title=Hints#Hint_Regions\" target=\"_blank\">The Wiki has a list of corresponding regions here.</a> 'Overworld Only': Boss Keys can only appear outside of dungeons. You may need to enter a dungeon without the boss key to get items required to find the key in the overworld. 'Any Dungeon': Boss Keys can only appear inside of any dungeon, but won't necessarily be in the dungeon that the key is for. A difficult mode since it is more likely to need to enter a dungeon multiple times. 'Anywhere': Boss Keys can appear anywhere in the world. A difficult mode since it is more likely to need to enter a dungeon multiple times. Try different combinations out, such as: 'Small Keys: Dungeon' + 'Boss Keys: Anywhere' for a milder Keysanity experience. Regardless of the selected option, boss keys from pre-completed dungeons won't be placed outside their respective dungeons and boss keys from other dungeons won't be placed inside pre-completed dungeons.",
+       "tooltip": "'Remove': Boss Keys are removed. All locked doors in dungeons will be unlocked. An easier mode. 'Vanilla': Boss Keys will appear in their vanilla locations. 'Own Dungeon': Boss Keys can only appear in their respective dungeon. 'Regional': Boss Keys can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). 'Overworld Only': Boss Keys can only appear outside of dungeons. You may need to enter a dungeon without the boss key to get items required to find the key in the overworld. 'Any Dungeon': Boss Keys can only appear inside of any dungeon, but won't necessarily be in the dungeon that the key is for. A difficult mode since it is more likely to need to enter a dungeon multiple times. 'Anywhere': Boss Keys can appear anywhere in the world. A difficult mode since it is more likely to need to enter a dungeon multiple times. Try different combinations out, such as: 'Small Keys: Dungeon' + 'Boss Keys: Anywhere' for a milder Keysanity experience. Regardless of the selected option, boss keys from pre-completed dungeons won't be placed outside their respective dungeons and boss keys from other dungeons won't be placed inside pre-completed dungeons.",
        "default": "dungeon",
        "type": "choice",
        "choices": [
@@ -4670,7 +4670,7 @@
       {
        "name": "shuffle_silver_rupees",
        "label": "Shuffle Silver Rupees",
-       "tooltip": "Enabling this shuffles the Silver Rupee puzzles into to the item pool. Silver Rupees are grouped into sets of 5 (except for some Master Quest dungeons, which have sets of other amounts), each of which permanently unlocks something in a dungeon once all the rupees in that set are collected. Hints will only tell you the dungeon a Silver Rupee corresponds to, but upon collecting it, you will be told the exact room. The vanilla locations of Silver Rupees hold shuffled items. 'Remove': Silver Rupees are removed and the puzzles are solved. This will add a small amount of money and refill items to the pool. 'Vanilla': Silver Rupees will appear in their vanilla locations. You will have to collect all of a set in one go to to solve a puzzle. 'Own Dungeon': Silver Rupees can only appear in their respective dungeon. 'Regional': Silver Rupees can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). <a href=\"https://wiki.ootrandomizer.com/index.php?title=Hints#Hint_Regions\" target=\"_blank\">The Wiki has a list of corresponding regions here.</a> 'Overworld Only': Silver Rupees can only appear outside of dungeons. 'Any Dungeon': Silver Rupees can only appear in a dungeon, but not necessarily the dungeon they are for. 'Anywhere': Silver Rupees can appear anywhere in the world.",
+       "tooltip": "Enabling this shuffles the Silver Rupee puzzles into to the item pool. Silver Rupees are grouped into sets of 5 (except for some Master Quest dungeons, which have sets of other amounts), each of which permanently unlocks something in a dungeon once all the rupees in that set are collected. Hints will only tell you the dungeon a Silver Rupee corresponds to, but upon collecting it, you will be told the exact room. The vanilla locations of Silver Rupees hold shuffled items. 'Remove': Silver Rupees are removed and the puzzles are solved. This will add a small amount of money and refill items to the pool. 'Vanilla': Silver Rupees will appear in their vanilla locations. You will have to collect all of a set in one go to to solve a puzzle. 'Own Dungeon': Silver Rupees can only appear in their respective dungeon. 'Regional': Silver Rupees can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). 'Overworld Only': Silver Rupees can only appear outside of dungeons. 'Any Dungeon': Silver Rupees can only appear in a dungeon, but not necessarily the dungeon they are for. 'Anywhere': Silver Rupees can appear anywhere in the world.",
        "default": "vanilla",
        "disable": [
         {
@@ -15707,7 +15707,7 @@
       {
        "name": "hint_dist",
        "label": "Hint Distribution",
-       "tooltip": "<b>Balanced</b>: Recommended hint spread. <b>Bingo</b>: Hints locations for items required for most bingo goals. Can be made board-specific by entering a Bingosync URL. <b>Chaos!!!</b>: A completely randomized hint distribution with single copies <b>Chaos!!! (no goal hints)</b>: Like \"Chaos!!!\", but without goal hints. Useful for large multiworld seeds. <b>Co-op</b>: Tournament hints used for Season 3 Co-op Tournament Races. <b>DDR Season 2</b>: Hint distribution for DDR Season 2. <b>Important Checks</b>: Hint Distribution important check hints. 6 Path hints 1 each and 34 important check hints at 1 each telling you how many major items are in an area. <b>League</b>: Hint Distribution for the S10 of League. 6 Always, 5 Path, 3 Important Checks, 3 Sometimes, 2 Dual Hints, 30/40/50 skull hints in house of skulltula <b>MW Season 5</b>: Hints used for the Multiworld Tournament Season 5. <b>MW Season 5 (WotH)</b>: Hints used for the Multiworld Tournament Season 5. WotH replacing goal hints. <b>Scrubs</b>: Tournament hints used for Scrubs Races. Duplicates of each hint except foolish which are placed at ToT. Skull Mask, Ice Cavern Final Room, Frogs Rewards and Castle Great Fairies are always hinted, 5 Path (no path priority), 4 Foolish (2 Dungeons), 8 sometimes (2 Dual), HC(Storms) & HF(Cow Grotto) junked. <b>SGL 2026</b>: Hint distribution used for SGL 2026. <b>Strong</b>: More useful hints. <b>Tournament</b>: Hint Distribution for the S9 Tournament: 5 Always, 5 Goal, 2 Barren, 2 Important Check, 1 Song, 2 Dual, 3 Sometimes; House of Skulltula (30/40/50), Light Arrows at Dampe Diary. <b>Useless</b>: Only junk hints. <b>Very Strong</b>: Many powerful hints. <b>Very Strong with Magic</b>: Like the Very Strong hint distribution, but a fixed goal hint with two copies for a Magic Meter is added. All other goals are removed. <b>Battle Royale S2</b>: Battle Royale S2 Balanced, Strong and Very Strong, No Entrance Hints: never hint where an entrance leads. The two Strong ones without entrance hints also give more hints about items, songs and areas, and so does Strong, More Item Hints. Very Strong, Fewer Song Hints: a little less about songs and areas. Playthrough: every item on the way to the end gets one hint, on a stone you can reach without it, and every other stone is junk. It has two more options below.",
+       "tooltip": "Balanced: Recommended hint spread. Bingo: Hints locations for items required for most bingo goals. Can be made board-specific by entering a Bingosync URL. Chaos!!!: A completely randomized hint distribution with single copies. Chaos!!! (no goal hints): Like \"Chaos!!!\", but without goal hints. Useful for large multiworld seeds. Co-op: Tournament hints used for Season 3 Co-op Tournament Races. DDR Season 2: Hint distribution for DDR Season 2. Important Checks: Hint Distribution important check hints. 6 Path hints 1 each and 34 important check hints at 1 each telling you how many major items are in an area. League: Hint Distribution for the S10 of League. 6 Always, 5 Path, 3 Important Checks, 3 Sometimes, 2 Dual Hints, 30/40/50 skull hints in House of Skulltula. MW Season 5: Hints used for the Multiworld Tournament Season 5. MW Season 5 (WotH): Hints used for the Multiworld Tournament Season 5. WotH replacing goal hints. Scrubs: Tournament hints used for Scrubs Races. Duplicates of each hint except foolish which are placed at ToT. Skull Mask, Ice Cavern Final Room, Frogs Rewards and Castle Great Fairies are always hinted, 5 Path (no path priority), 4 Foolish (2 Dungeons), 8 sometimes (2 Dual), HC(Storms) & HF(Cow Grotto) junked. SGL 2026: Hint distribution used for SGL 2026. Strong: More useful hints. Tournament: Hint Distribution for the S9 Tournament: 5 Always, 5 Goal, 2 Barren, 2 Important Check, 1 Song, 2 Dual, 3 Sometimes; House of Skulltula (30/40/50), Light Arrows at Dampe Diary. Useless: Only junk hints. Very Strong: Many powerful hints. Very Strong with Magic: Like the Very Strong hint distribution, but a fixed goal hint with two copies for a Magic Meter is added. All other goals are removed. Battle Royale S2: Battle Royale S2. Balanced, Strong and Very Strong, No Entrance Hints: never hint where an entrance leads. The two Strong ones without entrance hints also give more hints about items, songs and areas, and so does Strong, More Item Hints. Very Strong, Fewer Song Hints: a little less about songs and areas. Playthrough: every item on the way to the end gets one hint, on a stone you can reach without it, and every other stone is junk. It has two more options below.",
        "default": "balanced",
        "disable": [
         {
@@ -16849,7 +16849,7 @@
       {
        "name": "kokiri_color",
        "label": "Kokiri Tunic",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color.",
        "default": "Kokiri Green",
        "type": "choice",
        "choices": [
@@ -17879,7 +17879,7 @@
       {
        "name": "goron_color",
        "label": "Goron Tunic",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color.",
        "default": "Goron Red",
        "type": "choice",
        "choices": [
@@ -18459,7 +18459,7 @@
       {
        "name": "zora_color",
        "label": "Zora Tunic",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color.",
        "default": "Zora Blue",
        "type": "choice",
        "choices": [
@@ -19493,7 +19493,7 @@
       {
        "name": "silver_gauntlets_color",
        "label": "Silver Gauntlets Color",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color.",
        "default": "Silver",
        "type": "choice",
        "choices": [
@@ -19563,7 +19563,7 @@
       {
        "name": "golden_gauntlets_color",
        "label": "Golden Gauntlets Color",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color.",
        "default": "Gold",
        "type": "choice",
        "choices": [
@@ -19779,7 +19779,7 @@
       {
        "name": "mirror_shield_frame_color",
        "label": "Mirror Shield Frame Color",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color.",
        "default": "Red",
        "type": "choice",
        "choices": [
@@ -23789,7 +23789,7 @@
       {
        "name": "heart_color",
        "label": "Heart Color",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color.",
        "default": "Red",
        "type": "choice",
        "choices": [
@@ -23969,7 +23969,7 @@
       {
        "name": "magic_color",
        "label": "Magic Color",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color.",
        "default": "Green",
        "type": "choice",
        "choices": [
@@ -24021,7 +24021,7 @@
       {
        "name": "navi_color_default_inner",
        "label": "Navi Idle Inner",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw. 'Rainbow': Cycle through a color rainbow.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color. 'Rainbow': Cycle through a color rainbow.",
        "default": "White",
        "type": "choice",
        "choices": [
@@ -24115,7 +24115,7 @@
       {
        "name": "navi_color_enemy_inner",
        "label": "Navi Targeting Enemy Inner",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw. 'Rainbow': Cycle through a color rainbow.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color. 'Rainbow': Cycle through a color rainbow.",
        "default": "Yellow",
        "type": "choice",
        "choices": [
@@ -24209,7 +24209,7 @@
       {
        "name": "navi_color_enemy_outer",
        "label": "Outer",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw. 'Rainbow': Cycle through a color rainbow.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color. 'Rainbow': Cycle through a color rainbow.",
        "default": "[Same as Inner]",
        "type": "choice",
        "choices": [
@@ -24307,7 +24307,7 @@
       {
        "name": "navi_color_prop_inner",
        "label": "Navi Targeting Prop Inner",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw. 'Rainbow': Cycle through a color rainbow.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color. 'Rainbow': Cycle through a color rainbow.",
        "default": "Green",
        "type": "choice",
        "choices": [
@@ -24401,7 +24401,7 @@
       {
        "name": "navi_color_prop_outer",
        "label": "Outer",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw. 'Rainbow': Cycle through a color rainbow.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color. 'Rainbow': Cycle through a color rainbow.",
        "default": "[Same as Inner]",
        "type": "choice",
        "choices": [
@@ -24795,7 +24795,7 @@
       {
        "name": "bombchu_trail_color_inner",
        "label": "Bombchu Trail Inner",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw. 'Rainbow': Cycle through a color rainbow.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color. 'Rainbow': Cycle through a color rainbow.",
        "default": "Red",
        "type": "choice",
        "choices": [
@@ -24849,7 +24849,7 @@
       {
        "name": "bombchu_trail_color_outer",
        "label": "Outer",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw. 'Rainbow': Cycle through a color rainbow.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color. 'Rainbow': Cycle through a color rainbow.",
        "default": "[Same as Inner]",
        "type": "choice",
        "choices": [
@@ -24907,7 +24907,7 @@
       {
        "name": "boomerang_trail_color_inner",
        "label": "Boomerang Trail Inner",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw. 'Rainbow': Cycle through a color rainbow.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color. 'Rainbow': Cycle through a color rainbow.",
        "default": "Yellow",
        "type": "choice",
        "choices": [
@@ -24965,7 +24965,7 @@
       {
        "name": "boomerang_trail_color_outer",
        "label": "Outer",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw. 'Rainbow': Cycle through a color rainbow.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color. 'Rainbow': Cycle through a color rainbow.",
        "default": "[Same as Inner]",
        "type": "choice",
        "choices": [
@@ -25027,7 +25027,7 @@
       {
        "name": "sword_trail_color_inner",
        "label": "Sword Trail Inner",
-       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color the N64 can draw. 'Rainbow': Cycle through a color rainbow.",
+       "tooltip": "'Random Choice': Choose a random color from this list of colors. 'Completely Random': Choose a random color from any color. 'Rainbow': Cycle through a color rainbow.",
        "default": "White",
        "type": "choice",
        "choices": [
