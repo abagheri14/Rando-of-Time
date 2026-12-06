@@ -21,6 +21,9 @@ launcher folder's user folder for the builds the launcher starts, else in the ga
 on, in the order of the folders' names. A folder whose name starts with "_" or "." is off. A mod the list doesn't
 name yet comes after the ones it names. Newer Longshot builds name a mod by its id: the one in its mod.toml, else
 "local/" and its folder's name in lower case (mod_id), so the list is read by either.
+Longshot 4.0 keeps mods in its profile (profiles/<id>/mods) and the list in the profile's profile.json
+({"mods": [{"id", "path", "on"}]}), and loads only the mods that list names. Given our game files folder for it
+(tools/longshot_game.py), that's the list read here.
 
 usage: python tools/mod_merge.py ROMFS_DIR      (what the install would merge, nothing written)
 """
@@ -44,8 +47,18 @@ def game_dir(romfs):
     return os.path.dirname(os.path.normpath(romfs))
 
 
+def _profile_game(romfs):
+    """Longshot 4.0's game when romfs is our game files folder for it, else None."""
+    import longshot_game
+    return longshot_game.of_romfs(romfs)
+
+
 def mods_list_file(romfs):
-    """The mods.json Longshot reads for this game folder, or None."""
+    """The mods.json Longshot reads for this game folder (Longshot 4.0: the profile's profile.json), or None."""
+    game = _profile_game(romfs)
+    if game:
+        path = os.path.join(game.profile, "profile.json")
+        return path if os.path.isfile(path) else None
     g = game_dir(romfs)
     parts = os.path.normpath(g).split(os.sep)
     home = os.sep.join(parts[:-3]) if len(parts) > 3 and parts[-3].lower() == "builds" else None
@@ -115,6 +128,9 @@ def is_seed(d):
 def mods_in_order(romfs, own=None):
     """{"order": [folder names Longshot loads, top of the list first], "off": [...], "list": the mods.json or None}.
     Later in "order" wins a shared file. `own` counts as a mod even before its files are written."""
+    game = _profile_game(romfs)
+    if game:
+        return _profile_order(game, own)
     root = os.path.join(game_dir(romfs), "mods")
     names = sorted((n for n in os.listdir(root) if os.path.isdir(os.path.join(root, n))
                     and not os.path.islink(os.path.join(root, n))), key=str.lower) if os.path.isdir(root) else []
@@ -139,6 +155,24 @@ def mods_in_order(romfs, own=None):
             (order if on else off).append(n)
     order += [n for n in names if n not in seen]
     return {"order": order, "off": off, "list": lst, "root": root}
+
+
+def _profile_order(game, own):
+    """mods_in_order for Longshot 4.0: the profile's list, where a folder it doesn't name isn't loaded at all. Our
+    line keeps its place (the install only points it at our folder), and with none yet we go at the bottom."""
+    import longshot_game
+    root = game.mods
+    own_id = "local/" + own if own else None
+    order, off, seen = [], [], set()
+    for m in longshot_game.mod_list(game):
+        n = own if own_id and m.get("id") == own_id else os.path.basename(os.path.normpath(str(m.get("path") or "")))
+        if not n or n in seen or (n != own and not os.path.isdir(os.path.join(root, n))):
+            continue
+        seen.add(n)
+        (order if m.get("on", True) is not False else off).append(n)
+    if own and own not in seen:
+        order.append(own)
+    return {"order": order, "off": off, "list": os.path.join(game.profile, "profile.json"), "root": root}
 
 
 def others(romfs, own):

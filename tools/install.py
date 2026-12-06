@@ -8,6 +8,9 @@ usage:
   python tools/install.py mod-remove  ROMFS_DIR
   python tools/install.py mod-status  ROMFS_DIR
 
+On Longshot 4.0 and later ROMFS_DIR is our game files folder (tools/longshot_game.py export) and the mod goes into
+the profile instead (see "Longshot 4.0" below).
+
 As a mod (Longshot 3.1.0, see its docs/user/using-mods.md)
 The patch goes to <game folder>/mods/Rando of Time/romfs/, with the app's mod folder name and
 randomizer_files.txt list like on its other targets. Longshot lays it over the untouched RomFS at each start.
@@ -26,6 +29,17 @@ Other mods that are on and share files with the seed get their changes merged in
 Longshot only draws your pad's button icons on the game's own UI files, so when the seed brings its copy of them
 (the in-game map tracker, the HUD colours) the install draws them in, for your pad and buttons as they are now
 (tools/longshot_prompts.py).
+
+Longshot 4.0
+Mods live in the launcher's profile (profiles/default/mods), and the profile's profile.json lists them in order with
+a switch each; a folder it doesn't list isn't loaded. So the seed goes to <profile>/mods/rando-of-time and gets its
+line in that list: the line it had stays where it was (and on or off as you left it), a new one goes at the bottom.
+The folder has no mod.toml, because Longshot 4.0 doesn't run the cheats of a mod that has one (the map switches are
+cheats). Its id is then local/rando-of-time, the id the launcher gave our 3.x mod when it brought it over, so the
+copy it made of that (mods/local~rando-of-time) is ours and the install takes it out. A seed with code patches
+needs your yes in Longshot once for that code (it asks when you press Play, and leaves the whole seed out until
+you say yes). The yes stays for later seeds with the same code. Play builds the game when it has to, so there's no
+separate build step.
 
 Originals come from ./original (SHA256SUMS.txt). The installed patch is recorded in
 ./installed.json. Installing a new patch first puts back the files of the old one. A file only
@@ -108,10 +122,14 @@ MAIN_IN_IMAGE = 0x20000  # Longshot's image.bin: the game's code from 0x80000000
 
 
 def code_built(romfs, pchtxt):
-    """Is this code patch in the game Longshot built last (image.bin beside the romfs)? None when there's no image.
-    A .pchtxt line is "OFFSET BYTES", OFFSET into main (offset_shift cancels the NSO header)."""
+    """Is this code patch in the game Longshot built last (image.bin beside the romfs, or in the game folder's data
+    on Longshot 4.0)? None when there's no image. A .pchtxt line is "OFFSET BYTES", OFFSET into main (offset_shift
+    cancels the NSO header)."""
     import re
-    img = os.path.join(os.path.dirname(os.path.normpath(romfs)), "image.bin")
+    game = game_of(romfs)
+    img = game.image if game else os.path.join(os.path.dirname(os.path.normpath(romfs)), "image.bin")
+    if not img:
+        return None
     if not os.path.exists(img):
         return None
     with open(img, "rb") as f:
@@ -265,6 +283,9 @@ LONGSHOT_TEXTS_ORIGINAL = os.path.join(ORIGINAL, "_longshot", "texts")
 
 
 def longshot_texts(romfs):
+    game = game_of(romfs)
+    if game:
+        return game.texts or ""
     return os.path.join(os.path.dirname(os.path.normpath(romfs)), "texts")
 
 
@@ -281,7 +302,8 @@ def derive_pc_text(romfs):
     out = {}
     for path in sorted(glob.glob(os.path.join(longshot_texts(romfs), "*.product.110.sarc.zs"))):
         name = os.path.basename(path)
-        keep = os.path.join(LONGSHOT_TEXTS_ORIGINAL, name)
+        # Longshot 4.0 keeps its copies in the game folder, where we never write: they're its own as they are
+        keep = path if game_of(romfs) else os.path.join(LONGSHOT_TEXTS_ORIGINAL, name)
         lang = name.split(".")[0]
         lang = f"{lang[:2].upper()}{lang[2:]}"
         try:
@@ -427,13 +449,51 @@ OLD_MOD_NAMES = ("OoT Remake Randomizer",)
 OLD_MOD_RECORDS = ("remake-rando.json",)
 
 
+def game_of(romfs):
+    """Longshot 4.0's game (tools/longshot_game.py) when romfs is our game files folder for it, else None."""
+    import longshot_game
+    return longshot_game.of_romfs(romfs)
+
+
 def mod_dir(romfs):
-    """<game folder>/mods/Rando of Time (the game folder holds romfs, bin and mods)."""
+    """<game folder>/mods/Rando of Time (the game folder holds romfs, bin and mods), or on Longshot 4.0
+    <profile>/mods/rando-of-time."""
+    game = game_of(romfs)
+    if game:
+        import longshot_game
+        return os.path.join(game.mods, longshot_game.MOD_FOLDER)
     return os.path.join(os.path.dirname(os.path.normpath(romfs)), "mods", MOD_NAME)
 
 
+# what the launcher's copy of our 3.x mod holds (it copies these and writes its own mod.toml and mod.json)
+IMPORTED_PARTS = {"romfs", "exefs", "cheats", "mod.toml", "mod.json", MOD_RECORD, MOD_LIST, "seed.txt"}
+
+
+def imported_copies(game):
+    """Longshot 4.0: the profile's mod folders other than ours that are the launcher's copy of a seed we installed
+    on 3.x: its mod.toml gives our id and name, and it holds nothing but a mod's parts and our files."""
+    import longshot_game
+    import mod_merge
+    out = []
+    try:
+        names = sorted(os.listdir(game.mods))
+    except OSError:
+        return out
+    for n in names:
+        d = os.path.join(game.mods, n)
+        if n == longshot_game.MOD_FOLDER or not os.path.isdir(d) or os.path.islink(d):
+            continue
+        if longshot_game.manifest_id(d) == longshot_game.MOD_ID and mod_merge.toml_value(d, "name") == MOD_NAME \
+                and set(os.listdir(d)) <= IMPORTED_PARTS:
+            out.append(d)
+    return out
+
+
 def mod_dirs(romfs):
-    """The mod folder, then the ones under the old names."""
+    """The mod folder, then the ones under the old names (on Longshot 4.0, the launcher's copies of a 3.x seed)."""
+    game = game_of(romfs)
+    if game:
+        return [mod_dir(romfs)] + imported_copies(game)
     mods = os.path.dirname(mod_dir(romfs))
     return [mod_dir(romfs)] + [os.path.join(mods, name) for name in OLD_MOD_NAMES]
 
@@ -520,12 +580,15 @@ def mod_record(romfs):
 
 
 def mod_remove(romfs):
-    """Deletes the randomizer's mod folder and one left under an old name, but only folders holding our record."""
+    """Deletes the randomizer's mod folder and one left under an old name, but only folders holding our record (or,
+    on Longshot 4.0, the launcher's copy of our 3.x seed)."""
     removed = False
+    game = game_of(romfs)
+    copies = imported_copies(game) if game else []
     for d in mod_dirs(romfs):
         if not os.path.isdir(d):
             continue
-        if record_path(d) is None and not os.path.exists(os.path.join(d, MOD_LIST)):
+        if record_path(d) is None and not os.path.exists(os.path.join(d, MOD_LIST)) and d not in copies:
             if d == mod_dir(romfs):
                 sys.exit(f"Stopped, nothing changed: {d} has no {MOD_RECORD} or {MOD_LIST}: not a folder the "
                          f"randomizer wrote")
@@ -558,7 +621,8 @@ def mod_install(romfs, patch_dir, sums, merge=True):
                  f"(the longest is {len(longest)}: {longest}). Windows and some emulators can't open those, and the "
                  f"game stops when it needs one. Move Longshot's folder closer to the drive root (like E:\\Longshot) "
                  f"and install again.")
-    state = load_state(romfs)
+    game = game_of(romfs)
+    state = None if game else load_state(romfs)  # Longshot 4.0 never had a patch in its game files
     if state:  # a patch installed the old way comes off first, so the RomFS under the mod is the original
         problems = restore_problems(romfs, state, sums)
         if problems:
@@ -638,16 +702,37 @@ def mod_install(romfs, patch_dir, sums, merge=True):
             raw = open(src, "rb").read()
             open(os.path.join(d, "cheats", name), "wb").write(raw)
             record["cheats"][name] = hashlib.sha256(raw).hexdigest()
-    with open(os.path.join(d, MOD_TOML), "w", encoding="utf-8", newline="\n") as f:
-        f.write(mod_toml(patch_dir, bool(code)))
+    if not game:  # Longshot 4.0 doesn't run the cheats of a mod with a mod.toml, so ours has none there
+        with open(os.path.join(d, MOD_TOML), "w", encoding="utf-8", newline="\n") as f:
+            f.write(mod_toml(patch_dir, bool(code)))
     record["complete"] = True
     json.dump(record, open(os.path.join(d, MOD_RECORD), "w", encoding="utf-8"), indent=1)
     with open(os.path.join(d, MOD_LIST), "w", encoding="utf-8") as f:
         f.write("".join(rel + "\n" for rel in sorted(files)))
+    listed = ""
+    if game:
+        import longshot_game
+        listed = longshot_game.set_mod(game, longshot_game.MOD_ID, longshot_game.MOD_FOLDER)
     print(f"done: {len(files)} files from {patch_dir} as the mod {d}")
+    if listed == "added":
+        print("  added to the bottom of Longshot's Mods list, switched on")
     for line in merge_lines + button_lines:
         print(line)
-    if code:
+    if game:
+        import longshot_game
+        entry = next((m for m in longshot_game.mod_list(game) if m.get("id") == longshot_game.MOD_ID), {})
+        if entry.get("on") is False:
+            print("  WARNING  it's switched off in Longshot's Mods list: switch it on there, or the game is unchanged")
+        if code:
+            raw = {n: open(os.path.join(d, "exefs", n), "rb").read() for n in code}
+            asked = longshot_game.code_state(game, longshot_game.MOD_ID, longshot_game.code_hash(raw))
+            if asked == "allowed":
+                print(f"  and {len(code)} code patch(es) in its exefs folder, which you allowed in Longshot before: "
+                      f"Play builds them in")
+            else:
+                print(f"  and {len(code)} code patch(es) in its exefs folder: when you press Play, Longshot asks you "
+                      f"to allow this seed's code. Say yes, or Longshot leaves the whole seed out of the game")
+    elif code:
         print(f"  and {len(code)} code patch(es) in its exefs folder: build the game again in Longshot before "
               f"playing, or they aren't in the game")
     if switches:
@@ -669,10 +754,24 @@ def mod_status(romfs):
           + (f", code patches: {', '.join(rec['exefs'])}" if rec.get("exefs") else ""))
     if d != mod_dir(romfs):
         print(f"  in {d}, the folder's old name: the next install moves it to {MOD_NAME}")
+    game = game_of(romfs)
+    if game:  # Longshot 4.0: the profile's list and the player's yes for the code
+        import longshot_game
+        entry = next((m for m in longshot_game.mod_list(game) if m.get("id") == longshot_game.MOD_ID), None)
+        print("  in Longshot's Mods list: " + ("NO (it isn't loaded: install it again)" if entry is None else
+                                                "on" if entry.get("on", True) else "OFF (the game is unchanged)"))
+        if rec.get("exefs"):
+            raw = {n: open(os.path.join(d, "exefs", n), "rb").read() for n in rec["exefs"]
+                   if os.path.exists(os.path.join(d, "exefs", n))}
+            asked = longshot_game.code_state(game, longshot_game.MOD_ID, longshot_game.code_hash(raw))
+            print("  its code: " + ("allowed in Longshot" if asked == "allowed" else
+                                    "NOT allowed yet: Longshot asks when you press Play, and leaves the seed out "
+                                    "until you say yes"))
     for n in rec.get("exefs") or {}:  # a code patch only counts once Longshot has built the game with it
         built = code_built(romfs, os.path.join(d, "exefs", n))
         if built is not None:
             print(f"  {n}: " + ("in the game Longshot built" if built else
+                                "not in the game Longshot built yet: Play builds it in" if game else
                                 "NOT in the game Longshot built: build the game again in Longshot before playing"))
     # Check whether the patch was rebuilt after it was installed, otherwise the status says "complete" with 232
     # differences. Mals files are skipped since install applies Longshot's PC wording to them.
@@ -699,7 +798,14 @@ def main(cmd, romfs, patch_dir=None, *flags):
     if cmd == "mod-remove":
         if game_running():
             sys.exit("Stopped, nothing changed: Longshot's game is running (close it first)")
-        print("done" if mod_remove(romfs) else "no mod installed")
+        removed = mod_remove(romfs)
+        game = game_of(romfs)
+        if game:  # Longshot 4.0: its line in the profile's Mods list goes with it
+            import longshot_game
+            if longshot_game.drop_mod(game, longshot_game.MOD_ID):
+                print("  removed   its line in Longshot's Mods list")
+                removed = True
+        print("done" if removed else "no mod installed")
         return
     if cmd == "mod-install":
         # the originals only matter for a patch installed the old way, which keeps them. None kept means nothing

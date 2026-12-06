@@ -128,6 +128,10 @@ class Longshot:
         self.prompts = os.path.join(self.build, "prompts")
         self.problem = None
         self.pad = self.bind = None
+        import longshot_game
+        if longshot_game.of_romfs(romfs):  # its textures.bin keys have a new part we don't know the meaning of
+            self.problem = "Longshot 4.0's button icon files are in a new form the randomizer can't read yet"
+            return
         try:
             key = json.load(open(os.path.join(self.prompts, ".prompt_key"), encoding="utf-8"))
             made = key["inputs"]["game assets"]
