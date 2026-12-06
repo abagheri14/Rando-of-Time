@@ -23,7 +23,8 @@ usage: python tools/selftest.py ROMFS_DIR
 10. a copied scene step (add_graph "copy") and its original keep their own values when a plan edits either one
    (make_patch unshare_copies), and an edit that would still reach two steps is refused (check_unshared)
 11. the C module (tools/native/rotfast.c, when it's built) gives exactly what the Python code it stands in for gives:
-   every Banc/RSDB BYML read and written, every 3rd event flow, every 4th AI file of AI.Global, one language's text.
+   every Banc/RSDB BYML read and written, every 3rd event flow, every 4th AI file of AI.Global, one language's text,
+   and ASTC blocks of item icons and model textures decoded, and 4 x 4 pictures of them encoded.
    Change a Python reader or writer without its C twin and this fails.
 """
 import json
@@ -551,7 +552,20 @@ def native_agrees(romfs):
     import evfl
     import ainb
     import msbt
-    mods = (romtools, evfl, ainb, msbt)
+    sys.path.insert(0, os.path.join(HERE, "tools", "rando", "parity"))
+    sys.path.insert(0, os.path.join(HERE, "tracker", "research"))
+    import _astc
+    import _astc_encode
+    keep_romfs = os.environ.get("REMAKE_ROMFS")
+    os.environ["REMAKE_ROMFS"] = romfs  # (bntx looks the game up when it's imported: this one)
+    try:
+        import bntx
+    finally:
+        if keep_romfs is None:
+            del os.environ["REMAKE_ROMFS"]
+        else:
+            os.environ["REMAKE_ROMFS"] = keep_romfs
+    mods = (romtools, evfl, ainb, msbt, _astc)
 
     def same(a, b):
         if type(a) is not type(b):
@@ -609,9 +623,29 @@ def native_agrees(romfs):
             if not agree(lambda: msbt.Msbt(data).messages):
                 bad.append(fn)
             counts[3] += 1
+    counts += [0, 0]
+    icons = sorted(f"UI/Tex/Icon/{f}" for f in os.listdir(os.path.join(romfs, "UI", "Tex", "Icon")))[::8]
+    models = sorted(f"Tex/{f}" for f in os.listdir(os.path.join(romfs, "Tex")) if f.endswith(".bntx.zs"))[::1500]
+    for rel in icons + models:
+        for t in bntx.textures(fs.read(rel))[:1]:
+            if t["fmt"] not in bntx.ASTC_BLOCKS:
+                continue
+            bw, bh = bntx.ASTC_BLOCKS[t["fmt"]]
+            d = t["data"]
+            blocks = [d[i:i + 16] for i in range(0, len(d) - 15, 16)][::7][:300]
+            texels = _astc.decode_rgba(b"".join(blocks), bw, bh)
+            per = bw * bh * 4
+            pictures = [[tuple(texels[k:k + 4]) for k in range(j, j + 64, 4)] for j in range(0, len(texels), per)][:40]
+            if not (agree(lambda: _astc.decode_rgba(b"".join(blocks), bw, bh))
+                    and agree(lambda: [_astc.decode_block(b, bw, bh) for b in blocks[:20]])
+                    and agree(lambda: [_astc_encode.encode_block(p) for p in pictures])):
+                bad.append(rel)
+            counts[4] += len(blocks)
+            counts[5] += len(pictures)
     good = not bad and all(counts)
     print(f"11. the C module gives what the Python code gives: {counts[0]} BYML read and written, {counts[1]} event "
-          f"flows, {counts[2]} AI files, {counts[3]} text files: {'yes' if good else 'NO ' + ', '.join(bad[:5])}")
+          f"flows, {counts[2]} AI files, {counts[3]} text files, {counts[4]} ASTC blocks decoded, {counts[5]} encoded: "
+          f"{'yes' if good else 'NO ' + ', '.join(bad[:5])}")
     return good
 
 
