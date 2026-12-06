@@ -77,6 +77,10 @@ COUNT = {
 }
 # ammo with no logic item of its own (OoTR's Sticks and Nuts are drops and shop items), unless a remake bag setting
 AMMO = {"Deku Sticks", "Deku Nuts"}
+# Things the game keeps a count of. Ones the seed leaves where they are (Gold Skulltulas without tokensanity) count
+# once you've picked them up (the inventory, read from the game), not as soon as you could go get them
+COUNTED = {"Gold Skulltula Token", "Triforce Piece", "Piece of Heart", "Piece of Heart (Treasure Chest Game)",
+           "Heart Container"}
 
 
 def _item_name(v):
@@ -139,9 +143,11 @@ class LogicServer:
         self.check_set = set(self.check_names)
         not_auto = set(self.check_names) | set((self.spoiler or {}).get("locations", {}))
         # The world's fixed contents, meaning everything placed outside the tracker's checks (events, drops, silver
-        # rupees, locked vanilla items). They get collected wherever they're reachable.
-        self.auto = [loc for loc in world.get_locations() if loc.item is not None and loc.item.solver_id is not None
-                     and loc.name not in not_auto]
+        # rupees, locked vanilla items). They get collected wherever they're reachable (but not the COUNTED ones).
+        self.auto, self.counted = [], []
+        for loc in world.get_locations():
+            if loc.item is not None and loc.item.solver_id is not None and loc.name not in not_auto:
+                (self.counted if loc.item.name in COUNTED else self.auto).append(loc)
         self.placed = {n: _item_name(v) for n, v in (self.spoiler or {}).get("locations", {}).items()}
         # The renewable shop items the spoiler shows on shop checks ("Buy Deku Shield"...). With "buyable" in a request
         # they count wherever their shop can be reached, the way OoTR's logic counts them (its Sticks, Nuts, shields,
@@ -417,9 +423,9 @@ def validate(folder):
         return r
     # Sphere k: with every check of spheres <= k-1 done (none for sphere 0), every check of sphere k should be
     # available.
-    done, found_items = set(), collections.Counter()
+    done, found_items, picked = set(), collections.Counter(), collections.Counter()  # (picked: COUNTED fixed ones)
     for k, sphere in enumerate(spheres):
-        r = ask(done)
+        r = ask(done, _inventory_from_items(picked))
         avail = set(r["available"])
         need = [n for n in sphere if n in checks]
         missing = [n for n in need if n not in avail]
@@ -427,9 +433,9 @@ def validate(folder):
         fixed = [n for n in sphere if n not in checks]
         fixed_missing = [n for n in fixed if not search.spot_access(srv.world.get_location(n))]
         # the same with nothing done, only the inventory a save would show (a race seed)
-        r2 = ask(set(), _inventory_from_items(found_items))
+        r2 = ask(set(), _inventory_from_items(found_items + picked))
         inv_missing = [n for n in need if n not in set(r2["available"])]
-        r3 = ask(set(), _inventory_from_items(found_items), buyable=True)
+        r3 = ask(set(), _inventory_from_items(found_items + picked), buyable=True)
         buy_missing = [n for n in need if n not in set(r3["available"])]
         status = "ok" if not missing and not fixed_missing else "FAIL"
         problems += bool(missing or fixed_missing)
@@ -442,9 +448,12 @@ def validate(folder):
             if n in checks:
                 done.add(n)
                 found_items[srv.placed[n]] += 1
+            elif srv.world.get_location(n).item.name in COUNTED:
+                picked[srv.world.get_location(n).item.name] += 1
     # every item, meaning everything the spoiler places, with nothing done
     every = collections.Counter(srv.placed.values())
     every.update(srv.start)
+    every.update(loc.item.name for loc in srv.counted)
     have = collections.Counter({k: v for k, v in every.items() if srv._logic_item(k)})
     t = time.perf_counter()
     avail = set(srv.available(srv.search(have), set()))
