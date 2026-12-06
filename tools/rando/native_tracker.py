@@ -437,6 +437,33 @@ def sub_maps(rec, mapparam):
     return out or [rec["level"]]
 
 
+def _age(level):
+    return "Child" if "_Child" in level else "Adult" if "_Adult" in level else ""
+
+
+def _on_drawing(rec):
+    """True if a record's spot (a grotto's way in, for a grotto's check) is on its field map's drawing, False if
+    it's off it, None on a map without one (a dungeon floor, a level with no map art)."""
+    mi = _mapinfo()  # (fills _cams)
+    if rec["level"] not in _cams or not rec.get("pos"):
+        return None
+    cap, tex = _cams[rec["level"]]
+    pos = (rec.get("entrance") or {}).get("pos") or rec["pos"]
+    px, py = mi.project(cap, pos[0], pos[2])
+    return 0 <= px <= mi.TEX_W and 0 <= py <= mi.TEX_H and _drawn(tex, px, py)
+
+
+def own_maps(placed):
+    """The records a check shows on, less any whose spot is off its map's drawing while the check is on another
+    area's drawing at the same age. A level can hold a bit of its neighbour (Kokiri Forest's has the Lost Woods
+    Gossip Stone past the bridge): arrange would pull that icon onto land it isn't on, and the neighbour's own map
+    shows it. An icon only off the drawing (an NPC past the drawn edge) still goes in, pulled onto the drawing."""
+    on = [_on_drawing(r) for r in placed]
+    shown = {(r["level"].split("_")[0], _age(r["level"])) for r, o in zip(placed, on) if o}
+    return [r for r, o in zip(placed, on)
+            if o is not False or not any(a == _age(r["level"]) and b != r["level"].split("_")[0] for b, a in shown)]
+
+
 def _slots(n, gap):
     """Offsets for n icons round one spot: a ring for a few, else one in the middle and rings of 6, 12, 18... (packed
     like coins), each `gap` apart."""
@@ -570,6 +597,7 @@ def plan_sections(out_dir, compass=False, mapparam=None):
         # Kakariko's and Zora's Domain's second map (_Alternative) shows the same checks
         placed += [dict(r, level=r["level"] + "_Alternative") for r in placed
                    if r["level"] + "_Alternative" in mapparam]
+        placed = own_maps(placed)
         if not placed:
             report["no spot on a map (" + (c.get("kind") or "?") + ")"] += 1
             continue
