@@ -500,9 +500,10 @@ UI = {
     "remake_lose_heart_on_death": ("damage_multiplier", "Lose a Heart on Death", None,
                                    "Each time you pick Try Again after a game over, you lose a heart container, down "
                                    "to 3 hearts. A fairy reviving you doesn't count, and neither does going back to "
-                                   "the title. Not with a bridge, Ganon's Boss Key or Light Arrow cutscene that "
-                                   "wants hearts. You can use it with Ganon's Soul on Hearts, but if you die too "
-                                   "much you might not have enough hearts left to open Ganon's door."),
+                                   "the title. Careful with a Rainbow Bridge, Ganon's Boss Key, Light Arrow "
+                                   "Cutscene or Ganon's Soul that wants hearts: if you die too much you might not "
+                                   "have enough left for it. The app checks with you before it makes a seed like "
+                                   "that."),
     "remake_enemy_regen": ("damage_multiplier", "Enemy Regeneration", None,
                            "Enemies slowly heal while they're alive, a little every few seconds and never past their "
                            "full health. Bosses too, so don't dawdle."),
@@ -777,17 +778,19 @@ _add(OOTR_RULES, "hint_dist", {"when": "!balanced", "settings": [
     "remake_hint_distribution", "remake_hint_specificity", "remake_bonus_gossip_hints"]})
 _add(CHOICE_RULES, "logic_rules",
      {"when": "none", "setting": "remake_hint_distribution", "choices": ["3ds_playthrough"]})
-for _goal in ("bridge", "shuffle_ganon_bosskey"):  # losing a heart for good could leave a hearts goal out of reach
-    _add(OOTR_RULES, _goal, {"when": "hearts", "settings": ["remake_lose_heart_on_death"]})
 
-# Pairs you're allowed to pick, but should hear about first: the app asks before it makes a seed with all of a
-# warning's settings at those values ("when": [setting, value] pairs, like a rule's "and").
+# Settings you're allowed to pick, but should hear about first. A seed that's still beatable if you play it right gets
+# one of these, never a grey-out. The app asks before it makes a seed with all of a warning's "when" pairs ([setting,
+# value], like a rule's "and") and, if it has "any", at least one of those ([setting, value, name]). The names of the
+# "any" ones that hold go where the text says {any}.
 WARNINGS = [
-    {"when": [["remake_lose_heart_on_death", "True"], ["remake_ganons_soul", "hearts"]],
+    {"when": [["remake_lose_heart_on_death", "True"]],
+     "any": [["bridge", "hearts", "the Rainbow Bridge"], ["shuffle_ganon_bosskey", "hearts", "Ganon's Boss Key"],
+             ["lacs_condition", "hearts", "the Light Arrow Cutscene"], ["remake_ganons_soul", "hearts", "Ganon's Soul"]],
      "heading": "This seed could end up unbeatable",
-     "text": "Lose a Heart on Death is on, and Ganon's Soul wants hearts. Every Try Again after a game over takes a "
-             "heart container away for good, so if you die too much you might not have enough hearts left to open "
-             "Ganon's door, and then you can't finish the seed.",
+     "text": "Lose a Heart on Death is on, and you need hearts for {any}. Every Try Again after a game over takes a "
+             "heart container away for good, so if you die too much you might not have enough hearts left, and then "
+             "you can't finish the seed.",
      "ok": "Make it anyway"},
 ]
 # the Deku Tree's mouth only opens in the child's first visit

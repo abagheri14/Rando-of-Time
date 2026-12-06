@@ -939,9 +939,30 @@ namespace RandoOfTime
         readonly AppConfig cfg = AppConfig.Load();
         readonly List<Setting> settings = new List<Setting>();
         readonly List<string> ootrPresets = new List<string>();  // OoTR's own presets, by name (the schema's "presets")
-        // the schema's "warnings": pairs you can pick but should hear about first, asked before a seed is made
-        // ([heading, text, button], then the [setting, value] pairs that all have to hold)
-        readonly List<KeyValuePair<string[], List<string[]>>> warnings = new List<KeyValuePair<string[], List<string[]>>>();
+        // the schema's "warnings": settings you can pick but should hear about first, asked before a seed is made
+        class Warning
+        {
+            public string Heading, Text, Ok;
+            public List<string[]> When;  // [setting, value] pairs that all have to hold
+            public List<string[]> Any;   // [setting, value, name]: at least one has to hold, if there are any, and
+                                         // the names of the ones that do go where the text says {any}
+
+            // the text for these settings, or null when the warning doesn't apply
+            public string For(Func<List<string[]>, bool> holds)
+            {
+                if (!holds(When)) return null;
+                if (Any.Count == 0) return Text;
+                var hit = Any.Where(c => holds(new List<string[]> { c })).Select(c => c.Length > 2 ? c[2] : c[0]).ToList();
+                return hit.Count == 0 ? null : Text.Replace("{any}", JoinAnd(hit));
+            }
+
+            public static string JoinAnd(List<string> names)
+            {
+                return names.Count < 2 ? string.Join("", names)
+                    : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[names.Count - 1];
+            }
+        }
+        readonly List<Warning> warnings = new List<Warning>();
         readonly List<Page> pages = new List<Page>();
         readonly Dictionary<string, object> baseValues = new Dictionary<string, object>();
         readonly Dictionary<string, Setting> byName = new Dictionary<string, Setting>();
@@ -1238,9 +1259,17 @@ namespace RandoOfTime
             object warns;
             if (d.TryGetValue("warnings", out warns) && warns is ArrayList)
                 foreach (Dictionary<string, object> w in (ArrayList)warns)
-                    warnings.Add(new KeyValuePair<string[], List<string[]>>(
-                        new[] { Convert.ToString(w["heading"]), Convert.ToString(w["text"]), Convert.ToString(w["ok"]) },
-                        ((ArrayList)w["when"]).Cast<ArrayList>().Select(c => new[] { Convert.ToString(c[0]), Convert.ToString(c[1]) }).ToList()));
+                {
+                    Func<string, List<string[]>> pairs = key =>
+                    {
+                        object v;
+                        return w.TryGetValue(key, out v) && v is ArrayList
+                            ? ((ArrayList)v).Cast<ArrayList>().Select(c => c.Cast<object>().Select(Convert.ToString).ToArray()).ToList()
+                            : new List<string[]>();
+                    };
+                    warnings.Add(new Warning { Heading = Convert.ToString(w["heading"]), Text = Convert.ToString(w["text"]),
+                                               Ok = Convert.ToString(w["ok"]), When = pairs("when"), Any = pairs("any") });
+                }
             foreach (Dictionary<string, object> t in (ArrayList)d["tabs"])
             {
                 var page = new Page { Title = (string)t["text"], Blurb = TabBlurb((string)t["text"]) };
@@ -2382,10 +2411,11 @@ namespace RandoOfTime
             if (!testing)
                 foreach (var w in warnings)
                 {
-                    if (!AllHold(w.Value, byName, o => o.Off)) continue;
-                    if (AskDialog.Confirm(this, w.Key[0], w.Key[1], w.Key[2], ForceDpi))
+                    string text = w.For(c => AllHold(c, byName, o => o.Off));
+                    if (text == null) continue;
+                    if (AskDialog.Confirm(this, w.Heading, text, w.Ok, ForceDpi))
                     {
-                        Log("Heads up: " + w.Key[1]);
+                        Log("Heads up: " + text);
                         continue;
                     }
                     SetStatus("Nothing made: change the settings or press \"Make the seed\" again.", Pal.TextDim);
@@ -3216,8 +3246,8 @@ namespace RandoOfTime
 
         public AskDialog TestDialog(string kind)
         {
-            if (kind == "warning" && warnings.Count > 0)
-                return new AskDialog(warnings[0].Key[0], warnings[0].Key[1], warnings[0].Key[2], "Cancel", ButtonKind.Primary) { ForceDpi = ForceDpi };
+            if (kind == "warning" && warnings.Count > 0)  // every setting it names as if it holds
+                return new AskDialog(warnings[0].Heading, warnings[0].For(c => true), warnings[0].Ok, "Cancel", ButtonKind.Primary) { ForceDpi = ForceDpi };
             SaveTarget();
             var plan = PlanRestore(cfg.Target, Clean(left.PathBox.Text));
             AskDialog d;

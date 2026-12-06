@@ -559,7 +559,7 @@ def main(out=OUT):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     shown = {e["name"] for t in tabs for s in t["sections"] for e in s["settings"]}
     for w in remake_ui.WARNINGS:
-        for name, _ in w["when"]:
+        for name, *_ in w["when"] + w.get("any", []):
             if name not in shown:
                 sys.exit(f"remake_ui.py: a warning needs {name}, which the app doesn't show")
     json.dump({"format": 1, "tabs": tabs, "presets": presets, "warnings": remake_ui.WARNINGS},

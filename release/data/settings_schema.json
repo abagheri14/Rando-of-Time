@@ -369,12 +369,6 @@
          "settings": [
           "bridge_hearts"
          ]
-        },
-        {
-         "when": "hearts",
-         "settings": [
-          "remake_lose_heart_on_death"
-         ]
         }
        ],
        "type": "choice",
@@ -3612,12 +3606,6 @@
          "when": "!hearts",
          "settings": [
           "ganon_bosskey_hearts"
-         ]
-        },
-        {
-         "when": "hearts",
-         "settings": [
-          "remake_lose_heart_on_death"
          ]
         }
        ],
@@ -15415,7 +15403,7 @@
       {
        "name": "remake_lose_heart_on_death",
        "label": "Lose a Heart on Death",
-       "tooltip": "Each time you pick Try Again after a game over, you lose a heart container, down to 3 hearts. A fairy reviving you doesn't count, and neither does going back to the title. Not with a bridge, Ganon's Boss Key or Light Arrow cutscene that wants hearts. You can use it with Ganon's Soul on Hearts, but if you die too much you might not have enough hearts left to open Ganon's door.",
+       "tooltip": "Each time you pick Try Again after a game over, you lose a heart container, down to 3 hearts. A fairy reviving you doesn't count, and neither does going back to the title. Careful with a Rainbow Bridge, Ganon's Boss Key, Light Arrow Cutscene or Ganon's Soul that wants hearts: if you die too much you might not have enough left for it. The app checks with you before it makes a seed like that.",
        "default": false,
        "type": "bool"
       },
@@ -25366,14 +25354,32 @@
     [
      "remake_lose_heart_on_death",
      "True"
+    ]
+   ],
+   "any": [
+    [
+     "bridge",
+     "hearts",
+     "the Rainbow Bridge"
+    ],
+    [
+     "shuffle_ganon_bosskey",
+     "hearts",
+     "Ganon's Boss Key"
+    ],
+    [
+     "lacs_condition",
+     "hearts",
+     "the Light Arrow Cutscene"
     ],
     [
      "remake_ganons_soul",
-     "hearts"
+     "hearts",
+     "Ganon's Soul"
     ]
    ],
    "heading": "This seed could end up unbeatable",
-   "text": "Lose a Heart on Death is on, and Ganon's Soul wants hearts. Every Try Again after a game over takes a heart container away for good, so if you die too much you might not have enough hearts left to open Ganon's door, and then you can't finish the seed.",
+   "text": "Lose a Heart on Death is on, and you need hearts for {any}. Every Try Again after a game over takes a heart container away for good, so if you die too much you might not have enough hearts left, and then you can't finish the seed.",
    "ok": "Make it anyway"
   }
  ]

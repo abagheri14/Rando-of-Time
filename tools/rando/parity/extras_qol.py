@@ -109,7 +109,8 @@ Settings (value: default first):
   (data/rando/logic/extras_qol.json): OoTR's nut and stick pots only count where the remake's pots still drop them,
   and the Bombs, Bow and Slingshot helpers need a shop or scrub that sells their ammo (OoTR's bombchu way).
 - remake_lose_heart_on_death False | True: each Try Again after a game over costs a heart
-  container, down to 3 hearts. Not with a bridge, Ganon's Boss Key or Light Arrow cutscene that wants hearts.
+  container, down to 3 hearts. With a goal that wants hearts, dying too much can leave you short for good; the app
+  warns about that pair instead of turning it down.
 - remake_enemy_regen False | True: enemies, bosses too, slowly heal (1 every few seconds, never
   past their maximum) while they're alive.
 - remake_fairy_helps_enemies False | True: a bottled fairy you let out, or one that
@@ -393,12 +394,6 @@ def check_settings(settings):
     if remake.get("remake_no_gossip_fairies") is True and remake.get("remake_shuffle_stone_fairies") is True:
         out.append("remake_no_gossip_fairies with remake_shuffle_stone_fairies: the stones' items come from the fairy "
                    "that no_gossip_fairies takes away; leave one off")
-    if remake.get("remake_lose_heart_on_death") is True:
-        wants = [name for name in ("bridge", "shuffle_ganon_bosskey", "lacs_condition")
-                 if getattr(settings, name, None) == "hearts"]
-        if wants:
-            out.append(f"remake_lose_heart_on_death with {', '.join(wants)} 'hearts': dying could leave you short of "
-                       f"the hearts it wants for good; use one or the other")
     if remake.get("remake_bombchu_bowling") == "bombchu_bag" and not getattr(settings, "free_bombchu_drops", False):
         out.append("remake_bombchu_bowling bombchu_bag needs free_bombchu_drops (the Bombchu Bag): without it Bombchus "
                    "live in the bomb bag")
