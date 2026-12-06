@@ -43,7 +43,7 @@ def _installed_new(original):
 
 
 def verify(patch, romfs):
-    from romtools import Romfs, Restbl, byml_load, sarc_files
+    from romtools import Romfs, Restbl, byml_load, sarc_files, in_game as game_has
     original = os.environ.get("REMAKE_ORIGINAL") or os.path.join(HERE, "original")
     fs = Romfs(romfs, original, [patch])
     van = Romfs(romfs, original)
@@ -51,7 +51,7 @@ def verify(patch, romfs):
     bad, named = [], {}  # named: model file -> (FmdbName, who names it)
 
     def in_game(rel):  # exclude files added by an installed test
-        return os.path.exists(os.path.join(romfs, rel)) and os.path.normpath(rel) not in ours
+        return game_has(romfs, rel) and os.path.normpath(rel) not in ours
 
     def exists(rel):
         return os.path.exists(os.path.join(patch, rel)) or in_game(rel)
@@ -125,8 +125,8 @@ def _texture_problems(rel, data, patch, romfs, van, in_game):
             continue
         if vanilla_names is None:  # the textures the game's own models of this project name
             vanilla_names = set()
-            mdir = os.path.join(romfs, "Model")
-            for name in os.listdir(mdir):
+            from romtools import game_listdir
+            for name in game_listdir(romfs, "Model"):
                 if name.startswith(project + ".") and name.endswith(".bfres.zs") and in_game(f"Model/{name}"):
                     try:
                         vanilla_names |= {x for m in ab.materials(van.read(f"Model/{name}")) for x in m["textures"]}

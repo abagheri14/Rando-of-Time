@@ -1719,12 +1719,13 @@ def posed_box(project, fmdb, banks, fallback):
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import _shelf_pose as sp  # read only, the BFRES skinning in tools/rando/_shelf_pose.py
+        from romtools import in_game
         fs = _fs()
         for pose in SHELF_POSES:
             bank = None
             for b in banks:
                 rel = f"Model/{b}.anim.bfres.zs"
-                if not os.path.exists(os.path.join(DEFAULT_ROMFS, rel)):
+                if not in_game(DEFAULT_ROMFS, rel):  # (Longshot 4.0 leaves Model/ in the .nup: not os.path.exists)
                     continue
                 try:
                     sp._pose(fs.read(rel), pose)

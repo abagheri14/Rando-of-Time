@@ -24,7 +24,7 @@ import sys
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path.insert(0, os.path.join(HERE, "tools"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from romtools import Romfs, byml_load, sarc_files  # noqa: E402
+from romtools import Romfs, byml_load, sarc_files, game_head  # noqa: E402
 import _cosmetics_slink as S  # noqa: E402
 
 OUT = os.path.join(HERE, "data", "rando", "cosmetics_sound.json")
@@ -106,8 +106,9 @@ def all_sound_effects(fs, romfs, sl):
     BarslistPack), so the other one is there too, with no new load and no cost. We leave out sounds in more than one
     archive (we don't know which copy is loaded), sounds of the music, fanfare and ocarina groups, sounds that keys
     play from an offset into them, and the game's silent assets."""
+    from romtools import game_listdir
     arch_of, info_of = {}, {}
-    for f in sorted(os.listdir(os.path.join(romfs, "Sound", "Resource"))):
+    for f in game_listdir(romfs, "Sound/Resource"):
         if not f.endswith(".bars.zs") or f == "BGM_Static.bars.zs":
             continue
         for e in S.bars_entries(fs.read("Sound/Resource/" + f)):
@@ -167,8 +168,8 @@ def main(romfs):
 
     def stream(name):
         if name not in stream_info:
-            p = os.path.join(romfs, "Sound", "Resource", "Stream", name + ".bwav")
-            stream_info[name] = S.bwav_info(open(p, "rb").read(0x100)) if os.path.exists(p) else None
+            head = game_head(romfs, f"Sound/Resource/Stream/{name}.bwav", 0x100)
+            stream_info[name] = S.bwav_info(head) if head is not None else None
         return stream_info[name]
 
     def where(u, k, rt):

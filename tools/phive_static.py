@@ -38,11 +38,12 @@ def actor_table(raw):
 
 def baked_ids(romfs=DEFAULT_ROMFS, areas=None):
     """{placement ID: True if it has baked shapes} over every tile (or those of the named area folders)."""
-    from romtools import Romfs
+    from romtools import Romfs, game_listdir
     fs = Romfs(romfs, os.path.join(HERE, "original"))
     out = {}
-    for f in sorted(glob.glob(os.path.join(romfs, "Phive", "StaticCompoundBody", "*", "*.bphsc.zs"))):
-        rel = os.path.relpath(f, romfs).replace("\\", "/")
+    tiles = "Phive/StaticCompoundBody"
+    for rel in [f"{tiles}/{a}/{f}" for a in game_listdir(romfs, tiles) for f in game_listdir(romfs, f"{tiles}/{a}")
+                if f.endswith(".bphsc.zs")]:
         if areas and rel.split("/")[2] not in areas:
             continue
         for pid, (a, _) in actor_table(fs.read(rel)).items():

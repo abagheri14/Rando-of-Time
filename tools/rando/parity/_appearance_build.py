@@ -84,8 +84,9 @@ def model_of(fs, actor):
 
 
 def model_materials(fs, romfs, project, fmdb):
+    from romtools import in_game
     rel = f"Model/{project}.{fmdb}.bfres.zs"
-    if not os.path.exists(os.path.join(romfs, rel)):
+    if not in_game(romfs, rel):
         return rel, None
     d = fs.read(rel)
     return rel, [{"material": m["material"], "albedo": [t for t in m["textures"] if "_Alb" in t],

@@ -43,13 +43,20 @@ LONGSHOT_HOMES = ("E:/LongshotLauncher-data", os.path.join(os.path.expanduser("~
 
 
 def longshot_romfs():
-    """The game files of Longshot's default build, found the way the randomizer app finds them (builds.json).
-    This is the tools' default when REMAKE_ROMFS isn't set. A Longshot update renames its build folder
-    (builds/stable/v3.1.0 became v3.1.1 in place), so a version written into the path goes stale. Failing that it's the
-    newest build folder with game files, and failing that a path naming what's missing so the error can show it."""
+    """The game files of Longshot's default build, found the way the randomizer app finds them.
+    This is the tools' default when REMAKE_ROMFS isn't set. Longshot 4.0 and later keep no game files folder: there
+    it's our own one (tools/longshot_game.py, unpacked the first time). Before 4.0 it's builds.json's default build.
+    A Longshot update renames its build folder (builds/stable/v3.1.0 became v3.1.1 in place), so a version written
+    into the path goes stale. Failing that it's the newest build folder with game files, and failing that a path
+    naming what's missing so the error can show it."""
     import glob
     import json
+    import sys
+    import longshot_game
     for home in LONGSHOT_HOMES:
+        game = longshot_game.find(home) if longshot_game.is_home(home) else None
+        if game and game.index and os.path.exists(game.index):
+            return longshot_game.export(game, log=lambda s: print(s, file=sys.stderr)).replace("\\", "/")
         try:
             with open(os.path.join(home, "builds.json"), encoding="utf-8") as f:
                 builds = json.load(f).get("builds") or []
@@ -68,11 +75,55 @@ def longshot_romfs():
     return LONGSHOT_HOMES[0] + "/builds/(no Longshot build with game files: set REMAKE_ROMFS)/romfs"
 
 
+def _from_nup(root):
+    """Longshot 4.0's index behind our exported game files folder (tools/longshot_game.py), or None for any other
+    folder. A plain folder costs one look, once."""
+    import longshot_game
+    return longshot_game.source(root)
+
+
+def in_game(root, rel):
+    """True if the game has file `rel`: os.path.exists in the game files folder, where an exported Longshot 4.0
+    folder also has the files it left in the .nup."""
+    if os.path.exists(os.path.join(root, rel)):
+        return True
+    src = _from_nup(root)
+    return bool(src and src[0].name(rel))
+
+
+def game_head(root, rel, n):
+    """The first n bytes of game file `rel`, or None when the game has none. A file an exported Longshot 4.0 folder
+    left in the .nup is read in place (a music stream's header without unpacking the whole stream)."""
+    path = os.path.join(root, rel)
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            return f.read(n)
+    src = _from_nup(root)
+    if not src or not src[0].name(rel):
+        return None
+    return src[0].read(rel, src[1], n)
+
+
+def game_listdir(root, rel=""):
+    """os.listdir of a folder of the game files, sorted, with the files an exported Longshot 4.0 folder left in the
+    .nup. Raises FileNotFoundError like os.listdir when the game has no such folder."""
+    path = os.path.join(root, rel)
+    src = _from_nup(root)
+    names = src[0].listdir(rel) if src else None
+    if names is None:
+        return sorted(os.listdir(path))
+    if os.path.isdir(path):
+        import longshot_game
+        names = set(names) | {n for n in os.listdir(path) if n != longshot_game.STAMP}
+    return sorted(names)
+
+
 class Romfs:
     """Reads game files as vanilla. A saved original (in vanilla_dir) wins over the live romfs file, so files we've
     patched in place still read as their originals.
     A file the install record (installed.json next to vanilla_dir) lists as patched must have its original there.
-    Reading the live patched file instead would make a seed depend on which test is installed, so that raises."""
+    Reading the live patched file instead would make a seed depend on which test is installed, so that raises.
+    On Longshot 4.0's exported folder a file it left in the .nup is unpacked the first time it's asked for."""
 
     def __init__(self, root, vanilla_dir=None, overlays=()):
         # The app sets REMAKE_ORIGINAL to the game's backup folder. Keeping the originals and install record next
@@ -83,6 +134,7 @@ class Romfs:
         self.patched = set()
         self.checked = set()
         self.game_side = None  # the app's originals next to the game, when it isn't vanilla_dir
+        self.nup = _from_nup(root) is not None  # Longshot 4.0: unpack files from the .nup when asked
         if vanilla_dir:
             import json
             record = os.path.join(os.path.dirname(os.path.abspath(vanilla_dir)), "installed.json")
@@ -114,8 +166,13 @@ class Romfs:
             if rel.replace("\\", "/") in self.patched:
                 raise FileNotFoundError(f"{rel} is patched in the live game (installed.json) and has no original "
                                         f"copy in {self.vanilla}: refusing to read the patched file as vanilla")
+        live = os.path.join(self.root, rel)
+        if self.nup and not os.path.exists(live):
+            import longshot_game
+            longshot_game.fetch(self.root, rel)
+        if self.vanilla:
             self._check_vanilla(rel)
-        return os.path.join(self.root, rel)
+        return live
 
     def _check_vanilla(self, rel):
         """A live file read as vanilla has to be vanilla (data/vanilla_sha256.json lists every file a seed may change).
@@ -153,6 +210,9 @@ class Romfs:
         if os.path.exists(dst):
             return
         src = os.path.join(self.root, rel)
+        if self.nup and not os.path.exists(src):
+            import longshot_game
+            longshot_game.fetch(self.root, rel)
         if self.game_side and os.path.exists(os.path.join(self.game_side, rel)):
             src = os.path.join(self.game_side, rel)
         elif rel.replace("\\", "/") in self.patched:

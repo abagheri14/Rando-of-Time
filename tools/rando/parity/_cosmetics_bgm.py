@@ -134,8 +134,8 @@ def replaced_nodes(bgm_data, slink_old, slink_new):
 def track_loops(fs):
     """track name -> True / False from its BWAV loop flag (the stream's, else its BGM_Static entry's), or None if
     unknown."""
+    from romtools import game_head
     static = {e["name"]: e for e in S.bars_entries(fs.read(STATIC))}
-    stream_dir = os.path.join(fs.root, "Sound", "Resource", "Stream")
     cache = {}
 
     def loops(track):
@@ -144,8 +144,8 @@ def track_loops(fs):
             if e is None:
                 cache[track] = None
             else:
-                sp = os.path.join(stream_dir, track + ".bwav")
-                info = S.bwav_info(open(sp, "rb").read(0x100)) if os.path.exists(sp) else e
+                head = game_head(fs.root, f"Sound/Resource/Stream/{track}.bwav", 0x100)
+                info = S.bwav_info(head) if head is not None else e
                 cache[track] = bool(info.get("loop"))
         return cache[track]
     return loops

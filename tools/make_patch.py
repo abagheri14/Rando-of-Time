@@ -3115,8 +3115,9 @@ def main(romfs, out_dir, *plan_paths):
             return fs.zs.decompress(raw), fs.zs.dict_id(raw)
         return raw, None
 
+    from romtools import in_game
     for op in plan["copy"]:
-        if not os.path.exists(os.path.join(romfs, op["to"])):
+        if not in_game(romfs, op["to"]):
             raise PlanError(f"copy target {op['to']} does not exist in the game")
         copy_ops[op["to"]].append(dict(op, _data=load(op["from"])[0]))
     def run(rel, ops, patcher):
@@ -3127,7 +3128,7 @@ def main(romfs, out_dir, *plan_paths):
         key = rel[:-3] if rel.endswith(".zs") else rel
         if rel in new_event_files:  # a new scene file: the checks of "new_files", then the source's entry to start from
             src = new_event_files[rel]["from"]
-            if (os.path.exists(os.path.join(romfs, rel)) and os.path.normpath(rel) not in installed_new_files(romfs)) or \
+            if (in_game(romfs, rel) and os.path.normpath(rel) not in installed_new_files(romfs)) or \
                     rstb.get(key) is not None or zlib.crc32(key.encode()) in rstb.crc:
                 raise PlanError(f"new file {rel} already exists in the game, or its size-table hash is taken")
             base = rstb.get(src[:-3] if src.endswith(".zs") else src)
@@ -3256,7 +3257,7 @@ def main(romfs, out_dir, *plan_paths):
         rel = op["to"]
         if any(w.get("file") == rel for w in written):  # a new scene file "events" ops already built (NEW_EVENTS)
             continue
-        if os.path.exists(os.path.join(romfs, rel)) and os.path.normpath(rel) not in ours:
+        if in_game(romfs, rel) and os.path.normpath(rel) not in ours:
             raise PlanError(f"new file {rel} already exists in the game")
         data, did = load(op["from"])
         src_len = len(data)
