@@ -53,8 +53,9 @@ Make a seed
      - Rekarina: pick Rekarina's game folder (with Rekarina.exe). Under "Game files", pick a dumped romfs folder
        (or leave it empty if you also have Longshot).
      - Switch emulator or console: pick a folder to write the mod to, and a dumped romfs folder under "Game files".
-  3. Choose your settings (point at any of them for an explanation), or start from one under "Presets" (Easy,
-     Open world, Keysanity, Full shuffle, Races, or one of OoT Randomizer's), then press "Make the seed".
+  3. Pick a preset under "Settings" (Default, Beginner, Open World, Race or Full Shuffle), or mix your own on the
+     Quick Setup tab, and change anything else you like (point at a setting for its explanation). Then press
+     "Make the seed".
   4. Start the game and begin a NEW file.
 
 The tracker
@@ -66,7 +67,7 @@ Your seeds
   Every seed you make is kept in the out folder (its spoiler log, settings and patch).
   To play the same seed as someone else, send them its settings_used.json: "Load settings" opens it with its seed,
   so "Make the seed" makes the same seed (with the same version of Rando of Time).
-  For a race, turn off "Create Spoiler Log" (Other tab): the seed folder then only has the settings, no items.
+  For a race, turn off "Create Spoiler Log" (Gameplay tab): the seed folder then only has the settings, no items.
 
 Back to the original game
   Press "Restore the original game" (under "Where the seed goes"). With Longshot, the seed's mod folder is deleted (a
