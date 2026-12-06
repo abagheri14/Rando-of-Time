@@ -29,8 +29,24 @@ namespace RandoOfTimeTracker
     // Where Longshot keeps its saves and log. That's the launcher's folder (the one with builds.json), found in the
     // places the randomizer looks (%LOCALAPPDATA%\LongshotLauncher, %USERPROFILE%\LongshotLauncher-data,
     // \LongshotLauncher-data on a fixed drive), and its default build (else the first listed) for the log.
+    // Longshot 4.0's launcher folder has library.json instead: the saves are in its profile
+    // (profiles\default\saves\save), and the log is the newest game folder's, so the log setting is the launcher
+    // folder itself (LogWatcher follows it).
     public static class LongshotHome
     {
+        public static bool Four(string home)
+        {
+            return File.Exists(Path.Combine(home, "library.json")) && Directory.Exists(Path.Combine(home, "versions"));
+        }
+
+        static string Profile(string home)
+        {
+            string profiles = Path.Combine(home, "profiles"), d = Path.Combine(profiles, "default");
+            if (File.Exists(Path.Combine(d, "profile.json"))) return d;
+            try { return Directory.GetDirectories(profiles).OrderBy(x => x, StringComparer.OrdinalIgnoreCase).FirstOrDefault(x => File.Exists(Path.Combine(x, "profile.json"))); }
+            catch (Exception) { return null; }
+        }
+
         public static string Home()
         {
             var cands = new List<string> {
@@ -43,7 +59,7 @@ namespace RandoOfTimeTracker
             }
             catch (Exception) { }
             foreach (var c in cands)
-                if (File.Exists(Path.Combine(c, "builds.json"))) return c;
+                if (File.Exists(Path.Combine(c, "builds.json")) || Four(c)) return c;
             return null;
         }
 
@@ -72,12 +88,32 @@ namespace RandoOfTimeTracker
         public static string SaveRoot()
         {
             string h = Home();
+            if (h != null && Four(h))
+            {
+                string p = Profile(h);
+                return p == null ? "" : Path.Combine(p, "saves", "save");
+            }
             return h == null ? "" : Path.Combine(h, "user", "save");
+        }
+
+        /// <summary>Every save folder of the launcher folder's: a 3.x build's (user\save) and the 4.0 profile's.</summary>
+        public static IEnumerable<string> SaveRoots()
+        {
+            string h = Home();
+            if (h == null) yield break;
+            yield return Path.Combine(h, "user", "save");
+            if (Four(h))
+            {
+                string p = Profile(h);
+                if (p != null) yield return Path.Combine(p, "saves", "save");
+            }
         }
 
         public static string LogPath()
         {
-            string h = Home(), b = h == null ? null : Build(h);
+            string h = Home();
+            if (h != null && Four(h)) return h;
+            string b = h == null ? null : Build(h);
             return b == null ? "" : Path.Combine(b, "logs", "longshot_log.txt");
         }
     }
@@ -116,8 +152,42 @@ namespace RandoOfTimeTracker
 
         public static AppSettings Load()
         {
-            try { return new JavaScriptSerializer().Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings(); }
-            catch (Exception) { return new AppSettings(); }
+            AppSettings s;
+            try { s = new JavaScriptSerializer().Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings(); }
+            catch (Exception) { s = new AppSettings(); }
+            s.FollowLongshot();
+            return s;
+        }
+
+        // Longshot 4.0 keeps the saves in its profile and writes its log in a game folder of its own, a new one per
+        // build. Once the launcher folder has 4.0, settings saved for 3.x follow it: its 3.x save folder becomes the
+        // profile's (SaveWatcher still reads both, the newest save wins), and a log of its (or one that's gone)
+        // becomes the launcher folder, where LogWatcher reads whichever log was written last.
+        void FollowLongshot()
+        {
+            string home = LongshotHome.Home();
+            if (home == null || !LongshotHome.Four(home)) return;
+            if (string.IsNullOrEmpty(SaveRoot) || Same(SaveRoot, Path.Combine(home, "user", "save")))
+                SaveRoot = LongshotHome.SaveRoot();
+            if (string.IsNullOrEmpty(LogPath) ||
+                (!Directory.Exists(LogPath) && (!File.Exists(LogPath) || Under(LogPath, home))))
+                LogPath = home;
+        }
+
+        static string Full(string p)
+        {
+            try { return Path.GetFullPath(p).TrimEnd('\\', '/'); }
+            catch (Exception) { return p; }
+        }
+
+        static bool Same(string a, string b)
+        {
+            return string.Equals(Full(a), Full(b), StringComparison.OrdinalIgnoreCase);
+        }
+
+        static bool Under(string path, string dir)
+        {
+            return Full(path).StartsWith(Full(dir) + "\\", StringComparison.OrdinalIgnoreCase);
         }
 
         public void Save()
@@ -747,12 +817,15 @@ namespace RandoOfTimeTracker
             // Longshot Launcher 1.2.0 keeps each version in its own folder (builds\stable\<version>), so start in the
             // log's folder (the one saved, else the launcher's default build's, LongshotHome).
             string dir = null;
-            foreach (var p in new[] { cfg.LogPath, LongshotHome.LogPath() })
+            foreach (var setting in new[] { cfg.LogPath, LongshotHome.LogPath() })
+            {
+                string p = !string.IsNullOrEmpty(setting) && Directory.Exists(setting) ? LogWatcher.NewestLog(setting) : setting;  // Longshot 4.0
                 if (!string.IsNullOrEmpty(p) && Directory.Exists(Path.GetDirectoryName(p)))
                 {
                     dir = Path.GetDirectoryName(p);
                     break;
                 }
+            }
             using (var d = new OpenFileDialog { Title = "Longshot's log (logs\\longshot_log.txt in the game's build folder): optional, for the live map",
                                                 Filter = "Log|*.txt|All|*.*", InitialDirectory = dir ?? "" })
                 if (d.ShowDialog(this) == DialogResult.OK)
