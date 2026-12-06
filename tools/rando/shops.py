@@ -2509,6 +2509,54 @@ def owned_ops():
     return owned_ops()
 
 
+# A child picking a tunic (DisplayShop Outofstock_SelectCloth) hears it's too big from the Goron or the Zora keeper, in
+# their own lines (Shop_19, then Shop_20). In any other shop the flow just goes on to the sale, and the game calls the
+# tunic sold out (NormalFlow's EventQueryCheckIsSoldOutSelectItem: the Kokiri keeper's "That item's sold out", Shop_21).
+# With the shelves shuffled, a tunic can stand in another shop (OoTR's adult-only "Buy Goron Tunic" in the Kokiri Shop,
+# say). So there the step goes to the Zora keeper's two lines, which name no shop or tunic, as lines every keeper gets.
+CLOTH_ENTRY, CLOTH_TALKING = "Outofstock_SelectCloth", "ZoraDomain_Shop_Talking"
+CLOTH_SOURCE = "Npc_Zora_011_Shop_Child"
+CLOTH_LINES = (("Rando_Cloth_TooBig_1", "Shop_19"), ("Rando_Cloth_TooBig_2", "Shop_20"))
+CLOTH_GRAPH = "Rando_ClothTooBig"
+
+
+def cloth_ops():
+    """(make_patch "events" ops, "text" ops) for a child picking a tunic in a shop other than the Goron or Zora one."""
+    import msbt
+    from evfl import Evfl
+    if "cloth" in _shelf_cache:
+        ev, tx = _shelf_cache["cloth"]
+        return [dict(op) for op in ev], [dict(op) for op in tx]
+    fc, _by = _event_index(Evfl(_fs().read(f"Event/EventFlow/{DEAL_FILE}.bfevfl.zs")))
+    asks = [e for e in _reach(fc, fc["entry_points"][CLOTH_ENTRY]["main"])
+            if e["type"] == "switch" and _action(fc, e) == ("GameDataActor", "EventQueryIsGameDataBool")
+            and _param(e, "GameDataName") == CLOTH_TALKING]
+    if len(asks) != 1:
+        raise ShopError(f"{DEAL_FILE} {CLOTH_ENTRY}: {len(asks)} questions for the Zora shop, not the 1 we know")
+    ask = asks[0]
+    cases = {c["value"]: c["next"] for c in ask.get("cases", [])}
+    zora = fc["events"][cases.get(0, 0xFFFF)] if cases.get(0, 0xFFFF) < len(fc["events"]) else None
+    if zora is None or zora["type"] != "subflow" or zora.get("entry_point") != OWNED_CALL or             str(_param(zora, "MessageId_FirstTalk")).rsplit(":", 1)[-1] != CLOTH_LINES[0][1] or 1 not in cases:
+        raise ShopError(f"{DEAL_FILE} {ask['name']}: the Zora shop's tunic answer isn't the {OWNED_CALL} call we know")
+    lines = {f"MessageId_{k}Talk": f"EventFlowMsg/{CLOTH_SOURCE}:{label}"
+             for k, (label, _src) in zip(("First", "Second"), CLOTH_LINES)}
+    nodes = {"talk": {"copy": zora["name"], "params_over": lines,
+                      "next": None if zora["next"] == 0xFFFF else "@" + fc["events"][zora["next"]]["name"]}}
+    events = [{"file": DEAL_FILE, "flowchart": DEAL_FILE, "add_graph": CLOTH_GRAPH, "nodes": nodes, "start": "talk"},
+              {"file": DEAL_FILE, "flowchart": DEAL_FILE, "event": ask["name"], "case": 1,
+               "next": f"{CLOTH_GRAPH}_talk"}]
+    texts = []
+    for lang in TEXT_LANGS:
+        src = msbt.Msbt(msbt.read_archive(_fs(), lang)[f"EventFlowMsg/{CLOTH_SOURCE}.msbt"])
+        for label, line in CLOTH_LINES:
+            markup = src.markup(line)
+            for k in KEEPER_FILES:
+                texts.append({"lang": lang, "file": f"EventFlowMsg/{k}.msbt", "label": label, "add": True,
+                              "markup": markup if k == CLOTH_SOURCE else OWN_TAGS.sub("", markup)})
+    _shelf_cache["cloth"] = (events, texts)
+    return cloth_ops()
+
+
 def got_flags(assignments, deal_flags):
     """{check: tracker flag} for the sales plan_ops built: a special deal is got once its in-stock flag is false
     ("nbool"), a scrub or merchant once the sold flag its sale sets is true. A shelf sale and the Shadow Temple

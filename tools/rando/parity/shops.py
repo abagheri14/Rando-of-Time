@@ -341,6 +341,9 @@ def world_plan(settings, world):
         ev, tx = shop_tools.owned_ops()
         out["events"] = out.get("events", []) + ev
         out["text"] = out.get("text", []) + tx
+        ev, tx = shop_tools.cloth_ops()  # a tunic a child picks in another shop: too big, not sold out
+        out["events"] = out.get("events", []) + ev
+        out["text"] = out.get("text", []) + tx
     if gate_on(settings):
         gp = gate_plan()["events"]
         deal = next((ev for ev in out.get("events", []) if ev.get("add_graph") == shop_tools.DEAL_GRAPH), None)
