@@ -125,7 +125,9 @@ What the project can't do yet, and why, is in [LIMITATIONS.md](LIMITATIONS.md).
 2. Open `RandoOfTime.exe` and choose your target (Longshot, Rekarina, a Switch emulator or a modded Switch). Pick
    a preset under **Settings** or mix one on the **Quick Setup** tab (and change anything you like) and press
    **Make the seed**. On Longshot the seed installs as a separate mod, and **Restore the
-   original game** takes it out again so you play from the original files.
+   original game** takes it out again so you play from the original files. On Longshot 4.0 it goes in a profile of
+   its own, Rando of Time, so your other profiles stay the plain game and there's nothing to restore to play vanilla.
+   That profile has its own saves, like any Longshot profile.
 3. Start a new save file for every seed. If you picked one of D-pad Gear Switching's **Wheel** choices, build the
    game again in the Longshot launcher first: those change the game's code, and Longshot only takes code changes
    when it builds the game. On Longshot 4.0, Play does the building for you, and the first time a seed changes the
