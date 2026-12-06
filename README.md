@@ -508,9 +508,10 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     the dungeon's entrance, or home, like the N64 save warp: `parity/_extras_navi.py`), `remake_skip_movies` (the
     opening and credits movies can be skipped), `remake_fishing_any_fish` (the pond owner's prizes for any fish),
     `remake_faster_skull_kid` (one 6-note turn of the Skull Kids' ocarina game) and `remake_native_tracker` (the tracker in the game's own map: every check
-    is an icon on the pause map and the minimap, gone once you get it; "on" shows every check from the start, and
-    with "compass" a dungeon's icons wait for its compass. `rando/native_tracker.py` makes the icons from the seed's
-    tracker data, and a code patch, `parity/_native_tracker_code.py`, makes room for them. If the map gets too busy,
+    you can get right now is an icon on the pause map and the minimap, there as soon as you have what it needs and
+    gone once you get it, and with "compass" a dungeon's icons also wait for its compass. `rando/native_tracker.py`
+    makes the icons from the seed's tracker data, `rando/logic_map.py` turns the seed's logic into the game's own
+    expression flags, and a code patch, `parity/_native_tracker_code.py`, makes room for them. If the map gets too busy,
     Longshot's Insert menu has a switch for each kind of icon in the Mods tab, under the mod: Gossip Stones, pots,
     grass, rupees and so on, or the game's own markers. They come from the mod's cheats file and work any time while
     you play).

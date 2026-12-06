@@ -569,10 +569,12 @@ UI = {
                          "ever shows your first one."),
     "remake_native_tracker": ("enhance_map_compass", "Tracker in the Game's Map",
                               {"off": "Off", "on": "On", "compass": "Dungeons need the compass"},
-                              "Every check of the seed shows on the game's own maps, the pause map and the minimap, "
-                              "as a picture of what it is, made from the game's own models and art (its pot, crate, "
-                              "rock or tree, the rupee, a Gold Skulltula token, the song a spot wants...), and goes "
-                              "away once you get it. Dungeons need the compass: a "
+                              "Every check you can get right now shows on the game's own maps, the pause map and "
+                              "the minimap, as a picture of what it is, made from the game's own models and art (its "
+                              "pot, crate, rock or tree, the rupee, a Gold Skulltula token, the song a spot "
+                              "wants...). A check shows up as soon as you have what it needs, going by the seed's "
+                              "logic, and goes away once you get it (with No Logic, every check shows from the "
+                              "start). Dungeons need the compass: a "
                               "dungeon's checks only show once you have its compass. Too busy? Longshot's Insert menu "
                               "has a switch for each kind (Gossip Stones, pots, grass, rupees...) in the Mods tab, "
                               "under Rando of Time: turn one on to hide those icons, any time while you play. It "

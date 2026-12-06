@@ -39,6 +39,9 @@ import world_settings  # noqa: E402
 import no_savewarp  # noqa: E402
 import no_vanilla  # noqa: E402
 import progress  # noqa: E402  (tools/progress.py: the app's progress bar, prints only when the app asks)
+import logic_map  # noqa: E402
+
+logic_map.install()  # the rule parser keeps each rule's tree: the map tracker's logic reads them (logic_map.py)
 
 ITEM_MAP = json.load(open(os.path.join(HERE, "config", "item_map.json"), encoding="utf-8"))
 PROGRESSIVE = json.load(open(os.path.join(HERE, "config", "progressive.json"), encoding="utf-8"))["items"]
@@ -1087,6 +1090,7 @@ def generate(seed, settings_path, preset=None, settings_string=None, cfg=None):
     for attempt in range(1, 21):
         try:
             worlds, world, extra, made, guarded = build_unfilled(ctx, attempt)
+            logic_map.snapshot(world)  # (the map tracker's logic is the world's as it is now, before the fill)
             # remake_avoid_vanilla_spots (tools/rando/no_vanilla.py): dungeon items refuse their own vanilla spot. An
             # item the fill found no spot for drops the rule from then on (the logic leaves it only its vanilla spots),
             # and after 10 attempts no item keeps it. The swaps after the fill still apply.
@@ -1319,7 +1323,8 @@ def main():
         if got:  # tracker.json again with them
             build_data.seed(a.out)
     if mode != "off":  # the tracker in the game's own map, made from tracker.json (rando/native_tracker.py)
-        rb = native_tracker.add_to_plan(a.out, mode)
+        logic = logic_map.for_seed(a.out, settings, world) if logic_map.wanted(settings, cfg) else None
+        rb = native_tracker.add_to_plan(a.out, mode, logic)
         print(f"map tracker: {sum(rb['lists'].values())} icons, up to {rb['pool']} on one map")
     if not settings.create_spoiler:
         hide_spoiler(a.out, settings, spoiler)

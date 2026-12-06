@@ -87,10 +87,10 @@ Settings (value: default first):
 - remake_faster_skull_kid False | True: the Skull Kids' ocarina game in the Lost Woods is
   one turn of 6 notes, and winning it gives the prize. The details are in parity/_skull_kid.py.
 - remake_native_tracker "off" | "on" | "compass": the tracker in the game's own map. Every check gets an icon on its
-  area's map, the pause map and the minimap, and the icon goes away once you get it; "compass" shows a dungeon's
-  icons once you have its compass. It's made after the seed (generate.py, from tracker.json) by
-  rando/native_tracker.py, with a code patch (parity/_native_tracker_code.py), so the game has to be built again
-  in Longshot.
+  area's map, the pause map and the minimap, shown while it's in logic (rando/logic_map.py) and gone once you get
+  it; "compass" shows a dungeon's icons once you have its compass. It's made after the seed (generate.py, from
+  tracker.json) by rando/native_tracker.py, with a code patch (parity/_native_tracker_code.py), so the game has to
+  be built again in Longshot.
 - remake_shorter_timers "off" | "three_quarters" | "half": the dungeons' timed floor switches,
   timed eye switches and burning-out torches give 75% or 50% of their time, each kept winnable by a floor.
 - remake_unbreakable_bowling_grass False | True: the bushes in the Bombchu

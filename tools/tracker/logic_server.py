@@ -93,7 +93,9 @@ def _json(path):
 
 
 class LogicServer:
-    def __init__(self, folder, log=None):
+    def __init__(self, folder, log=None, built=None):
+        """built: (settings, world) of a seed that's being generated right now (its filled world), used as it is
+        instead of rebuilding it (the map tracker's logic, rando/logic_map.py)."""
         self.log = log or (lambda msg: print(msg, file=sys.stderr, flush=True))
         self.folder = folder
         self._items = {}  # OoTR item name -> Item, None if it's not an OoTR item
@@ -118,21 +120,26 @@ class LogicServer:
         seed_json = os.path.join(folder, "seed.json")
         self.attempt = int(_json(seed_json).get("attempts", 1)) if os.path.exists(seed_json) else 1
 
-        # the seed's own plugins. generate.enabled_plugins reads RANDO_PLUGINS, and a comma list there replaces the
-        # list.
-        if used.get("plugins"):
-            os.environ["RANDO_PLUGINS"] = ",".join(used["plugins"])
-        for p in (RANDO, os.path.join(HERE, "tools")):
-            if p not in sys.path:
-                sys.path.insert(0, p)
-        with contextlib.redirect_stdout(sys.stderr):  # OoTR and plugins print notes, keep them off the protocol stream
-            ctx, world = self._rebuild(used)
+        if built is not None:
+            settings, world = built
+        else:
+            # the seed's own plugins. generate.enabled_plugins reads RANDO_PLUGINS, and a comma list there replaces
+            # the list.
+            if used.get("plugins"):
+                os.environ["RANDO_PLUGINS"] = ",".join(used["plugins"])
+            for p in (RANDO, os.path.join(HERE, "tools")):
+                if p not in sys.path:
+                    sys.path.insert(0, p)
+            # OoTR and plugins print notes, keep them off the protocol stream
+            with contextlib.redirect_stdout(sys.stderr):
+                ctx, world = self._rebuild(used)
+            settings = ctx.settings
         from Item import ItemFactory, ItemInfo
         from Search import Search
         from State import State
         self.ItemFactory, self.ItemInfo, self.Search, self.State = ItemFactory, ItemInfo, Search, State
-        self.world, self.settings = world, ctx.settings
-        self.remake = getattr(ctx.settings, "remake", None) or {}
+        self.world, self.settings = world, settings
+        self.remake = getattr(settings, "remake", None) or {}
 
         locs = {loc.name: loc for loc in world.get_locations()}
         self.unknown = [n for n in self.check_names if n not in locs]
@@ -155,9 +162,11 @@ class LogicServer:
         self.buyable = []
         for name, loc in self.checks:
             item = self.placed.get(name, "")
-            if loc is not None and loc.item is None and item.startswith("Buy ") and self._logic_item(item):
-                with contextlib.redirect_stdout(sys.stderr):
-                    loc.item = ItemFactory(item, world)  # it's a check, so no other search collects it
+            if loc is not None and item.startswith("Buy ") and self._logic_item(item) and \
+                    (loc.item is None or loc.item.name == item):  # (a filled world has it there already)
+                if loc.item is None:
+                    with contextlib.redirect_stdout(sys.stderr):
+                        loc.item = ItemFactory(item, world)  # it's a check, so no other search collects it
                 self.buyable.append(loc)
 
         # Starting items are OoTR's start state (the settings' starting items, the random ones, the ocarina notes, free

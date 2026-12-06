@@ -1,11 +1,13 @@
-"""The tracker in the game's own map: every check of the seed as an icon on its area's map (and its dungeon floor),
-gone the moment you get it.
+"""The tracker in the game's own map: every check of the seed you can get right now as an icon on its area's map (and
+its dungeon floor), gone the moment you get it.
 
 How the game's map works (reference notes: the pause map and minimap icon code): each level's icons come from
 Banc/BancBasedResource/MapParam.byml.zs. A Facility icon shows while its GameDataHashName is true, and that name may
 be an expression flag (BoolExp), which the game evaluates itself. So each check gets an icon whose flag is an
 expression of its own, "not got yet" (and with the compass option, inside a dungeon, "and you have its compass").
-Getting the check turns the expression false and the icon goes away, with nothing per check in code.
+Getting the check turns the expression false and the icon goes away, with nothing per check in code. The expression
+also says "and it's in logic" (logic_map.py: the seed's logic as expressions over the same flags), so an icon only
+shows once you have what its check needs.
 
 The picture is the facility's IconType. Our own icons (parity/_map_icons.py: a pot for a pot, a rupee of its colour,
 a Gossip Stone, a tree, the song's own symbol...) are made from the game's art when the patch is built and shown as
@@ -566,8 +568,25 @@ def _always(any_bool):
     return [[0, any_bool], [0, any_bool], [5], [4]]
 
 
-def plan_sections(out_dir, compass=False, mapparam=None):
-    """(byml ops, add_boolexp dict, report, {list path: entries}, {level: icons}) for a generated seed's map icons."""
+def _names_taken(plan, checks, mapparam):
+    """murmur3 hashes a new expression can't have: the game's save-data rows, the plan's new ones and the icons'."""
+    import drops
+    from romtools import murmur3_32
+    taken = set(drops._gd_index()[1])
+    ops = plan.get("gamedata")
+    for op in [ops] if isinstance(ops, dict) else ops or []:
+        for key, rows in op.items():
+            if key == "add_struct_bools":
+                taken |= {murmur3_32(f"{st}.{m}") for st, mems in rows.items() for m in mems}
+            elif key.startswith("add_") and key != "add_seeded_ints" and isinstance(rows, dict):
+                taken |= {murmur3_32(name) for name in rows}
+    taken |= {murmur3_32(EXP_NAME.format(n)) for n in range(checks)}
+    return taken | {murmur3_32(OBJECT_EXP.format(lv)) for lv in list(mapparam) + ["Field"]}
+
+
+def plan_sections(out_dir, compass=False, mapparam=None, logic=None):
+    """(byml ops, add_boolexp dict, report, {list path: entries}, {level: icons}) for a generated seed's map icons.
+    logic: the seed's logic_map.LogicMap, so an icon only shows while its check is in logic."""
     import romtools
     tracker = json.load(open(os.path.join(out_dir, "tracker.json"), encoding="utf-8"))
     proto = json.load(open(os.path.join(HERE, "tracker", "research", "checks_proto.json"), encoding="utf-8"))
@@ -592,8 +611,15 @@ def plan_sections(out_dir, compass=False, mapparam=None):
     chest_floor = _chest_floors(mapparam)
     import seed_files  # also for a seed made without a spoiler log
     placed_items = seed_files.spoiler(out_dir, plan).get("locations", {})
-    entries, exps, given = collections.defaultdict(list), {}, {}
+    import logic_map
+    entries, exps, given, pending = collections.defaultdict(list), {}, {}, {}
     report, per_level = collections.Counter(), collections.Counter()
+    same = collections.defaultdict(list)  # checks given together (the same flags): one icon, in logic if any is
+    for c in tracker["checks"]:
+        same[json.dumps(c.get("flags"), sort_keys=True)].append(c["name"])
+    if logic is not None:
+        logic.got = {c["name"]: _got_steps(c.get("flags")) for c in tracker["checks"]}
+        logic.taken |= _names_taken(plan, len(tracker["checks"]), mapparam)
     for n, c in enumerate(tracker["checks"]):
         item = placed_items.get(c["name"])
         item = item.get("item") if isinstance(item, dict) else item
@@ -617,6 +643,12 @@ def plan_sections(out_dir, compass=False, mapparam=None):
         if not placed:
             report["no spot on a map (" + (c.get("kind") or "?") + ")"] += 1
             continue
+        in_logic = True  # when it's in logic: True always, [] never, else terms of the logic's graph
+        if logic is not None:
+            in_logic = logic.terms_of(same[json.dumps(c.get("flags"), sort_keys=True)])
+            if not in_logic:
+                report["never in logic"] += 1
+                continue
         placed = together(placed, given.setdefault(json.dumps(c.get("flags"), sort_keys=True), []))
         if not placed:
             report["given with another check (one icon)"] += 1
@@ -625,7 +657,14 @@ def plan_sections(out_dir, compass=False, mapparam=None):
             else []
         if got is not None:
             name = EXP_NAME.format(n)
-            exps[name] = got + [[5]] + (gate + [[3]] if gate else [])  # not got (and the compass)
+            # not got (and in logic, and the compass): the logic's steps go in at the end (pending)
+            exps[name] = (got + [[5]], gate + [[3]] if gate else [])
+            if in_logic is not True:
+                pending[name] = (in_logic, logic_map.MAX_STEPS - len(got) - 3 - len(exps[name][1]))
+        elif in_logic is not True:  # in logic (and the compass), and the code hook hides it once its object's row is set
+            name = EXP_NAME.format(n)
+            exps[name] = ([], gate + [[3]] if gate else [])
+            pending[name] = (in_logic, logic_map.MAX_STEPS - 2 - len(exps[name][1]))
         else:  # the code hook hides it once its object's row is set (OBJECT_MARK)
             name = OBJECT_EXP.format(placed[0]["level"] if gate else "Field")
             exps[name] = gate[:1] if gate else _always(ALWAYS_BOOL)
@@ -645,6 +684,20 @@ def plan_sections(out_dir, compass=False, mapparam=None):
             arrange(path.split(".")[0], values)
     ops = [{"file": MAPPARAM, "note": "native tracker",
             "add_entries": {p: {"like": FACILITY_LIKE, "values": v} for p, v in sorted(entries.items())}}]
+    steps = logic.finish(pending) if logic is not None else {}
+    for name, v in exps.items():
+        if isinstance(v, tuple):  # (before the logic, after it)
+            head, tail = v
+            body = steps.get(name)
+            if body is None:
+                exps[name] = head + tail  # (always in logic)
+            else:
+                exps[name] = head + body + ([[3]] if head else []) + tail
+    if logic is not None:  # (the logic's expressions first: an expression can only point at one added before it)
+        exps = {**logic.exps, **exps}
+        unread = logic.unreadable()
+        if unread:
+            report["items in logic the map can't see got"] = len(unread)
     return ops, exps, report, entries, per_level
 
 
@@ -656,9 +709,10 @@ def pool_size(mapparam, per_level):
     return max(10, -(-need // 8) * 8)
 
 
-def add_to_plan(out_dir, mode):
+def add_to_plan(out_dir, mode, logic=None):
     """Adds the map icons (MapParam), their expression flags and the code patch to out_dir/plan.json. mode "on" or
-    "compass" (a dungeon's checks show once you have its compass). Needs the seed's tracker.json."""
+    "compass" (a dungeon's checks show once you have its compass). logic: the seed's logic_map.LogicMap (icons only
+    while in logic), None to show every check. Needs the seed's tracker.json."""
     import romtools
     from parity import _native_tracker_code as code
     bad = code.check_here()
@@ -666,7 +720,8 @@ def add_to_plan(out_dir, mode):
         raise RuntimeError("remake_native_tracker: the code patch doesn't fit this game: " + "; ".join(bad[:3]))
     fs = romtools.Romfs(romtools.longshot_romfs(), os.path.join(HERE, "original"))
     mapparam = romtools.byml_load(fs.read(MAPPARAM), allow_big=True)[0]
-    ops, exps, report, entries, per_level = plan_sections(out_dir, compass=mode == "compass", mapparam=mapparam)
+    ops, exps, report, entries, per_level = plan_sections(out_dir, compass=mode == "compass", mapparam=mapparam,
+                                                          logic=logic)
     n = pool_size(mapparam, per_level)
     p = os.path.join(out_dir, "plan.json")
     plan = json.load(open(p, encoding="utf-8"))
@@ -681,12 +736,15 @@ def add_to_plan(out_dir, mode):
     cos = plan.setdefault("cosmetics", {})
     cos["map_icons"] = list(_map_icons.KEYS)
     plan["_native_tracker"] = {"mode": mode, "pool": n, "lists": {k: len(v) for k, v in entries.items()},
-                               "expressions": len(exps), "left_out": {k: v for k, v in report.items() if k != "icons"}}
+                               "expressions": len(exps), "logic": None if logic is None else len(logic.exps),
+                               "left_out": {k: v for k, v in report.items() if k != "icons"}}
     plan["_verify_plugins"] = sorted(set(plan.get("_verify_plugins") or []) | {"_native_tracker_code"} |
-                                     ({"_tracker_bits"} if plan.get("_tracker_bits") else set()))
+                                     ({"_tracker_bits"} if plan.get("_tracker_bits") else set()) |
+                                     ({"_map_logic"} if logic is not None and logic.exps else set()))
     notes = plan.setdefault("_notes_native_tracker", [])
-    notes.append(f"remake_native_tracker {mode}: {report['icons']} icons on {len(per_level)} maps, up to {n} on one; "
-                 f"the code patch (exefs) needs the game built again in Longshot")
+    notes.append(f"remake_native_tracker {mode}: {report['icons']} icons on {len(per_level)} maps, up to {n} on one"
+                 + (f", shown while in logic ({len(logic.exps)} logic expressions)" if logic is not None else "")
+                 + "; the code patch (exefs) needs the game built again in Longshot")
     json.dump(plan, open(p, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     return plan["_native_tracker"]
 
