@@ -19,7 +19,18 @@ Every name and value lives in the model as plain Python data. The writer lays th
 game's order and recomputes every offset, count and base index. Strings keep their place in the string pool and
 new ones get appended, so the parts we keep as raw bytes (plug extras, expression binary) stay valid.
 """
+import os
 import struct
+
+# tools/_rotfast (tools/native/rotfast.c) reads a file the same way in C. REMAKE_NO_NATIVE=1 (or no built module)
+# runs the Python reader below instead.
+if os.environ.get("REMAKE_NO_NATIVE") == "1":
+    _NATIVE = None
+else:
+    try:
+        import _rotfast as _NATIVE
+    except ImportError:
+        _NATIVE = None
 
 # Parameter types in node parameter tables (properties, inputs, outputs) and plug kinds.
 PTYPES = ("int", "bool", "float", "string", "vec3", "ptr")
@@ -112,6 +123,21 @@ class Ainb:
 
     # Parse
     def _parse(self, d):
+        if _NATIVE is not None:
+            # The C reader builds the same model (same dicts, same key order). A file it isn't sure of comes back here,
+            # so the Python code below reads it or raises the error it always did.
+            try:
+                v = _NATIVE.ainb_parse(d)
+            except _NATIVE.Fallback:
+                pass
+            else:
+                self.version, self.nquery, self.nout, self.x54, self.x58, self.cat = v[:6]
+                self.pool = StringPool.__new__(StringPool)
+                self.pool.raw, self.pool.index = v[6], v[7]
+                (self.name, self.category, self.commands, self.multi, self.nodes, self.bb_files, self._bb_end, self.bb,
+                 self.attachments, self.transitions, self.queries, self.exb, self.modules, self.actions, self.bb_id,
+                 self.replacement, self.x6c, self.enums) = v[8:]
+                return
         r = _Reader(d)
         magic, self.version, *h = HEADER.unpack_from(d, 0)
         if magic != b"AIB ":
