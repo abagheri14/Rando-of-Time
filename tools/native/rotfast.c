@@ -1,9 +1,9 @@
 /* _rotfast: the game file readers and writers the seed tools spend most of their time in, in C.
 
-   Each function here gives exactly what its Python twin (tools/romtools.py, evfl.py, ainb.py) gives: the same values,
-   types, float bits, dict order and bytes. Whenever the input is anything but a well-formed file (a short buffer, an index out of
-   range, a type we don't know, nesting deeper than we go), it raises _rotfast.Fallback and the Python code does the
-   work itself, so a bad file fails exactly the way it always did.
+   Each function here gives exactly what its Python twin (tools/romtools.py, evfl.py, ainb.py, msbt.py) gives: the
+   same values, types, float bits, dict order and bytes. Whenever the input is anything but a well-formed file (a
+   short buffer, an index out of range, a type we don't know, nesting deeper than we go), it raises _rotfast.Fallback
+   and the Python code does the work itself, so a bad file fails exactly the way it always did.
 
    Built by tools/native/build.py. Without the built module the tools run the Python code, just slower. */
 #define PY_SSIZE_T_CLEAN
@@ -3010,6 +3010,147 @@ fail:
     return res;
 }
 
+/* MSBT read: msbt.Msbt._read_txt2 and _decode, step for step. A message is its text runs (str) and tags (Tag objects,
+   made by calling msbt.Tag the way _decode does). Anything _decode would raise on steps aside here (Fallback). */
+
+static PyObject *KW_CLOSE;  /* {"close": True} */
+
+/* the u bytes of control value v at the file's byte order */
+static void ms_ctl(unsigned char *out, unsigned v, int u, int big)
+{
+    for (int i = 0; i < u; i++)
+        out[i] = (unsigned char)(big ? (v >> (8 * (u - 1 - i))) : (v >> (8 * i)));
+}
+
+static unsigned ms_u16(const unsigned char *p, int big)
+{
+    return big ? (unsigned)p[0] << 8 | p[1] : p[0] | (unsigned)p[1] << 8;
+}
+
+static PyObject *ms_decode(const unsigned char *b, Py_ssize_t n, Py_ssize_t p, int u, int big, const char *codec,
+                           const char *errors, PyObject *tag, const unsigned char ctl[3][4])
+{
+    PyObject *out = PyList_New(0);
+    if (!out) return NULL;
+    Py_ssize_t start = p;
+    for (;;) {
+        /* the first control value at a whole character from start (the regex search, skipping split matches) */
+        Py_ssize_t k = start;
+        int which = -1;
+        for (; k >= 0 && k + u <= n; k += u) {
+            const unsigned char *c = b + k;
+            if (memcmp(c, ctl[0], u) == 0) which = 0;
+            else if (memcmp(c, ctl[1], u) == 0) which = 1;
+            else if (memcmp(c, ctl[2], u) == 0) which = 2;
+            if (which >= 0) break;
+        }
+        if (which < 0) {
+            fallback("msbt: message without a terminating null");
+            goto fail;
+        }
+        if (k > start) {
+            PyObject *s = PyUnicode_Decode((const char *)b + start, k - start, codec, errors);
+            if (!s || PyList_Append(out, s) < 0) {
+                Py_XDECREF(s);
+                goto fail;
+            }
+            Py_DECREF(s);
+        }
+        if (which == 0) return out;
+        PyObject *t;
+        if (which == 1) {
+            if (k + u + 6 > n) {
+                fallback("msbt: tag past the end");
+                goto fail;
+            }
+            unsigned g = ms_u16(b + k + u, big), ty = ms_u16(b + k + u + 2, big), len = ms_u16(b + k + u + 4, big);
+            Py_ssize_t lo = k + u + 6, hi = lo + len;
+            if (hi > n) hi = n;
+            t = PyObject_CallFunction(tag, "IIy#", g, ty, (const char *)b + lo, hi - lo);
+            p = k + u + 6 + len;
+        } else {
+            if (k + u + 4 > n) {
+                fallback("msbt: tag past the end");
+                goto fail;
+            }
+            PyObject *args = Py_BuildValue("(II)", ms_u16(b + k + u, big), ms_u16(b + k + u + 2, big));
+            t = args ? PyObject_Call(tag, args, KW_CLOSE) : NULL;
+            Py_XDECREF(args);
+            p = k + u + 4;
+        }
+        if (!t || PyList_Append(out, t) < 0) {
+            Py_XDECREF(t);
+            goto fail;
+        }
+        Py_DECREF(t);
+        start = p;
+    }
+fail:
+    Py_DECREF(out);
+    return NULL;
+}
+
+/* msbt_txt2(body, big, unit, codec, errors, Tag) -> [[segment, ...] per message] */
+static PyObject *msbt_txt2(PyObject *self, PyObject *args)
+{
+    PyObject *body, *tag;
+    int big, u;
+    const char *codec, *errors;
+    if (!PyArg_ParseTuple(args, "OpissO", &body, &big, &u, &codec, &errors, &tag)) return NULL;
+    if (u != 1 && u != 2 && u != 4) {
+        fallback("msbt: unit");
+        return NULL;
+    }
+    if (!KW_CLOSE) {
+        KW_CLOSE = Py_BuildValue("{s:O}", "close", Py_True);
+        if (!KW_CLOSE) return NULL;
+    }
+    Py_buffer view;
+    if (PyObject_GetBuffer(body, &view, PyBUF_SIMPLE) < 0) {
+        PyErr_Clear();
+        fallback("msbt: not a buffer");
+        return NULL;
+    }
+    const unsigned char *b = view.buf;
+    Py_ssize_t n = view.len;
+    PyObject *res = NULL;
+    unsigned char ctl[3][4];
+    ms_ctl(ctl[0], 0, u, big);
+    ms_ctl(ctl[1], 0x0E, u, big);
+    ms_ctl(ctl[2], 0x0F, u, big);
+    if (n < 4) {
+        fallback("msbt: short TXT2");
+        goto done;
+    }
+    uint32_t cnt = big ? (uint32_t)b[0] << 24 | (uint32_t)b[1] << 16 | (uint32_t)b[2] << 8 | b[3]
+                       : b[0] | (uint32_t)b[1] << 8 | (uint32_t)b[2] << 16 | (uint32_t)b[3] << 24;
+    if (4 + 4 * (int64_t)cnt > n) {
+        fallback("msbt: offset table past the end");
+        goto done;
+    }
+    PyObject *msgs = PyList_New(cnt);
+    if (!msgs) goto done;
+    for (uint32_t i = 0; i < cnt; i++) {
+        const unsigned char *q = b + 4 + 4 * (Py_ssize_t)i;
+        uint32_t o = big ? (uint32_t)q[0] << 24 | (uint32_t)q[1] << 16 | (uint32_t)q[2] << 8 | q[3]
+                         : q[0] | (uint32_t)q[1] << 8 | (uint32_t)q[2] << 16 | (uint32_t)q[3] << 24;
+        PyObject *m = ms_decode(b, n, (Py_ssize_t)o, u, big, codec, errors, tag, (const unsigned char (*)[4])ctl);
+        if (!m) {
+            Py_DECREF(msgs);
+            goto done;
+        }
+        PyList_SET_ITEM(msgs, i, m);
+    }
+    res = msgs;
+done:
+    PyBuffer_Release(&view);
+    if (!res && PyErr_Occurred() && !PyErr_ExceptionMatches(Fallback) && !PyErr_ExceptionMatches(PyExc_MemoryError)) {
+        PyErr_Clear();
+        fallback("msbt: error");
+    }
+    return res;
+}
+
 /* init(U32, I64, U64, F64, Bin, HashDict): romtools' value classes, so values come out as the same types */
 static PyObject *init(PyObject *self, PyObject *args)
 {
@@ -3030,6 +3171,7 @@ static PyMethodDef methods[] = {
     {"evfl_parse", evfl_parse, METH_O,
      "evfl_parse(data) -> (ptr_slots, str_slots, version, reloc_off, file_size, flowcharts, timelines)"},
     {"ainb_parse", ainb_parse, METH_O, "ainb_parse(data) -> Ainb._parse's attributes, in order"},
+    {"msbt_txt2", msbt_txt2, METH_VARARGS, "msbt_txt2(body, big, unit, codec, errors, Tag) -> messages"},
     {NULL, NULL, 0, NULL},
 };
 

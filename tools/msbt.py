@@ -40,6 +40,16 @@ import re
 import struct
 import sys
 
+# tools/_rotfast (tools/native/rotfast.c) reads the messages the same way in C. REMAKE_NO_NATIVE=1 (or no built
+# module) runs _decode below instead.
+if os.environ.get("REMAKE_NO_NATIVE") == "1":
+    _NATIVE = None
+else:
+    try:
+        import _rotfast as _NATIVE
+    except ImportError:
+        _NATIVE = None
+
 HASH_MUL = 0x492
 PAD = b"\xab"
 ENCODINGS = {0: "utf-8", 1: "utf-16", 2: "utf-32"}
@@ -223,6 +233,12 @@ class Msbt:
                 off += 5 + n
 
     def _read_txt2(self, b):
+        if _NATIVE is not None:  # the same messages (str runs and Tags); a broken body comes back here
+            try:
+                self.messages = _NATIVE.msbt_txt2(b, self.e == ">", self.unit, self.codec, self.errors, Tag)
+                return
+            except _NATIVE.Fallback:
+                pass
         cnt = struct.unpack_from(self.e + "I", b, 0)[0]
         self.messages = [self._decode(b, o) for o in struct.unpack_from(f"{self.e}{cnt}I", b, 4)]
 
