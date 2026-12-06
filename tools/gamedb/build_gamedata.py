@@ -210,7 +210,8 @@ class Harvest:
             for k, d in inner.items():
                 if k.endswith((".ainb", ".bgyml", ".byml")):
                     self.scan(d, "Pack")
-        exe = os.path.join(os.path.dirname(os.path.abspath(fs.root)), "image.bin")
+        import longshot_game
+        exe = longshot_game.image_of(os.path.abspath(fs.root))
         if os.path.isfile(exe):
             d = open(exe, "rb").read()
             self.scan(d, "image.bin")

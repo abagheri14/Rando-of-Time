@@ -1021,8 +1021,9 @@ def pchtxt(tunics=False):
 
 
 def image_path(romfs):
-    """The game's code image next to its romfs (Longshot's game folder)."""
-    return os.path.join(os.path.dirname(os.path.normpath(romfs)), "image.bin")
+    """The game's code image next to its romfs (Longshot's game folder; on Longshot 4.0 its data folder)."""
+    import longshot_game
+    return longshot_game.image_of(romfs)
 
 
 def check_here(tunics=False):

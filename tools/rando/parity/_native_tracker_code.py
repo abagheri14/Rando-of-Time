@@ -429,7 +429,8 @@ def verify(patch, plan, romfs):
 
 
 def image_path(romfs):
-    return os.path.join(os.path.dirname(os.path.normpath(romfs)), "image.bin")
+    import longshot_game
+    return longshot_game.image_of(romfs)
 
 
 def check_here():
