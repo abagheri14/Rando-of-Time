@@ -135,13 +135,17 @@ def game_copy(game, home):
 
 
 def newest_save(game):
+    """Your newest save in any of the launcher's profiles (the Rando of Time one has none until you play a seed
+    there). Only read."""
     best = None
-    for acct in os.listdir(game.saves) if os.path.isdir(game.saves) else []:
-        for slot in os.listdir(os.path.join(game.saves, acct)):
-            sav = os.path.join(game.saves, acct, slot, "progress.sav")
-            if slot.startswith("slot_") and os.path.isfile(sav):
-                if best is None or os.path.getmtime(sav) > os.path.getmtime(os.path.join(best, "progress.sav")):
-                    best = os.path.join(game.saves, acct, slot)
+    for prof in longshot_game.profiles_of(game.home) or [game.profile]:
+        saves = os.path.join(prof, "saves", "save")
+        for acct in os.listdir(saves) if os.path.isdir(saves) else []:
+            for slot in os.listdir(os.path.join(saves, acct)):
+                sav = os.path.join(saves, acct, slot, "progress.sav")
+                if slot.startswith("slot_") and os.path.isfile(sav):
+                    if best is None or os.path.getmtime(sav) > os.path.getmtime(os.path.join(best, "progress.sav")):
+                        best = os.path.join(saves, acct, slot)
     return best
 
 
