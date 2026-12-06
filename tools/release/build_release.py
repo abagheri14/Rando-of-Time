@@ -10,7 +10,8 @@ What goes in:
   release/data/settings_schema.json                            what the app offers (tools/release/export_schema.py)
   tracker/research/{bntx,build_maps,mapinfo}.py                decode the tracker's map art from the player's own game
   python/                                                      this machine's Python with only the standard library,
-                                                               numpy and Pillow (all freely redistributable)
+                                                               numpy and Pillow (all freely redistributable), minus
+                                                               the bits nothing here uses (PY_LEAVE_OUT)
 What stays out: the game's files and anything decoded from them (original/, the tracker's maps and icons: the app
 builds those from the player's game the first time the tracker opens), seeds (out/), research notes, test plans.
 """
@@ -34,8 +35,20 @@ LEAVE_OUT = {"data/rando/hints_messages.json", "data/rando/hints_extra.json", "d
              "tools/rando/audit_scene_drops.py", "tools/gamedb/audit.py"}
 LEAVE_OUT_DIRS = {"data/rando/proposals", "tools/gamedb/audits",
                   "tools/native"}  # the C source: players get it built (tools/_rotfast*.pyd)
-NATIVE = "_rotfast" + sysconfig.get_config_var("EXT_SUFFIX")  # built for this Python, the one that ships
+EXT = sysconfig.get_config_var("EXT_SUFFIX")  # this Python's, the one that ships
+NATIVE = "_rotfast" + EXT
 SITE_PACKAGES = ("numpy", "numpy.libs", "PIL")  # what the tools import beyond the standard library
+# Bits of that Python nothing here uses, left out so the download stays small: type stubs and C build files, numpy's
+# Fortran wrapper builder (f2py), Pillow's AVIF codec (without it Pillow just says AVIF isn't supported) and SQLite
+# (nothing opens a database). PY_CHECK makes sure what the tools do use is still there.
+PY_LEAVE_OUT = {"DLLs/sqlite3.dll", "DLLs/_sqlite3.pyd", "Lib/site-packages/PIL/_avif" + EXT}
+PY_LEAVE_OUT_DIRS = ("Lib/sqlite3/", "Lib/site-packages/numpy/f2py/")
+PY_LEAVE_OUT_TYPES = (".pyi", ".pxd", ".pyx", ".c", ".h", ".lib", ".pc", "py.typed")
+PY_CHECK = ("import numpy, numpy.linalg, PIL.Image, PIL.ImageFont, PIL.features, ssl, hashlib, tkinter, asyncio, "
+            "compression.zstd, zlib, lzma, ctypes, venv\n"
+            "for f in ('webp', 'freetype2', 'zlib'):\n"
+            "    assert PIL.features.check(f), f\n"
+            "numpy.zeros((4, 4)) @ numpy.ones((4, 4))")
 # tkinter ships because the Archipelago client's window uses it (tools/archipelago/client/app.py). Its Tcl/Tk
 # DLLs were already in.
 SKIP_DIRS = {"__pycache__", ".git", "site-packages", "test", "tests", "idlelib", "turtledemo", "ensurepip",
@@ -106,6 +119,22 @@ def _shipped(rel):
             and not rel.endswith(".pyd.src"))  # (the native module's build stamp)
 
 
+def _py_shipped(rel):
+    rel = os.path.normpath(rel).replace(os.sep, "/")
+    return rel not in PY_LEAVE_OUT and not rel.startswith(PY_LEAVE_OUT_DIRS) and not rel.endswith(PY_LEAVE_OUT_TYPES)
+
+
+def _short(path):
+    """The short (8.3) form of a folder, the way the app starts its Python: Windows won't load a DLL from a path past
+    about 250 characters, and a release built (or unpacked) deep down gets there."""
+    if os.name != "nt":
+        return path
+    import ctypes
+    buf = ctypes.create_unicode_buffer(1024)
+    n = ctypes.windll.kernel32.GetShortPathNameW(path, buf, len(buf))
+    return buf.value if 0 < n < len(buf) else path
+
+
 def _game_text(path):
     """True if a JSON file holds messages keyed by the game's language codes (its text)."""
     import re
@@ -158,8 +187,8 @@ def main(out=OUT):
     for f in os.listdir(PYTHON):
         if f.endswith((".exe", ".dll")) or f in ("LICENSE.txt",):
             shutil.copy2(os.path.join(PYTHON, f), py if os.path.isdir(py) else (os.makedirs(py) or py))
-    _copytree(os.path.join(PYTHON, "DLLs"), os.path.join(py, "DLLs"))
-    _copytree(os.path.join(PYTHON, "Lib"), os.path.join(py, "Lib"))
+    for d in ("DLLs", "Lib"):
+        _copytree(os.path.join(PYTHON, d), os.path.join(py, d), keep=lambda rel, d=d: _py_shipped(f"{d}/{rel}"))
     import importlib.util
     for name in SITE_PACKAGES:
         pkg = name[:-len(".libs")] if name.endswith(".libs") else name
@@ -170,8 +199,10 @@ def main(out=OUT):
         if name.endswith(".libs"):  # numpy's DLLs sit beside the package, wherever it is installed
             base = os.path.join(os.path.dirname(base), name)
         if os.path.isdir(base):
-            _copytree(base, os.path.join(py, "Lib", "site-packages", os.path.basename(base)))
-    if not os.path.exists(os.path.join(py, "Lib", "os.py")) or not os.path.exists(os.path.join(py, "python.exe")):
+            site = f"Lib/site-packages/{os.path.basename(base)}"
+            _copytree(base, os.path.join(py, *site.split("/")), keep=lambda rel, s=site: _py_shipped(f"{s}/{rel}"))
+    if (not os.path.exists(os.path.join(py, "Lib", "os.py")) or not os.path.exists(os.path.join(py, "python.exe"))
+            or subprocess.run([os.path.join(_short(py), "python.exe"), "-I", "-B", "-c", PY_CHECK]).returncode != 0):
         sys.exit(f"the Python copied from {PYTHON} is incomplete")
     if not os.path.exists(os.path.join(out, "tools", NATIVE)):
         sys.exit(f"tools/{NATIVE} didn't make it into the release")
@@ -191,7 +222,7 @@ def main(out=OUT):
             if _game_text(os.path.join(root, f)):
                 sys.exit(f"{os.path.join(root, f)} holds the game's text: it must not be in a release")
     zpath = out + ".zip"
-    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for root, _, files in os.walk(out):
             for f in files:
                 full = os.path.join(root, f)
