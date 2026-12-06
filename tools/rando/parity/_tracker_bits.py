@@ -239,7 +239,8 @@ def add(out_dir):
             if not any(e.get("copy", {}).get("label") == "tbsel" for e in op["edits"]):
                 _spawn_setter(op, how)
     plan["_tracker_bits"] = dict(sorted(bits.items()))
-    json.dump(plan, open(p, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    with open(p, "w", encoding="utf-8") as f:  # (json.dumps: the C encoder, json.dump never uses it)
+        f.write(json.dumps(plan, indent=1, ensure_ascii=False))
     return bits
 
 

@@ -58,7 +58,7 @@ def index(romfs=DEFAULT_ROMFS):
         pos = {p: i for i, p in enumerate(packs)}
         os.makedirs(os.path.dirname(CACHE), exist_ok=True)
         with open(tmp, "w", encoding="utf-8") as f:
-            json.dump({"key": key, "packs": packs, "index": {k: [pos[p] for p in v] for k, v in out.items()}}, f)
+            f.write(json.dumps({"key": key, "packs": packs, "index": {k: [pos[p] for p in v] for k, v in out.items()}}))
         os.replace(tmp, CACHE)
     except OSError:  # a folder we can't write to, or another tool holding the file, means no cache but the same index
         try:

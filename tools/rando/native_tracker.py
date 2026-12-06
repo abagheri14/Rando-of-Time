@@ -252,7 +252,8 @@ def add_got_flags(out_dir):
             {"add_bools": {f: False for f in sorted(got.values())}}]
         plan["_got_flags"] = dict(plan.get("_got_flags") or {}, **{n: {"t": "bool", "n": f} for n, f in got.items()})
         plan["_native_tracker_got"] = got
-        json.dump(plan, open(p, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+        with open(p, "w", encoding="utf-8") as f:  # (json.dumps: the C encoder, json.dump never uses it)
+            f.write(json.dumps(plan, indent=1, ensure_ascii=False))
     return got
 
 
@@ -387,7 +388,8 @@ def _mask(tex):
         alpha = img[:hh * cell, :ww * cell, 3].reshape(hh, cell, ww, cell).max(axis=(1, 3))
     rows = ["".join("1" if v >= MASK_ALPHA else "0" for v in row) for row in alpha]
     os.makedirs(MASK_CACHE, exist_ok=True)
-    json.dump({"tex": tex, "cell": MASK_STEP * bw, "rows": rows}, open(path, "w", encoding="utf-8"))
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(json.dumps({"tex": tex, "cell": MASK_STEP * bw, "rows": rows}))
     _masks[tex] = (MASK_STEP * bw, rows)
     return _masks[tex]
 
@@ -745,7 +747,8 @@ def add_to_plan(out_dir, mode, logic=None):
     notes.append(f"remake_native_tracker {mode}: {report['icons']} icons on {len(per_level)} maps, up to {n} on one"
                  + (f", shown while in logic ({len(logic.exps)} logic expressions)" if logic is not None else "")
                  + "; the code patch (exefs) needs the game built again in Longshot")
-    json.dump(plan, open(p, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(json.dumps(plan, indent=1, ensure_ascii=False))
     return plan["_native_tracker"]
 
 

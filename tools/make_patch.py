@@ -3333,8 +3333,8 @@ def main(romfs, out_dir, *plan_paths):
         report_json["exefs"] = exefs
     if cheats:
         report_json["cheats"] = cheats
-    json.dump(report_json, open(os.path.join(out_dir, "patch_report.json"), "w",
-              encoding="utf-8"), indent=1, ensure_ascii=False)
+    with open(os.path.join(out_dir, "patch_report.json"), "w", encoding="utf-8") as f:
+        f.write(json.dumps(report_json, indent=1, ensure_ascii=False))  # (json.dumps: the C encoder)
     print(f"{len(changed)} rewards changed ({len(report)} listed), "
           f"{len(plan['placements'])} raw placement edits, {len(plan['events'])} raw event edits, "
           f"{len(plan['packs'])} pack edits, {len(plan['byml'])} data-file edits, {len(plan['copy'])} file copies, "

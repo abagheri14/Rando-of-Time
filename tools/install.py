@@ -195,7 +195,8 @@ def save_state(state):
         if os.path.exists(STATE):
             os.remove(STATE)
     else:
-        json.dump(state, open(STATE, "w", encoding="utf-8"), indent=1)
+        with open(STATE, "w", encoding="utf-8") as f:
+            f.write(json.dumps(state, indent=1))
 
 
 RSTB = os.path.normpath("System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs")
@@ -370,7 +371,8 @@ def write_longshot_texts(romfs, files=None):
             n += 1
         written[name] = hashlib.sha256(new).hexdigest()
     if written:
-        json.dump(written, open(written_path, "w", encoding="utf-8"), indent=1, sort_keys=True)
+        with open(written_path, "w", encoding="utf-8") as f:
+            f.write(json.dumps(written, indent=1, sort_keys=True))
     return n
 
 
@@ -642,7 +644,8 @@ def mod_install(romfs, patch_dir, sums, merge=True):
     pc = json.load(open(PC_TEXT, encoding="utf-8"))["messages"] if os.path.exists(PC_TEXT) else derive_pc_text(romfs)
     record = {"patch": os.path.abspath(patch_dir), "complete": False, "files": {}}
     os.makedirs(d)
-    json.dump(record, open(os.path.join(d, MOD_RECORD), "w", encoding="utf-8"), indent=1)
+    with open(os.path.join(d, MOD_RECORD), "w", encoding="utf-8") as f:
+        f.write(json.dumps(record, indent=1))
     merged, merge_lines = {}, []
     if merge:  # other mods' changes to the files the seed shares with them (tools/mod_merge.py)
         import mod_merge
@@ -706,7 +709,8 @@ def mod_install(romfs, patch_dir, sums, merge=True):
         with open(os.path.join(d, MOD_TOML), "w", encoding="utf-8", newline="\n") as f:
             f.write(mod_toml(patch_dir, bool(code)))
     record["complete"] = True
-    json.dump(record, open(os.path.join(d, MOD_RECORD), "w", encoding="utf-8"), indent=1)
+    with open(os.path.join(d, MOD_RECORD), "w", encoding="utf-8") as f:
+        f.write(json.dumps(record, indent=1))
     with open(os.path.join(d, MOD_LIST), "w", encoding="utf-8") as f:
         f.write("".join(rel + "\n" for rel in sorted(files)))
     listed = ""

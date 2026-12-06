@@ -180,7 +180,7 @@ def assets(romfs=DEFAULT_ROMFS):
             bg.save(dst, quality=90, optimize=True)
             n += 1
     with open(bounds_path, "w", encoding="utf-8") as f:
-        json.dump(bounds, f, indent=0, sort_keys=True)
+        f.write(json.dumps(bounds, indent=0, sort_keys=True))
     _quest_icons(os.path.join(DIST, "icons"))
     todo = {}  # icon -> its png, each once (items can share an icon)
     for name, _, _, _, icon in ITEMS:
@@ -427,7 +427,8 @@ def seed(out_dir):
            "maps": sorted(maps.values(), key=lambda x: (x["kind"] != "field", x["title"])),
            "checks": checks, "items": items}
     p = os.path.join(out_dir, "tracker.json")
-    json.dump(out, open(p, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    with open(p, "w", encoding="utf-8") as f:  # (json.dumps: the C encoder, json.dump never uses it)
+        f.write(json.dumps(out, indent=1, ensure_ascii=False))
     placed = sum(1 for c in checks if "map" in c)
     auto = sum(1 for c in checks if c["flags"])
     print(f"{p}: {len(checks)} checks ({placed} on a map, {auto} tracked from the save), {len(maps)} maps")

@@ -1153,7 +1153,7 @@ def write_settings_used(out, seed, cfg, settings_string=None):
     if settings_string:
         d["settings_string"] = settings_string
     with open(os.path.join(out, "settings_used.json"), "w", encoding="utf-8") as f:
-        json.dump(d, f, indent=1, ensure_ascii=False)
+        f.write(json.dumps(d, indent=1, ensure_ascii=False))
 
 
 def spoiler_gossip(settings, spoiler):
@@ -1272,7 +1272,7 @@ def main():
         if hasattr(m, "finish_plan"):
             m.finish_plan(settings, plan, cfg)
     os.makedirs(a.out, exist_ok=True)
-    json.dump(plan, open(os.path.join(a.out, "plan.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    _write_json(os.path.join(a.out, "plan.json"), plan, indent=1, ensure_ascii=False)
     for m in mods:  # the spoiler shows the value the player chose (glitches: Logic Rules "remake_glitched")
         if hasattr(m, "spoiler_settings"):
             m.spoiler_settings(settings)
@@ -1295,7 +1295,7 @@ def main():
                                  "swapped_away": len(getattr(world, "remake_no_vanilla", {}).get("swapped", [])),
                                  "still_vanilla": no_vanilla.report(world, settings)}}
     summary["check_ages"] = check_ages([world])  # the tracker draws each check on the map of the age that gets it
-    json.dump(summary, open(os.path.join(a.out, "seed.json"), "w", encoding="utf-8"), indent=1)
+    _write_json(os.path.join(a.out, "seed.json"), summary, indent=1)
     write_settings_used(a.out, seed, cfg, a.settings_string)
     print(f"seed {seed}: {len(plan['rewards'])} chests in play, {changed} changed, "
           f"{len(spoiler.playthrough)} playthrough spheres; {len(made)} locked items made, "
@@ -1330,6 +1330,13 @@ def main():
         hide_spoiler(a.out, settings, spoiler)
 
 
+def _write_json(path, obj, **kw):
+    """json.dump's bytes, made by json.dumps: only that one uses the C encoder (json.dump to a file always runs the
+    pure Python one, ~10x slower on a big plan.json)."""
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(json.dumps(obj, **kw))
+
+
 def hide_spoiler(out, settings, spoiler):
     """OoTR's "Create Spoiler Log" off: spoiler.json becomes OoTR's settings log (no items) and the full log moves
     into plan.json for the build's own tools (seed_files.py). The tracker's seed file gets no spoiler to open, and
@@ -1339,7 +1346,7 @@ def hide_spoiler(out, settings, spoiler):
     plan_path = os.path.join(out, "plan.json")
     plan = json.load(open(plan_path, encoding="utf-8"))
     plan[seed_files.KEY] = full
-    json.dump(plan, open(plan_path, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    _write_json(plan_path, plan, indent=1, ensure_ascii=False)
     settings.distribution.update_spoiler(spoiler, False)
     settings.distribution.to_file(os.path.join(out, "spoiler.json"), False)
     summary_path = os.path.join(out, "seed.json")
@@ -1347,7 +1354,7 @@ def hide_spoiler(out, settings, spoiler):
     spots = summary.get("vanilla_spots") or {}
     if isinstance(spots.get("still_vanilla"), list):  # which spots kept their vanilla item is a spoiler too
         spots["still_vanilla"] = len(spots["still_vanilla"])
-    json.dump(summary, open(summary_path, "w", encoding="utf-8"), indent=1)
+    _write_json(summary_path, summary, indent=1)
     if os.path.exists(os.path.join(out, "tracker.json")):
         sys.path.insert(0, os.path.join(HERE, "tools", "tracker"))
         import build_data
