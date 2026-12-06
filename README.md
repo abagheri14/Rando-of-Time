@@ -218,8 +218,8 @@ that, so if you change a reader or writer in Python, change its C twin the same 
    installed the last time Longshot was built. So install rewrites those copies from the patch's text plus
    Longshot's own PC changes (`data/longshot_pc_text.json`), otherwise you'd keep seeing an older patch's text. It
    also makes their size-table entries fit, because text entries that are too small crash the game at boot.
-   To check that it boots, run `powershell tools/boot_test.ps1`. It prints PASS or CRASH, and it starts the game,
-   so save first.
+   To check that it boots on Longshot 3.x, run `powershell tools/boot_test.ps1`. It prints PASS or CRASH, and it
+   starts the game, so save first. On 4.0, use the in-game tests below with `--chests 0`.
 6. After a game or Longshot update, run `python tools/selftest.py ROMFS`.
 
 ### In-game tests (Longshot 4.0)
