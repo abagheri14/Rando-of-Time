@@ -22,6 +22,7 @@ map's count (pool_size).
 """
 import collections
 import json
+import math
 import os
 import re
 import sys
@@ -464,6 +465,20 @@ def own_maps(placed):
             if o is not False or not any(a == _age(r["level"]) and b != r["level"].split("_")[0] for b, a in shown)]
 
 
+TOGETHER = 6.0  # m: checks given together (the same flags) show one icon within this of each other
+
+
+def together(placed, seen):
+    """The records of a check that no check given with it (the same flags: a bean plant's three fairies, a fairy
+    grotto's eight) already shows within TOGETHER m on that map, added to `seen` [(level, pos)]. They come and go
+    together, so one icon a spot says it all."""
+    def at(r):
+        return (r.get("entrance") or {}).get("pos") or r["pos"]
+    out = [r for r in placed if not any(lv == r["level"] and math.dist(p, at(r)) < TOGETHER for lv, p in seen)]
+    seen += [(r["level"], at(r)) for r in out]
+    return out
+
+
 def _slots(n, gap):
     """Offsets for n icons round one spot: a ring for a few, else one in the middle and rings of 6, 12, 18... (packed
     like coins), each `gap` apart."""
@@ -576,7 +591,7 @@ def plan_sections(out_dir, compass=False, mapparam=None):
     chest_floor = _chest_floors(mapparam)
     import seed_files  # also for a seed made without a spoiler log
     placed_items = seed_files.spoiler(out_dir, plan).get("locations", {})
-    entries, exps = collections.defaultdict(list), {}
+    entries, exps, given = collections.defaultdict(list), {}, {}
     report, per_level = collections.Counter(), collections.Counter()
     for n, c in enumerate(tracker["checks"]):
         item = placed_items.get(c["name"])
@@ -600,6 +615,10 @@ def plan_sections(out_dir, compass=False, mapparam=None):
         placed = own_maps(placed)
         if not placed:
             report["no spot on a map (" + (c.get("kind") or "?") + ")"] += 1
+            continue
+        placed = together(placed, given.setdefault(json.dumps(c.get("flags"), sort_keys=True), []))
+        if not placed:
+            report["given with another check (one icon)"] += 1
             continue
         gate = [[0, f"DungeonInfo.{placed[0]['level']}.IsGetCompass"]] if compass and placed[0]["level"] in COMPASS \
             else []
