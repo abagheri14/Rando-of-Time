@@ -6616,14 +6616,16 @@ def verify_pickup_save(patch_dir, droppers, pickups, romfs=DEFAULT_ROMFS):
         if not any(r.get("BBKey") == PICKUP_CHK_KEY for r in bb.get("BlackboardParamS32Array", [])):
             bad.append(f"{actor}: no S32 {PICKUP_CHK_KEY} in {table}")
         same_old(a, b, f"{actor} ({where[1]})", {a.commands[0]["main"]})
-    bad += _verify_spawn_save(pickups, pair, same_old, new, romfs)
+    bad += _verify_spawn_save(pickups, pair, same_old, new, romfs, setter_ok)
     return bad
 
 
-def _verify_spawn_save(pickups, pair, same_old, new, romfs):
+def _verify_spawn_save(pickups, pair, same_old, new, romfs, setter_ok):
     """Save on spawn read back. Every drop type in `pickups` that records its check on break runs SPAWN_SAVE_NODE once
     when its AI starts (in every pack holding that AI, with only the root node changed), and its own pack's table
-    has the u64 RespawnGmdHash key the node reads. Returns [problem, ...]."""
+    has the u64 RespawnGmdHash key the node reads. With the map tracker on, a Gold Skulltula that drops one of these
+    adds a second gate next to it, on the same handed bit, that sets that bit as the drop appears
+    (parity/_tracker_bits.py _spawn_setter). That one's allowed too, and nothing else. Returns [problem, ...]."""
     from romtools import sarc_files, byml_load
     import ainb
     bad = []
@@ -6644,7 +6646,11 @@ def _verify_spawn_save(pickups, pair, same_old, new, romfs):
                 enter = [pl["node"] for pl in b.nodes[r1]["plugs"][ainb.PLUG_CHILD] if pl["name"] == "Enter"]
                 kids = [pl["node"] for pl in b.nodes[enter[0]]["plugs"][ainb.PLUG_CHILD]] if len(enter) == 1 else []
                 ok = (r1 == r0 and len(enter) == 1 and len(v_enter) == 1 and b.nodes[enter[0]]["type"] == 3
-                      and len(kids) == 2 and kids[0] == v_enter[0] and _spawn_gate_ok(b, kids[1]))
+                      and len(kids) >= 2 and kids[0] == v_enter[0] and _spawn_gate_ok(b, kids[1]))
+                if ok and (len(kids) > 3 or not all(_spawn_gate_ok(b, k, SPAWN_BIT_NODE) and
+                                                    setter_ok(b, k, PICKUP_CHK_KEY, CHECKED_ARRAY) for k in kids[2:])):
+                    bad.append(f"{actor}: {pack}:{ai_file} runs more at its start than the Save on spawn gate and the "
+                               f"map tracker's gate setting {CHECKED_ARRAY}[{PICKUP_CHK_KEY}]")
             if not ok:
                 bad.append(f"{actor}: {pack}:{ai_file} doesn't run {SPAWN_SAVE_NODE} once at its start ({how}) for a "
                            f"drop handed a {PICKUP_CHK_KEY} bit, and only then")
@@ -6659,9 +6665,12 @@ def _verify_spawn_save(pickups, pair, same_old, new, romfs):
     return bad
 
 
-def _spawn_gate_ok(b, g):
+SPAWN_BIT_NODE = "OneShotSetNonStructGameDataBool"  # the map tracker's gate sets the handed bit with this (_chk_set)
+
+
+def _spawn_gate_ok(b, g, then=SPAWN_SAVE_NODE):
     """True if node g of AI file b is the Save on spawn gate. That's a BoolSelector on QueryMathNotEqualS32(S32 = 0,
-    S32Base = the actor's PICKUP_CHK_KEY), True -> SPAWN_SAVE_NODE, False -> OneshotDoNothing."""
+    S32Base = the actor's PICKUP_CHK_KEY), True -> `then` (SPAWN_SAVE_NODE), False -> OneshotDoNothing."""
     import ainb
     try:
         if b.nodes[g]["type"] != 7:
@@ -6669,7 +6678,7 @@ def _spawn_gate_ok(b, g):
         kids = {pl["name"]: b.nodes[pl["node"]]["name"] or ainb.NODE_TYPES.get(b.nodes[pl["node"]]["type"])
                 for pl in b.nodes[g]["plugs"][ainb.PLUG_CHILD]}
         ne = b._input(g, "Input")[1]["node"]
-        if kids != {"True": SPAWN_SAVE_NODE, "False": "OneshotDoNothing"} or ne < 0 or b.nodes[ne]["name"] != "QueryMathNotEqualS32":
+        if kids != {"True": then, "False": "OneshotDoNothing"} or ne < 0 or b.nodes[ne]["name"] != "QueryMathNotEqualS32":
             return False
         k = b._input(ne, "S32")[1]
         get = b._input(ne, "S32Base")[1]["node"]
