@@ -2623,6 +2623,7 @@ namespace RandoOfTime
             string home = Path.Combine(dir, "LongshotHome"), game = Path.Combine(home, "builds", "stable", "v3.1.0");
             string junction = Path.Combine(game, "romfs"), stale = Path.Combine(home, "builds", "rc");
             string textsLink = Path.Combine(game, "texts"), textsSrc = null;  // Longshot's text copies, the PC wording
+            string image = Path.Combine(game, "image.bin");  // a copy of the game's code, for a seed's code patch check
             string mod = Path.Combine(game, "mods", LongshotGame.ModName);
             var lines = new List<string>();
             bool good = true;
@@ -2636,6 +2637,8 @@ namespace RandoOfTime
                     catch (Exception e) { check(false, "removing the junction " + made + ": " + e.Message); }
                 }
                 check(!Directory.Exists(junction) && !Directory.Exists(textsLink), "the junctions are removed");
+                try { if (File.Exists(image)) File.Delete(image); }
+                catch (Exception e) { check(false, "removing the copy of the game's code " + image + ": " + e.Message); }
                 try { File.WriteAllText(Path.Combine(dir, "selftest.log"), (good ? "OK" : "FAILED") + Environment.NewLine + string.Join(Environment.NewLine, lines) + Environment.NewLine + Environment.NewLine + LogText()); }
                 catch (Exception) { }
                 Close();
@@ -2680,6 +2683,11 @@ namespace RandoOfTime
                 string texts = Path.Combine(Path.GetDirectoryName(romfsSrc), "texts");
                 if (Directory.Exists(texts) && link(textsLink, texts)) textsSrc = texts;
                 check(textsSrc != null, "its texts (Longshot's own text copies) is a junction to " + texts);
+                // A seed that changes the game's code checks its patches against the code Longshot built, image.bin
+                // beside the romfs. A copy (not a link: a file link needs admin rights), removed at the end.
+                string imageSrc = Path.Combine(Path.GetDirectoryName(romfsSrc), "image.bin");
+                if (File.Exists(imageSrc)) File.Copy(imageSrc, image);
+                check(File.Exists(image), "its code (image.bin) is a copy of " + imageSrc);
                 var js = new JavaScriptSerializer();
                 Func<string, string, string, bool, Dictionary<string, object>> build = (folder, version, channel, def) => new Dictionary<string, object>
                     { { "id", version }, { "name", version }, { "folder", folder }, { "version", version }, { "channel", channel }, { "default", def } };
@@ -2746,7 +2754,8 @@ namespace RandoOfTime
                     var status = new Thread(() =>
                     {
                         Step("Test: the mod's status", "tools/install.py mod-status " + Q(junction));
-                        string said = lastStepLine ?? "";
+                        // its first line; a seed with code patches or its patch folder still there gets more after it
+                        string said = LogText().Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.StartsWith("installed as a mod:")) ?? lastStepLine ?? "";
                         SafeInvoke(() =>
                         {
                             check(said.StartsWith("installed as a mod:") && said.Contains(" files, complete") && !said.Contains("CHANGED"), "mod-status: " + said);
