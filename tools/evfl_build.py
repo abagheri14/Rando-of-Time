@@ -70,6 +70,9 @@ def dic_bytes(names):
 # Relocation table (RELT)
 
 
+_U64, _PUT64 = struct.Struct("<Q").unpack_from, struct.Struct("<Q").pack_into
+
+
 def relt_entries(slots):
     slots = sorted(slots)
     entries, i = [], 0
@@ -587,25 +590,34 @@ class EvflBuilder:
         main = {off: (kind, target) for where, off, kind, target in self.fixups if where == "main"}
         fixed = [off for off in main] + [o["@"] for o in self.ev.flowcharts + self.ev.timelines]
         absolute = [target for _, _, kind, target in self.fixups if kind == self.ABS and target]
+        # What the kept pointers below the pool point at (as this build leaves them). That doesn't change from one
+        # round to the next, only which spans are still cut does.
+        pointers = []
+        for slot in self.relt_slots if merged else ():
+            if slot >= pool:
+                continue
+            if slot in main:
+                kind, target = main[slot]
+                v = target if kind == self.ABS else 0
+            else:
+                v = _U64(d, slot)[0]
+            if v:
+                pointers.append((slot, v))
+        find = bisect.bisect_right
         while merged:
-            starts = [a for a, _ in merged]
-
-            def inside(x):
-                i = bisect.bisect_right(starts, x) - 1
-                return i if i >= 0 and x < merged[i][1] else None
-            hit = {inside(x) for x in fixed}
-            for slot in self.relt_slots:  # what the kept pointers point at (as this build leaves them)
-                if slot >= pool or inside(slot) is not None:
-                    continue
-                if slot in main:
-                    kind, target = main[slot]
-                    v = target if kind == self.ABS else 0
-                else:
-                    v = struct.unpack_from("<Q", d, slot)[0]
-                if v:
-                    hit.add(inside(v))
-            hit.update(inside(v) for v in absolute)
-            hit.discard(None)
+            starts, ends = [a for a, _ in merged], [b for _, b in merged]
+            hit = set()
+            for x in fixed + absolute:
+                i = find(starts, x) - 1
+                if i >= 0 and x < ends[i]:
+                    hit.add(i)
+            for slot, v in pointers:
+                i = find(starts, slot) - 1
+                if i >= 0 and slot < ends[i]:
+                    continue  # a pointer inside a cut span goes with it
+                i = find(starts, v) - 1
+                if i >= 0 and v < ends[i]:
+                    hit.add(i)
             if not hit:
                 break
             merged = [m for i, m in enumerate(merged) if i not in hit]
@@ -622,18 +634,16 @@ class EvflBuilder:
         d = self.buf
         pool_start, pool_end = self.pool, self.pool_end
         cuts = self._cuts()
-        cut_starts, cut_before = [a for a, _ in cuts], [0]
+        cut_starts, cut_ends, cut_before = [a for a, _ in cuts], [b for _, b in cuts], [0]
         for a, b in cuts:
             cut_before.append(cut_before[-1] + b - a)
-
-        def in_cut(v):
-            i = bisect.bisect_right(cut_starts, v)
-            return bool(i) and v < cuts[i - 1][1]
+        find = bisect.bisect_right
 
         def at(v):  # where an offset in the original structures (not in a cut) ends up
-            if in_cut(v):
+            i = find(cut_starts, v)
+            if i and v < cut_ends[i - 1]:
                 raise ValueError(f"offset {v:#x} is inside a cut structure")
-            return v - cut_before[bisect.bisect_right(cut_starts, v)]
+            return v - cut_before[i]
         head_len = at(pool_start)
         block_base = (head_len + 7) & ~7
         new_pool_start = (block_base + len(self.block) + 7) & ~7
@@ -660,12 +670,13 @@ class EvflBuilder:
         # for the fixups below.
         kept, rewritten = [], {off for where, off, _, _ in self.fixups if where == "main"}
         for slot in self.relt_slots:
-            if in_cut(slot):
+            i = find(cut_starts, slot)
+            if i and slot < cut_ends[i - 1]:
                 continue
             kept.append(slot)
-            v = struct.unpack_from("<Q", head, slot)[0]
+            v = _U64(head, slot)[0]
             if v and slot not in rewritten:
-                struct.pack_into("<Q", head, slot, moved(v))
+                _PUT64(head, slot, moved(v))
         # relative block-chain offsets and the file-name offset also point into the pool
         for owner in [fc["@"] for fc in self.ev.flowcharts] + [tl["@"] for tl in self.ev.timelines]:
             rel = struct.unpack_from("<I", head, owner + 4)[0]

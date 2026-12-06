@@ -279,9 +279,11 @@ class Evfl:
             first, count = self.u32(sec + 0x18 * s + 0x10), self.u32(sec + 0x18 * s + 0x14)
             for k in range(first, first + count):
                 off, mask = struct.unpack_from("<II", self.d, entries + 8 * k)
-                for b in range(32):
-                    if mask >> b & 1:
-                        slots.add(base + off + 8 * b)
+                p = base + off
+                while mask:  # each set bit, lowest first
+                    low = mask & -mask
+                    slots.add(p + 8 * (low.bit_length() - 1))
+                    mask ^= low
         return slots
 
     def check(self):
