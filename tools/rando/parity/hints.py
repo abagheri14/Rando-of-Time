@@ -619,6 +619,13 @@ def _held_named(world, location):
     return item
 
 
+def _granny_price(world):
+    """What Granny's sale takes: her remake_merchant_prices price when extras_prices set one, else the 100 rupees
+    of her shuffled sale (songs_trade.py)."""
+    prices = sys.modules.get("parity.extras_prices")
+    return prices.granny_price(world) if prices is not None else 100
+
+
 def _iname(item, ui_lang):
     """_hints_extra.item_name, with another player's item named for them."""
     from . import _hints_extra as X
@@ -701,7 +708,7 @@ def extra_ops(world, settings):
         for npc, location in sellers:
             item = _held_named(world, location)
             if item:  # Granny's line is her offer itself (rewritten whole, with the price her sale takes)
-                price = npc == "Npc_Hylia_053_Adult"
+                price = _granny_price(world) if npc == "Npc_Hylia_053_Adult" else None
                 add("merchants", lambda lang, item=item, price=price: [
                     X.special_text(_iname(item, lang), lang, price=price)],
                     only={(f, lb) for f, lb, _m in X.TARGETS["merchants"] if f.endswith(f"/{npc}.msbt")})

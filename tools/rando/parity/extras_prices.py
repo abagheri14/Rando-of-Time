@@ -161,10 +161,6 @@ def check_settings(settings):
                                        or getattr(settings, "shuffle_beans", False)):
             out.append(f"remake_merchant_prices = {m!r}: no merchant sells a shuffled item without "
                        f"shuffle_expensive_merchants or shuffle_beans")
-    if (mode(settings, "merchant") != "ootr" and getattr(settings, "shuffle_expensive_merchants", False)
-            and "merchants" in (remake.get("remake_extra_hints") or [])):
-        out.append("remake_merchant_prices with remake_extra_hints 'merchants': that hint rewrites Granny's offer "
-                   "with her vanilla 100-rupee price (tools/rando/parity/_hints_extra.py SPECIAL_PRICE); leave one off")
     return out
 
 
@@ -363,6 +359,18 @@ def keep_locations(world, settings):
 
 
 # Patch plan
+def granny_price(world):
+    """The rupees Granny's sale takes this seed. The merchants hint says it in her offer (parity/hints.py)."""
+    if _state and GRANNY in _state.get("merchants", ()):
+        try:
+            p = world.get_location(GRANNY).price
+        except KeyError:
+            p = None
+        if p is not None:
+            return p
+    return 100
+
+
 def _granny_text(price):
     """Granny's offer with her new price, every language (vanilla markup from data/rando/hints_extra.json)."""
     msgs = json.load(open(HINTS_EXTRA, encoding="utf-8"))["messages"]
@@ -429,7 +437,8 @@ def world_plan(settings, world):
         events.append(dict(f, event=GRANNY_FROM, next=f"{GRANNY_GRAPH}_set"))
         events.append(dict(f, event=f"{GRANNY_GRAPH}_set", next=GRANNY_TO))
         plan["_extras_prices"]["granny"] = [GRANNY_FILE, GRANNY_FROM, f"{GRANNY_GRAPH}_set", GRANNY_TO, p]
-        text += _granny_text(p)
+        if "merchants" not in (_remake(settings).get("remake_extra_hints") or []):
+            text += _granny_text(p)  # else the merchants hint rewrites her offer whole, with this price (hints.py)
     if events:
         plan["events"] = events
     if text:

@@ -94,21 +94,21 @@ REWARD = {
     "zh_tw": "{what}……\n獎勵是{item}！",
 }
 # Granny's offer is a choice prompt we rewrite whole, since her vanilla "ultimate potion" would be wrong once her item
-# is shuffled. The price is the 100 rupees her shuffled sale takes (songs_trade.py).
+# is shuffled. The price is what her sale takes: 100 rupees (songs_trade.py), or her remake_merchant_prices price.
 SPECIAL_PRICE = {
-    "en": "Today's special: {item}!\nIt's yours for 100 rupees.",
-    "de": "Heutiges Angebot: {item}!\nFür 100 Rubine gehört es dir.",
-    "fr": "L'offre du jour : {item} !\nC'est à toi pour 100 rubis.",
-    "es": "La oferta de hoy: ¡{item}!\nEs tuyo por 100 rupias.",
-    "it": "L'offerta di oggi: {item}!\nÈ tuo per 100 rupie.",
-    "nl": "Aanbieding van vandaag: {item}!\nVoor 100 rupees is het van jou.",
-    "pt": "A oferta de hoje: {item}!\nÉ seu por 100 rupias.",
-    "pl": "Dzisiejsza oferta: {item}!\nTwoje za 100 rupii.",
-    "ru": "Сегодня в продаже: {item}!\nОтдам за 100 рупий.",
-    "ja": "本日の 品物: {item}！\n100ルピーで どうだい？",
-    "ko": "오늘의 상품: {item}!\n100루피에 어때?",
-    "zh_cn": "今日商品：{item}！\n100卢比卖给你吧？",
-    "zh_tw": "今日商品：{item}！\n100盧比賣給你吧？",
+    "en": "Today's special: {item}!\nIt's yours for {price} rupees.",
+    "de": "Heutiges Angebot: {item}!\nFür {price} Rubine gehört es dir.",
+    "fr": "L'offre du jour : {item} !\nC'est à toi pour {price} rubis.",
+    "es": "La oferta de hoy: ¡{item}!\nEs tuyo por {price} rupias.",
+    "it": "L'offerta di oggi: {item}!\nÈ tuo per {price} rupie.",
+    "nl": "Aanbieding van vandaag: {item}!\nVoor {price} rupees is het van jou.",
+    "pt": "A oferta de hoje: {item}!\nÉ seu por {price} rupias.",
+    "pl": "Dzisiejsza oferta: {item}!\nTwoje za {price} rupii.",
+    "ru": "Сегодня в продаже: {item}!\nОтдам за {price} рупий.",
+    "ja": "本日の 品物: {item}！\n{price}ルピーで どうだい？",
+    "ko": "오늘의 상품: {item}!\n{price}루피에 어때?",
+    "zh_cn": "今日商品：{item}！\n{price}卢比卖给你吧？",
+    "zh_tw": "今日商品：{item}！\n{price}盧比賣給你吧？",
 }
 SPECIAL = {
     "en": "Today's special:\n{item}!", "de": "Heutiges Angebot:\n{item}!", "fr": "L'offre du jour :\n{item} !",
@@ -322,8 +322,11 @@ def reward_text(what_key, item, ui_lang, what=None):
     return REWARD[key].format(what=w, item=f"\x01{item}\x02")
 
 
-def special_text(item, ui_lang, price=False):
-    return (SPECIAL_PRICE if price else SPECIAL)[LANG[ui_lang]].format(item=f"\x01{item}\x02")
+def special_text(item, ui_lang, price=None):
+    """A merchant's offer. With a price, it's Granny's whole offer line and says what her sale takes."""
+    if price is None:
+        return SPECIAL[LANG[ui_lang]].format(item=f"\x01{item}\x02")
+    return SPECIAL_PRICE[LANG[ui_lang]].format(item=f"\x01{item}\x02", price=price)
 
 
 def _lead(markup):

@@ -25,9 +25,9 @@ Rules:
 - Sheik's Forest Temple lines send you to Kakariko for "the tool guarded by the Sheikah" (the Hookshot from Dampé's
   race). When the race holds something else she just says you'll need a certain tool.
 - Mido's sign says his chests hold rupees. It says "what's in the chests" instead, or lists them with the reveal.
-Lines another setting already rewrites (remake_extra_hints, the scrub and loach hints, merchant prices) keep that
-setting's text, since those already name the real prize. The pond owner's two prize lines are ours though, with
-Any Fish Wins worked in.
+Lines another setting already rewrites (remake_extra_hints, the scrub and loach hints) keep that setting's text,
+since those already name the real prize. The pond owner's two prize lines are ours though, with Any Fish Wins
+worked in, and so is Granny's offer when merchant prices change it: ours says her new price too.
 
 The Goron kid who hides a Deku Stick talks about GC Lower Staircase Pot 1. The
 game's own scene logic (GoronCity_Child_Prefab_c44b) sets his "pot broke" flag from that pot, the one drops.py ties to
@@ -230,7 +230,7 @@ ENTRIES = [
     ]),
     (("Kak Granny Buy Blue Potion",), "EventFlowMsg/Npc_Hylia_053_Adult.msbt", [
         ("Talk_100", BEFORE, [0], [F("for_sale")]),
-        ("Talk_101", BEFORE, [F("for_sale_100")]),
+        ("Talk_101", BEFORE, [F("for_sale_price")]),
     ]),
     (("DMT Biggoron",), "EventFlowMsg/Npc_Goron_Biggoron_Adult.msbt", [
         ("Talk_11", AFTER, [F("given")]),
@@ -568,15 +568,15 @@ def item_text(loc, lang):
 
 
 # Text
-def _frame_text(frame, what, key, item, area=None):
+def _frame_text(frame, what, key, item, area=None, price=100):
     X = _X()
     if frame == "reward":
         w = WHAT[what][key] if what in WHAT else X.WHAT[what][key]
         return X.REWARD[key].format(what=w, item=f"\x01{item}\x02")
     if frame == "for_sale":
         return X.SPECIAL[key].format(item=f"\x01{item}\x02")
-    if frame == "for_sale_100":
-        return X.SPECIAL_PRICE[key].format(item=f"\x01{item}\x02")
+    if frame == "for_sale_price":  # Granny's offer, with what her sale takes
+        return X.SPECIAL_PRICE[key].format(item=f"\x01{item}\x02", price=price)
     t = FRAMES[frame][key]
     return t.format(item=f"\x01{item}\x02" if item is not None else "", area=f"\x01{area}\x02" if area else "")
 
@@ -621,6 +621,8 @@ def ops(world, settings, reveal=False, any_fish=False):
     """make_patch "text" ops for this seed (every language). [] when nothing's shuffled."""
     X = _X()
     out = []
+    prices = sys.modules.get("parity.extras_prices")
+    price = prices.granny_price(world) if prices is not None else 100
     for locs_names, file, lines in ENTRIES:
         locs = [_location(world, n) for n in locs_names]
         if not all(_shuffled(lc) for lc in locs):
@@ -640,7 +642,7 @@ def ops(world, settings, reveal=False, any_fish=False):
                 key = X.LANG[lang]
                 item = item_text(_locs[n], lang) if _named else MYSTERY[key]
                 area = X.location_area(world, _locs[n].name, lang) if frame == "sister" else None
-                return _page(_frame_text(frame, what, key, item, area), lang)
+                return _page(_frame_text(frame, what, key, item, area, price), lang)
             out += _ops_for(file, label, layout, fallback, pages_for)
     race = _location(world, DAMPE_RACE)
     if _shuffled(race) and race.item.name not in HOOKSHOT:
@@ -677,11 +679,14 @@ def _mido_ops(world, reveal):
 def merge(plan, mine):
     """Adds `mine` to plan["text"]. A line another setting already writes keeps that text (the hints name the real
     prize too), except the English Any Fish Wins rewrite of the pond owner's two prize lines (parity/_fishing.py,
-    no note), which ours includes."""
+    no note) and merchant prices' copy of Granny's offer, which ours include."""
     text = plan.setdefault("text", [])
     ours = {(o["file"], o["label"]) for o in mine}
     pond = {(FISHING, "Talk_153"), (FISHING, "Talk_154")}
     text[:] = [o for o in text if not ((o["file"], o["label"]) in pond & ours and not o.get("note"))]
+    # merchant prices' copy of Granny's offer (her vanilla words, new price) gives way to ours, which has the price
+    text[:] = [o for o in text if not ((o["file"], o["label"]) in ours
+                                       and str(o.get("note", "")).startswith("extras_prices: Granny's offer"))]
     taken = {(o["file"], o["label"], o.get("lang", "*")) for o in text}
     kept, skipped = [], set()
     for o in mine:
