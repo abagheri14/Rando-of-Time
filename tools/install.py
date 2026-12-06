@@ -38,12 +38,16 @@ needs no restore: you pick the profile in the launcher. The seed goes to <that p
 its line in the list: the line it had stays where it was (and on or off as you left it), a new one goes at the
 bottom. A seed an older version put in your Default profile stays there (you can finish it there) until mod-remove,
 which takes the seeds out of every profile and leaves the profiles themselves, saves and all.
-The folder has no mod.toml, because Longshot 4.0 doesn't run the cheats of a mod that has one (the map switches are
-cheats). Its id is then local/rando-of-time, the id the launcher gave our 3.x mod when it brought it over, so the
-copy it made of that (mods/local~rando-of-time) is ours and the install takes it out. A seed with code patches
-needs your yes in Longshot once for that code (it asks when you press Play, and leaves the whole seed out until
-you say yes). The yes stays for later seeds with the same code. Play builds the game when it has to, so there's no
-separate build step.
+The folder gets a mod.toml of its own (main_mod_toml): id local/rando-of-time, the id the launcher gave our 3.x mod
+when it brought it over, so the copy it made of that (mods/local~rando-of-time) is ours and the install takes it out;
+order = "last", so the seed's files win over every other mod's; and the map tracker's switches as the mod's settings,
+in the launcher's Mods list and the in-game Mods tab. Longshot doesn't run the cheats of a mod with a mod.toml, so
+there the switches aren't a cheats file: the mod's script (main.js, main_mod_js) writes the table the map's code
+reads when the game starts and whenever a switch changes, so the mod asks for memory.write too. A seed with code
+patches needs your yes in Longshot once for that code (it asks when you press Play, and leaves the whole seed out
+until you say yes). The yes stays for later seeds with the same code and switches. Play builds the game when it has
+to, so there's no separate build step. Longshot keeps your switches in the profile under the mod's id, so they stay
+as you set them from seed to seed.
 The D-pad wheels and unequipping get mods of their own (CODE_MODS), each a switch in Longshot's Mods list: Longshot
 builds a code mod's patch in whether it's on or off and sets its switch when the game starts, so switching one takes
 effect at the next start, with no new build. Their lines keep your switch from seed to seed, just under the seed's.
@@ -604,6 +608,112 @@ def remove_code_mods(game):
     return removed
 
 
+# Longshot 4.0: the seed's mod.toml and script. Like the code mods' ones, they don't change from seed to seed (only
+# with the map switches an app version has), so your yes in Longshot for a seed's code carries over to the next seed
+# with the same code.
+MAIN_MOD_VERSION = "1.0.0"
+MAIN_JS = "main.js"
+MAP_SWITCH = "[Map: hide "
+
+
+def map_switches(name, text, code):
+    """The map tracker's switches in a cheats file make_patch wrote (`name` its file name, the first 16 digits of the
+    game build's id; `code` the seed's code patches, {name: path}):
+    {"build" (the whole id, from the @nsobid line of a code patch for that build: Longshot wants all of it in a
+    mod.toml), "table" (its guest address), "size", "groups": [(setting id, name, [IconType])]}, or None when the
+    text isn't that or no code patch is for that build. Each [Map: hide <name>] cheat writes 1 at HIDE_PENDING + its
+    IconTypes, and the always-on cheat at the end copies HIDE_PENDING (the addresses it loads) into HIDE_TABLE (the
+    ones it stores at), 8 bytes a step. Cheat addresses count from main, which is at MAIN_IN_IMAGE in the code image
+    (from 0x80000000)."""
+    import re
+    build = None
+    for src in (code or {}).values():
+        with open(src, encoding="utf-8", errors="replace") as f:
+            m = re.match(r"@nsobid-([0-9a-fA-F]{16,64})\s*$", f.readline())
+        if m and m.group(1).lower().startswith(os.path.splitext(name)[0].lower()):
+            build = m.group(1).lower()
+    if not build:
+        return None
+    groups, loads, stores, cur = [], [], [], None
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith(MAP_SWITCH) and s.endswith("]"):
+            cur = [s[len(MAP_SWITCH):-1], []]
+            groups.append(cur)
+        elif s and s[0] in "[{":
+            cur = None if s[0] == "[" else "copy"
+        else:
+            w = s.split()
+            if cur == "copy" and len(w) == 2 and w[0] in ("58010000", "A8100400"):
+                (loads if w[0] == "58010000" else stores).append(int(w[1], 16))
+            elif isinstance(cur, list) and len(w) == 3 and w[0] == "01000000" and w[2] == "00000001":
+                cur[1].append(int(w[1], 16))
+    def steps(addrs):  # 8 bytes apart, one after another
+        return sorted(addrs) == list(range(min(addrs), min(addrs) + 8 * len(addrs), 8))
+    if not groups or not loads or len(loads) != len(stores) or not steps(loads) or not steps(stores):
+        return None
+    size, out, seen = 8 * len(loads), [], set()
+    for title, addrs in groups:
+        types = sorted({a - min(loads) for a in addrs})
+        sid = "hide_" + re.sub(r"[^a-z0-9]+", "_", re.sub(r"\(.*?\)", "", title.lower())).strip("_")
+        if not types or not 0 <= types[0] <= types[-1] < size or sid in seen or len(sid) > 64:
+            return None
+        seen.add(sid)
+        out.append((sid, title, types))
+    return {"build": build, "table": 0x80000000 + MAIN_IN_IMAGE + min(stores),
+            "size": size, "groups": out}
+
+
+def main_mod_js(switches):
+    """The seed's script: the map tracker's switches (the mod's settings) into the table its code reads."""
+    groups = "\n".join(f"  [{json.dumps(sid)}, {json.dumps(types)}]," for sid, _, types in switches["groups"])
+    return f"""// Rando of Time: the map tracker's switches. Each of this mod's settings hides a group of icons on
+// the game's map and minimap: the seed's map code hides an icon whose type has its byte set in a table of
+// {switches["size"]} bytes, and this writes that table when the game starts and whenever a switch changes.
+import settings from "longshot/settings";
+import memory from "longshot/memory";
+
+const TABLE = 0x{switches["table"]:x};
+const GROUPS = [
+{groups}
+];
+
+function apply() {{
+  const table = new Uint8Array({switches["size"]});
+  for (const [id, types] of GROUPS) {{
+    if (settings.get(id)) for (const t of types) table[t] = 1;
+  }}
+  memory.write(TABLE, table);
+}}
+
+apply();
+settings.changed.on(apply);
+"""
+
+
+def main_mod_toml(has_code, switches):
+    """Longshot 4.0's mod.toml for the seed's folder (see "Longshot 4.0" above). switches: map_switches' or None."""
+    import longshot_game
+
+    def q(v):
+        return json.dumps(v, ensure_ascii=False)  # a TOML basic string is a JSON string for everything we write
+    about = "Your Rando of Time seed." + (" Its settings hide groups of icons on the game's map and minimap: the map "
+                                          "tracker's switches." if switches else "")
+    perms = (["exefs"] if has_code else []) + (["memory.write"] if switches else [])
+    out = (f"id = {q(longshot_game.MOD_ID)}\nname = {q(MOD_NAME)}\nversion = {q(MAIN_MOD_VERSION)}\n"
+           f"description = {q(about)}\nlicense = \"MIT\"\norder = \"last\"\n")
+    if switches:
+        out += f"api = \"0.1\"\nruntime = \"js\"\nentry = {q(MAIN_JS)}\n"
+    if perms:
+        out += f"permissions = [{', '.join(q(p) for p in perms)}]\n"
+    if switches:
+        out += f"\n[game]\nbuilds = [{q(switches['build'])}]\n"
+    for sid, title, _ in (switches or {}).get("groups") or []:
+        out += (f"\n[[settings]]\nid = {q(sid)}\ntype = \"toggle\"\nlabel = {q('Map: hide ' + title)}\n"
+                f"default = false\nhelp = {q('Hides the icons of ' + title + ' on the map and the minimap.')}\n")
+    return out
+
+
 def game_of(romfs):
     """Longshot 4.0's game (tools/longshot_game.py) when romfs is our game files folder for it, else None."""
     import longshot_game
@@ -898,16 +1008,26 @@ def mod_install(romfs, patch_dir, sums, merge=True):
             open(os.path.join(d, "exefs", name), "wb").write(raw)
             record["exefs"][name] = hashlib.sha256(raw).hexdigest()
     switches = cheats_files(patch_dir)  # the map switches: no game build needed, Longshot reads them at its start
-    if switches:
+    settings = None
+    if switches and game:  # Longshot 4.0: the mod's settings and its script (see "Longshot 4.0" above)
+        for name, src in switches.items():
+            settings = settings or map_switches(name, open(src, encoding="utf-8").read(), every_code)
+        if settings:
+            with open(os.path.join(d, MAIN_JS), "w", encoding="utf-8", newline="\n") as f:
+                f.write(main_mod_js(settings))
+            record["settings"] = [sid for sid, _, _ in settings["groups"]]
+        else:
+            button_lines.append("  WARNING  the seed's map switches aren't ones this version knows, so they're left "
+                                "out (make the seed again to get them)")
+    elif switches:
         record["cheats"] = {}
         os.makedirs(os.path.join(d, "cheats"))
         for name, src in switches.items():
             raw = open(src, "rb").read()
             open(os.path.join(d, "cheats", name), "wb").write(raw)
             record["cheats"][name] = hashlib.sha256(raw).hexdigest()
-    if not game:  # Longshot 4.0 doesn't run the cheats of a mod with a mod.toml, so ours has none there
-        with open(os.path.join(d, MOD_TOML), "w", encoding="utf-8", newline="\n") as f:
-            f.write(mod_toml(patch_dir, bool(code)))
+    with open(os.path.join(d, MOD_TOML), "w", encoding="utf-8", newline="\n") as f:
+        f.write(main_mod_toml(bool(code), settings) if game else mod_toml(patch_dir, bool(code)))
     record["complete"] = True
     with open(os.path.join(d, MOD_RECORD), "w", encoding="utf-8") as f:
         f.write(json.dumps(record, indent=1))
@@ -940,7 +1060,8 @@ def mod_install(romfs, patch_dir, sums, merge=True):
         view = longshot_game.builder_view(game) if every_code else None
         if code:
             raw = {n: open(os.path.join(d, "exefs", n), "rb").read() for n in code}
-            asked = longshot_game.code_state(game, longshot_game.MOD_ID, longshot_game.code_hash(raw), view=view)
+            asked = longshot_game.code_state(game, longshot_game.MOD_ID, longshot_game.code_hash(raw), view=view,
+                                             source=longshot_game.content_from(d))
             if asked == "allowed":
                 print(f"  and {len(code)} code patch(es) in its exefs folder, which you allowed in Longshot before: "
                       f"Play builds them in")
@@ -950,8 +1071,8 @@ def mod_install(romfs, patch_dir, sums, merge=True):
         for name, info in sorted(record["code_mods"].items()):
             cd = os.path.join(game.mods, info["folder"])
             entry = next((m for m in longshot_game.mod_list(game) if m.get("id") == info["id"]), {})
-            asked = longshot_game.code_state(game, info["id"], longshot_game.code_hash({name: open(own[name], "rb").read()}),
-                                             view=view, source=longshot_game.content_from(cd))
+            hashed = longshot_game.code_hash({name: open(own[name], "rb").read()})
+            asked = longshot_game.code_state(game, info["id"], hashed, view=view, source=longshot_game.content_from(cd))
             print(f"  and {CODE_MODS[name][1]}, a mod of its own you can switch off in Longshot's Mods list (from the "
                   f"next start): " + ("switched OFF, as you left it" if entry.get("on") is False else "on") +
                   (", its code allowed before" if asked == "allowed" else
@@ -959,7 +1080,10 @@ def mod_install(romfs, patch_dir, sums, merge=True):
     elif code:
         print(f"  and {len(code)} code patch(es) in its exefs folder: build the game again in Longshot before "
               f"playing, or they aren't in the game")
-    if switches:
+    if settings:
+        print(f"  and the map switches, {len(settings['groups'])} of them, as the mod's settings: its page in "
+              f"Longshot's Mods list, or the Mods tab of the game's Insert menu")
+    elif switches:
         print("  and the map switches in its cheats folder: Longshot's Insert menu, the Mods tab")
 
 
@@ -994,10 +1118,14 @@ def mod_status(romfs):
         if rec.get("exefs"):
             raw = {n: open(os.path.join(d, "exefs", n), "rb").read() for n in rec["exefs"]
                    if os.path.exists(os.path.join(d, "exefs", n))}
-            asked = longshot_game.code_state(game, longshot_game.MOD_ID, longshot_game.code_hash(raw), view=view)
+            asked = longshot_game.code_state(game, longshot_game.MOD_ID, longshot_game.code_hash(raw), view=view,
+                                             source=longshot_game.content_from(d))
             print("  its code: " + ("allowed in Longshot" if asked == "allowed" else
                                     "NOT allowed yet: Longshot asks when you press Play, and leaves the seed out "
                                     "until you say yes"))
+        if rec.get("settings"):
+            print(f"  the map switches: {len(rec['settings'])}, the mod's settings in Longshot's Mods list" +
+                  ("" if os.path.isfile(os.path.join(d, MAIN_JS)) else f" (its {MAIN_JS} is GONE: install it again)"))
         ids = [m.get("id") for m in longshot_game.mod_list(game)]
         for name, info in sorted((rec.get("code_mods") or {}).items()):
             cd = os.path.join(game.mods, info["folder"])
@@ -1008,8 +1136,8 @@ def mod_status(romfs):
                                                    for rel, h in (info.get("files") or {}).items()):
                 print(f"  {title}: CHANGED or gone ({cd}): install the seed again")
                 continue
-            asked = longshot_game.code_state(game, info["id"], longshot_game.code_hash({name: open(path, "rb").read()}),
-                                             view=view, source=longshot_game.content_from(cd))
+            hashed = longshot_game.code_hash({name: open(path, "rb").read()})
+            asked = longshot_game.code_state(game, info["id"], hashed, view=view, source=longshot_game.content_from(cd))
             print(f"  {title}, a mod of its own: " +
                   ("NOT in Longshot's Mods list (install the seed again)" if entry is None else
                    "on" if entry.get("on", True) else "switched off (the game starts without it)") +

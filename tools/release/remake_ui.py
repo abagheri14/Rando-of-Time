@@ -577,9 +577,11 @@ UI = {
                               "start). Dungeons need the compass: a "
                               "dungeon's checks only show once you have its compass. Too busy? Longshot's Insert menu "
                               "has a switch for each kind (Gossip Stones, pots, grass, rupees...) in the Mods tab, "
-                              "under Rando of Time: turn one on to hide those icons, any time while you play. It "
+                              "under Rando of Time: turn one on to hide those icons, any time while you play (on "
+                              "Longshot 4.0 they're on the mod's page in the launcher's Mods list too). It "
                               "changes the game's code, so build the game again in Longshot after installing (on "
-                              "Longshot 4.0, allow the seed's code when Play asks). The tracker app still works too."),
+                              "Longshot 4.0, say yes when Play asks you to allow the seed). The tracker app still "
+                              "works too."),
     "remake_navi_return": ("blue_fire_arrows", "Return with Navi",
                            {"off": "Off", "dungeons": "Dungeons", "everywhere": "Everywhere"},
                            "Press D-pad right and Navi offers a trip back, like the N64 game's save and quit. "

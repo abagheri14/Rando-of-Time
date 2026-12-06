@@ -544,8 +544,10 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     makes the icons from the seed's tracker data, `rando/logic_map.py` turns the seed's logic into the game's own
     expression flags, and a code patch, `parity/_native_tracker_code.py`, makes room for them. If the map gets too busy,
     Longshot's Insert menu has a switch for each kind of icon in the Mods tab, under the mod: Gossip Stones, pots,
-    grass, rupees and so on, or the game's own markers. They come from the mod's cheats file and work any time while
-    you play).
+    grass, rupees and so on, or the game's own markers. They work any time while you play. On 3.x they come from the
+    mod's cheats file. On 4.0 they're the mod's own settings, so they're on its page in the launcher's Mods list too:
+    `tools/install.py` writes them into the mod's `mod.toml`, with a small `main.js` that hands them to the map's
+    code).
   - `parity/extras_souls.py` has `remake_shuffle_boss_souls`,
     `remake_shuffle_bean_souls`, `remake_shuffle_ganons_soul` (Ganon's Soul as an item) and `remake_skeleton_key`.
     The souls are only given at core scene locations.

@@ -35,8 +35,9 @@ game it was made from, and a new game makes a new folder.
 
 A mod without a mod.toml is an "emulator" mod to Longshot 4.0: its id is local/<folder name>, its cheats run and its
 exefs patches go into the game once the player accepts them. A mod with a mod.toml gets its exefs patches only with
-the exefs permission, and its cheats folder isn't run at all, so the seed's mod has no mod.toml here (the map
-tracker's switches are cheats). The player's acceptance is per mod id and per its code: trust.json keeps
+the exefs permission, and its cheats folder isn't run at all. The seed's mod has one (tools/install.py
+main_mod_toml) giving it the id local/rando-of-time, so the map tracker's switches are its settings, not cheats. The
+player's acceptance is per mod id, per where it came from (content_from) and per its code: trust.json keeps
 code_hash() of the exefs files they said yes to, and a mod whose code changed is asked about again (and stays out of
 the game until then).
 """
@@ -55,7 +56,7 @@ DEFAULT_PROFILE = "default"
 PROFILE_NAME = "Rando of Time"  # our own profile's name in the launcher
 PROFILE_KEY = "rando_of_time"  # in our profile's profile.json: its own id
 PROFILE_COLOR = "#C9A23F"  # the app's gold
-MOD_FOLDER = "rando-of-time"  # the seed's folder in a profile's mods: with no mod.toml its id is local/<this>
+MOD_FOLDER = "rando-of-time"  # the seed's folder in a profile's mods; its mod.toml gives it MOD_ID
 MOD_ID = "local/" + MOD_FOLDER
 FILES_FROM = "content:sha256:" + hashlib.sha256(b"").hexdigest()  # trust.json's "from" for a mod without mod.toml
 
@@ -542,8 +543,8 @@ def content_from(folder):
 
 def accepted(game, mod_id, code, source=FILES_FROM):
     """Has the player accepted this code (code_hash) for this mod, from this source? The source is what the mod was
-    when they said yes: a mod.toml mod's is its files, ours (no mod.toml) is always FILES_FROM, so a new seed with
-    the same code needs no new yes."""
+    when they said yes: a mod.toml mod's is its mod.toml and script (content_from), and FILES_FROM for one without.
+    Ours don't change from seed to seed, so a new seed with the same code needs no new yes."""
     trust = _json(os.path.join(game.profile, "trust.json")) or {}
     return any(isinstance(m, dict) and m.get("id") == mod_id and m.get("accepted") == code and
                m.get("from") == source for m in trust.get("mods") or [])

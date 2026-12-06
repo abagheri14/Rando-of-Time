@@ -118,8 +118,8 @@ namespace RandoOfTime
         public const string Unpacked = "rando-of-time";  // 4.0: <launcher folder>\<this>\romfs, original
         public string Romfs { get { return Folder == "" ? "" : Four ? Path.Combine(Home, Unpacked, "romfs") : Path.Combine(Folder, "romfs"); } }
         public const string ModName = "Rando of Time";  // tools/install.py MOD_NAME: <game>\mods\<this>
-        // Longshot 4.0: <profile>\mods\rando-of-time with no mod.toml, so its id is local/rando-of-time
-        // (tools/longshot_game.py MOD_FOLDER, MOD_ID)
+        // Longshot 4.0: <profile>\mods\rando-of-time, whose mod.toml gives it the id local/rando-of-time
+        // (tools/longshot_game.py MOD_FOLDER, MOD_ID; tools/install.py main_mod_toml)
         public const string ModFolder4 = "rando-of-time", ModId4 = "local/rando-of-time";
         // Longshot 4.0: our own profile's name, and the key in its profile.json holding its own id
         // (tools/longshot_game.py PROFILE_NAME, PROFILE_KEY)
@@ -2686,7 +2686,14 @@ namespace RandoOfTime
                           "our profile has Default's settings, and no saves or trust of its own yet");
                     string list = Path.Combine(ourMod, "randomizer_files.txt"), record = Path.Combine(ourMod, "rando-of-time.json");
                     check(File.Exists(record) && File.Exists(list) && File.Exists(Path.Combine(ourMod, "seed.txt")), "the mod folder has its record, file list and seed.txt: " + ourMod);
-                    check(!File.Exists(Path.Combine(ourMod, "mod.toml")), "no mod.toml (Longshot 4.0 runs a mod's cheats only without one)");
+                    string ourToml = Path.Combine(ourMod, "mod.toml"), tomlText = File.Exists(ourToml) ? File.ReadAllText(ourToml) : "";
+                    check(tomlText.Contains("id = \"" + LongshotGame.ModId4 + "\"") && tomlText.Contains("order = \"last\""),
+                          "its mod.toml gives it our id, " + LongshotGame.ModId4 + ", and order = \"last\"");
+                    var seedCheats = Path.Combine(root, "out", "seed_" + seed, "cheats");
+                    if (Directory.Exists(seedCheats) && Directory.GetFiles(seedCheats, "*.txt").Length > 0)
+                        check(File.Exists(Path.Combine(ourMod, "main.js")) && tomlText.Contains("entry = \"main.js\"") && tomlText.Contains("[[settings]]")
+                              && tomlText.Contains("\"memory.write\"") && tomlText.Contains("label = \"Map: hide ") && !Directory.Exists(Path.Combine(ourMod, "cheats")),
+                              "the map switches are the mod's settings, with its main.js, and there's no cheats folder (Longshot 4.0 doesn't run a mod.toml mod's cheats)");
                     var rels = File.Exists(list) ? File.ReadAllLines(list).Where(r => r.Trim() != "").ToList() : new List<string>();
                     int present = rels.Count(r => File.Exists(Long(Path.Combine(ourMod, "romfs", r))));
                     check(rels.Count > 0 && present == rels.Count, present + " of the " + rels.Count + " listed files are in the mod's romfs");
@@ -2737,6 +2744,9 @@ namespace RandoOfTime
                         SafeInvoke(() =>
                         {
                             check(said.Contains("installed as a mod:") && said.Contains(" files, complete") && !said.Contains(" CHANGED"), "mod-status: complete");
+                            if (File.Exists(Path.Combine(ourMod, "main.js")))
+                                check(said.Contains("the map switches: ") && said.Contains("the mod's settings in Longshot's Mods list") && !said.Contains("is GONE"),
+                                      "mod-status: the map switches as the mod's settings");
                             check(said.Contains("in the " + LongshotGame.OurProfileName + " profile") && said.Contains("in Longshot's Mods list: on")
                                   && said.Contains("an older seed is in your Self-test profile"), "mod-status: in our profile, switched on, and Default's older seed");
                             var splitNow = LongshotGame.CodeMods4.Where(c => Directory.Exists(Path.Combine(mine, "mods", c[1]))).ToList();
@@ -3226,11 +3236,13 @@ namespace RandoOfTime
                             // Longshot 4.0 builds the code in when you press Play, once you've allowed that code
                             // (tools/install.py says whether you already have)
                             var own = LongshotGame.CodeMods4.Where(c => Directory.Exists(Path.Combine(game.Profile, "mods", c[1]))).Select(c => c[2]).ToList();
-                            Log("This seed also changes the game's code. If Longshot asks you to allow code when you press Play, say yes to each of the seed's mods: "
+                            bool switches = File.Exists(Path.Combine(game.ModDir, "main.js"));  // the map switches, the seed's own settings
+                            Log("This seed also changes the game's code. If Longshot asks you to allow the seed's mods when you press Play (their code"
+                                + (switches ? ", and the memory access the seed's map switches use" : "") + "), say yes to each one: "
                                 + "until you do, Longshot leaves that one out of the game."
                                 + (own.Count > 0 ? " " + string.Join(" and ", own) + (own.Count > 1 ? " are mods" : " is a mod") + " of their own in its Mods list, "
                                                    + "so you can switch them off there to play without them (from the next start)." : ""));
-                            status = "Done: seed " + seed + " is in the " + game.ProfileName + " profile. Press Play (allow its code if Longshot asks), then begin a NEW file.";
+                            status = "Done: seed " + seed + " is in the " + game.ProfileName + " profile. Press Play (allow its mods if Longshot asks), then begin a NEW file.";
                         }
                         else if (CodePatches(final).Count > 0)
                         {
