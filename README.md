@@ -128,7 +128,8 @@ What the project can't do yet, and why, is in [LIMITATIONS.md](LIMITATIONS.md).
    original game** takes it out again so you play from the original files.
 3. Start a new save file for every seed. If you picked one of D-pad Gear Switching's **Wheel** choices, build the
    game again in the Longshot launcher first: those change the game's code, and Longshot only takes code changes
-   when it builds the game.
+   when it builds the game. On Longshot 4.0, Play does the building for you, and the first time a seed changes the
+   game's code Longshot asks you to allow it. Say yes, or it leaves the whole seed out.
 4. Run `RandoOfTimeTracker.exe` next to the game. It reads your save, marks checks as you do them and shows where
    they are on the game's maps.
 
@@ -185,6 +186,13 @@ Run the commands from the project folder. `ROMFS` means the game's `romfs` folde
 `E:/LongshotLauncher-data/builds/stable/v3.1.1/romfs`. If `REMAKE_ROMFS` is set the tools use it, and the app sets
 it for each step. If it isn't set, `romtools.longshot_romfs` finds Longshot's default build from `builds.json`, the
 same way the app does. So a Longshot update that renames the build folder doesn't need a path change here.
+
+Longshot 4.0 doesn't unpack the game anymore: it reads it straight from your `.nup`. So the tools get a folder of
+their own next to it, `<launcher folder>/rando-of-time/romfs`, made by `python tools/longshot_game.py export
+<launcher folder>` (the app does it the first time). It starts with the files the tools read all the time (about
+330 MB). Models, textures, sounds and the other big folders stay in the `.nup`, and a file from those gets unpacked
+into the folder the first time a tool asks for it, so the folder grows a bit as you use more features.
+`romtools.longshot_romfs` picks that folder when the launcher plays 4.0.
 
 Players don't need any of this, because the app (`RandoOfTime.exe`) runs all these steps for them. To build the
 portable release, run `release/build.ps1` and `tracker/build.ps1`, then `python tools/release/build_release.py`.
@@ -572,7 +580,9 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
   bits and pouch counts) and from Longshot's log (current map, hearts, Skulltulas). `generate.py` writes a
   spoiler-free `tracker.json` for each seed. Opening the spoiler marks that seed and save as spoiled. `--save DIR` /
   `--log FILE` set where it reads, and the app passes the ones for the chosen game: Longshot's `user/save` and its
-  log, or Rekarina's `profile/save`.
+  log, or Rekarina's `profile/save`. On Longshot 4.0 that's the profile's `saves/save` and the launcher folder
+  itself: 4.0 makes a new game folder whenever the mods' code changes, so the tracker reads whichever log was
+  written last. Save and log folders picked under 3.x follow the launcher to 4.0 by themselves.
 - **Randomizer app** (`release/dist/RandoOfTime.exe`, source in `release/app/Randomizer.cs`, built by
   `release/build.ps1`). It's a WinForms window in the remake's colours.
   - It has every setting the remake can make, in nine tabs: Main Rules, Shuffle, Dungeon Items, Logic, Starting

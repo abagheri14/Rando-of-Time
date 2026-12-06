@@ -47,9 +47,10 @@ What you need
 Make a seed
   1. Open RandoOfTime.exe.
   2. Under "Where the seed goes", pick how you play:
-     - Longshot (3.1.0 or later): pick Longshot Launcher's folder (the one with builds.json: its default build is
-       used) or one game folder (the one with romfs and bin inside). The seed goes in the game's mods folder as a mod,
-       which Longshot's Mods tab (F1 in game) lists; Longshot's own game files are never changed.
+     - Longshot (3.1.0 or later, 4.0 too): pick Longshot Launcher's folder (its default game is used) or one game
+       folder (the one with romfs and bin inside). The seed goes in as a mod, which Longshot's Mods tab (F1 in game)
+       lists; Longshot's own game files are never changed. On 4.0, the first time a seed changes the game's code,
+       Longshot asks you to allow it when you press Play: say yes, or it leaves the seed out.
      - Rekarina: pick Rekarina's game folder (with Rekarina.exe). Under "Game files", pick a dumped romfs folder
        (or leave it empty if you also have Longshot).
      - Switch emulator or console: pick a folder to write the mod to, and a dumped romfs folder under "Game files".

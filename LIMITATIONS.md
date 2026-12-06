@@ -3,7 +3,7 @@
 These are the limits I'm living with for now, whether they come from the remake, a platform or the tools. Each one
 says what would have to change.
 
-Checked on Longshot 3.1.1.
+Checked on Longshot 3.2.0 and 4.0.0.
 
 ## Gameplay
 
@@ -70,6 +70,11 @@ setup. Longshot can't swap them while you play anymore, and keyboard players get
 for one of your buttons.
 **To lift it:** after changing controller or buttons, make the seed again (Load settings, then the seed folder's
 `settings_used.json`: same seed, same save). Fully fixing it needs Longshot to draw its icons on a mod's copy too.
+
+On Longshot 4.0 the install can't put your buttons in yet. 4.0 keeps its button icons in a new format
+(`prompts/textures.bin` and its `.base` files) that the randomizer doesn't read, so the seed's copy keeps the game's
+own Switch buttons. The install says so when it happens.
+**To lift it:** read 4.0's icon format and bake from it like on 3.x (`tools/longshot_prompts.py`).
 
 ### Master Quest
 The game has no Master Quest yet. It might come later as paid extra content. The game files already have an add-on
