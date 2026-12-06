@@ -244,10 +244,12 @@ def verify(patch, plan, romfs):
             bad.append(f"ammo: {rel} bomb LiftGrade is {grade}, not None ({LIFT_NONE})")
     old_rows = {r.get("__RowId"): r for r in byml_load(van.read(POUCH_INFO))[0]}
     raised = set(magic_rows(old_rows))
-    for rid, r in old_rows.items():  # only the meter still raises magic, and the stripped rows lost nothing else
+    # Only the meter still raises magic, and the stripped rows lost nothing else. Other features may add to a row
+    # (the D-pad wheel gives the masks an AssignableItem), so only the row's old values are compared.
+    for rid, r in old_rows.items():
         got = rows.get(rid) or {}
         if rid in raised and (any(k in got for k in MAGIC_KEYS) or
-                              {k: v for k, v in r.items() if k not in MAGIC_KEYS} != got):
+                              any(got.get(k) != v for k, v in r.items() if k not in MAGIC_KEYS)):
             bad.append(f"magic: {rid} isn't its old row without the magic raise")
         elif rid not in raised and r.get(MAGIC_KEYS[0]) == MAGIC_RAISE and got.get(MAGIC_KEYS[1]) != r[MAGIC_KEYS[1]]:
             bad.append(f"magic: the meter row {rid} lost its raise")
