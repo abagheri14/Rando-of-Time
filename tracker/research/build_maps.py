@@ -97,7 +97,8 @@ def _icon_name(n):
 
 
 def _world(p, pool):
-    """The world map's texture decoded (its blocks across the pool's workers), or None when World.webp is there.
+    """The world map's texture decoded (in C, or its blocks across the pool's workers without the C module), or None
+    when World.webp is there.
     Also the map icons' textures. Only those are kept out of the common archive's 233 MB."""
     if os.path.exists(p):
         want = _icon_name

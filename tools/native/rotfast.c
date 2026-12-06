@@ -1,13 +1,15 @@
 /* _rotfast: the game file readers and writers the seed tools spend most of their time in, in C.
 
-   Each function here gives exactly what its Python twin (tools/romtools.py, evfl.py, ainb.py, msbt.py) gives: the
-   same values, types, float bits, dict order and bytes. Whenever the input is anything but a well-formed file (a
-   short buffer, an index out of range, a type we don't know, nesting deeper than we go), it raises _rotfast.Fallback
-   and the Python code does the work itself, so a bad file fails exactly the way it always did.
+   Each function here gives exactly what its Python twin (tools/romtools.py, evfl.py, ainb.py, msbt.py,
+   rando/parity/_astc.py) gives: the same values, types, float bits, dict order and bytes. Whenever the input is
+   anything but a well-formed file (a short buffer, an index out of range, a type we don't know, nesting deeper than
+   we go), it raises _rotfast.Fallback and the Python code does the work itself, so a bad file fails exactly the way
+   it always did.
 
    Built by tools/native/build.py. Without the built module the tools run the Python code, just slower. */
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -3151,6 +3153,749 @@ done:
     return res;
 }
 
+/* ASTC (LDR) block decode: tools/rando/parity/_astc.py's decode_block, step for step, for whole textures. Every
+   block decodes (an illegal or HDR one to magenta, like the Python), so nothing here falls back but bad arguments. */
+
+static const int Q_LEVELS[] = {2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128, 160, 192, 256};
+static const int Q_MTQ[][3] = {{1, 0, 0}, {0, 1, 0}, {2, 0, 0}, {0, 0, 1}, {1, 1, 0}, {3, 0, 0}, {1, 0, 1},
+                               {2, 1, 0}, {4, 0, 0}, {2, 0, 1}, {3, 1, 0}, {5, 0, 0}, {3, 0, 1}, {4, 1, 0},
+                               {6, 0, 0}, {4, 0, 1}, {5, 1, 0}, {7, 0, 0}, {5, 0, 1}, {6, 1, 0}, {8, 0, 0}};
+#define NQ 21
+static const int COLOUR_LEVELS_C[] = {6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128, 160, 192, 256};
+#define NCL 17
+static const int WEIGHT_LEVELS_C[2][8] = {{0, 0, 2, 3, 4, 5, 6, 8}, {0, 0, 10, 12, 16, 20, 24, 32}};
+
+static int astc_ready;
+static unsigned char TRIT_DEC[256][5], QUINT_DEC[128][3];
+static int COLOUR_UNQ_C[NQ][256], WEIGHT_UNQ_C[NQ][32];
+
+static int q_index(int levels)
+{
+    for (int i = 0; i < NQ; i++)
+        if (Q_LEVELS[i] == levels) return i;
+    return -1;
+}
+
+static int ise_bits_c(int n, int qi)
+{
+    return n * Q_MTQ[qi][0] + (8 * n + 4) / 5 * Q_MTQ[qi][1] + (7 * n + 2) / 3 * Q_MTQ[qi][2];
+}
+
+#define BIT(v, i) (((v) >> (i)) & 1)
+
+static void trits_of(int T, unsigned char t[5])
+{
+    int C, t4, t3, t2, t1, t0;
+    if (((T >> 2) & 7) == 7) {
+        C = (((T >> 5) & 7) << 2) | (T & 3);
+        t4 = t3 = 2;
+    } else {
+        C = T & 31;
+        if (((T >> 5) & 3) == 3) t4 = 2, t3 = BIT(T, 7);
+        else t4 = BIT(T, 7), t3 = (T >> 5) & 3;
+    }
+    if ((C & 3) == 3) {
+        t2 = 2, t1 = BIT(C, 4);
+        t0 = (BIT(C, 3) << 1) | (BIT(C, 2) & (1 - BIT(C, 3)));
+    } else if (((C >> 2) & 3) == 3) {
+        t2 = 2, t1 = 2, t0 = C & 3;
+    } else {
+        t2 = BIT(C, 4), t1 = (C >> 2) & 3;
+        t0 = (BIT(C, 1) << 1) | (BIT(C, 0) & (1 - BIT(C, 1)));
+    }
+    t[0] = (unsigned char)t0, t[1] = (unsigned char)t1, t[2] = (unsigned char)t2;
+    t[3] = (unsigned char)t3, t[4] = (unsigned char)t4;
+}
+
+static void quints_of(int Q, unsigned char q[3])
+{
+    int C, q2, q1, q0;
+    if (((Q >> 1) & 3) == 3 && ((Q >> 5) & 3) == 0) {
+        q2 = (BIT(Q, 0) << 2) | ((BIT(Q, 4) & (1 - BIT(Q, 0))) << 1) | (BIT(Q, 3) & (1 - BIT(Q, 0)));
+        q1 = q0 = 4;
+    } else {
+        if (((Q >> 1) & 3) == 3) {
+            q2 = 4;
+            C = (((Q >> 3) & 3) << 3) | ((~(Q >> 5) & 3) << 1) | (Q & 1);
+        } else {
+            q2 = (Q >> 5) & 3;
+            C = Q & 31;
+        }
+        if ((C & 7) == 5) q1 = 4, q0 = (C >> 3) & 3;
+        else q1 = (C >> 3) & 3, q0 = C & 7;
+    }
+    q[0] = (unsigned char)q0, q[1] = (unsigned char)q1, q[2] = (unsigned char)q2;
+}
+
+/* _pattern: a 9- or 7-bit value from a spec bit pattern like "b000b0bb0" (letters: bits of `bits`, a = bit 0) */
+static int pattern_c(const char *p, int bits)
+{
+    int v = 0;
+    for (; *p; p++) v = (v << 1) | (*p == '0' ? 0 : (bits >> (*p - 'a')) & 1);
+    return v;
+}
+
+static int replicate_c(int v, int n, int to)
+{
+    long long out = 0;
+    int have = 0;
+    while (have < to) {
+        out = (out << n) | v;
+        have += n;
+    }
+    return (int)(out >> (have - to));
+}
+
+static int unq_colour_c(int v, int levels)
+{
+    int qi = q_index(levels), m = Q_MTQ[qi][0];
+    if (!Q_MTQ[qi][1] && !Q_MTQ[qi][2]) return replicate_c(v, m, 8);
+    int low = v & ((1 << m) - 1), D = v >> m, A = (low & 1) ? 0x1FF : 0;
+    const char *pat;
+    int C;
+    switch (levels) {
+    case 6: pat = "000000000", C = 204; break;
+    case 10: pat = "000000000", C = 113; break;
+    case 12: pat = "b000b0bb0", C = 93; break;
+    case 20: pat = "b0000bb00", C = 54; break;
+    case 24: pat = "cb000cbcb", C = 44; break;
+    case 40: pat = "cb0000cbc", C = 26; break;
+    case 48: pat = "dcb000dcb", C = 22; break;
+    case 80: pat = "dcb0000dc", C = 13; break;
+    case 96: pat = "edcb000ed", C = 11; break;
+    case 160: pat = "edcb0000e", C = 6; break;
+    default: pat = "fedcb000f", C = 5; break; /* 192 */
+    }
+    int T = (D * C + pattern_c(pat, low)) ^ A;
+    return (A & 0x80) | (T >> 2);
+}
+
+static int unq_weight_c(int v, int levels)
+{
+    int qi = q_index(levels), m = Q_MTQ[qi][0], r;
+    if (!Q_MTQ[qi][1] && !Q_MTQ[qi][2]) {
+        r = replicate_c(v, m, 6);
+    } else if (m == 0) {
+        static const int three[] = {0, 32, 63}, five[] = {0, 16, 32, 47, 63};
+        r = levels == 3 ? three[v] : five[v];
+    } else {
+        int low = v & ((1 << m) - 1), D = v >> m, A = (low & 1) ? 0x7F : 0;
+        const char *pat;
+        int C;
+        switch (levels) {
+        case 6: pat = "0000000", C = 50; break;
+        case 10: pat = "0000000", C = 28; break;
+        case 12: pat = "b000b0b", C = 23; break;
+        case 20: pat = "b0000b0", C = 13; break;
+        default: pat = "cb000cb", C = 11; break; /* 24 */
+        }
+        int T = (D * C + pattern_c(pat, low)) ^ A;
+        r = (A & 0x20) | (T >> 2);
+    }
+    return r > 32 ? r + 1 : r;
+}
+
+static void astc_setup(void)
+{
+    if (astc_ready) return;
+    for (int T = 0; T < 256; T++) trits_of(T, TRIT_DEC[T]);
+    for (int Q = 0; Q < 128; Q++) quints_of(Q, QUINT_DEC[Q]);
+    for (int i = 0; i < NCL; i++) {
+        int lv = COLOUR_LEVELS_C[i], qi = q_index(lv);
+        for (int v = 0; v < lv; v++) COLOUR_UNQ_C[qi][v] = unq_colour_c(v, lv);
+    }
+    for (int qi = 0; qi < NQ && Q_LEVELS[qi] <= 32; qi++)
+        for (int v = 0; v < Q_LEVELS[qi]; v++) WEIGHT_UNQ_C[qi][v] = unq_weight_c(v, Q_LEVELS[qi]);
+    astc_ready = 1;
+}
+
+/* k (<= 32) bits from bit pos of a 128-bit value (bit 0 first); bits past 127 read as 0, like a Python int */
+static unsigned bits128(const uint64_t w[2], int pos, int k)
+{
+    uint64_t v;
+    if (k <= 0 || pos >= 128) return 0;
+    if (pos >= 64) v = w[1] >> (pos - 64);
+    else if (pos == 0) v = w[0];
+    else v = (w[0] >> pos) | (w[1] << (64 - pos));
+    return (unsigned)(v & ((1ull << k) - 1));
+}
+
+static uint64_t rev64(uint64_t v)
+{
+    uint64_t r = 0;
+    for (int i = 0; i < 64; i++) r = (r << 1) | ((v >> i) & 1);
+    return r;
+}
+
+static void ise_decode_c(const uint64_t w[2], int start, int n, int qi, int *out)
+{
+    int m = Q_MTQ[qi][0], t = Q_MTQ[qi][1], pos = start, got = 0;
+    if (!t && !Q_MTQ[qi][2]) {
+        for (int i = 0; i < n; i++, pos += m) out[i] = (int)bits128(w, pos, m);
+        return;
+    }
+    static const int TSPLIT[5][2] = {{0, 2}, {2, 2}, {4, 1}, {5, 2}, {7, 1}}, QSPLIT[3][2] = {{0, 3}, {3, 2}, {5, 2}};
+    int group = t ? 5 : 3;
+    while (got < n) {
+        int k = n - got < group ? n - got : group, lows[5], code = 0;
+        for (int i = 0; i < k; i++) {
+            int off = t ? TSPLIT[i][0] : QSPLIT[i][0], nb = t ? TSPLIT[i][1] : QSPLIT[i][1];
+            lows[i] = (int)bits128(w, pos, m);
+            pos += m;
+            code |= (int)bits128(w, pos, nb) << off;
+            pos += nb;
+        }
+        for (int i = 0; i < k; i++) out[got + i] = ((t ? TRIT_DEC[code][i] : QUINT_DEC[code][i]) << m) | lows[i];
+        got += k;
+    }
+}
+
+/* block_mode: (W, H, dual plane, weight levels) or 0 for a reserved one */
+static int block_mode_c(int bm, int *W, int *Hh, int *D, int *levels)
+{
+    int R, H, A, B, sel;
+    if (bm & 3) {
+        R = ((bm >> 4) & 1) | ((bm & 3) << 1);
+        H = (bm >> 9) & 1, *D = (bm >> 10) & 1;
+        A = (bm >> 5) & 3, B = (bm >> 7) & 3;
+        sel = (bm >> 2) & 3;
+        if (sel == 0) *W = B + 4, *Hh = A + 2;
+        else if (sel == 1) *W = B + 8, *Hh = A + 2;
+        else if (sel == 2) *W = A + 2, *Hh = B + 8;
+        else if (!((bm >> 8) & 1)) *W = A + 2, *Hh = (B & 1) + 6;
+        else *W = (B & 1) + 2, *Hh = A + 2;
+    } else {
+        if ((bm & 15) == 0) return 0;
+        R = ((bm >> 4) & 1) | (((bm >> 2) & 3) << 1);
+        H = (bm >> 9) & 1, *D = (bm >> 10) & 1;
+        A = (bm >> 5) & 3;
+        sel = (bm >> 7) & 3;
+        if (sel == 0) *W = 12, *Hh = A + 2;
+        else if (sel == 1) *W = A + 2, *Hh = 12;
+        else if (sel == 2) {
+            *W = A + 6, *Hh = ((bm >> 9) & 3) + 6;
+            *D = H = 0;
+        } else if (A == 0) *W = 6, *Hh = 10;
+        else if (A == 1) *W = 10, *Hh = 6;
+        else return 0;
+    }
+    *levels = WEIGHT_LEVELS_C[H][R];
+    return *levels != 0;
+}
+
+static int clamp255(int v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
+
+static void bts(int a, int b, int *oa, int *ob)
+{
+    b = (b >> 1) | (a & 0x80);
+    a = (a >> 1) & 0x3F;
+    if (a & 0x20) a -= 0x40;
+    *oa = a, *ob = b;
+}
+
+static void set4(int *e, int r, int g, int b, int a) { e[0] = r, e[1] = g, e[2] = b, e[3] = a; }
+static void bc4(int *e, int r, int g, int b, int a) { set4(e, (r + b) >> 1, (g + b) >> 1, b, a); }
+
+/* endpoints(cem, v): e0, e1 (RGBA); 0 for an endpoint mode the Python doesn't know */
+static int endpoints_c(int cem, const int *v, int *e0, int *e1)
+{
+    int o1, b0, o3, b2, o5, b4, o7, b6;
+    switch (cem) {
+    case 0: set4(e0, v[0], v[0], v[0], 255); set4(e1, v[1], v[1], v[1], 255); return 1;
+    case 1: {
+        int L0 = (v[0] >> 2) | (v[1] & 0xC0), L1 = L0 + (v[1] & 0x3F);
+        if (L1 > 255) L1 = 255;
+        set4(e0, L0, L0, L0, 255); set4(e1, L1, L1, L1, 255); return 1;
+    }
+    case 4: set4(e0, v[0], v[0], v[0], v[2]); set4(e1, v[1], v[1], v[1], v[3]); return 1;
+    case 5:
+        bts(v[1], v[0], &o1, &b0); bts(v[3], v[2], &o3, &b2);
+        set4(e0, b0, b0, b0, b2);
+        set4(e1, clamp255(b0 + o1), clamp255(b0 + o1), clamp255(b0 + o1), clamp255(b2 + o3)); return 1;
+    case 6: case 10: {
+        int a0 = cem == 10 ? v[4] : 255, a1 = cem == 10 ? v[5] : 255;
+        set4(e0, (v[0] * v[3]) >> 8, (v[1] * v[3]) >> 8, (v[2] * v[3]) >> 8, a0);
+        set4(e1, v[0], v[1], v[2], a1); return 1;
+    }
+    case 8: case 12: {
+        int a0 = cem == 12 ? v[6] : 255, a1 = cem == 12 ? v[7] : 255;
+        if (v[1] + v[3] + v[5] >= v[0] + v[2] + v[4]) {
+            set4(e0, v[0], v[2], v[4], a0); set4(e1, v[1], v[3], v[5], a1);
+        } else {
+            bc4(e0, v[1], v[3], v[5], a1); bc4(e1, v[0], v[2], v[4], a0);
+        }
+        return 1;
+    }
+    case 9: case 13:
+        bts(v[1], v[0], &o1, &b0); bts(v[3], v[2], &o3, &b2); bts(v[5], v[4], &o5, &b4);
+        if (cem == 13) bts(v[7], v[6], &o7, &b6);
+        else o7 = 0, b6 = 255;
+        if (o1 + o3 + o5 >= 0) {
+            set4(e0, b0, b2, b4, b6);
+            set4(e1, clamp255(b0 + o1), clamp255(b2 + o3), clamp255(b4 + o5), clamp255(b6 + o7));
+        } else {
+            bc4(e0, clamp255(b0 + o1), clamp255(b2 + o3), clamp255(b4 + o5), clamp255(b6 + o7));
+            bc4(e1, b0, b2, b4, b6);
+        }
+        return 1;
+    }
+    return 0;
+}
+
+static uint32_t hash52_c(uint32_t p)
+{
+    p ^= p >> 15;
+    p -= p << 17;
+    p += p << 7;
+    p += p << 4;
+    p ^= p >> 5;
+    p += p << 16;
+    p ^= p >> 7;
+    p ^= p >> 3;
+    p ^= p << 6;
+    p ^= p >> 17;
+    return p;
+}
+
+static int partition_of_c(int seed, int x, int y, int z, int count, int small)
+{
+    if (count == 1) return 0;
+    if (small) x <<= 1, y <<= 1, z <<= 1;
+    seed += (count - 1) * 1024;
+    uint32_t r = hash52_c((uint32_t)seed);
+    static const int SH[11] = {0, 4, 8, 12, 16, 20, 24, 28, 18, 22, 26};
+    int s[12], sh1, sh2, sh3;
+    for (int i = 0; i < 11; i++) s[i] = (int)((r >> SH[i]) & 0xF);
+    s[11] = (int)(((r >> 30) | (r << 2)) & 0xF);
+    for (int i = 0; i < 12; i++) s[i] *= s[i];
+    if (seed & 1) {
+        sh1 = (seed & 2) ? 4 : 5;
+        sh2 = count == 3 ? 6 : 5;
+    } else {
+        sh1 = count == 3 ? 6 : 5;
+        sh2 = (seed & 2) ? 4 : 5;
+    }
+    sh3 = (seed & 0x10) ? sh1 : sh2;
+    const int shifts[12] = {sh1, sh2, sh1, sh2, sh1, sh2, sh1, sh2, sh3, sh3, sh3, sh3};
+    for (int i = 0; i < 12; i++) s[i] >>= shifts[i];
+    int a = (int)((s[0] * x + s[1] * y + s[10] * z + (r >> 14)) & 0x3F);
+    int b = (int)((s[2] * x + s[3] * y + s[11] * z + (r >> 10)) & 0x3F);
+    int c = (int)((s[4] * x + s[5] * y + s[8] * z + (r >> 6)) & 0x3F);
+    int d = (int)((s[6] * x + s[7] * y + s[9] * z + (r >> 2)) & 0x3F);
+    if (count < 4) d = 0;
+    if (count < 3) c = 0;
+    if (a >= b && a >= c && a >= d) return 0;
+    if (b >= c && b >= d) return 1;
+    if (c >= d) return 2;
+    return 3;
+}
+
+static void fill(unsigned char *out, int n, int r, int g, int b, int a)
+{
+    for (int i = 0; i < n; i++, out += 4) out[0] = (unsigned char)r, out[1] = (unsigned char)g,
+                                          out[2] = (unsigned char)b, out[3] = (unsigned char)a;
+}
+
+/* one block's bw * bh RGBA texels, row by row */
+static void astc_block(const unsigned char *blk, int bw, int bh, unsigned char *out)
+{
+    uint64_t w[2], rv[2];
+    int n = bw * bh;
+    memcpy(&w[0], blk, 8);
+    memcpy(&w[1], blk + 8, 8);
+    if ((w[0] & 0x1FF) == 0x1FC) {
+        if ((w[0] >> 9) & 1) goto illegal;
+        fill(out, n, (int)((w[1] >> 8) & 0xFF), (int)((w[1] >> 24) & 0xFF), (int)((w[1] >> 40) & 0xFF),
+             (int)((w[1] >> 56) & 0xFF));
+        return;
+    }
+    int W, Hh, D, wlev;
+    if (!block_mode_c((int)(w[0] & 0x7FF), &W, &Hh, &D, &wlev)) goto illegal;
+    int P = (int)((w[0] >> 11) & 3) + 1, nweights = W * Hh * (D + 1), wq = q_index(wlev);
+    if (nweights > 64 || (D && P == 4)) goto illegal;
+    int wbits = ise_bits_c(nweights, wq);
+    if (wbits < 24 || wbits > 96) goto illegal;
+    int extra = 0, start, part, cems[4];
+    if (P == 1) {
+        cems[0] = (int)((w[0] >> 13) & 15);
+        start = 17;
+        part = 0;
+    } else {
+        part = (int)((w[0] >> 13) & 0x3FF);
+        int cemf = (int)((w[0] >> 23) & 0x3F);
+        start = 29;
+        if ((cemf & 3) == 0) {
+            for (int i = 0; i < P; i++) cems[i] = cemf >> 2;
+        } else {
+            extra = 3 * P - 4;
+            int full = cemf | ((int)bits128(w, 128 - wbits - extra, extra) << 6), base = (full & 3) - 1;
+            for (int i = 0; i < P; i++)
+                cems[i] = ((base + ((full >> (2 + i)) & 1)) << 2) | ((full >> (2 + P + 2 * i)) & 3);
+        }
+    }
+    int nvals = 0;
+    for (int i = 0; i < P; i++) {
+        int c = cems[i];
+        if (c == 2 || c == 3 || c == 7 || c == 11 || c == 14 || c == 15) goto illegal;
+        nvals += 2 * ((c >> 2) + 1);
+    }
+    if (nvals > 18) goto illegal;
+    int avail = 128 - start - wbits - extra - (D ? 2 : 0), cq = -1;
+    for (int i = NCL - 1; i >= 0; i--) {
+        int qi = q_index(COLOUR_LEVELS_C[i]);
+        if (ise_bits_c(nvals, qi) <= avail) {
+            cq = qi;
+            break;
+        }
+    }
+    if (cq < 0) goto illegal;
+    int ccs = D ? (int)bits128(w, 128 - wbits - extra - 2, 2) : -1;
+    int vals[18], weights[64], unq[18], eps[4][2][4];
+    ise_decode_c(w, start, nvals, cq, vals);
+    rv[0] = rev64(w[1]), rv[1] = rev64(w[0]);
+    ise_decode_c(rv, 0, nweights, wq, weights);
+    for (int i = 0; i < nvals; i++) unq[i] = COLOUR_UNQ_C[cq][vals[i]];
+    for (int i = 0, k = 0; i < P; i++) {
+        if (!endpoints_c(cems[i], unq + k, eps[i][0], eps[i][1])) goto illegal;
+        k += 2 * ((cems[i] >> 2) + 1);
+    }
+    int wu[64];
+    for (int i = 0; i < nweights; i++) wu[i] = WEIGHT_UNQ_C[wq][weights[i]];
+    int Ds = (1024 + bw / 2) / (bw - 1), Dt = (1024 + bh / 2) / (bh - 1), small = n < 31;
+    for (int t = 0; t < bh; t++) {
+        for (int s = 0; s < bw; s++, out += 4) {
+            int gs = (Ds * s * (W - 1) + 32) >> 6, gt = (Dt * t * (Hh - 1) + 32) >> 6;
+            int js = gs >> 4, fs = gs & 15, jt = gt >> 4, ft = gt & 15;
+            int w11 = (fs * ft + 8) >> 4, w10 = ft - w11, w01 = fs - w11, w00 = 16 - fs - ft + w11;
+            int tw[2];
+            for (int p = 0; p <= D; p++) {
+#define G(i, j) ((i) < W && (j) < Hh ? wu[((j) * W + (i)) * (D + 1) + p] : 0)
+                tw[p] = (G(js, jt) * w00 + G(js + 1, jt) * w01 + G(js, jt + 1) * w10 + G(js + 1, jt + 1) * w11 + 8)
+                        >> 4;
+#undef G
+            }
+            int pi = partition_of_c(part, s, t, 0, P, small);
+            for (int ch = 0; ch < 4; ch++) {
+                int wc = (D && ch == ccs) ? tw[1] : tw[0];
+                out[ch] = (unsigned char)((eps[pi][0][ch] * (64 - wc) + eps[pi][1][ch] * wc + 32) >> 6);
+            }
+        }
+    }
+    return;
+illegal:
+    fill(out, n, 255, 0, 255, 255);
+}
+
+/* astc_decode(data, bw, bh) -> bytes: bh * bw RGBA texels (row by row) of each 16-byte block of data in turn */
+static PyObject *astc_decode(PyObject *self, PyObject *args)
+{
+    Py_buffer b;
+    int bw, bh;
+    if (!PyArg_ParseTuple(args, "y*ii", &b, &bw, &bh)) return NULL;
+    if (bw < 2 || bh < 2 || bw > 12 || bh > 12 || b.len % 16) {
+        PyBuffer_Release(&b);
+        fallback("astc_decode: not whole blocks of a size we know");
+        return NULL;
+    }
+    astc_setup();
+    Py_ssize_t nb = b.len / 16, per = (Py_ssize_t)bw * bh * 4;
+    PyObject *res = PyBytes_FromStringAndSize(NULL, nb * per);
+    if (res) {
+        unsigned char *o = (unsigned char *)PyBytes_AS_STRING(res);
+        const unsigned char *d = (const unsigned char *)b.buf;
+        Py_BEGIN_ALLOW_THREADS
+        for (Py_ssize_t i = 0; i < nb; i++) astc_block(d + 16 * i, bw, bh, o + per * i);
+        Py_END_ALLOW_THREADS
+    }
+    PyBuffer_Release(&b);
+    return res;
+}
+
+/* ASTC 4x4 encode: tools/rando/parity/_astc_encode.py's encode_block for one block, step for step, with the same
+   float math in the same order. Python's sum() of floats is compensated (Neumaier), so PySum does what it does. */
+
+#pragma fp_contract(off) /* no fused multiply-adds: every product and sum rounds the way Python's do */
+
+typedef struct {
+    double hi, lo;
+    int any;
+} PySum;
+
+static void ps_add(PySum *s, double x)
+{
+    if (!s->any) { /* sum() starts from the int 0: 0 + x, then the compensated loop from there */
+        s->hi = 0.0 + x, s->lo = 0.0, s->any = 1;
+        return;
+    }
+    double t = s->hi + x;
+    if (fabs(s->hi) >= fabs(x)) s->lo += (s->hi - t) + x;
+    else s->lo += (x - t) + s->hi;
+    s->hi = t;
+}
+
+static double ps_get(const PySum *s)
+{
+    if (!s->any) return 0.0;
+    if (s->lo != 0.0 && isfinite(s->lo)) return s->hi + s->lo;
+    return s->hi;
+}
+
+static int COLOUR_Q_C[NQ][256];
+static int enc_ready, ENC_BM[2], ENC_CQ[2];
+
+static void enc_setup(void)
+{
+    if (enc_ready) return;
+    astc_setup();
+    for (int i = 0; i < NCL; i++) {
+        int lv = COLOUR_LEVELS_C[i], qi = q_index(lv);
+        for (int c = 0; c < 256; c++) {
+            int best = 0;
+            for (int j = 1; j < lv; j++)
+                if (abs(COLOUR_UNQ_C[qi][j] - c) < abs(COLOUR_UNQ_C[qi][best] - c)) best = j;
+            COLOUR_Q_C[qi][c] = best;
+        }
+    }
+    static const int LAYOUT[2][2] = {{0, 8}, {1, 4}};
+    for (int l = 0; l < 2; l++) {
+        int dual = LAYOUT[l][0], wlev = LAYOUT[l][1];
+        ENC_BM[l] = -1;
+        for (int bm = 0; bm < 2048 && ENC_BM[l] < 0; bm++) {
+            int W, Hh, D, lv;
+            if (block_mode_c(bm, &W, &Hh, &D, &lv) && W == 4 && Hh == 4 && D == dual && lv == wlev) ENC_BM[l] = bm;
+        }
+        int wbits = ise_bits_c(16 * (dual + 1), q_index(wlev)), avail = 128 - 17 - wbits - (dual ? 2 : 0);
+        ENC_CQ[l] = -1;
+        for (int i = NCL - 1; i >= 0 && ENC_CQ[l] < 0; i--)
+            if (ise_bits_c(8, q_index(COLOUR_LEVELS_C[i])) <= avail) ENC_CQ[l] = q_index(COLOUR_LEVELS_C[i]);
+    }
+    enc_ready = 1;
+}
+
+/* quantise_colour */
+static int quantise_c(double c, int qi)
+{
+    double r = nearbyint(c); /* round(): halves to even, as the default rounding mode does */
+    int i = r < 0 ? 0 : r > 255 ? 255 : (int)r;
+    return COLOUR_Q_C[qi][i];
+}
+
+/* _axis and _ends: the two end points along the weighted principal axis of the npts points (n values each) */
+static void ends_c(const double pts[16][4], const double *wts, int n, double *e0, double *e1)
+{
+    double mean[4], cov[4][4], axis[4] = {1.0, 1.0, 1.0, 1.0}, v[4], proj[16];
+    PySum s = {0};
+    for (int p = 0; p < 16; p++) ps_add(&s, wts[p]);
+    double tw = ps_get(&s);
+    if (tw == 0.0) tw = 1.0;
+    for (int k = 0; k < n; k++) {
+        PySum m = {0};
+        for (int p = 0; p < 16; p++) ps_add(&m, pts[p][k] * wts[p]);
+        mean[k] = ps_get(&m) / tw;
+    }
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++) {
+            PySum c = {0};
+            for (int p = 0; p < 16; p++) ps_add(&c, (pts[p][i] - mean[i]) * (pts[p][j] - mean[j]) * wts[p]);
+            cov[i][j] = ps_get(&c);
+        }
+    for (int it = 0; it < 12; it++) {
+        double m = 0.0;
+        for (int i = 0; i < n; i++) {
+            PySum c = {0};
+            for (int j = 0; j < n; j++) ps_add(&c, cov[i][j] * axis[j]);
+            v[i] = ps_get(&c);
+            if (i == 0 || fabs(v[i]) > m) m = fabs(v[i]);
+        }
+        if (m < 1e-9) break;
+        for (int i = 0; i < n; i++) axis[i] = v[i] / m;
+    }
+    PySum ns = {0};
+    for (int k = 0; k < n; k++) ps_add(&ns, axis[k] * axis[k]);
+    double norm = ps_get(&ns);
+    if (norm == 0.0) norm = 1.0;
+    int np = 0;
+    for (int p = 0; p < 16; p++) {
+        if (!(wts[p] > 0)) continue;
+        PySum c = {0};
+        for (int k = 0; k < n; k++) ps_add(&c, (pts[p][k] - mean[k]) * axis[k]);
+        proj[np++] = ps_get(&c) / norm;
+    }
+    if (!np) {
+        for (int k = 0; k < n; k++) e0[k] = e1[k] = mean[k];
+        return;
+    }
+    double lo = proj[0], hi = proj[0];
+    for (int p = 1; p < np; p++) {
+        if (proj[p] < lo) lo = proj[p];
+        if (proj[p] > hi) hi = proj[p];
+    }
+    for (int k = 0; k < n; k++) e0[k] = mean[k] + axis[k] * lo, e1[k] = mean[k] + axis[k] * hi;
+}
+
+/* ise_encode into the 128-bit value w from bit pos on; the bit count */
+static int ise_put(uint64_t w[2], int pos, unsigned v, int k)
+{
+    v &= (1u << k) - 1;
+    for (int i = 0; i < k; i++)
+        if ((v >> i) & 1) w[(pos + i) >> 6] |= 1ull << ((pos + i) & 63);
+    return pos + k;
+}
+
+static int ise_encode_c(uint64_t w[2], int pos, const int *vals, int n, int qi)
+{
+    int m = Q_MTQ[qi][0], t = Q_MTQ[qi][1];
+    if (!t && !Q_MTQ[qi][2]) {
+        for (int i = 0; i < n; i++) pos = ise_put(w, pos, (unsigned)vals[i], m);
+        return pos;
+    }
+    static const int TSPLIT[5][2] = {{0, 2}, {2, 2}, {4, 1}, {5, 2}, {7, 1}}, QSPLIT[3][2] = {{0, 3}, {3, 2}, {5, 2}};
+    int group = t ? 5 : 3;
+    for (int g = 0; g < n; g += group) {
+        int k = n - g < group ? n - g : group, keep = 0, code = -1;
+        for (int i = 0; i < k; i++) keep += t ? TSPLIT[i][1] : QSPLIT[i][1];
+        for (int c = 0; c < (1 << keep) && code < 0; c++) { /* _enc_table: the first code with these digits */
+            int ok = 1;
+            for (int i = 0; i < k && ok; i++)
+                ok = (t ? TRIT_DEC[c][i] : QUINT_DEC[c][i]) == (vals[g + i] >> m);
+            if (ok) code = c;
+        }
+        if (code < 0) return -1;
+        for (int i = 0; i < k; i++) {
+            pos = ise_put(w, pos, (unsigned)vals[g + i], m);
+            pos = ise_put(w, pos, (unsigned)code >> (t ? TSPLIT[i][0] : QSPLIT[i][0]), t ? TSPLIT[i][1] : QSPLIT[i][1]);
+        }
+    }
+    return pos;
+}
+
+/* _encode: the block for 16 RGBA texels in layout l (0: one plane, 8 weight levels; 1: two planes, 4 levels) */
+static int encode_c(const unsigned char *tx, int l, unsigned char out[16])
+{
+    int dual = l, wlev = l ? 4 : 8, wq = q_index(wlev), cq = ENC_CQ[l], nweights = 16 * (dual + 1);
+    int wbits = ise_bits_c(nweights, wq);
+    double cw[16], pts[16][4], e0[4], e1[4];
+    for (int p = 0; p < 16; p++) cw[p] = (double)(tx[4 * p + 3] + 1) / 256.0;
+    if (dual) {
+        int amin = 255, amax = 0;
+        for (int p = 0; p < 16; p++) {
+            for (int k = 0; k < 3; k++) pts[p][k] = tx[4 * p + k];
+            if (tx[4 * p + 3] < amin) amin = tx[4 * p + 3];
+            if (tx[4 * p + 3] > amax) amax = tx[4 * p + 3];
+        }
+        ends_c(pts, cw, 3, e0, e1);
+        e0[3] = amin, e1[3] = amax;
+    } else {
+        double w2[16];
+        for (int p = 0; p < 16; p++) {
+            for (int k = 0; k < 4; k++) pts[p][k] = tx[4 * p + k];
+            w2[p] = cw[p] + 0.25;
+        }
+        ends_c(pts, w2, 4, e0, e1);
+    }
+    int q0[4], q1[4], u0[4], u1[4], pal[8][4], weights[32];
+    for (int c = 0; c < 4; c++) q0[c] = quantise_c(e0[c], cq), q1[c] = quantise_c(e1[c], cq);
+    const int *unq = COLOUR_UNQ_C[cq];
+    if (unq[q1[0]] + unq[q1[1]] + unq[q1[2]] < unq[q0[0]] + unq[q0[1]] + unq[q0[2]])
+        for (int c = 0; c < 4; c++) {
+            int x = q0[c];
+            q0[c] = q1[c], q1[c] = x;
+        }
+    for (int c = 0; c < 4; c++) u0[c] = unq[q0[c]], u1[c] = unq[q1[c]];
+    for (int i = 0; i < wlev; i++)
+        for (int c = 0; c < 4; c++) {
+            int wt = WEIGHT_UNQ_C[wq][i];
+            pal[i][c] = (u0[c] * (64 - wt) + u1[c] * wt + 32) >> 6;
+        }
+    int nw = 0;
+    for (int p = 0; p < 16; p++) {
+        int r = tx[4 * p], g = tx[4 * p + 1], b = tx[4 * p + 2], a = tx[4 * p + 3], bi = 0, ai = 0;
+        double best = 0.0;
+        long long abest = 0;
+        for (int i = 0; i < wlev; i++) {
+            long long d = (long long)(pal[i][0] - r) * (pal[i][0] - r) + (long long)(pal[i][1] - g) * (pal[i][1] - g)
+                          + (long long)(pal[i][2] - b) * (pal[i][2] - b);
+            long long da = (long long)(pal[i][3] - a) * (pal[i][3] - a);
+            double rgb = cw[p] * (double)d;
+            if (dual) {
+                if (i == 0 || rgb < best) best = rgb, bi = i;
+                if (i == 0 || da < abest) abest = da, ai = i;
+            } else {
+                double both = rgb + (double)da;
+                if (i == 0 || both < best) best = both, bi = i;
+            }
+        }
+        weights[nw++] = bi;
+        if (dual) weights[nw++] = ai;
+    }
+    uint64_t w[2] = {(uint64_t)ENC_BM[l] | (12ull << 13), 0}, wi[2] = {0, 0};
+    int vals[8] = {q0[0], q1[0], q0[1], q1[1], q0[2], q1[2], q0[3], q1[3]};
+    if (ise_encode_c(w, 17, vals, 8, cq) < 0) return 0;
+    if (dual) ise_put(w, 128 - wbits - 2, 3, 2);
+    int nb = ise_encode_c(wi, 0, weights, nweights, wq);
+    if (nb != wbits) return 0;
+    for (int i = 0; i < nb; i++) /* weights fill the block from the top, bit-reversed */
+        if ((wi[i >> 6] >> (i & 63)) & 1) w[(127 - i) >> 6] |= 1ull << ((127 - i) & 63);
+    memcpy(out, &w[0], 8);
+    memcpy(out + 8, &w[1], 8);
+    return 1;
+}
+
+/* _error: the block's squared error against the texels, colour counted by how much it shows */
+static double error_c(const unsigned char *tx, const unsigned char blk[16])
+{
+    unsigned char got[64];
+    astc_block(blk, 4, 4, got);
+    PySum s = {0};
+    for (int p = 0; p < 16; p++) {
+        long long d = 0;
+        for (int c = 0; c < 3; c++) d += (long long)(got[4 * p + c] - tx[4 * p + c]) * (got[4 * p + c] - tx[4 * p + c]);
+        long long da = (long long)(got[4 * p + 3] - tx[4 * p + 3]) * (got[4 * p + 3] - tx[4 * p + 3]);
+        ps_add(&s, (double)(tx[4 * p + 3] + 1) / 256.0 * (double)d + (double)da);
+    }
+    return ps_get(&s);
+}
+
+/* astc_encode4(texels) -> (16 bytes, squared error): encode_block for 16 RGBA texels (64 bytes, row by row) */
+static PyObject *astc_encode4(PyObject *self, PyObject *arg)
+{
+    Py_buffer b;
+    if (PyObject_GetBuffer(arg, &b, PyBUF_SIMPLE) < 0) return NULL;
+    if (b.len != 64) {
+        PyBuffer_Release(&b);
+        fallback("astc_encode4: not 16 RGBA texels");
+        return NULL;
+    }
+    unsigned char tx[64], best[16], blk[16];
+    memcpy(tx, b.buf, 64);
+    PyBuffer_Release(&b);
+    enc_setup();
+    if (ENC_BM[0] < 0 || ENC_BM[1] < 0 || ENC_CQ[0] < 0 || ENC_CQ[1] < 0) {
+        fallback("astc_encode4: no layout");
+        return NULL;
+    }
+    int clear = 1;
+    for (int p = 0; p < 16; p++) clear &= tx[4 * p + 3] == 0;
+    double err = 0.0;
+    if (clear) {
+        unsigned char zero[64] = {0};
+        if (!encode_c(zero, 0, best)) goto bad;
+        return Py_BuildValue("(y#d)", (const char *)best, (Py_ssize_t)16, 0.0);
+    }
+    for (int l = 0; l < 2; l++) {
+        if (!encode_c(tx, l, blk)) goto bad;
+        double e = error_c(tx, blk);
+        if (l == 0 || e < err) {
+            err = e;
+            memcpy(best, blk, 16);
+        }
+    }
+    return Py_BuildValue("(y#d)", (const char *)best, (Py_ssize_t)16, err);
+bad:
+    fallback("astc_encode4: a value the encoder can't place");
+    return NULL;
+}
+
 /* init(U32, I64, U64, F64, Bin, HashDict): romtools' value classes, so values come out as the same types */
 static PyObject *init(PyObject *self, PyObject *args)
 {
@@ -3172,6 +3917,8 @@ static PyMethodDef methods[] = {
      "evfl_parse(data) -> (ptr_slots, str_slots, version, reloc_off, file_size, flowcharts, timelines)"},
     {"ainb_parse", ainb_parse, METH_O, "ainb_parse(data) -> Ainb._parse's attributes, in order"},
     {"msbt_txt2", msbt_txt2, METH_VARARGS, "msbt_txt2(body, big, unit, codec, errors, Tag) -> messages"},
+    {"astc_decode", astc_decode, METH_VARARGS, "astc_decode(data, bw, bh) -> RGBA bytes of every 16-byte block"},
+    {"astc_encode4", astc_encode4, METH_O, "astc_encode4(16 RGBA texels) -> (16-byte ASTC 4x4 block, error)"},
     {NULL, NULL, 0, NULL},
 };
 

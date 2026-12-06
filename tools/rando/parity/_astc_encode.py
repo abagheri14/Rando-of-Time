@@ -10,7 +10,8 @@ The endpoints come from the block's principal axis (alpha-weighted, so a transpa
 them), ordered so endpoint mode 12 never blue-contracts, then each texel takes its nearest weight. The values are
 sRGB-encoded bytes, as the game's sRGB ASTC textures interpolate them. The block layout follows the Khronos Data
 Format Specification's ASTC chapter, and _astc.py's decoder (built from the same chapter and checked against the
-game's own textures) reads every block back in encode_image.
+game's own textures) reads every block back in encode_image. tools/_rotfast (tools/native/rotfast.c) encodes a block
+the same way in C, down to the float math, when it's built.
 """
 import _astc as A
 
@@ -123,6 +124,11 @@ def encode_block(texels, done=None):
         if key not in done:
             done[key] = encode_block(texels)
         return done[key]
+    if A._NATIVE is not None:
+        try:
+            return A._NATIVE.astc_encode4(bytes(v for t in texels for v in t))
+        except (A._NATIVE.Fallback, ValueError, TypeError):  # (not 16 texels of 0..255 values: the Python does it)
+            pass
     if all(t[3] == 0 for t in texels):
         return _encode([(0, 0, 0, 0)] * 16, 0, 8), 0.0
     best = None

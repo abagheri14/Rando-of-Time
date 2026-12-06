@@ -10,8 +10,22 @@ Format Specification's ASTC chapter and checked it by decoding the game's own te
 recolour_block(block, fn) -> (new 16 bytes, how); recolour_region(data, start, size, fn) for a whole texture;
 fn maps an (r, g, b) end colour (0..255) to its new colour.
 decode_block(block, bw, bh) -> [[r, g, b, a]] * (bw * bh) texels (0..255), for checks.
+decode_rgba(data, bw, bh) -> the same texels as bytes (r, g, b, a each), for every 16-byte block of data in turn.
 """
 import math
+import os
+
+# tools/_rotfast (tools/native/rotfast.c) decodes blocks the same way in C. REMAKE_NO_NATIVE=1 (or no built module)
+# runs the decoder below instead.
+if os.environ.get("REMAKE_NO_NATIVE") == "1":
+    _NATIVE = None
+else:
+    try:
+        import _rotfast as _NATIVE
+    except ImportError:
+        _NATIVE = None
+    if not hasattr(_NATIVE, "astc_encode4"):  # (a module built before it could do ASTC: the code below)
+        _NATIVE = None
 
 # Integer sequence encoding (ISE)
 # levels -> (bits, trits, quints)
@@ -470,6 +484,28 @@ def texel_weights(f, bw, bh):
 
 def decode_block(block, bw, bh):
     """[(r, g, b, a)] texels (0..255) of a block, row by row; magenta for an illegal block."""
+    if _NATIVE is not None and len(block) == 16:
+        try:
+            b = _NATIVE.astc_decode(bytes(block), bw, bh)
+            return [tuple(b[i:i + 4]) for i in range(0, len(b), 4)]
+        except _NATIVE.Fallback:
+            pass
+    return _decode_block(block, bw, bh)
+
+
+def decode_rgba(data, bw, bh):
+    """decode_block's texels as bytes (r, g, b, a each) for every 16-byte block of data in turn: bw * bh * 4 bytes a
+    block. A whole texture's blocks in one go."""
+    if _NATIVE is not None:
+        try:
+            return _NATIVE.astc_decode(data, bw, bh)
+        except _NATIVE.Fallback:
+            pass
+    data = bytes(data)
+    return bytes(v for i in range(0, len(data) - 15, 16) for px in _decode_block(data[i:i + 16], bw, bh) for v in px)
+
+
+def _decode_block(block, bw, bh):
     try:
         f = parse(block)
     except AstcError:

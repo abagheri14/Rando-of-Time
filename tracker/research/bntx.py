@@ -2,7 +2,7 @@
 block-linear layout, decodes to RGBA (numpy) and saves as PNG.
 
 Formats seen in the map/UI assets:
-  0x2d..0x3a ASTC 4x4..12x12 (LDR)   -> tools/rando/parity/_astc.decode_block, memoised per unique block
+  0x2d..0x3a ASTC 4x4..12x12 (LDR)   -> tools/rando/parity/_astc (in C when tools/_rotfast is built)
   0x1a BC1, 0x1b BC2, 0x1c BC3, 0x1d BC4, 0x1e BC5, 0x20 BC7 -> Pillow's built-in "bcn" decoder
   0x02 R8, 0x09 R8G8, 0x0b R8G8B8A8, 0x0c B8G8R8A8 -> numpy
 The channel selector (BRTI+0x58, one byte per R,G,B,A: 0 zero, 1 one, 2 R, 3 G, 4 B, 5 A) is applied after decode.
@@ -168,9 +168,15 @@ def decode(tex, progress=False, pool=None):
         if n == 4:
             arr[..., 1] = arr[..., 2] = 0
         return _apply_comp(arr[:h, :w], tex["comp"])
-    # ASTC: decode each unique block once
     import _astc
     flat = blocks.reshape(-1, 16)
+    if _astc._NATIVE is not None:  # in C, every block outright: quicker than finding the unique ones, no pool needed
+        texels = np.frombuffer(_astc.decode_rgba(flat.tobytes(), bw, bh), np.uint8).reshape(H, W, bh, bw, 4)
+        img = texels.transpose(0, 2, 1, 3, 4).reshape(H * bh, W * bw, 4)
+        if not img.flags.writeable:  # (a one-block-wide texture reshapes without a copy)
+            img = img.copy()
+        return _apply_comp(img[:h, :w], tex["comp"])
+    # ASTC in Python: decode each unique block once
     uniq, inverse = np.unique(flat, axis=0, return_inverse=True)
     if pool is not None:
         step = max(1, -(-len(uniq) // 64))  # enough parts to keep every worker busy to the end
