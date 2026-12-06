@@ -39,7 +39,7 @@ rush. Then a chest whose contents follow a saved flag, then logic for what unloc
 
 ### No wonder items
 OoTR's wonder items (invisible items that drop something when Link touches or hits a spot) aren't in the remake, so
-**Shuffle Wonderitems** and **Wonderitems Shuffled In** change nothing. The app's tooltips say so.
+**Shuffle Wonderitems** and **Wonderitems Shuffled In** change nothing, so the app leaves them out.
 **To lift it:** only if a later game update adds objects like that.
 
 ### Damage multipliers leave pits and lava respawns alone

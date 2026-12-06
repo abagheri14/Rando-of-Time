@@ -1272,7 +1272,8 @@ namespace RandoOfTime
                 }
             foreach (Dictionary<string, object> t in (ArrayList)d["tabs"])
             {
-                var page = new Page { Title = (string)t["text"], Blurb = TabBlurb((string)t["text"]) };
+                object bl;
+                var page = new Page { Title = (string)t["text"], Blurb = t.TryGetValue("blurb", out bl) ? Convert.ToString(bl) : "" };
                 foreach (Dictionary<string, object> sec in (ArrayList)t["sections"])
                 {
                     var list = new List<Setting>();
@@ -1290,20 +1291,6 @@ namespace RandoOfTime
                 pages.Add(page);
             }
             ApplyDisables();
-        }
-
-        static string TabBlurb(string tab)
-        {
-            switch (tab)
-            {
-                case "Main Rules": return "How the world opens up, what is shuffled and where dungeon items can be.";
-                case "Detailed Logic": return "Locations to leave out and the tricks the logic may expect.";
-                case "Starting Inventory": return "What Link starts the game with.";
-                case "Other": return "Timesavers, hints, gameplay changes and the item pool.";
-                case "Cosmetics": return "Colours and looks (no effect on the seed's items).";
-                case "SFX": return "Music and sound effects (no effect on the seed's items).";
-                default: return "";
-            }
         }
 
         // a setting's one-line summary: the first sentence of its explanation
@@ -1468,7 +1455,8 @@ namespace RandoOfTime
             var st = new Setting { Name = (string)e["name"], Label = (string)e["label"], Type = (string)e["type"] };
             object v;
             st.Tooltip = e.TryGetValue("tooltip", out v) ? Convert.ToString(v) : "";
-            st.Summary = Summary(st.Tooltip);
+            // the line under its name: the schema's own summary, else the explanation's first sentence
+            st.Summary = e.TryGetValue("summary", out v) ? Convert.ToString(v) : Summary(st.Tooltip);
             st.Default = baseValues.TryGetValue(st.Name, out v) ? v : (e.TryGetValue("default", out v) ? v : null);
             if (e.TryGetValue("choices", out v) && v is ArrayList)
                 foreach (ArrayList c in (ArrayList)v) st.Choices.Add(new[] { Convert.ToString(c[0]), Convert.ToString(c[1]) });

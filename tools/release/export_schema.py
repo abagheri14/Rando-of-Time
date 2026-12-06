@@ -549,8 +549,10 @@ def main(out=OUT):
         sys.exit(f"remake settings without a known default (REMAKE_DEFAULTS or remake_ui.DEFAULTS): {nodefault}")
     if unlabelled:
         print(f"note: remake settings without a label in tools/release/remake_ui.py: {', '.join(unlabelled)}")
-    import glitch_ui  # explains Logic Rules' Glitched, remake glitches get their own Detailed Logic section
+    import glitch_ui  # explains Logic Rules' Glitched, remake glitches get their own section
     glitch_ui.apply(tabs)
+    import app_layout  # the app's tabs and sections, merged rows, plainer words
+    hidden = app_layout.apply(tabs, aliases)
     _finish_rules(tabs)
     presets = []
     pd = os.path.join(HERE, "vendor", "ootr", "data", "presets_default.json")
@@ -566,7 +568,7 @@ def main(out=OUT):
               open(out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     n = sum(len(s["settings"]) for t in tabs for s in t["sections"])
     print(f"{out}: {len(tabs)} tabs, {n} settings; {probed['values']} values tried, not offered: "
-          f"{', '.join(probed['dropped']) or 'none'}")
+          f"{', '.join(probed['dropped']) or 'none'}; left to settings files: {', '.join(hidden)}")
 
 
 if __name__ == "__main__":

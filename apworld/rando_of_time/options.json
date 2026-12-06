@@ -3,7 +3,7 @@
 {
 "name": "logic_rules",
 "label": "Logic Rules",
-"help": "How the randomizer makes sure every seed can be beaten. Glitchless: no glitch is ever needed; the tricks you turn on in Detailed Logic may be. Glitched (remake glitches): Glitchless plus every remake glitch with a route shown to work in this remake (jump slash cancels, actor jumps, the child Shadow Temple, the King Zora and Gerudo Card skips and more: Detailed Logic > Remake glitches lists them and where they apply). A seed may need any of them. OoT Randomizer's own glitched logic is for the N64 game, whose glitches don't work here, so it isn't offered. No Logic: items go anywhere and nothing is checked, so the seed may be impossible to beat.",
+"help": "How the randomizer makes sure every seed can be beaten. Glitchless: no glitch is ever needed; the tricks you turn on in the Logic tab may be. Glitched (remake glitches): Glitchless plus every remake glitch with a route shown to work in this remake (jump slash cancels, actor jumps, the child Shadow Temple, the King Zora and Gerudo Card skips and more: Logic > Glitches lists them and where they apply). A seed may need any of them. OoT Randomizer's own glitched logic is for the N64 game, whose glitches don't work here, so it isn't offered. No Logic: items go anywhere and nothing is checked, so the seed may be impossible to beat.",
 "our_default": "glitchless",
 "kind": "choice",
 "values": [
@@ -29,6 +29,28 @@
 "our_default": false,
 "kind": "bool",
 "default": false
+},
+{
+"name": "reachable_locations",
+"label": "Guarantee Reachable Locations",
+"help": "This determines which items and locations are guaranteed to be reachable. 'All': The randomizer will guarantee that every item is obtainable and every location is reachable. 'All Goals': The randomizer will guarantee that every goal item is obtainable, not just the amount required to beat the game, but otherwise behaves like 'Required Only'. Goal items are the items required for the rainbow bridge and/or Ganon's Boss Key, so for example if the bridge is set to 1 Medallion and Ganon's Boss Key to 1 Gold Skulltula Token, all 6 Medallions and all 100 Tokens will be obtainable. In Triforce Hunt, this will instead guarantee that all Triforce Pieces can be obtained. Hint distributions that define custom goals or remove the default goals will affect item placement as well. 'Required Only': Only items and locations required to beat the game will be guaranteed reachable.",
+"our_default": "all",
+"kind": "choice",
+"values": [
+[
+"all",
+"all"
+],
+[
+"goals",
+"goals"
+],
+[
+"beatable",
+"beatable"
+]
+],
+"default_index": 0
 },
 {
 "name": "open_forest",
@@ -240,8 +262,8 @@
 },
 {
 "name": "bridge",
-"label": "Rainbow Bridge Requirement",
-"help": "'Always Open': Rainbow Bridge is always present. 'Vanilla Requirements': Spirit/Shadow Medallions and Light Arrows. 'Spiritual Stones': A configurable amount of Spiritual Stones. 'Medallions': A configurable amount of Medallions. 'Dungeon Rewards': A configurable amount of Dungeon Rewards. 'Gold Skulltula Tokens': A configurable amount of Gold Skulltula Tokens. 'Hearts': A configurable amount of hearts. 'Random': A random Rainbow Bridge requirement excluding Gold Skulltula Tokens.",
+"label": "Rainbow Bridge",
+"help": "'Always Open': Rainbow Bridge is always present. 'Vanilla Requirements': Spirit/Shadow Medallions and Light Arrows. 'Spiritual Stones': A configurable amount of Spiritual Stones. 'Medallions': A configurable amount of Medallions. 'Dungeon Rewards': A configurable amount of Dungeon Rewards. 'Gold Skulltula Tokens': A configurable amount of Gold Skulltula Tokens. 'Hearts': A configurable amount of hearts. 'Random': A random Rainbow Bridge requirement excluding Gold Skulltula Tokens. 'Triforce Pieces': once you have a set number of Triforce Pieces (Triforce Hunt only).",
 "our_default": "vanilla",
 "kind": "choice",
 "values": [
@@ -274,21 +296,15 @@
 "hearts"
 ],
 [
+"triforce",
+"triforce"
+],
+[
 "randomized",
 "random"
 ]
 ],
 "default_index": 1
-},
-{
-"name": "bridge_medallions",
-"label": "Medallions Required for Bridge",
-"help": "Select the amount of Medallions required to spawn the rainbow bridge.",
-"our_default": 6,
-"kind": "range",
-"min": 1,
-"max": 6,
-"default": 6
 },
 {
 "name": "bridge_stones",
@@ -299,6 +315,16 @@
 "min": 1,
 "max": 3,
 "default": 3
+},
+{
+"name": "bridge_medallions",
+"label": "Medallions Required for Bridge",
+"help": "Select the amount of Medallions required to spawn the rainbow bridge.",
+"our_default": 6,
+"kind": "range",
+"min": 1,
+"max": 6,
+"default": 6
 },
 {
 "name": "bridge_rewards",
@@ -312,7 +338,7 @@
 },
 {
 "name": "bridge_tokens",
-"label": "Skulltulas Required for Bridge",
+"label": "Gold Skulltula Tokens Required for Bridge",
 "help": "Select the amount of Gold Skulltula Tokens required to spawn the rainbow bridge.",
 "our_default": 100,
 "kind": "range",
@@ -331,6 +357,16 @@
 "default": 20
 },
 {
+"name": "remake_triforce_bridge_count",
+"label": "Triforce Pieces Required for Bridge",
+"help": "How many pieces make the bridge appear. Up to the number in the pool.",
+"our_default": 20,
+"kind": "range",
+"min": 1,
+"max": 999,
+"default": 20
+},
+{
 "name": "trials_random",
 "label": "Random Number of Ganon's Trials",
 "help": "Sets a random number of trials to enter Ganon's Tower.",
@@ -340,7 +376,7 @@
 },
 {
 "name": "trials",
-"label": "Ganon's Trials Count",
+"label": "Ganon's Trials",
 "help": "Trials are randomly selected. If hints are enabled, then there will be hints for which trials need to be completed.",
 "our_default": 6,
 "kind": "range",
@@ -352,6 +388,300 @@
 "name": "remake_medallion_trials",
 "label": "Medallion-Locked Trials",
 "help": "Each trial's barrier room opens only with its medallion (Ship of Harkinian).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "shuffle_ganon_bosskey",
+"label": "Ganon's Boss Key",
+"help": "'Remove': Ganon's Castle Boss Key is removed and the boss door in Ganon's Tower starts unlocked. 'Vanilla': Ganon's Castle Boss Key will appear in the vanilla location. 'Own Dungeon': Ganon's Castle Boss Key can only appear inside Ganon's Castle. 'Regional': Ganon's Castle Boss Key can only appear in Hyrule Field, Lon Lon Ranch, Market, Temple of Time, Hyrule Castle, (Outside) Ganon's Castle, and Inside Ganon's Castle. 'Overworld Only': Ganon's Castle Boss Key can only appear outside of dungeons. 'Any Dungeon': Ganon's Castle Boss Key can only appear inside of a dungeon, but not necessarily Ganon's Castle. 'Anywhere': Ganon's Castle Boss Key can appear anywhere in the world. 'Light Arrow Cutscene': Ganon's Castle Boss Key will appear on the Light Arrow Cutscene. 'Stones': Ganon's Castle Boss Key will be awarded when reaching the target number of Spiritual Stones. 'Medallions': Ganon's Castle Boss Key will be awarded when reaching the target number of Medallions. 'Dungeon Rewards': Ganon's Castle Boss Key will be awarded when reaching the target number of Dungeon Rewards. 'Tokens': Ganon's Castle Boss Key will be awarded when reaching the target number of Gold Skulltula Tokens. 'Hearts': Ganon's Castle Boss Key will be awarded when reaching the target number of hearts.",
+"our_default": "vanilla",
+"kind": "choice",
+"values": [
+[
+"remove",
+"remove"
+],
+[
+"vanilla",
+"vanilla"
+],
+[
+"dungeon",
+"dungeon"
+],
+[
+"regional",
+"regional"
+],
+[
+"overworld",
+"overworld"
+],
+[
+"any_dungeon",
+"any_dungeon"
+],
+[
+"keysanity",
+"keysanity"
+],
+[
+"on_lacs",
+"on_lacs"
+],
+[
+"stones",
+"stones"
+],
+[
+"medallions",
+"medallions"
+],
+[
+"dungeons",
+"dungeons"
+],
+[
+"tokens",
+"tokens"
+],
+[
+"hearts",
+"hearts"
+]
+],
+"default_index": 1
+},
+{
+"name": "ganon_bosskey_stones",
+"label": "Spiritual Stones Required for Ganon's Boss Key",
+"help": "Select the amount of Spiritual Stones required to receive Ganon's Castle Boss Key.",
+"our_default": 3,
+"kind": "range",
+"min": 1,
+"max": 3,
+"default": 3
+},
+{
+"name": "ganon_bosskey_medallions",
+"label": "Medallions Required for Ganon's Boss Key",
+"help": "Select the amount of Medallions required to receive Ganon's Castle Boss Key.",
+"our_default": 6,
+"kind": "range",
+"min": 1,
+"max": 6,
+"default": 6
+},
+{
+"name": "ganon_bosskey_rewards",
+"label": "Dungeon Rewards Required for Ganon's Boss Key",
+"help": "Select the amount of Dungeon Rewards (Medallions and Spiritual Stones) required to receive Ganon's Castle Boss Key.",
+"our_default": 9,
+"kind": "range",
+"min": 1,
+"max": 9,
+"default": 9
+},
+{
+"name": "ganon_bosskey_tokens",
+"label": "Gold Skulltula Tokens Required for Ganon's Boss Key",
+"help": "Select the amount of Gold Skulltula Tokens required to receive Ganon's Castle Boss Key.",
+"our_default": 100,
+"kind": "range",
+"min": 1,
+"max": 100,
+"default": 100
+},
+{
+"name": "ganon_bosskey_hearts",
+"label": "Hearts Required for Ganon's Boss Key",
+"help": "Select the amount of hearts required to receive Ganon's Castle Boss Key.",
+"our_default": 20,
+"kind": "range",
+"min": 4,
+"max": 20,
+"default": 20
+},
+{
+"name": "lacs_condition",
+"label": "Light Arrow Cutscene",
+"help": "When Zelda shows up in the Temple of Time with the Light Arrows (or whatever's shuffled there). Vanilla: once the Spirit and Shadow sages are awake, like the original game. The others: once you have enough Spiritual Stones, medallions, dungeon rewards, Gold Skulltula Tokens or hearts (the number below), then go to the Temple of Time as adult. With Ganon's Boss Key on Light Arrow Cutscene, she brings the key too. Triforce Pieces: once you have a set number of Triforce Pieces (Triforce Hunt only). Ganon's Boss Key still comes with the hunt's goal then.",
+"our_default": "vanilla",
+"kind": "choice",
+"values": [
+[
+"vanilla",
+"vanilla"
+],
+[
+"stones",
+"stones"
+],
+[
+"medallions",
+"medallions"
+],
+[
+"dungeons",
+"dungeons"
+],
+[
+"tokens",
+"tokens"
+],
+[
+"hearts",
+"hearts"
+],
+[
+"triforce",
+"triforce"
+]
+],
+"default_index": 0
+},
+{
+"name": "lacs_stones",
+"label": "Spiritual Stones Required for the Light Arrow Cutscene",
+"help": "How many Spiritual Stones you need before Zelda shows up with the Light Arrows.",
+"our_default": 3,
+"kind": "range",
+"min": 1,
+"max": 3,
+"default": 3
+},
+{
+"name": "lacs_medallions",
+"label": "Medallions Required for the Light Arrow Cutscene",
+"help": "How many medallions you need before Zelda shows up with the Light Arrows.",
+"our_default": 6,
+"kind": "range",
+"min": 1,
+"max": 6,
+"default": 6
+},
+{
+"name": "lacs_rewards",
+"label": "Dungeon Rewards Required for the Light Arrow Cutscene",
+"help": "How many dungeon rewards (stones and medallions) you need before Zelda shows up with the Light Arrows.",
+"our_default": 9,
+"kind": "range",
+"min": 1,
+"max": 9,
+"default": 9
+},
+{
+"name": "lacs_tokens",
+"label": "Gold Skulltula Tokens Required for the Light Arrow Cutscene",
+"help": "How many Gold Skulltula Tokens you need before Zelda shows up with the Light Arrows.",
+"our_default": 100,
+"kind": "range",
+"min": 1,
+"max": 100,
+"default": 100
+},
+{
+"name": "lacs_hearts",
+"label": "Hearts Required for the Light Arrow Cutscene",
+"help": "How many hearts you need before Zelda shows up with the Light Arrows.",
+"our_default": 20,
+"kind": "range",
+"min": 4,
+"max": 20,
+"default": 20
+},
+{
+"name": "remake_triforce_lacs_count",
+"label": "Triforce Pieces Required for the Light Arrow Cutscene",
+"help": "How many pieces make the Light Arrow cutscene play. Up to the number in the pool.",
+"our_default": 20,
+"kind": "range",
+"min": 1,
+"max": 999,
+"default": 20
+},
+{
+"name": "remake_ganons_soul",
+"label": "Ganon's Soul",
+"help": "The door to Ganondorf at the top of Ganon's Tower only opens once you have Ganon's Soul. An item to find: Ganon's Soul is somewhere in the world, like any other item. The others: you get it once you hold enough Spiritual Stones, Medallions, dungeon rewards, Gold Skulltula Tokens or hearts (the number below; 0 means all of that kind). From Ship of Harkinian.",
+"our_default": "off",
+"kind": "choice",
+"values": [
+[
+"off",
+"off"
+],
+[
+"item",
+"item"
+],
+[
+"stones",
+"stones"
+],
+[
+"medallions",
+"medallions"
+],
+[
+"dungeons",
+"dungeons"
+],
+[
+"tokens",
+"tokens"
+],
+[
+"hearts",
+"hearts"
+]
+],
+"default_index": 0
+},
+{
+"name": "remake_ganons_soul_count",
+"label": "Ganon's Soul: How Many",
+"help": "How many are needed: up to 3 Spiritual Stones, 6 Medallions, 9 dungeon rewards, 100 tokens, or 4-20 hearts. 0: all of that kind.",
+"our_default": 0,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 0
+},
+{
+"name": "triforce_hunt",
+"label": "Triforce Hunt",
+"help": "Pieces of the Triforce have been scattered around the world. Find some of them to beat the game. Game is saved on completion, and Ganon's Castle key is given if beating the game again is desired.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "triforce_count_per_world",
+"label": "Triforce Pieces in the World",
+"help": "Select the amount of Triforce Pieces placed in each world. Each world will have the same number of triforces. A good number to choose is 1.5 times the amount of Triforce Pieces required per world, for example 30 Triforces placed with a goal of 20. Higher ratios will result in easier and shorter seeds, while a ratio closer to 1 will generally be longer and more difficult.",
+"our_default": 30,
+"kind": "range",
+"min": 1,
+"max": 999,
+"default": 30
+},
+{
+"name": "triforce_goal_per_world",
+"label": "Triforce Pieces Needed",
+"help": "Select the amount of Triforce Pieces required to beat the game. In multiworld, the required amount will be per world collectively. For example, if this is set to 20 in a 2 player multiworld, players need 40 total, but one player could obtain 30 and the other 10.",
+"our_default": 20,
+"kind": "range",
+"min": 1,
+"max": 999,
+"default": 20
+},
+{
+"name": "remake_triforce_hunt_ganon",
+"label": "Also Beat Ganon",
+"help": "Finding the pieces you need doesn't end the game: it opens the lock at the top of Ganon's Tower, and you win by beating Ganon.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -508,94 +838,6 @@
 "default": []
 },
 {
-"name": "triforce_hunt",
-"label": "Triforce Hunt",
-"help": "Pieces of the Triforce have been scattered around the world. Find some of them to beat the game. Game is saved on completion, and Ganon's Castle key is given if beating the game again is desired.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "triforce_count_per_world",
-"label": "Triforces Per World",
-"help": "Select the amount of Triforce Pieces placed in each world. Each world will have the same number of triforces. A good number to choose is 1.5 times the amount of Triforce Pieces required per world, for example 30 Triforces placed with a goal of 20. Higher ratios will result in easier and shorter seeds, while a ratio closer to 1 will generally be longer and more difficult.",
-"our_default": 30,
-"kind": "range",
-"min": 1,
-"max": 999,
-"default": 30
-},
-{
-"name": "triforce_goal_per_world",
-"label": "Required Triforces Per World",
-"help": "Select the amount of Triforce Pieces required to beat the game. In multiworld, the required amount will be per world collectively. For example, if this is set to 20 in a 2 player multiworld, players need 40 total, but one player could obtain 30 and the other 10.",
-"our_default": 20,
-"kind": "range",
-"min": 1,
-"max": 999,
-"default": 20
-},
-{
-"name": "remake_triforce_hunt_ganon",
-"label": "Triforce Hunt: Also Beat Ganon",
-"help": "Finding the pieces you need doesn't end the game: it opens the lock at the top of Ganon's Tower, and you win by beating Ganon.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_triforce_bridge",
-"label": "Rainbow Bridge on Triforce Pieces",
-"help": "The rainbow bridge appears once you have a set number of Triforce Pieces, in place of the Rainbow Bridge Requirement above.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_triforce_bridge_count",
-"label": "Triforce Pieces for the Bridge",
-"help": "How many pieces make the bridge appear. Up to the number in the pool.",
-"our_default": 20,
-"kind": "range",
-"min": 1,
-"max": 999,
-"default": 20
-},
-{
-"name": "remake_triforce_lacs",
-"label": "Light Arrow Cutscene on Triforce Pieces",
-"help": "The Light Arrow cutscene in the Temple of Time plays once you have a set number of Triforce Pieces. Ganon's Boss Key still comes with the hunt's goal, like OoTR does in a hunt.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_triforce_lacs_count",
-"label": "Triforce Pieces for the Light Arrow Cutscene",
-"help": "How many pieces make the Light Arrow cutscene play. Up to the number in the pool.",
-"our_default": 20,
-"kind": "range",
-"min": 1,
-"max": 999,
-"default": 20
-},
-{
-"name": "free_bombchu_drops",
-"label": "Add Bombchu Bag and Drops",
-"help": "Bombchus get a bag of their own. The first Bombchu pack you find is the Bombchu Bag and holds what that pack gives, up to 50. After that, Bombchus drop from grass, pots, crates and some enemies (not with Limited Ammo), and Bombchus count in logic without a Bomb Bag. Shops' Bombchu shelves only sell once you have the bag. So does the Wasteland carpet merchant when his item isn't shuffled. When the bowling Bombchus aren't shuffled, that prize is a Purple Rupee until you have the bag. On by default, like OoTR.",
-"our_default": true,
-"kind": "bool",
-"default": true
-},
-{
-"name": "plandomized_locations",
-"label": "Plandomized Locations",
-"help": "",
-"our_default": {},
-"kind": "dict",
-"default": {}
-},
-{
 "name": "shuffle_song_items",
 "label": "Shuffle Songs",
 "help": "This restricts where song items can appear. 'Song Locations': Song will only appear at locations that normally teach songs. In Multiworld, songs will only appear in their own world. 'Dungeon Rewards': Songs appear at the end of dungeons. For major dungeons, they will be at the boss heart container location. The remaining 4 songs are placed at: - Zelda's Lullaby Location - Ice Cavern's Serenade of Water Location - Bottom of the Well's Lens of Truth Location - Gerudo Training Ground's Ice Arrow Location If some dungeons are pre-completed, songs that would have been located inside these dungeons are given for free along with the free dungeon rewards. 'Anywhere': Songs can appear in any location.",
@@ -621,6 +863,112 @@
 "name": "remake_vanilla_songs",
 "label": "Songs Stay Vanilla",
 "help": "Every song is taught where the vanilla game teaches it (Ship of Harkinian's Shuffle Songs: Off). Needs songs on song locations.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "shuffle_kokiri_sword",
+"label": "Shuffle Kokiri Sword",
+"help": "Enabling this shuffles the Kokiri Sword into the pool. This will require extensive use of sticks until the sword is found.",
+"our_default": true,
+"kind": "bool",
+"default": true
+},
+{
+"name": "remake_shuffle_master_sword",
+"label": "Shuffle the Master Sword",
+"help": "The Master Sword is an item somewhere in the world: pulling it from the pedestal needs it.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_progressive_swords",
+"label": "Progressive Swords",
+"help": "Kokiri Sword, Master Sword, Giant's Knife, Biggoron Sword in that order. Needs the Master Sword shuffled.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_progressive_goron_sword",
+"label": "Progressive Goron Sword",
+"help": "Giant's Knife then Biggoron Sword (Ship of Harkinian / OoT3D Randomizer).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "shuffle_ocarinas",
+"label": "Shuffle Ocarinas",
+"help": "Enabling this shuffles the Fairy Ocarina and the Ocarina of Time into the pool. This will require finding an Ocarina before being able to play songs.",
+"our_default": true,
+"kind": "bool",
+"default": true
+},
+{
+"name": "shuffle_gerudo_card",
+"label": "Shuffle Gerudo Card",
+"help": "Enabling this shuffles the Gerudo Card into the item pool. The Gerudo Card is required to enter the Gerudo Training Ground and prevents the guards from throwing you in jail.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_shuffle_deku_stick_bag",
+"label": "Shuffle the Deku Stick Bag",
+"help": "You can't carry Deku Sticks until you find the bag (Ship of Harkinian).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_shuffle_deku_nut_bag",
+"label": "Shuffle the Deku Nut Bag",
+"help": "You can't carry Deku Nuts until you find the bag (Ship of Harkinian).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_shuffle_child_wallet",
+"label": "Shuffle the Child's Wallet",
+"help": "You can't carry rupees until you find the first wallet (Ship of Harkinian).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_ammo_without_container",
+"label": "Ammo Without Its Bag",
+"help": "Bombs, arrows or Deku Seeds you get before their bag, quiver or seed bag. OoTR gives a Blue Rupee instead. Nothing adds no ammo and shows 0/0.",
+"our_default": "blue_rupee",
+"kind": "choice",
+"values": [
+[
+"blue_rupee",
+"blue_rupee"
+],
+[
+"nothing",
+"nothing"
+]
+],
+"default_index": 0
+},
+{
+"name": "shuffle_beans",
+"label": "Shuffle Magic Beans",
+"help": "Enabling this adds a pack of 10 beans to the item pool and changes the Magic Bean Salesman to sell a random item once at the price of 60 Rupees.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_shuffle_bean_souls",
+"label": "Shuffle Bean Souls",
+"help": "A magic bean soil (and its Gold Skulltula and leaf platform) only appears once you find its soul (Ship of Harkinian's Shuffle Bean Souls: 10 souls).",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -665,8 +1013,8 @@
 },
 {
 "name": "special_deal_price_distribution",
-"label": "Special Deal Prices",
-"help": "Controls how the prices for Special Deal items in shops are selected. For more control, utilize the plandomizer. 'Vanilla': Each item will be sold for the price of the item that appears in its slot in the vanilla game. 'Weighted': Shop prices will be biased towards slightly below the middle of the selected range, with very low or very high prices only appearing rarely. 'Uniform': Each price value in the selected range is equally likely.",
+"label": "Shop Prices",
+"help": "What the shuffled items on shop shelves cost. Vanilla: the price of the item that's there in the original game. Weighted: mostly around the middle of Lowest to Highest, rarely very cheap or very dear. Even: any price from Lowest to Highest, in steps of 5. The rest are Ship of Harkinian's and OoT3D Randomizer's price modes: Cheap (0-95) and Balanced (0-295) favour cheap prices, Fixed is one price, Range is any price between two, By wallet weights draws how often a price needs no wallet, the child's, the adult's or the giant's, and Up to 99/200/500 stay under that. Every price is 0-500.",
 "our_default": "betavariate",
 "kind": "choice",
 "values": [
@@ -681,44 +1029,6 @@
 [
 "uniform",
 "uniform"
-]
-],
-"default_index": 1
-},
-{
-"name": "special_deal_price_min",
-"label": "Minimum Special Deal Price",
-"help": "Select the minimum price in rupees for Special Deal items in shops. Prices will be selected randomly in multiples of 5 according to the \"Special Deal Price Distribution\" setting. Set this setting and \"Maximum Special Deal Price\" to the same value to give all Special Deals a fixed price.",
-"our_default": 0,
-"kind": "range",
-"min": 0,
-"max": 995,
-"default": 0
-},
-{
-"name": "special_deal_price_max",
-"label": "Maximum Special Deal Price",
-"help": "Select the maximum price in rupees for Special Deal items in shops. Prices will be selected randomly in multiples of 5 according to the \"Special Deal Price Distribution\" setting. Set this setting and \"Minimum Special Deal Price\" to the same value to give all Special Deals a fixed price.",
-"our_default": 300,
-"kind": "range",
-"min": 0,
-"max": 995,
-"default": 300
-},
-{
-"name": "remake_shop_prices",
-"label": "Shop Special Deals: Prices",
-"help": "Ship of Harkinian's and OoT3D Randomizer's price modes. Balanced and the \"up to\" modes favour cheap prices; by wallet weights draws how often a price needs no wallet, the child's, the adult's or the giant's wallet. Every price is 0-500.",
-"our_default": "ootr",
-"kind": "choice",
-"values": [
-[
-"ootr",
-"ootr"
-],
-[
-"vanilla",
-"vanilla"
 ],
 [
 "cheap_balanced",
@@ -757,12 +1067,32 @@
 "giant_wallet"
 ]
 ],
-"default_index": 0
+"default_index": 1
+},
+{
+"name": "special_deal_price_min",
+"label": "Shop Prices: Lowest",
+"help": "Select the minimum price in rupees for Special Deal items in shops. Prices will be selected randomly in multiples of 5 according to the \"Special Deal Price Distribution\" setting. Set this setting and \"Maximum Special Deal Price\" to the same value to give all Special Deals a fixed price.",
+"our_default": 0,
+"kind": "range",
+"min": 0,
+"max": 995,
+"default": 0
+},
+{
+"name": "special_deal_price_max",
+"label": "Shop Prices: Highest",
+"help": "Select the maximum price in rupees for Special Deal items in shops. Prices will be selected randomly in multiples of 5 according to the \"Special Deal Price Distribution\" setting. Set this setting and \"Minimum Special Deal Price\" to the same value to give all Special Deals a fixed price.",
+"our_default": 300,
+"kind": "range",
+"min": 0,
+"max": 995,
+"default": 300
 },
 {
 "name": "remake_shop_price_fixed",
-"label": "Shop Special Deals: Fixed Price",
-"help": "Rupees, 0-500 (mode Fixed).",
+"label": "Shop Prices: Fixed",
+"help": "The one price, 0-500 rupees.",
 "our_default": 50,
 "kind": "range",
 "min": 0,
@@ -771,8 +1101,8 @@
 },
 {
 "name": "remake_shop_price_range_1",
-"label": "Shop Special Deals: Range From",
-"help": "Rupees, 0-500 (mode Range).",
+"label": "Shop Prices: From",
+"help": "The cheapest price, 0-500 rupees.",
 "our_default": 50,
 "kind": "range",
 "min": 0,
@@ -781,8 +1111,8 @@
 },
 {
 "name": "remake_shop_price_range_2",
-"label": "Shop Special Deals: Range To",
-"help": "Rupees, 0-500 (mode Range).",
+"label": "Shop Prices: To",
+"help": "The dearest price, 0-500 rupees.",
 "our_default": 500,
 "kind": "range",
 "min": 0,
@@ -791,8 +1121,8 @@
 },
 {
 "name": "remake_shop_price_weight_none",
-"label": "Shop Special Deals: Weight, Free",
-"help": "0-100 (mode By wallet weights).",
+"label": "Shop Prices: Weight, Free",
+"help": "How often a price is free, against the other weights (0-100).",
 "our_default": 10,
 "kind": "range",
 "min": 0,
@@ -801,8 +1131,8 @@
 },
 {
 "name": "remake_shop_price_weight_child",
-"label": "Shop Special Deals: Weight, Child's Wallet",
-"help": "0-100 (mode By wallet weights).",
+"label": "Shop Prices: Weight, Child's Wallet",
+"help": "How often a price is within the child's wallet, against the other weights (0-100).",
 "our_default": 10,
 "kind": "range",
 "min": 0,
@@ -811,8 +1141,8 @@
 },
 {
 "name": "remake_shop_price_weight_adult",
-"label": "Shop Special Deals: Weight, Adult's Wallet",
-"help": "0-100 (mode By wallet weights).",
+"label": "Shop Prices: Weight, Adult's Wallet",
+"help": "How often a price is within the adult's wallet, against the other weights (0-100).",
 "our_default": 10,
 "kind": "range",
 "min": 0,
@@ -821,8 +1151,8 @@
 },
 {
 "name": "remake_shop_price_weight_giant",
-"label": "Shop Special Deals: Weight, Giant's Wallet",
-"help": "0-100 (mode By wallet weights).",
+"label": "Shop Prices: Weight, Giant's Wallet",
+"help": "How often a price is within the giant's wallet, against the other weights (0-100).",
 "our_default": 10,
 "kind": "range",
 "min": 0,
@@ -831,7 +1161,7 @@
 },
 {
 "name": "remake_shop_prices_affordable",
-"label": "Shop Special Deals: Affordable",
+"label": "Shop Prices: Affordable",
 "help": "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees (Ship of Harkinian; not with a fixed price).",
 "our_default": false,
 "kind": "bool",
@@ -854,56 +1184,8 @@
 "default": true
 },
 {
-"name": "tokensanity",
-"label": "Tokensanity",
-"help": "Token reward from Gold Skulltulas are shuffled into the pool. 'Dungeons Only': This only shuffles the GS locations that are within dungeons, increasing the value of most dungeons and making internal dungeon exploration more diverse. 'Overworld Only': This only shuffles the GS locations that are outside of dungeons. 'All Tokens': Effectively adds 100 new locations for items to appear.",
-"our_default": "off",
-"kind": "choice",
-"values": [
-[
-"off",
-"off"
-],
-[
-"dungeons",
-"dungeons"
-],
-[
-"overworld",
-"overworld"
-],
-[
-"all",
-"all"
-]
-],
-"default_index": 0
-},
-{
-"name": "remake_gs_positions",
-"label": "Gold Skulltula Positions",
-"help": "Gold Skulltulas that can move take another spot of their area (OoT3D Randomizer).",
-"our_default": "off",
-"kind": "choice",
-"values": [
-[
-"off",
-"off"
-],
-[
-"on",
-"on"
-],
-[
-"new",
-"new"
-]
-],
-"default_index": 0
-},
-{
 "name": "shuffle_scrubs",
-"label": "Scrub Shuffle",
+"label": "Shuffle Scrubs",
 "help": "'Off': Only the 3 Scrubs that give one-time items in the vanilla game (PoH, Deku Nut capacity, and Deku Stick capacity) will have random items. 'Affordable': All Scrub prices will be reduced to 10 rupees each. 'Expensive': All Scrub prices will be their vanilla prices. This will require spending over 1000 rupees on Scrubs. 'Random Prices': All Scrub prices will be between 0-99 rupees. This will on average be very, very expensive overall.",
 "our_default": "off",
 "kind": "choice",
@@ -929,8 +1211,8 @@
 },
 {
 "name": "remake_scrub_prices",
-"label": "Business Scrubs: Prices",
-"help": "Ship of Harkinian's and OoT3D Randomizer's price modes. Balanced and the \"up to\" modes favour cheap prices; by wallet weights draws how often a price needs no wallet, the child's, the adult's or the giant's wallet. Every price is 0-500.",
+"label": "Scrub Prices",
+"help": "What Business Scrubs ask for their shuffled items. Balanced and the \"up to\" modes favour cheap prices; by wallet weights draws how often a price needs no wallet, the child's, the adult's or the giant's wallet. Every price is 0-500 (Ship of Harkinian's and OoT3D Randomizer's price modes).",
 "our_default": "ootr",
 "kind": "choice",
 "values": [
@@ -983,8 +1265,8 @@
 },
 {
 "name": "remake_scrub_price_fixed",
-"label": "Business Scrubs: Fixed Price",
-"help": "Rupees, 0-500 (mode Fixed).",
+"label": "Scrub Prices: Fixed",
+"help": "The one price, 0-500 rupees.",
 "our_default": 50,
 "kind": "range",
 "min": 0,
@@ -993,8 +1275,8 @@
 },
 {
 "name": "remake_scrub_price_range_1",
-"label": "Business Scrubs: Range From",
-"help": "Rupees, 0-500 (mode Range).",
+"label": "Scrub Prices: From",
+"help": "The cheapest price, 0-500 rupees.",
 "our_default": 50,
 "kind": "range",
 "min": 0,
@@ -1003,8 +1285,8 @@
 },
 {
 "name": "remake_scrub_price_range_2",
-"label": "Business Scrubs: Range To",
-"help": "Rupees, 0-500 (mode Range).",
+"label": "Scrub Prices: To",
+"help": "The dearest price, 0-500 rupees.",
 "our_default": 500,
 "kind": "range",
 "min": 0,
@@ -1013,8 +1295,8 @@
 },
 {
 "name": "remake_scrub_price_weight_none",
-"label": "Business Scrubs: Weight, Free",
-"help": "0-100 (mode By wallet weights).",
+"label": "Scrub Prices: Weight, Free",
+"help": "How often a price is free, against the other weights (0-100).",
 "our_default": 10,
 "kind": "range",
 "min": 0,
@@ -1023,8 +1305,8 @@
 },
 {
 "name": "remake_scrub_price_weight_child",
-"label": "Business Scrubs: Weight, Child's Wallet",
-"help": "0-100 (mode By wallet weights).",
+"label": "Scrub Prices: Weight, Child's Wallet",
+"help": "How often a price is within the child's wallet, against the other weights (0-100).",
 "our_default": 10,
 "kind": "range",
 "min": 0,
@@ -1033,8 +1315,8 @@
 },
 {
 "name": "remake_scrub_price_weight_adult",
-"label": "Business Scrubs: Weight, Adult's Wallet",
-"help": "0-100 (mode By wallet weights).",
+"label": "Scrub Prices: Weight, Adult's Wallet",
+"help": "How often a price is within the adult's wallet, against the other weights (0-100).",
 "our_default": 10,
 "kind": "range",
 "min": 0,
@@ -1043,8 +1325,8 @@
 },
 {
 "name": "remake_scrub_price_weight_giant",
-"label": "Business Scrubs: Weight, Giant's Wallet",
-"help": "0-100 (mode By wallet weights).",
+"label": "Scrub Prices: Weight, Giant's Wallet",
+"help": "How often a price is within the giant's wallet, against the other weights (0-100).",
 "our_default": 10,
 "kind": "range",
 "min": 0,
@@ -1053,7 +1335,7 @@
 },
 {
 "name": "remake_scrub_prices_affordable",
-"label": "Business Scrubs: Affordable",
+"label": "Scrub Prices: Affordable",
 "help": "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees (Ship of Harkinian; not with a fixed price).",
 "our_default": false,
 "kind": "bool",
@@ -1061,7 +1343,7 @@
 },
 {
 "name": "shuffle_child_trade",
-"label": "Shuffle Child Trade Sequence Items",
+"label": "Shuffle Child Trade Items",
 "help": "Select the items to shuffle in the child trade sequence. To skip Child Zelda, do not shuffle Zelda's Letter and add it as a starting item.",
 "our_default": [],
 "kind": "set",
@@ -1082,7 +1364,7 @@
 },
 {
 "name": "adult_trade_shuffle",
-"label": "Shuffle All Selected Adult Trade Items",
+"label": "Shuffle Every Ticked Adult Trade Item",
 "help": "Enable to shuffle every selected Adult Trade Item. If disabled and at least one of \"Shuffle Adult Trade Sequence Items\" is selected, Anju will always give a shuffled item even if Pocket Egg has not been shuffled.",
 "our_default": false,
 "kind": "bool",
@@ -1090,7 +1372,7 @@
 },
 {
 "name": "adult_trade_start",
-"label": "Shuffle Adult Trade Sequence Items",
+"label": "Shuffle Adult Trade Items",
 "help": "Select the Adult Trade Sequence items to shuffle. If \"Shuffle All Selected Adult Trade Items\" is enabled, every selected item will be shuffled. If \"Shuffle All Selected Adult Trade Items\" is disabled, only one of the selected items will be shuffled. If the Odd Mushroom, Eyeball Frog, or Eyedrops is removed from the player's inventory due to an expired timer or game reset, that item can be reacquired from its <i>non-shuffled</i> location.",
 "our_default": [
 "Pocket Egg"
@@ -1112,6 +1394,394 @@
 "default": [
 "Pocket Egg"
 ]
+},
+{
+"name": "shuffle_expensive_merchants",
+"label": "Shuffle Expensive Merchants",
+"help": "Enabling this adds a Giant's Knife and a pack of Bombchus to the item pool and changes Medigoron, Granny's Potion Shop, and the Haunted Wasteland Carpet Salesman to sell a random item once at the same price as their vanilla items.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_merchant_prices",
+"label": "Merchant Prices",
+"help": "What merchants ask for their shuffled items. Balanced and the \"up to\" modes favour cheap prices; by wallet weights draws how often a price needs no wallet, the child's, the adult's or the giant's wallet. Every price is 0-500 (Ship of Harkinian's and OoT3D Randomizer's price modes).",
+"our_default": "ootr",
+"kind": "choice",
+"values": [
+[
+"ootr",
+"ootr"
+],
+[
+"vanilla",
+"vanilla"
+],
+[
+"cheap_balanced",
+"cheap_balanced"
+],
+[
+"balanced",
+"balanced"
+],
+[
+"fixed",
+"fixed"
+],
+[
+"range",
+"range"
+],
+[
+"wallet",
+"wallet"
+],
+[
+"affordable",
+"affordable"
+],
+[
+"child_wallet",
+"child_wallet"
+],
+[
+"adult_wallet",
+"adult_wallet"
+],
+[
+"giant_wallet",
+"giant_wallet"
+]
+],
+"default_index": 0
+},
+{
+"name": "remake_merchant_price_fixed",
+"label": "Merchant Prices: Fixed",
+"help": "The one price, 0-500 rupees.",
+"our_default": 50,
+"kind": "range",
+"min": 0,
+"max": 500,
+"default": 50
+},
+{
+"name": "remake_merchant_price_range_1",
+"label": "Merchant Prices: From",
+"help": "The cheapest price, 0-500 rupees.",
+"our_default": 50,
+"kind": "range",
+"min": 0,
+"max": 500,
+"default": 50
+},
+{
+"name": "remake_merchant_price_range_2",
+"label": "Merchant Prices: To",
+"help": "The dearest price, 0-500 rupees.",
+"our_default": 500,
+"kind": "range",
+"min": 0,
+"max": 500,
+"default": 500
+},
+{
+"name": "remake_merchant_price_weight_none",
+"label": "Merchant Prices: Weight, Free",
+"help": "How often a price is free, against the other weights (0-100).",
+"our_default": 10,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 10
+},
+{
+"name": "remake_merchant_price_weight_child",
+"label": "Merchant Prices: Weight, Child's Wallet",
+"help": "How often a price is within the child's wallet, against the other weights (0-100).",
+"our_default": 10,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 10
+},
+{
+"name": "remake_merchant_price_weight_adult",
+"label": "Merchant Prices: Weight, Adult's Wallet",
+"help": "How often a price is within the adult's wallet, against the other weights (0-100).",
+"our_default": 10,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 10
+},
+{
+"name": "remake_merchant_price_weight_giant",
+"label": "Merchant Prices: Weight, Giant's Wallet",
+"help": "How often a price is within the giant's wallet, against the other weights (0-100).",
+"our_default": 10,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 10
+},
+{
+"name": "remake_merchant_prices_affordable",
+"label": "Merchant Prices: Affordable",
+"help": "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees (Ship of Harkinian; not with a fixed price).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_early_grannys_shop",
+"label": "Early Granny's Shop",
+"help": "With expensive merchants shuffled and the adult trade not, Granny's item is in logic from the start (Ship of Harkinian).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_fairy_prices",
+"label": "Great Fairy Prices",
+"help": "What each Great Fairy asks as her offering. Their own offering is 25 to 500 rupees, a different one for each fairy. She says the new price, and logic counts the wallet it needs. Balanced and the \"up to\" modes favour cheap prices; by wallet weights draws how often a price needs no wallet, the child's, the adult's or the giant's wallet. Every price is 0-500.",
+"our_default": "ootr",
+"kind": "choice",
+"values": [
+[
+"ootr",
+"ootr"
+],
+[
+"cheap_balanced",
+"cheap_balanced"
+],
+[
+"balanced",
+"balanced"
+],
+[
+"fixed",
+"fixed"
+],
+[
+"range",
+"range"
+],
+[
+"wallet",
+"wallet"
+],
+[
+"affordable",
+"affordable"
+],
+[
+"child_wallet",
+"child_wallet"
+],
+[
+"adult_wallet",
+"adult_wallet"
+],
+[
+"giant_wallet",
+"giant_wallet"
+]
+],
+"default_index": 0
+},
+{
+"name": "remake_fairy_price_fixed",
+"label": "Great Fairy Prices: Fixed",
+"help": "The one price, 0-500 rupees.",
+"our_default": 50,
+"kind": "range",
+"min": 0,
+"max": 500,
+"default": 50
+},
+{
+"name": "remake_fairy_price_range_1",
+"label": "Great Fairy Prices: From",
+"help": "The cheapest price, 0-500 rupees.",
+"our_default": 50,
+"kind": "range",
+"min": 0,
+"max": 500,
+"default": 50
+},
+{
+"name": "remake_fairy_price_range_2",
+"label": "Great Fairy Prices: To",
+"help": "The dearest price, 0-500 rupees.",
+"our_default": 500,
+"kind": "range",
+"min": 0,
+"max": 500,
+"default": 500
+},
+{
+"name": "remake_fairy_price_weight_none",
+"label": "Great Fairy Prices: Weight, Free",
+"help": "How often a price is free, against the other weights (0-100).",
+"our_default": 10,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 10
+},
+{
+"name": "remake_fairy_price_weight_child",
+"label": "Great Fairy Prices: Weight, Child's Wallet",
+"help": "How often a price is within the child's wallet, against the other weights (0-100).",
+"our_default": 10,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 10
+},
+{
+"name": "remake_fairy_price_weight_adult",
+"label": "Great Fairy Prices: Weight, Adult's Wallet",
+"help": "How often a price is within the adult's wallet, against the other weights (0-100).",
+"our_default": 10,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 10
+},
+{
+"name": "remake_fairy_price_weight_giant",
+"label": "Great Fairy Prices: Weight, Giant's Wallet",
+"help": "How often a price is within the giant's wallet, against the other weights (0-100).",
+"our_default": 10,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 10
+},
+{
+"name": "remake_fairy_prices_affordable",
+"label": "Great Fairy Prices: Affordable",
+"help": "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees (Ship of Harkinian; not with a fixed price).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_shuffle_beggar",
+"label": "Shuffle the Market Beggar",
+"help": "The beggar in the Market gives an item for a bottled item (Ship of Harkinian).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_shuffle_potion_shop",
+"label": "Shuffle the Potion Shop Tutorial",
+"help": "The empty bottle the Market Potion Shop keeper hands you and the Red Potion he gives you for catching his bug hold items. He waits until you have an empty bottle, and his shelves need one in logic.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "shuffle_frog_song_rupees",
+"label": "Shuffle Frog Song Rupees",
+"help": "Enabling this adds 5 Purple Rupees to the item pool and shuffles the rewards from playing Zelda's Lullaby, Epona's Song, Saria's Song, Sun's Song, and Song of Time to the frogs in Zora's River.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_shuffle_bowling_bombchus",
+"label": "Shuffle Bombchu Bowling's Bombchus",
+"help": "Bombchu Bowling's bombchu prize is shuffled too.",
+"our_default": true,
+"kind": "bool",
+"default": true
+},
+{
+"name": "remake_shuffle_big_poes",
+"label": "Shuffle Big Poes",
+"help": "Each of Hyrule Field's ten Big Poes gives an item when its soul is bottled (OoT3D Randomizer).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_shuffle_fire_gorons",
+"label": "Shuffle Fire Temple Gorons",
+"help": "Each freed Goron in the Fire Temple gives an item after his thank-you (Ship of Harkinian).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "shuffle_cows",
+"label": "Shuffle Cows",
+"help": "Enabling this will let cows give you items upon performing Epona's song in front of them. The remake has 8 cows: 7 of the original's (Link's house, the Hyrule Field and Death Mountain Trail cow grottos, the two Lon Lon Ranch stable cows, Impa's house and Gerudo Valley) and its own new cow in Gerudo's Fortress, by the horseback archery stable (adult; the guard on the way there wants the Gerudo Membership Card). The two in the Lon Lon Ranch tower aren't in the remake.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "tokensanity",
+"label": "Tokensanity",
+"help": "Token reward from Gold Skulltulas are shuffled into the pool. 'Dungeons Only': This only shuffles the GS locations that are within dungeons, increasing the value of most dungeons and making internal dungeon exploration more diverse. 'Overworld Only': This only shuffles the GS locations that are outside of dungeons. 'All Tokens': Effectively adds 100 new locations for items to appear.",
+"our_default": "off",
+"kind": "choice",
+"values": [
+[
+"off",
+"off"
+],
+[
+"dungeons",
+"dungeons"
+],
+[
+"overworld",
+"overworld"
+],
+[
+"all",
+"all"
+]
+],
+"default_index": 0
+},
+{
+"name": "remake_gs_positions",
+"label": "Gold Skulltula Positions",
+"help": "Gold Skulltulas that can move take another spot of their area (OoT3D Randomizer).",
+"our_default": "off",
+"kind": "choice",
+"values": [
+[
+"off",
+"off"
+],
+[
+"on",
+"on"
+],
+[
+"new",
+"new"
+]
+],
+"default_index": 0
+},
+{
+"name": "shuffle_100_skulltula_rupee",
+"label": "Shuffle 100 Skulltula Reward",
+"help": "Enabling this adds the repeatable Huge Rupee reward from the Skulltula house to the item pool. This is obtained by collecting all 100 gold skulltulas.",
+"our_default": false,
+"kind": "bool",
+"default": false
 },
 {
 "name": "shuffle_freestanding_items",
@@ -1338,14 +2008,6 @@
 ]
 ],
 "default_index": 3
-},
-{
-"name": "shuffle_cows",
-"label": "Shuffle Cows",
-"help": "Enabling this will let cows give you items upon performing Epona's song in front of them. The remake has 8 cows: 7 of the original's (Link's house, the Hyrule Field and Death Mountain Trail cow grottos, the two Lon Lon Ranch stable cows, Impa's house and Gerudo Valley) and its own new cow in Gerudo's Fortress, by the horseback archery stable (adult; the guard on the way there wants the Gerudo Membership Card). The two in the Lon Lon Ranch tower aren't in the remake.",
-"our_default": false,
-"kind": "bool",
-"default": false
 },
 {
 "name": "shuffle_beehives",
@@ -1634,466 +2296,6 @@
 "default": false
 },
 {
-"name": "remake_shuffle_big_poes",
-"label": "Shuffle Big Poes",
-"help": "Each of Hyrule Field's ten Big Poes gives an item when its soul is bottled (OoT3D Randomizer).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_shuffle_fire_gorons",
-"label": "Shuffle Fire Temple Gorons",
-"help": "Each freed Goron in the Fire Temple gives an item after his thank-you (Ship of Harkinian).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "shuffle_kokiri_sword",
-"label": "Shuffle Kokiri Sword",
-"help": "Enabling this shuffles the Kokiri Sword into the pool. This will require extensive use of sticks until the sword is found.",
-"our_default": true,
-"kind": "bool",
-"default": true
-},
-{
-"name": "remake_shuffle_master_sword",
-"label": "Shuffle the Master Sword",
-"help": "The Master Sword is an item somewhere in the world: pulling it from the pedestal needs it.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_progressive_swords",
-"label": "Progressive Swords",
-"help": "Kokiri Sword, Master Sword, Giant's Knife, Biggoron Sword in that order. Needs the Master Sword shuffled.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_progressive_goron_sword",
-"label": "Progressive Goron Sword",
-"help": "Giant's Knife then Biggoron Sword (Ship of Harkinian / OoT3D Randomizer).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "shuffle_ocarinas",
-"label": "Shuffle Ocarinas",
-"help": "Enabling this shuffles the Fairy Ocarina and the Ocarina of Time into the pool. This will require finding an Ocarina before being able to play songs.",
-"our_default": true,
-"kind": "bool",
-"default": true
-},
-{
-"name": "shuffle_gerudo_card",
-"label": "Shuffle Gerudo Card",
-"help": "Enabling this shuffles the Gerudo Card into the item pool. The Gerudo Card is required to enter the Gerudo Training Ground and prevents the guards from throwing you in jail.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_shuffle_deku_stick_bag",
-"label": "Shuffle the Deku Stick Bag",
-"help": "You can't carry Deku Sticks until you find the bag (Ship of Harkinian).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_shuffle_deku_nut_bag",
-"label": "Shuffle the Deku Nut Bag",
-"help": "You can't carry Deku Nuts until you find the bag (Ship of Harkinian).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_shuffle_child_wallet",
-"label": "Shuffle the Child's Wallet",
-"help": "You can't carry rupees until you find the first wallet (Ship of Harkinian).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_ammo_without_container",
-"label": "Ammo Without Its Bag",
-"help": "Bombs, arrows or Deku Seeds you get before their bag, quiver or seed bag. OoTR gives a Blue Rupee instead. Nothing adds no ammo and shows 0/0.",
-"our_default": "blue_rupee",
-"kind": "choice",
-"values": [
-[
-"blue_rupee",
-"blue_rupee"
-],
-[
-"nothing",
-"nothing"
-]
-],
-"default_index": 0
-},
-{
-"name": "shuffle_beans",
-"label": "Shuffle Magic Beans",
-"help": "Enabling this adds a pack of 10 beans to the item pool and changes the Magic Bean Salesman to sell a random item once at the price of 60 Rupees.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_shuffle_bean_souls",
-"label": "Shuffle Bean Souls",
-"help": "A magic bean soil (and its Gold Skulltula and leaf platform) only appears once you find its soul (Ship of Harkinian's Shuffle Bean Souls: 10 souls).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "shuffle_expensive_merchants",
-"label": "Shuffle Expensive Merchants",
-"help": "Enabling this adds a Giant's Knife and a pack of Bombchus to the item pool and changes Medigoron, Granny's Potion Shop, and the Haunted Wasteland Carpet Salesman to sell a random item once at the same price as their vanilla items.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_merchant_prices",
-"label": "Merchants: Prices",
-"help": "Ship of Harkinian's and OoT3D Randomizer's price modes. Balanced and the \"up to\" modes favour cheap prices; by wallet weights draws how often a price needs no wallet, the child's, the adult's or the giant's wallet. Every price is 0-500.",
-"our_default": "ootr",
-"kind": "choice",
-"values": [
-[
-"ootr",
-"ootr"
-],
-[
-"vanilla",
-"vanilla"
-],
-[
-"cheap_balanced",
-"cheap_balanced"
-],
-[
-"balanced",
-"balanced"
-],
-[
-"fixed",
-"fixed"
-],
-[
-"range",
-"range"
-],
-[
-"wallet",
-"wallet"
-],
-[
-"affordable",
-"affordable"
-],
-[
-"child_wallet",
-"child_wallet"
-],
-[
-"adult_wallet",
-"adult_wallet"
-],
-[
-"giant_wallet",
-"giant_wallet"
-]
-],
-"default_index": 0
-},
-{
-"name": "remake_merchant_price_fixed",
-"label": "Merchants: Fixed Price",
-"help": "Rupees, 0-500 (mode Fixed).",
-"our_default": 50,
-"kind": "range",
-"min": 0,
-"max": 500,
-"default": 50
-},
-{
-"name": "remake_merchant_price_range_1",
-"label": "Merchants: Range From",
-"help": "Rupees, 0-500 (mode Range).",
-"our_default": 50,
-"kind": "range",
-"min": 0,
-"max": 500,
-"default": 50
-},
-{
-"name": "remake_merchant_price_range_2",
-"label": "Merchants: Range To",
-"help": "Rupees, 0-500 (mode Range).",
-"our_default": 500,
-"kind": "range",
-"min": 0,
-"max": 500,
-"default": 500
-},
-{
-"name": "remake_merchant_price_weight_none",
-"label": "Merchants: Weight, Free",
-"help": "0-100 (mode By wallet weights).",
-"our_default": 10,
-"kind": "range",
-"min": 0,
-"max": 100,
-"default": 10
-},
-{
-"name": "remake_merchant_price_weight_child",
-"label": "Merchants: Weight, Child's Wallet",
-"help": "0-100 (mode By wallet weights).",
-"our_default": 10,
-"kind": "range",
-"min": 0,
-"max": 100,
-"default": 10
-},
-{
-"name": "remake_merchant_price_weight_adult",
-"label": "Merchants: Weight, Adult's Wallet",
-"help": "0-100 (mode By wallet weights).",
-"our_default": 10,
-"kind": "range",
-"min": 0,
-"max": 100,
-"default": 10
-},
-{
-"name": "remake_merchant_price_weight_giant",
-"label": "Merchants: Weight, Giant's Wallet",
-"help": "0-100 (mode By wallet weights).",
-"our_default": 10,
-"kind": "range",
-"min": 0,
-"max": 100,
-"default": 10
-},
-{
-"name": "remake_merchant_prices_affordable",
-"label": "Merchants: Affordable",
-"help": "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees (Ship of Harkinian; not with a fixed price).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_fairy_prices",
-"label": "Great Fairies: Prices",
-"help": "What each Great Fairy asks as her offering. Their own offering is 25 to 500 rupees, a different one for each fairy. She says the new price, and logic counts the wallet it needs. Balanced and the \"up to\" modes favour cheap prices; by wallet weights draws how often a price needs no wallet, the child's, the adult's or the giant's wallet. Every price is 0-500.",
-"our_default": "ootr",
-"kind": "choice",
-"values": [
-[
-"ootr",
-"ootr"
-],
-[
-"cheap_balanced",
-"cheap_balanced"
-],
-[
-"balanced",
-"balanced"
-],
-[
-"fixed",
-"fixed"
-],
-[
-"range",
-"range"
-],
-[
-"wallet",
-"wallet"
-],
-[
-"affordable",
-"affordable"
-],
-[
-"child_wallet",
-"child_wallet"
-],
-[
-"adult_wallet",
-"adult_wallet"
-],
-[
-"giant_wallet",
-"giant_wallet"
-]
-],
-"default_index": 0
-},
-{
-"name": "remake_fairy_price_fixed",
-"label": "Great Fairies: Fixed Price",
-"help": "Rupees, 0-500 (mode Fixed).",
-"our_default": 50,
-"kind": "range",
-"min": 0,
-"max": 500,
-"default": 50
-},
-{
-"name": "remake_fairy_price_range_1",
-"label": "Great Fairies: Range From",
-"help": "Rupees, 0-500 (mode Range).",
-"our_default": 50,
-"kind": "range",
-"min": 0,
-"max": 500,
-"default": 50
-},
-{
-"name": "remake_fairy_price_range_2",
-"label": "Great Fairies: Range To",
-"help": "Rupees, 0-500 (mode Range).",
-"our_default": 500,
-"kind": "range",
-"min": 0,
-"max": 500,
-"default": 500
-},
-{
-"name": "remake_fairy_price_weight_none",
-"label": "Great Fairies: Weight, Free",
-"help": "0-100 (mode By wallet weights).",
-"our_default": 10,
-"kind": "range",
-"min": 0,
-"max": 100,
-"default": 10
-},
-{
-"name": "remake_fairy_price_weight_child",
-"label": "Great Fairies: Weight, Child's Wallet",
-"help": "0-100 (mode By wallet weights).",
-"our_default": 10,
-"kind": "range",
-"min": 0,
-"max": 100,
-"default": 10
-},
-{
-"name": "remake_fairy_price_weight_adult",
-"label": "Great Fairies: Weight, Adult's Wallet",
-"help": "0-100 (mode By wallet weights).",
-"our_default": 10,
-"kind": "range",
-"min": 0,
-"max": 100,
-"default": 10
-},
-{
-"name": "remake_fairy_price_weight_giant",
-"label": "Great Fairies: Weight, Giant's Wallet",
-"help": "0-100 (mode By wallet weights).",
-"our_default": 10,
-"kind": "range",
-"min": 0,
-"max": 100,
-"default": 10
-},
-{
-"name": "remake_fairy_prices_affordable",
-"label": "Great Fairies: Affordable",
-"help": "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees (Ship of Harkinian; not with a fixed price).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_early_grannys_shop",
-"label": "Early Granny's Shop",
-"help": "With expensive merchants shuffled and the adult trade not, Granny's item is in logic from the start (Ship of Harkinian).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_shuffle_beggar",
-"label": "Shuffle the Market Beggar",
-"help": "The beggar in the Market gives an item for a bottled item (Ship of Harkinian).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_shuffle_potion_shop",
-"label": "Shuffle the Potion Shop Tutorial",
-"help": "The empty bottle the Market Potion Shop keeper hands you and the Red Potion he gives you for catching his bug hold items. He waits until you have an empty bottle, and his shelves need one in logic.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "shuffle_frog_song_rupees",
-"label": "Shuffle Frog Song Rupees",
-"help": "Enabling this adds 5 Purple Rupees to the item pool and shuffles the rewards from playing Zelda's Lullaby, Epona's Song, Saria's Song, Sun's Song, and Song of Time to the frogs in Zora's River.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_shuffle_bowling_bombchus",
-"label": "Shuffle Bombchu Bowling's Bombchus",
-"help": "Bombchu Bowling's bombchu prize is shuffled too.",
-"our_default": true,
-"kind": "bool",
-"default": true
-},
-{
-"name": "shuffle_100_skulltula_rupee",
-"label": "Shuffle 100 Skulltula Reward",
-"help": "Enabling this adds the repeatable Huge Rupee reward from the Skulltula house to the item pool. This is obtained by collecting all 100 gold skulltulas.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "shuffle_loach_reward",
-"label": "Shuffle Hyrule Loach Reward",
-"help": "Enabling this shuffles the reward for catching the Hyrule Loach at the fishing pond into the item pool Vanilla Behavior shuffles the reward for catching the loach but otherwise keeps all behavior the same as in the vanilla game. The loach will spawn every fourth play of the fishing minigame and the sinking lure will become available only after obtaining the fishing prize for link's current age. Easier Behavior shuffles the loach reward but also modifies some behavior in order to make the loach easier to catch. When enabled the loach will always spawn at the fishing pond, the sinking lure will be available immediately at all four possible positions, and the child/adult fishing prizes are still obtainable if you use the sinking lure.",
-"our_default": "off",
-"kind": "choice",
-"values": [
-[
-"off",
-"off"
-],
-[
-"vanilla",
-"vanilla"
-],
-[
-"easy",
-"easy"
-]
-],
-"default_index": 0
-},
-{
 "name": "remake_fishsanity",
 "label": "Fishsanity",
 "help": "Fish hold items: the fishing pond's fish (show one to the owner) and the fish in Zora's Domain (net one with a bottle). Ship of Harkinian's Fishsanity.",
@@ -2138,6 +2340,36 @@
 "default": false
 },
 {
+"name": "shuffle_loach_reward",
+"label": "Shuffle Hyrule Loach Reward",
+"help": "Enabling this shuffles the reward for catching the Hyrule Loach at the fishing pond into the item pool Vanilla Behavior shuffles the reward for catching the loach but otherwise keeps all behavior the same as in the vanilla game. The loach will spawn every fourth play of the fishing minigame and the sinking lure will become available only after obtaining the fishing prize for link's current age. Easier Behavior shuffles the loach reward but also modifies some behavior in order to make the loach easier to catch. When enabled the loach will always spawn at the fishing pond, the sinking lure will be available immediately at all four possible positions, and the child/adult fishing prizes are still obtainable if you use the sinking lure.",
+"our_default": "off",
+"kind": "choice",
+"values": [
+[
+"off",
+"off"
+],
+[
+"vanilla",
+"vanilla"
+],
+[
+"easy",
+"easy"
+]
+],
+"default_index": 0
+},
+{
+"name": "remake_loach_hint",
+"label": "Pond Owner Names the Loach Prize",
+"help": "The fishing pond owner tells what keeping the Hyrule loach gives (Ship of Harkinian). Needs the loach prize shuffled.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
 "name": "remake_shuffle_fishing_pole",
 "label": "Shuffle the Fishing Pole",
 "help": "The pond owner rents no rod until you find the Fishing Pole (Ship of Harkinian).",
@@ -2160,6 +2392,236 @@
 "our_default": false,
 "kind": "bool",
 "default": false
+},
+{
+"name": "remake_shuffle_boss_souls",
+"label": "Shuffle Boss Souls",
+"help": "Each dungeon boss can only be fought once you find its soul (Ship of Harkinian's Shuffle Boss Souls). Without it, entering its arena sends you back to the dungeon's entrance.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_shuffle_enemy_souls",
+"label": "Shuffle Enemy Souls",
+"help": "Enemies only appear once you find their soul. All enemies: one soul for each kind of enemy, plus every boss's soul. Regional: one soul for each area, which also lets you fight its dungeon's boss. A room that shuts you in until its enemies are beaten stays open without their soul, and the logic asks for the souls a dungeon's puzzles and a guarded chest need. For boss souls only, use Shuffle Boss Souls.",
+"our_default": "off",
+"kind": "choice",
+"values": [
+[
+"off",
+"off"
+],
+[
+"all",
+"all"
+],
+[
+"regional",
+"regional"
+]
+],
+"default_index": 0
+},
+{
+"name": "item_pool_value",
+"label": "Item Pool",
+"help": "'Ludicrous': Every item in the game is a major item. Incompatible with one major item per dungeon. 'Plentiful': One additional copy of each major item is added. 'Balanced': Original item pool. 'Scarce': An extra copy of major item upgrades that are not required to open location checks is removed (e.g. Bow upgrade, Magic upgrade). Heart Containers are removed as well. Number of Bombchu items is reduced. 'Minimal': All major item upgrades not used to open location checks are removed. All health upgrades are removed. Only one Bombchu item is available.",
+"our_default": "balanced",
+"kind": "choice",
+"values": [
+[
+"ludicrous",
+"ludicrous"
+],
+[
+"plentiful",
+"plentiful"
+],
+[
+"balanced",
+"balanced"
+],
+[
+"scarce",
+"scarce"
+],
+[
+"minimal",
+"minimal"
+]
+],
+"default_index": 2
+},
+{
+"name": "one_item_per_dungeon",
+"label": "Dungeons Have One Major Item",
+"help": "Dungeons have exactly one major item. This naturally makes each dungeon similar in value rather than vary based on shuffled locations. Spirit Temple Colossus hands count as part of the dungeon. Spirit Temple has TWO items to match vanilla distribution. Boss Keys and Fortress Keys only count as major items if they are shuffled Anywhere (Keysanity) or in Any Dungeon, and Small Keys only count as major items if they are shuffled Anywhere (Keysanity). This setting is disabled if Small Keys are shuffled in Any Dungeon. GS Tokens only count as major items if the bridge or Ganon Boss Key requirements are set to \"GS Tokens\". Heart Containers and Pieces of Heart only count as major items if the bridge or Ganon Boss Key requirements are set to \"Hearts\". Bombchus only count as major items if the \"Add Bombchu Bag and Drops\" setting is enabled. Pre-completed dungeons (if any) won't have a major item. This setting has potential to conflict with other randomizer settings. Should seeds continuously fail to generate, consider turning this option off.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_avoid_vanilla_spots",
+"label": "No Item in Its Own Spot",
+"help": "Off by default, as in OoT Randomizer, whose fill may put an item back in its own spot. Switch it on so that no check keeps its own vanilla item by chance.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_vanilla_items",
+"label": "Items Stay in Their Vanilla Spots",
+"help": "Every item goes back to its own spot (OoT3D Randomizer's Vanilla logic). Needs vanilla keys, maps and compasses, vanilla rewards and songs, and \"No item in its own spot\" off.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_remove_double_defense",
+"label": "No Double Defense",
+"help": "Double Defense becomes junk (OoT3D Randomizer).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "junk_ice_traps",
+"label": "Ice Traps",
+"help": "'Off': All Ice Traps are removed. 'Normal': Only Ice Traps from the base item pool are placed. 'Extra Ice Traps': Chance to add extra Ice Traps when junk items are added to the itempool. 'Ice Trap Mayhem': All added junk items will be Ice Traps. 'Ice Trap Onslaught': All junk items will be replaced by Ice Traps, even those in the base pool. 'Custom (count)': Allows specifying a specific number of \"Junk items\" to be converted to Ice Traps in the pool. 'Custom (%)': Allows specifiying a percentage of \"Junk\" items to be converted to Ice Traps in the pool.",
+"our_default": "off",
+"kind": "choice",
+"values": [
+[
+"off",
+"off"
+],
+[
+"normal",
+"normal"
+],
+[
+"on",
+"on"
+],
+[
+"mayhem",
+"mayhem"
+],
+[
+"onslaught",
+"onslaught"
+],
+[
+"custom_count",
+"custom_count"
+],
+[
+"custom_percent",
+"custom_percent"
+]
+],
+"default_index": 0
+},
+{
+"name": "custom_ice_trap_percent",
+"label": "Custom Ice Trap Percent",
+"help": "Percentage of junk items that will be replaced with Ice Traps when using 'Custom' Ice Traps setting.",
+"our_default": 50,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 50
+},
+{
+"name": "custom_ice_trap_count",
+"label": "Custom Ice Trap Count",
+"help": "Number of junk items that will be replaced with Ice Traps when using 'Custom' Ice Traps setting.",
+"our_default": 100,
+"kind": "range",
+"min": 0,
+"max": 2000,
+"default": 100
+},
+{
+"name": "remake_trap_weight_ice",
+"label": "Ice Trap Weight",
+"help": "How often a trap is an ice trap, against the other kinds' numbers (0: never, unless they are all 0).",
+"our_default": 1,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 1
+},
+{
+"name": "remake_trap_weight_shock",
+"label": "Shock Trap Weight",
+"help": "How often a trap is a shock trap, against the other kinds' numbers (0: never).",
+"our_default": 0,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 0
+},
+{
+"name": "remake_trap_weight_fire",
+"label": "Fire Trap Weight",
+"help": "How often a trap is a fire trap, against the other kinds' numbers (0: never).",
+"our_default": 0,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 0
+},
+{
+"name": "remake_trap_weight_rupee",
+"label": "Rupee Trap Weight",
+"help": "How often a trap is a rupee trap, against the other kinds' numbers (0: never).",
+"our_default": 0,
+"kind": "range",
+"min": 0,
+"max": 100,
+"default": 0
+},
+{
+"name": "ice_trap_appearance",
+"label": "Ice Trap Appearance",
+"help": "Changes the categories of items Ice Traps may appear as, both when freestanding and when in chests with Chest Size Matches Contents enabled. 'Major Items Only': Ice Traps appear as Major Items (and in large chests if CSMC enabled). 'Junk Items Only': Ice Traps appear as Junk Items (and in small chests if CSMC enabled). 'Anything': Ice Traps may appear as anything.",
+"our_default": "major_only",
+"kind": "choice",
+"values": [
+[
+"major_only",
+"major_only"
+],
+[
+"junk_only",
+"junk_only"
+],
+[
+"anything",
+"anything"
+]
+],
+"default_index": 0
+},
+{
+"name": "remake_drop_ice_traps",
+"label": "Ice Trap Appearance in Objects",
+"help": "What an ice trap hidden in a pot, rock or grass looks like.",
+"our_default": "disguised",
+"kind": "choice",
+"values": [
+[
+"classic",
+"classic"
+],
+[
+"disguised",
+"disguised"
+]
+],
+"default_index": 1
 },
 {
 "name": "shuffle_dungeon_rewards",
@@ -2340,6 +2802,28 @@
 "default_index": 0
 },
 {
+"name": "remake_native_tracker",
+"label": "Tracker in the Game's Map",
+"help": "Every check of the seed shows on the game's own maps, the pause map and the minimap, as a picture of what it is, made from the game's own models and art (its pot, crate, rock or tree, the rupee, a Gold Skulltula token, the song a spot wants...), and goes away once you get it. Dungeons need the compass: a dungeon's checks only show once you have its compass. Too busy? Longshot's Insert menu has a switch for each kind (Gossip Stones, pots, grass, rupees...) in the Mods tab, under Rando of Time: turn one on to hide those icons, any time while you play. It changes the game's code, so build the game again in Longshot after installing. The tracker app still works too.",
+"our_default": "off",
+"kind": "choice",
+"values": [
+[
+"off",
+"off"
+],
+[
+"on",
+"on"
+],
+[
+"compass",
+"compass"
+]
+],
+"default_index": 0
+},
+{
 "name": "shuffle_smallkeys",
 "label": "Small Keys",
 "help": "'Remove': Small Keys are removed. All locked doors in dungeons will be unlocked. An easier mode. 'Vanilla': Small Keys will appear in their vanilla locations. You start with 3 keys in Spirit Temple MQ because the vanilla key layout is not beatable in logic. You start with 2 keys in Vanilla/MQ Shadow Temple with its dungeon shortcut enabled to prevent softlocks. 'Own Dungeon': Small Keys can only appear in their respective dungeon. If Fire Temple is not a Master Quest dungeon, the door to the Boss Key chest will be unlocked. 'Regional': Small Keys can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). <a href=\"https://wiki.ootrandomizer.com/index.php?title=Hints#Hint_Regions\" target=\"_blank\">The Wiki has a list of corresponding regions here.</a> 'Overworld Only': Small Keys can only appear outside of dungeons. You may need to enter a dungeon multiple times to gain items to access the overworld locations with the keys required to finish a dungeon. 'Any Dungeon': Small Keys can only appear inside of any dungeon, but won't necessarily be in the dungeon that the key is for. A difficult mode since it is more likely to need to enter a dungeon multiple times. 'Anywhere': Small Keys can appear anywhere in the world. A difficult mode since it is more likely to need to enter a dungeon multiple times. Try different combination out, such as: 'Small Keys: Dungeon' + 'Boss Keys: Anywhere' for a milder Keysanity experience. Regardless of the selected option, small keys from pre-completed dungeons won't be placed outside their respective dungeons and small keys from other dungeons won't be placed inside pre-completed dungeons.",
@@ -2447,7 +2931,7 @@
 },
 {
 "name": "key_rings_choice",
-"label": "Key Rings Mode",
+"label": "Key Rings",
 "help": "Selected dungeons will have all of their keys found at once in a ring rather than individually. For example, instead of shuffling 5 Forest Temple small keys into the pool, you will find a single key ring which will give you all 5 keys at once. Selecting key ring for dungeons will have no effect if Small Keys are set to Remove or Vanilla. Selecting key ring for Thieves' Hideout will have no effect if Thieves' Hideout keys are in vanilla locations or Gerudo's Fortress is set to Rescue One Carpenter. Similarly, selecting Treasure Chest Game will have no effect if the keys aren't shuffled. Treasure Chest Game will be considered when selecting 'All dungeons' or 'Random selection'.",
 "our_default": "off",
 "kind": "choice",
@@ -2473,7 +2957,7 @@
 },
 {
 "name": "key_rings",
-"label": "Key Rings",
+"label": "Dungeons with Key Rings",
 "help": "Select areas with keyring instead of multiple keys",
 "our_default": [],
 "kind": "set",
@@ -2546,284 +3030,6 @@
 "default_index": 1
 },
 {
-"name": "remake_shuffle_boss_souls",
-"label": "Shuffle Boss Souls",
-"help": "Each dungeon boss can only be fought once you find its soul (Ship of Harkinian's Shuffle Boss Souls). Without it, entering its arena sends you back to the dungeon's entrance.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_shuffle_enemy_souls",
-"label": "Shuffle Enemy Souls",
-"help": "Enemies only appear once you find their soul. All enemies: one soul for each kind of enemy, plus every boss's soul. Regional: one soul for each area, which also lets you fight its dungeon's boss. A room that shuts you in until its enemies are beaten stays open without their soul, and the logic asks for the souls a dungeon's puzzles and a guarded chest need. For boss souls only, use Shuffle Boss Souls.",
-"our_default": "off",
-"kind": "choice",
-"values": [
-[
-"off",
-"off"
-],
-[
-"all",
-"all"
-],
-[
-"regional",
-"regional"
-]
-],
-"default_index": 0
-},
-{
-"name": "shuffle_ganon_bosskey",
-"label": "Ganon's Boss Key",
-"help": "'Remove': Ganon's Castle Boss Key is removed and the boss door in Ganon's Tower starts unlocked. 'Vanilla': Ganon's Castle Boss Key will appear in the vanilla location. 'Own Dungeon': Ganon's Castle Boss Key can only appear inside Ganon's Castle. 'Regional': Ganon's Castle Boss Key can only appear in Hyrule Field, Lon Lon Ranch, Market, Temple of Time, Hyrule Castle, (Outside) Ganon's Castle, and Inside Ganon's Castle. 'Overworld Only': Ganon's Castle Boss Key can only appear outside of dungeons. 'Any Dungeon': Ganon's Castle Boss Key can only appear inside of a dungeon, but not necessarily Ganon's Castle. 'Anywhere': Ganon's Castle Boss Key can appear anywhere in the world. 'Light Arrow Cutscene': Ganon's Castle Boss Key will appear on the Light Arrow Cutscene. 'Stones': Ganon's Castle Boss Key will be awarded when reaching the target number of Spiritual Stones. 'Medallions': Ganon's Castle Boss Key will be awarded when reaching the target number of Medallions. 'Dungeon Rewards': Ganon's Castle Boss Key will be awarded when reaching the target number of Dungeon Rewards. 'Tokens': Ganon's Castle Boss Key will be awarded when reaching the target number of Gold Skulltula Tokens. 'Hearts': Ganon's Castle Boss Key will be awarded when reaching the target number of hearts.",
-"our_default": "vanilla",
-"kind": "choice",
-"values": [
-[
-"remove",
-"remove"
-],
-[
-"vanilla",
-"vanilla"
-],
-[
-"dungeon",
-"dungeon"
-],
-[
-"regional",
-"regional"
-],
-[
-"overworld",
-"overworld"
-],
-[
-"any_dungeon",
-"any_dungeon"
-],
-[
-"keysanity",
-"keysanity"
-],
-[
-"on_lacs",
-"on_lacs"
-],
-[
-"stones",
-"stones"
-],
-[
-"medallions",
-"medallions"
-],
-[
-"dungeons",
-"dungeons"
-],
-[
-"tokens",
-"tokens"
-],
-[
-"hearts",
-"hearts"
-]
-],
-"default_index": 1
-},
-{
-"name": "ganon_bosskey_medallions",
-"label": "Medallions Required for Ganon's BK",
-"help": "Select the amount of Medallions required to receive Ganon's Castle Boss Key.",
-"our_default": 6,
-"kind": "range",
-"min": 1,
-"max": 6,
-"default": 6
-},
-{
-"name": "ganon_bosskey_stones",
-"label": "Spiritual Stones Required for Ganon's BK",
-"help": "Select the amount of Spiritual Stones required to receive Ganon's Castle Boss Key.",
-"our_default": 3,
-"kind": "range",
-"min": 1,
-"max": 3,
-"default": 3
-},
-{
-"name": "ganon_bosskey_rewards",
-"label": "Dungeon Rewards Required for Ganon's BK",
-"help": "Select the amount of Dungeon Rewards (Medallions and Spiritual Stones) required to receive Ganon's Castle Boss Key.",
-"our_default": 9,
-"kind": "range",
-"min": 1,
-"max": 9,
-"default": 9
-},
-{
-"name": "ganon_bosskey_tokens",
-"label": "Gold Skulltula Tokens Required for Ganon's BK",
-"help": "Select the amount of Gold Skulltula Tokens required to receive Ganon's Castle Boss Key.",
-"our_default": 100,
-"kind": "range",
-"min": 1,
-"max": 100,
-"default": 100
-},
-{
-"name": "ganon_bosskey_hearts",
-"label": "Hearts Required for Ganon's BK",
-"help": "Select the amount of hearts required to receive Ganon's Castle Boss Key.",
-"our_default": 20,
-"kind": "range",
-"min": 4,
-"max": 20,
-"default": 20
-},
-{
-"name": "remake_ganons_soul",
-"label": "Ganon's Soul",
-"help": "The door to Ganondorf opens only once you hold enough of these (Ship of Harkinian's Ganon's Soul).",
-"our_default": "off",
-"kind": "choice",
-"values": [
-[
-"off",
-"off"
-],
-[
-"stones",
-"stones"
-],
-[
-"medallions",
-"medallions"
-],
-[
-"dungeons",
-"dungeons"
-],
-[
-"tokens",
-"tokens"
-],
-[
-"hearts",
-"hearts"
-]
-],
-"default_index": 0
-},
-{
-"name": "remake_ganons_soul_count",
-"label": "Ganon's Soul Count",
-"help": "How many are needed: up to 3 Spiritual Stones, 6 Medallions, 9 dungeon rewards, 100 tokens, or 4-20 hearts. 0: all of that kind.",
-"our_default": 0,
-"kind": "range",
-"min": 0,
-"max": 100,
-"default": 0
-},
-{
-"name": "remake_shuffle_ganons_soul",
-"label": "Ganon's Soul as an Item",
-"help": "The door to Ganondorf opens only once you find Ganon's Soul somewhere in the world (Ship of Harkinian's Ganon's Soul, Anywhere). Not with the count version.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "lacs_condition",
-"label": "Light Arrow Cutscene",
-"help": "When Zelda shows up in the Temple of Time with the Light Arrows (or whatever's shuffled there). Vanilla: once the Spirit and Shadow sages are awake, like the original game. The others: once you have enough Spiritual Stones, medallions, dungeon rewards, Gold Skulltula Tokens or hearts (the number below), then go to the Temple of Time as adult. With Ganon's Boss Key on Light Arrow Cutscene, she brings the key too.",
-"our_default": "vanilla",
-"kind": "choice",
-"values": [
-[
-"vanilla",
-"vanilla"
-],
-[
-"stones",
-"stones"
-],
-[
-"medallions",
-"medallions"
-],
-[
-"dungeons",
-"dungeons"
-],
-[
-"tokens",
-"tokens"
-],
-[
-"hearts",
-"hearts"
-]
-],
-"default_index": 0
-},
-{
-"name": "lacs_stones",
-"label": "Spiritual Stones Required for the Light Arrow Cutscene",
-"help": "How many Spiritual Stones you need before Zelda shows up with the Light Arrows.",
-"our_default": 3,
-"kind": "range",
-"min": 1,
-"max": 3,
-"default": 3
-},
-{
-"name": "lacs_medallions",
-"label": "Medallions Required for the Light Arrow Cutscene",
-"help": "How many medallions you need before Zelda shows up with the Light Arrows.",
-"our_default": 6,
-"kind": "range",
-"min": 1,
-"max": 6,
-"default": 6
-},
-{
-"name": "lacs_rewards",
-"label": "Dungeon Rewards Required for the Light Arrow Cutscene",
-"help": "How many dungeon rewards (stones and medallions) you need before Zelda shows up with the Light Arrows.",
-"our_default": 9,
-"kind": "range",
-"min": 1,
-"max": 9,
-"default": 9
-},
-{
-"name": "lacs_tokens",
-"label": "Gold Skulltula Tokens Required for the Light Arrow Cutscene",
-"help": "How many Gold Skulltula Tokens you need before Zelda shows up with the Light Arrows.",
-"our_default": 100,
-"kind": "range",
-"min": 1,
-"max": 100,
-"default": 100
-},
-{
-"name": "lacs_hearts",
-"label": "Hearts Required for the Light Arrow Cutscene",
-"help": "How many hearts you need before Zelda shows up with the Light Arrows.",
-"our_default": 20,
-"kind": "range",
-"min": 4,
-"max": 20,
-"default": 20
-},
-{
 "name": "shuffle_silver_rupees",
 "label": "Shuffle Silver Rupees",
 "help": "Enabling this shuffles the Silver Rupee puzzles into to the item pool. Silver Rupees are grouped into sets of 5 (except for some Master Quest dungeons, which have sets of other amounts), each of which permanently unlocks something in a dungeon once all the rupees in that set are collected. Hints will only tell you the dungeon a Silver Rupee corresponds to, but upon collecting it, you will be told the exact room. The vanilla locations of Silver Rupees hold shuffled items. 'Remove': Silver Rupees are removed and the puzzles are solved. This will add a small amount of money and refill items to the pool. 'Vanilla': Silver Rupees will appear in their vanilla locations. You will have to collect all of a set in one go to to solve a puzzle. 'Own Dungeon': Silver Rupees can only appear in their respective dungeon. 'Regional': Silver Rupees can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). <a href=\"https://wiki.ootrandomizer.com/index.php?title=Hints#Hint_Regions\" target=\"_blank\">The Wiki has a list of corresponding regions here.</a> 'Overworld Only': Silver Rupees can only appear outside of dungeons. 'Any Dungeon': Silver Rupees can only appear in a dungeon, but not necessarily the dungeon they are for. 'Anywhere': Silver Rupees can appear anywhere in the world.",
@@ -2863,7 +3069,7 @@
 },
 {
 "name": "silver_rupee_pouches_choice",
-"label": "Silver Rupee Pouches Mode",
+"label": "Silver Rupee Pouches",
 "help": "Selected silver rupee puzzles will have all of their silver rupees found at once in a pouch rather than individually. For example, instead of shuffling 5 silver rupees for the Fire Trial in Ganon's Castle into the pool, you will find a single pouch which will give you all 5 of them at once.",
 "our_default": "off",
 "kind": "choice",
@@ -2889,7 +3095,7 @@
 },
 {
 "name": "silver_rupee_pouches",
-"label": "Silver Rupee Pouches",
+"label": "Puzzles with Pouches",
 "help": "Select puzzles with silver rupee pouches instead of individual silver rupees.",
 "our_default": [],
 "kind": "set",
@@ -2928,60 +3134,8 @@
 "default": true
 },
 {
-"name": "remake_native_tracker",
-"label": "Tracker in the Game's Map",
-"help": "Every check of the seed shows on the game's own maps, the pause map and the minimap, as a picture of what it is, made from the game's own models and art (its pot, crate, rock or tree, the rupee, a Gold Skulltula token, the song a spot wants...), and goes away once you get it. Dungeons need the compass: a dungeon's checks only show once you have its compass. Too busy? Longshot's Insert menu has a switch for each kind (Gossip Stones, pots, grass, rupees...) in the Mods tab, under Rando of Time: turn one on to hide those icons, any time while you play. It changes the game's code, so build the game again in Longshot after installing. The tracker app still works too.",
-"our_default": "off",
-"kind": "choice",
-"values": [
-[
-"off",
-"off"
-],
-[
-"on",
-"on"
-],
-[
-"compass",
-"compass"
-]
-],
-"default_index": 0
-},
-{
-"name": "reachable_locations",
-"label": "Guarantee Reachable Locations",
-"help": "This determines which items and locations are guaranteed to be reachable. 'All': The randomizer will guarantee that every item is obtainable and every location is reachable. 'All Goals': The randomizer will guarantee that every goal item is obtainable, not just the amount required to beat the game, but otherwise behaves like 'Required Only'. Goal items are the items required for the rainbow bridge and/or Ganon's Boss Key, so for example if the bridge is set to 1 Medallion and Ganon's Boss Key to 1 Gold Skulltula Token, all 6 Medallions and all 100 Tokens will be obtainable. In Triforce Hunt, this will instead guarantee that all Triforce Pieces can be obtained. Hint distributions that define custom goals or remove the default goals will affect item placement as well. 'Required Only': Only items and locations required to beat the game will be guaranteed reachable.",
-"our_default": "all",
-"kind": "choice",
-"values": [
-[
-"all",
-"all"
-],
-[
-"goals",
-"goals"
-],
-[
-"beatable",
-"beatable"
-]
-],
-"default_index": 0
-},
-{
-"name": "logic_no_night_tokens_without_suns_song",
-"label": "Nighttime Skulltulas Expect Sun's Song",
-"help": "GS Tokens that can only be obtained during the night expect you to have Sun's Song to collect them. This prevents needing to wait until night for some locations.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
 "name": "disabled_locations",
-"label": "Exclude Locations",
+"label": "Spots That Only Hold Junk",
 "help": "Locations in the left column may contain items required to complete the game. Locations in the right column will never have items that are required to complete the game, and will only contain junk. Most dungeon locations have a MQ alternative. If the location does not exist because of MQ then it will be ignored. So make sure to disable both versions if that is the intent.",
 "our_default": [],
 "kind": "set",
@@ -5157,8 +5311,7 @@
 "fairy_spots",
 "big_poes",
 "signs",
-"objects",
-"wonderitems"
+"objects"
 ],
 "kind": "set",
 "keys": [
@@ -5188,8 +5341,7 @@
 "fairy_spots",
 "big_poes",
 "signs",
-"objects",
-"wonderitems"
+"objects"
 ],
 "default": [
 "chests",
@@ -5218,14 +5370,29 @@
 "fairy_spots",
 "big_poes",
 "signs",
-"objects",
-"wonderitems"
+"objects"
 ]
 },
 {
+"name": "logic_no_night_tokens_without_suns_song",
+"label": "Nighttime Skulltulas Expect Sun's Song",
+"help": "GS Tokens that can only be obtained during the night expect you to have Sun's Song to collect them. This prevents needing to wait until night for some locations.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_strict_object_logic",
+"label": "Strict Object Logic",
+"help": "A shuffled pot, crate, beehive, rock, boulder, grass tuft or bush in a dungeon waits until every chest and the boss of that dungeon are in reach, and one outside waits for what its area's grottos need (bombs, a song and so on). It only changes where items go. You don't need it: the logic already knows what each object's own spot needs. It's here so settings files that turn it on play the same.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
 "name": "allowed_tricks",
-"label": "Enable Tricks",
-"help": "OoT Randomizer's tricks the logic may expect: a seed may need any trick you turn on here, never one left off. The remake's glitches have their own list (Remake glitches).",
+"label": "Tricks",
+"help": "OoT Randomizer's tricks the logic may expect: a seed may need any trick you turn on here, never one left off. The remake's glitches have their own list (Glitches).",
 "our_default": [],
 "kind": "set",
 "keys": [
@@ -5499,38 +5666,6 @@
 "default": false
 },
 {
-"name": "logic_remake_glitch_spirit_hand_entry",
-"label": "Spirit Temple through the Mirror Shield hand (not in logic yet)",
-"help": "An adult on the Colossus's right hand walks into the temple through the hand's doorway. Not in logic yet: none of its routes has been done in the remake, so turning it on changes no seed until one is (1 to try in the game).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "logic_remake_glitch_cucco_displacement",
-"label": "Cucco displacement (adult Bottom of the Well) (not in logic yet)",
-"help": "Grabbing a Cucco just as it lands in deep water can carry Link through walls: the way into the Bottom of the Well as an adult. Not in logic yet: none of its routes has been done in the remake, so turning it on changes no seed until one is (1 to try in the game).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "logic_remake_glitch_forest_temple_ledge",
-"label": "Forest Temple ledge without the Hookshot (not in logic yet)",
-"help": "An adult jump-slash-cancels up to the Forest Temple's entrance ledge with the Megaton Hammer. Not in logic yet: none of its routes has been done in the remake, so turning it on changes no seed until one is (1 to try in the game).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "logic_remake_glitch_gs_dupe",
-"label": "Gold Skulltula token duplication (not in logic yet)",
-"help": "Saving and reloading at the right moment gives a Gold Skulltula's token again and again (vanilla tokens only). Not in logic yet: none of its routes has been done in the remake, so turning it on changes no seed until one is (6 to try in the game).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
 "name": "starting_equipment",
 "label": "Starting Equipment",
 "help": "Begin the game with the selected equipment.",
@@ -5649,38 +5784,14 @@
 "default": []
 },
 {
-"name": "add_random_starting_items",
-"label": "Additional Random Starting Items",
-"help": "Begin the game with a configurable amount of randomly selected items in addition to your selections from the tables.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "random_starting_items_exclude",
-"label": "Exclude Item Types",
-"help": "Selections here will be excluded from the random starting item pool.",
-"our_default": [],
-"kind": "set",
-"keys": [
-"songs",
-"bombchus",
-"shields",
-"deku_upgrades",
-"health_upgrades",
-"junk"
-],
-"default": []
-},
-{
-"name": "random_starting_items_count",
-"label": "Amount of Items",
-"help": "Configure the amount of random items to start with.",
-"our_default": 0,
+"name": "starting_hearts",
+"label": "Starting Hearts",
+"help": "Start the game with the selected number of hearts. Above 3, Heart Containers and Pieces of Heart are removed from the item pool in equal proportion. Below 3, Heart Containers are added to the item pool in place of junk, so you can still reach 20 hearts.",
+"our_default": 3,
 "kind": "range",
-"min": 0,
-"max": 10,
-"default": 0
+"min": 1,
+"max": 20,
+"default": 3
 },
 {
 "name": "start_with_consumables",
@@ -5725,22 +5836,110 @@
 "default_index": 0
 },
 {
-"name": "starting_hearts",
-"label": "Starting Hearts",
-"help": "Start the game with the selected number of hearts. Above 3, Heart Containers and Pieces of Heart are removed from the item pool in equal proportion. Below 3, Heart Containers are added to the item pool in place of junk, so you can still reach 20 hearts.",
-"our_default": 3,
+"name": "add_random_starting_items",
+"label": "Additional Random Starting Items",
+"help": "Begin the game with a configurable amount of randomly selected items in addition to your selections from the tables.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "random_starting_items_exclude",
+"label": "Exclude Item Types",
+"help": "Selections here will be excluded from the random starting item pool.",
+"our_default": [],
+"kind": "set",
+"keys": [
+"songs",
+"bombchus",
+"shields",
+"deku_upgrades",
+"health_upgrades",
+"junk"
+],
+"default": []
+},
+{
+"name": "random_starting_items_count",
+"label": "Amount of Items",
+"help": "Configure the amount of random items to start with.",
+"our_default": 0,
 "kind": "range",
-"min": 1,
-"max": 20,
-"default": 3
+"min": 0,
+"max": 10,
+"default": 0
 },
 {
 "name": "starting_items",
-"label": "Other starting items",
+"label": "Other Starting Items",
 "help": "Item names and counts, as OoTR writes them in a settings file, e.g. {\"Bottle\": 1, \"Piece of Heart\": 4}. Adds to the lists above.",
 "our_default": {},
 "kind": "dict",
 "default": {}
+},
+{
+"name": "remake_skip_intro",
+"label": "Skip the Opening",
+"help": "A new file starts in Link's house, without the opening movie or Navi waking him up.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_skip_movies",
+"label": "Skippable Opening and Credits",
+"help": "Lets you skip the opening movie and the credits movie, like every other cutscene.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_skip_story",
+"label": "Skip Story Cutscenes",
+"help": "Story scenes that only show something are cut, and what they leave behind still happens. That's the scenes at the end of each dungeon (the Deku Tree's farewell, the sages waking up, the lake refilling and so on; the reward is still handed over), the white screen and parting words after each medallion, Zelda and Impa riding out of the castle, and the owls that stop you in Hyrule Field, Zora's River and the Lost Woods. The long scenes around the ones that give you something go too: Saria's farewell on the bridge, the Deku Tree's speech, Ganondorf and Rauru after the first Master Sword draw, Kakariko burning, the scenes around Zelda's Light Arrows and the sages gathering. The scene that hands the item over still plays. Inside the dungeons, Darunia and Ruto have already moved on, child Nabooru isn't there (the crawl tunnel is always open), nothing plays after the Silver Gauntlets chest, and Rauru's speech in Ganon's Castle is skipped.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_skip_area_intros",
+"label": "Skip Area Intros",
+"help": "The short scene that shows off a place the first time you get there is skipped, for 25 villages, fields and dungeon doorways. Anything a skipped arrival moves on (a quest step, Navi's tip) still happens, and the place counts as visited on your map. Intros that start a quest still play.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_fast_song_lessons",
+"label": "Fast Song Lessons",
+"help": "When someone teaches you a song, you watch them play it and then get it, without playing it back yourself (OoT Randomizer's speed learning). Works the same when the spot holds something other than a song.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_skip_song_replays",
+"label": "Skip Song Replays",
+"help": "A played song takes effect right away; its tune still plays (OoT3D Randomizer).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_skip_pickup_text",
+"label": "Skip Pickup Messages",
+"help": "No \"You got...\" box the first time you pick up a rupee, a heart, a magic jar, arrows, seeds, nuts, sticks, bombs or bombchus (Ship of Harkinian). You start with an empty nut bag and stick bag, since the first nut and stick were what gave them.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "fast_chests",
+"label": "Fast Chest Cutscenes",
+"help": "Big chests open as quickly as small ones: Link lifts the lid and holds the item up right away, instead of the big chest's long cutscene. Small chests are already quick in the remake.",
+"our_default": false,
+"kind": "bool",
+"default": false
 },
 {
 "name": "skip_reward_from_rauru",
@@ -5765,6 +5964,14 @@
 "default_index": 0
 },
 {
+"name": "no_guard_stealth",
+"label": "Skip Child Stealth",
+"help": "The crawlspace into Hyrule Castle goes straight to Zelda, skipping the guards.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
 "name": "no_escape_sequence",
 "label": "Skip Tower Escape Sequence",
 "help": "The tower escape sequence between Ganondorf and Ganon will be skipped.",
@@ -5773,9 +5980,25 @@
 "default": false
 },
 {
-"name": "no_guard_stealth",
-"label": "Skip Child Stealth",
-"help": "The crawlspace into Hyrule Castle goes straight to Zelda, skipping the guards.",
+"name": "remake_skip_four_poes",
+"label": "Skip the Forest Temple's Four Poes Cutscene",
+"help": "The first time you enter the Forest Temple's main hall, the scene of the four Poes taking the flames is skipped; what it changes in the temple still happens (OoT3D Randomizer).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_skip_lake_owl",
+"label": "Skip the Lake Hylia Owl",
+"help": "Agreeing to fly with the owl at Lake Hylia skips the flight: you go straight to the landing, or to the owl's shuffled destination (OoT3D Randomizer).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "useful_cutscenes",
+"label": "Keep Glitch-Useful Cutscenes",
+"help": "The cutscenes of the Poes in Forest Temple and Darunia in Fire Temple will not be skipped. These cutscenes are useful in glitched gameplay only and do not provide any timesave for glitchless playthroughs.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -5821,49 +6044,55 @@
 "default": false
 },
 {
-"name": "useful_cutscenes",
-"label": "Enable Specific Glitch-Useful Cutscenes",
-"help": "The cutscenes of the Poes in Forest Temple and Darunia in Fire Temple will not be skipped. These cutscenes are useful in glitched gameplay only and do not provide any timesave for glitchless playthroughs.",
+"name": "chicken_count_random",
+"label": "Random Cucco Count",
+"help": "Anju will give a reward for collecting a random number of Cuccos.",
 "our_default": false,
 "kind": "bool",
 "default": false
 },
 {
-"name": "remake_skip_four_poes",
-"label": "Skip the Forest Temple's Four Poes Cutscene",
-"help": "The first time you enter the Forest Temple's main hall, the scene of the four Poes taking the flames is skipped; what it changes in the temple still happens (OoT3D Randomizer).",
+"name": "chicken_count",
+"label": "Cucco Count",
+"help": "Anju will give a reward for turning in the chosen number of Cuccos.",
+"our_default": 7,
+"kind": "range",
+"min": 0,
+"max": 7,
+"default": 7
+},
+{
+"name": "big_poe_count_random",
+"label": "Random Big Poe Target Count",
+"help": "The Poe buyer will give a reward for turning in a random number of Big Poes.",
 "our_default": false,
 "kind": "bool",
 "default": false
 },
 {
-"name": "remake_skip_story",
-"label": "Skip Story Cutscenes",
-"help": "Story scenes that only show something are cut, and what they leave behind still happens. That's the scenes at the end of each dungeon (the Deku Tree's farewell, the sages waking up, the lake refilling and so on; the reward is still handed over), the white screen and parting words after each medallion, Zelda and Impa riding out of the castle, and the owls that stop you in Hyrule Field, Zora's River and the Lost Woods. The long scenes around the ones that give you something go too: Saria's farewell on the bridge, the Deku Tree's speech, Ganondorf and Rauru after the first Master Sword draw, Kakariko burning, the scenes around Zelda's Light Arrows and the sages gathering. The scene that hands the item over still plays. Inside the dungeons, Darunia and Ruto have already moved on, child Nabooru isn't there (the crawl tunnel is always open), nothing plays after the Silver Gauntlets chest, and Rauru's speech in Ganon's Castle is skipped.",
-"our_default": false,
-"kind": "bool",
-"default": false
+"name": "big_poe_count",
+"label": "Big Poe Target Count",
+"help": "The Poe buyer will give a reward for turning in the chosen number of Big Poes.",
+"our_default": 10,
+"kind": "range",
+"min": 1,
+"max": 10,
+"default": 10
 },
 {
-"name": "remake_fast_song_lessons",
-"label": "Fast Song Lessons",
-"help": "When someone teaches you a song, you watch them play it and then get it, without playing it back yourself (OoT Randomizer's speed learning). Works the same when the spot holds something other than a song.",
-"our_default": false,
-"kind": "bool",
-"default": false
+"name": "remake_frog_song_timer",
+"label": "Frog Song Time per Note",
+"help": "1 (vanilla) to 4 times the time per note in the frogs' final song (OoT3D Randomizer).",
+"our_default": 1,
+"kind": "range",
+"min": 1,
+"max": 4,
+"default": 1
 },
 {
-"name": "remake_skip_area_intros",
-"label": "Skip Area Intros",
-"help": "The short scene that shows off a place the first time you get there is skipped, for 25 villages, fields and dungeon doorways. Anything a skipped arrival moves on (a quest step, Navi's tip) still happens, and the place counts as visited on your map. Intros that start a quest still play.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_skip_intro",
-"label": "Skip the Opening",
-"help": "A new file starts in Link's house, without the opening movie or Navi waking him up.",
+"name": "tcg_requires_lens",
+"label": "Require Lens of Truth for Treasure Chest Game",
+"help": "Force the player to always lose the treasure chest game in the first room unless they have the Lens of Truth and a Magic Meter. Does not function if Treasure Chest Game small keys are shuffled.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -5877,81 +6106,9 @@
 "default": false
 },
 {
-"name": "remake_skip_lake_owl",
-"label": "Skip the Lake Hylia Owl",
-"help": "Agreeing to fly with the owl at Lake Hylia skips the flight: you go straight to the landing, or to the owl's shuffled destination (OoT3D Randomizer).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "fast_chests",
-"label": "Fast Chest Cutscenes",
-"help": "Big chests open as quickly as small ones: Link lifts the lid and holds the item up right away, instead of the big chest's long cutscene. Small chests are already quick in the remake.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_skip_song_replays",
-"label": "Skip Song Replays",
-"help": "A played song takes effect right away; its tune still plays (OoT3D Randomizer).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_skip_pickup_text",
-"label": "Skip Pickup Messages",
-"help": "No \"You got...\" box the first time you pick up a rupee, a heart, a magic jar, arrows, seeds, nuts, sticks, bombs or bombchus (Ship of Harkinian). You start with an empty nut bag and stick bag, since the first nut and stick were what gave them.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_keys_page",
-"label": "Threads of Time: Dungeon Keys",
-"help": "The Threads of Time menu shows your keys instead of the story's quests: one entry per dungeon with its Small Keys (held now, found out of this seed's total) and its Boss Key. The quests still move on as usual; they're just not listed.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_goal_messages",
-"label": "Goal Messages",
-"help": "When an item gets you to the count the rainbow bridge, the Light Arrow cutscene or Ganon's Boss Key waits for, a message tells you, once each. Only for goals that count Stones, Medallions, tokens or hearts.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_no_objective_card",
-"label": "No Quest Cards",
-"help": "No \"next objective\" card pops up when a quest moves on. Threads of Time still keeps track, so you can look there whenever you want.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_no_low_health_warnings",
-"label": "No Low-Health Warnings",
-"help": "When you're low on hearts, Link doesn't hunch over, pull a worried face or pulse red, and the hearts on screen don't flash. The beep has its own switch: SFX, Low HP, None.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
 "name": "remake_faster_blocks",
 "label": "Faster Block Push",
 "help": "Push blocks move twice as fast and still stop in the same spots (Ship of Harkinian).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_skip_movies",
-"label": "Skippable Opening and Credits",
-"help": "Lets you skip the opening movie and the credits movie, like every other cutscene.",
 "our_default": false,
 "kind": "bool",
 "default": false
@@ -5977,22 +6134,6 @@
 ]
 ],
 "default_index": 0
-},
-{
-"name": "fast_bunny_hood",
-"label": "Fast Bunny Hood",
-"help": "The Bunny Hood mask behaves like it does in Majora's Mask and makes you go 1.5× faster.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "auto_equip_masks",
-"label": "Maintain Mask Equips through Scene Changes",
-"help": "The remake already keeps a worn mask on through area changes and reloads (time travel takes it off), so this is on by default. Turn it off to bring back the original game's behaviour: a mask comes off at every loading zone and after loading a save.",
-"our_default": true,
-"kind": "bool",
-"default": true
 },
 {
 "name": "plant_beans",
@@ -6055,48 +6196,271 @@
 "default_index": 0
 },
 {
-"name": "chicken_count_random",
-"label": "Random Cucco Count",
-"help": "Anju will give a reward for collecting a random number of Cuccos.",
+"name": "remake_deku_bridge_safe",
+"label": "Safe Deku Tree Bridge",
+"help": "The wooden bridge in the Deku Tree's slingshot room never breaks, so a slip doesn't drop you to the basement. A bridge that already broke in your save stays broken. The logic doesn't change.",
 "our_default": false,
 "kind": "bool",
 "default": false
 },
 {
-"name": "chicken_count",
-"label": "Cucco Count",
-"help": "Anju will give a reward for turning in the chosen number of Cuccos.",
-"our_default": 7,
-"kind": "range",
-"min": 0,
-"max": 7,
-"default": 7
-},
-{
-"name": "big_poe_count_random",
-"label": "Random Big Poe Target Count",
-"help": "The Poe buyer will give a reward for turning in a random number of Big Poes.",
+"name": "gold_skulls_ignore_daytime",
+"label": "Nighttime Skulltulas in Daytime",
+"help": "GS Tokens that can only be obtained during the night do not disappear when it is day time.",
 "our_default": false,
 "kind": "bool",
 "default": false
 },
 {
-"name": "big_poe_count",
-"label": "Big Poe Target Count",
-"help": "The Poe buyer will give a reward for turning in the chosen number of Big Poes.",
-"our_default": 10,
-"kind": "range",
-"min": 1,
-"max": 10,
-"default": 10
+"name": "starting_tod",
+"label": "Starting Time of Day",
+"help": "Change up Link's sleep routine. Daytime officially starts at 6:30, nighttime at 18:00 (6:00 PM).",
+"our_default": "default",
+"kind": "choice",
+"values": [
+[
+"default",
+"default"
+],
+[
+"randomized",
+"random"
+],
+[
+"sunrise",
+"sunrise"
+],
+[
+"morning",
+"morning"
+],
+[
+"noon",
+"noon"
+],
+[
+"afternoon",
+"afternoon"
+],
+[
+"sunset",
+"sunset"
+],
+[
+"evening",
+"evening"
+],
+[
+"midnight",
+"midnight"
+],
+[
+"witching_hour",
+"witching-hour"
+]
+],
+"default_index": 0
 },
 {
-"name": "clearer_hints",
-"label": "Clearer Hints",
-"help": "The hints provided by Gossip Stones will be very direct if this option is enabled.",
+"name": "remake_dpad_gear",
+"label": "D-pad Gear Switching",
+"help": "Hold D-pad up for your accessories (Lens of Truth, masks) and D-pad down for the Hover and Iron Boots, without pausing. Hold to switch: keep holding and Link switches to the next one every second, and a tap puts the gear on or takes it off. Wheel: the game's item wheel opens on just that gear, letting go puts your pick on, and a tap toggles the gear when you let go, so holding never does; it changes the game's code, so build the game again in Longshot after installing. Wheel + tunics on D-pad left: the same, and holding D-pad left opens a wheel of your tunics once you have the Goron or Zora Tunic; a tap on D-pad left still plays the ocarina, when you let go. With masks shuffled or a mask to start with, Off still gets you Hold to switch, since that's how you switch masks: the pause menu only ever shows your first one.",
+"our_default": "off",
+"kind": "choice",
+"values": [
+[
+"off",
+"off"
+],
+[
+"hold",
+"hold"
+],
+[
+"wheel",
+"wheel"
+],
+[
+"wheel_tunics",
+"wheel_tunics"
+]
+],
+"default_index": 0
+},
+{
+"name": "remake_navi_return",
+"label": "Return with Navi",
+"help": "Press D-pad right and Navi offers a trip back, like the N64 game's save and quit. Dungeons: inside a dungeon, back to its entrance. Everywhere: also home from the overworld, Kokiri Forest as a child and the Temple of Time as an adult. Never in a boss or miniboss fight or while a minigame timer runs. Navi's area tutorial hints are replaced by it; her enemy hints stay.",
+"our_default": "off",
+"kind": "choice",
+"values": [
+[
+"off",
+"off"
+],
+[
+"dungeons",
+"dungeons"
+],
+[
+"everywhere",
+"everywhere"
+]
+],
+"default_index": 0
+},
+{
+"name": "auto_equip_masks",
+"label": "Masks Stay On",
+"help": "The remake already keeps a worn mask on through area changes and reloads (time travel takes it off), so this is on by default. Turn it off to bring back the original game's behaviour: a mask comes off at every loading zone and after loading a save.",
 "our_default": true,
 "kind": "bool",
 "default": true
+},
+{
+"name": "fast_bunny_hood",
+"label": "Fast Bunny Hood",
+"help": "The Bunny Hood mask behaves like it does in Majora's Mask and makes you go 1.5× faster.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_unequip_gear",
+"label": "Unequip Sword and Shield",
+"help": "In the Equipment menu, pick the sword or shield you have on to take it off, and pick it again to put it back on (done with a code patch: build the game again in Longshot after installing).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_keys_page",
+"label": "Threads of Time: Dungeon Keys",
+"help": "The Threads of Time menu shows your keys instead of the story's quests: one entry per dungeon with its Small Keys (held now, found out of this seed's total) and its Boss Key. The quests still move on as usual; they're just not listed.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_goal_messages",
+"label": "Goal Messages",
+"help": "When an item gets you to the count the rainbow bridge, the Light Arrow cutscene or Ganon's Boss Key waits for, a message tells you, once each. Only for goals that count Stones, Medallions, tokens or hearts.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_no_objective_card",
+"label": "No Quest Cards",
+"help": "No \"next objective\" card pops up when a quest moves on. Threads of Time still keeps track, so you can look there whenever you want.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_no_low_health_warnings",
+"label": "No Low-Health Warnings",
+"help": "When you're low on hearts, Link doesn't hunch over, pull a worried face or pulse red, and the hearts on screen don't flash. The beep has its own switch: SFX, Low HP, None.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "fix_broken_drops",
+"label": "Fix Broken Drops",
+"help": "Enabling this fixes drops that are broken in the vanilla game. There is a deku shield drop from a pot in the Spirit Temple child side Anubis room that does not appear in the vanilla game, and logic might require you to get a deku shield this way. There is a magic jar on top of the Gerudo Training Ground eye statue that does not always refill your magic in the vanilla game.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "free_bombchu_drops",
+"label": "Add Bombchu Bag and Drops",
+"help": "Bombchus get a bag of their own. The first Bombchu pack you find is the Bombchu Bag and holds what that pack gives, up to 50. After that, Bombchus drop from grass, pots, crates and some enemies (not with Limited Ammo), and Bombchus count in logic without a Bomb Bag. Shops' Bombchu shelves only sell once you have the bag. So does the Wasteland carpet merchant when his item isn't shuffled. When the bowling Bombchus aren't shuffled, that prize is a Purple Rupee until you have the bag. On by default, like OoTR.",
+"our_default": true,
+"kind": "bool",
+"default": true
+},
+{
+"name": "remake_full_wallets",
+"label": "Full Wallets",
+"help": "Every wallet comes full, and a new file starts with a full wallet (Ship of Harkinian).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "blue_fire_arrows",
+"label": "Blue Fire Arrows",
+"help": "Ice arrows gain the power of blue fire. They can be used to melt red ice and break the mud walls in Dodongo's Cavern.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_sunlight_arrows",
+"label": "Sunlight Arrows",
+"help": "Light Arrows light the sun switches the way the Mirror Shield's beam does. In logic, the Spirit Temple's Near Four Armos and Topmost chests and the end of the Spirit Trial take either one.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_slingshot_beehives",
+"label": "Slingshot Breaks Beehives",
+"help": "The Slingshot breaks beehives as the Bow already does (Ship of Harkinian).",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_gk_durability",
+"label": "Giant's Knife Durability",
+"help": "How many hits the Giant's Knife takes before it breaks (OoT3D Randomizer's GK Durability; one number per seed).",
+"our_default": "vanilla",
+"kind": "choice",
+"values": [
+[
+"vanilla",
+"vanilla"
+],
+[
+"random_risky",
+"random_risky"
+],
+[
+"random_safe",
+"random_safe"
+],
+[
+"fixed",
+"fixed"
+]
+],
+"default_index": 0
+},
+{
+"name": "remake_gk_durability_hits",
+"label": "Giant's Knife Hits",
+"help": "With \"A set number of hits\": how many, 1 to 999.",
+"our_default": 8,
+"kind": "range",
+"min": 1,
+"max": 999,
+"default": 8
+},
+{
+"name": "ocarina_songs",
+"label": "Randomize Ocarina Melodies",
+"help": "Will need to memorize a new set of songs. Can be silly, but difficult. All songs are generally sensible, but warp songs are typically more difficult than top row songs. \"Top Row Songs\": Randomizes Zelda's Lullaby, Epona's Song, Saria's Song, Sun's Song, Song of Time, and Song of Storms. \"Warp Songs\": Randomizes Minuet of Forest, Bolero of Fire, Serenade of Water, Requiem of Spirit, Nocturne of Shadow, and Prelude of Light. \"Frogs Ocarina Game\": Randomizes the 14 notes of the final song of the Fabulous Five Froggish Tenors.",
+"our_default": [],
+"kind": "set",
+"keys": [
+"frog",
+"warp",
+"frogs2"
+],
+"default": []
 },
 {
 "name": "hints",
@@ -6127,7 +6491,7 @@
 {
 "name": "hint_dist",
 "label": "Hint Distribution",
-"help": "<b>Balanced</b>: Recommended hint spread. <b>Bingo</b>: Hints locations for items required for most bingo goals. Can be made board-specific by entering a Bingosync URL. <b>Chaos!!!</b>: A completely randomized hint distribution with single copies <b>Chaos!!! (no goal hints)</b>: Like \"Chaos!!!\", but without goal hints. Useful for large multiworld seeds. <b>Co-op</b>: Tournament hints used for Season 3 Co-op Tournament Races. <b>DDR Season 2</b>: Hint distribution for DDR Season 2. <b>Important Checks</b>: Hint Distribution important check hints. 6 Path hints 1 each and 34 important check hints at 1 each telling you how many major items are in an area. <b>League</b>: Hint Distribution for the S10 of League. 6 Always, 5 Path, 3 Important Checks, 3 Sometimes, 2 Dual Hints, 30/40/50 skull hints in house of skulltula <b>MW Season 5</b>: Hints used for the Multiworld Tournament Season 5. <b>MW Season 5 (WotH)</b>: Hints used for the Multiworld Tournament Season 5. WotH replacing goal hints. <b>Scrubs</b>: Tournament hints used for Scrubs Races. Duplicates of each hint except foolish which are placed at ToT. Skull Mask, Ice Cavern Final Room, Frogs Rewards and Castle Great Fairies are always hinted, 5 Path (no path priority), 4 Foolish (2 Dungeons), 8 sometimes (2 Dual), HC(Storms) & HF(Cow Grotto) junked. <b>SGL 2026</b>: Hint distribution used for SGL 2026. <b>Strong</b>: More useful hints. <b>Tournament</b>: Hint Distribution for the S9 Tournament: 5 Always, 5 Goal, 2 Barren, 2 Important Check, 1 Song, 2 Dual, 3 Sometimes; House of Skulltula (30/40/50), Light Arrows at Dampe Diary. <b>Useless</b>: Only junk hints. <b>Very Strong</b>: Many powerful hints. <b>Very Strong with Magic</b>: Like the Very Strong hint distribution, but a fixed goal hint with two copies for a Magic Meter is added. All other goals are removed. <b>Battle Royale S2</b>: Battle Royale S2",
+"help": "<b>Balanced</b>: Recommended hint spread. <b>Bingo</b>: Hints locations for items required for most bingo goals. Can be made board-specific by entering a Bingosync URL. <b>Chaos!!!</b>: A completely randomized hint distribution with single copies <b>Chaos!!! (no goal hints)</b>: Like \"Chaos!!!\", but without goal hints. Useful for large multiworld seeds. <b>Co-op</b>: Tournament hints used for Season 3 Co-op Tournament Races. <b>DDR Season 2</b>: Hint distribution for DDR Season 2. <b>Important Checks</b>: Hint Distribution important check hints. 6 Path hints 1 each and 34 important check hints at 1 each telling you how many major items are in an area. <b>League</b>: Hint Distribution for the S10 of League. 6 Always, 5 Path, 3 Important Checks, 3 Sometimes, 2 Dual Hints, 30/40/50 skull hints in house of skulltula <b>MW Season 5</b>: Hints used for the Multiworld Tournament Season 5. <b>MW Season 5 (WotH)</b>: Hints used for the Multiworld Tournament Season 5. WotH replacing goal hints. <b>Scrubs</b>: Tournament hints used for Scrubs Races. Duplicates of each hint except foolish which are placed at ToT. Skull Mask, Ice Cavern Final Room, Frogs Rewards and Castle Great Fairies are always hinted, 5 Path (no path priority), 4 Foolish (2 Dungeons), 8 sometimes (2 Dual), HC(Storms) & HF(Cow Grotto) junked. <b>SGL 2026</b>: Hint distribution used for SGL 2026. <b>Strong</b>: More useful hints. <b>Tournament</b>: Hint Distribution for the S9 Tournament: 5 Always, 5 Goal, 2 Barren, 2 Important Check, 1 Song, 2 Dual, 3 Sometimes; House of Skulltula (30/40/50), Light Arrows at Dampe Diary. <b>Useless</b>: Only junk hints. <b>Very Strong</b>: Many powerful hints. <b>Very Strong with Magic</b>: Like the Very Strong hint distribution, but a fixed goal hint with two copies for a Magic Meter is added. All other goals are removed. <b>Battle Royale S2</b>: Battle Royale S2 The Ship of Harkinian and OoT3D Randomizer mixes are those randomizers' own Gossip Stone hint spreads. OoT3D Randomizer's Playthrough mix has two more options below.",
 "our_default": "balanced",
 "kind": "choice",
 "values": [
@@ -6202,20 +6566,6 @@
 [
 "battle_royale",
 "battle_royale"
-]
-],
-"default_index": 0
-},
-{
-"name": "remake_hint_distribution",
-"label": "Gossip Stone Hint Mix",
-"help": "Use another randomizer's Gossip Stone hint mix instead of OoT Randomizer's.",
-"our_default": "off",
-"kind": "choice",
-"values": [
-[
-"off",
-"off"
 ],
 [
 "soh_useless",
@@ -6283,8 +6633,16 @@
 "default": false
 },
 {
+"name": "clearer_hints",
+"label": "Clearer Hints",
+"help": "The hints provided by Gossip Stones will be very direct if this option is enabled.",
+"our_default": true,
+"kind": "bool",
+"default": true
+},
+{
 "name": "misc_hints",
-"label": "Misc. Hints",
+"label": "Other Hints",
 "help": "This setting adds some hints at locations other than Gossip Stones: Reading the Temple of Time altar as child will tell you the locations of the Spiritual Stones (unless Maps and Compasses Give Information is enabled). Reading the Temple of Time altar as adult will tell you the locations of the Medallions (unless Maps and Compasses Give Information is enabled), as well as the conditions for building the Rainbow Bridge and getting the Boss Key for Ganon's Castle. Reading the diary of Dampé the gravekeeper as adult will tell you the location of one of the Hookshots. Talking to Ganondorf in his boss room will tell you the location of the Light Arrows. If this option is enabled and Ganondorf is reachable without Light Arrows, Gossip Stones will never hint the Light Arrows. Playing a warp song will tell you where it leads. (If warp song destinations are vanilla, this is always enabled.) The two Owls at Lake Hylia and Death Mountain that move you around will tell you where they go. Talking to a cursed House of Skulltula resident will tell you the reward they will give you for removing their curse. Placing yourself on the log at Zora River where you play the songs for the frogs will tell you what the reward is for playing all six non-warp songs. If shuffled, right side items in the mask shop will be visible but not obtainable before completing the child trade quest. Mask of Truth's shelf slot is always visible. If Shuffle Expensive Merchants is enabled, the three characters that sell a new item will tell what the reward is for buying their item. If Shuffle Magic Beans is enabled, the Magic bean salesman will tell what the reward is for buying the 60 Rupees item. The Poe collector will tell the reward for selling him Big Poes. The sign in Deku Theater will tell the reward for showing the Skull Mask and/or the Mask of Truth.",
 "our_default": [],
 "kind": "set",
@@ -6310,7 +6668,7 @@
 },
 {
 "name": "remake_extra_hints",
-"label": "Extra Hints",
+"label": "People Who Name Their Reward",
 "help": "Hints beyond OoTR's that this seed shows.",
 "our_default": [],
 "kind": "set",
@@ -6341,14 +6699,6 @@
 "default": false
 },
 {
-"name": "remake_loach_hint",
-"label": "Pond Owner Names the Loach Prize",
-"help": "The fishing pond owner tells what keeping the Hyrule loach gives (Ship of Harkinian). Needs the loach prize shuffled.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
 "name": "remake_honest_npc_rewards",
 "label": "Honest NPC Rewards",
 "help": "Minigame hosts and the people who hand out rewards stop naming the game's own prize. They say \"a mystery item\" until you've earned it, then name what this seed put there.",
@@ -6363,6 +6713,28 @@
 "our_default": false,
 "kind": "bool",
 "default": false
+},
+{
+"name": "text_shuffle",
+"label": "Text Shuffle",
+"help": "Will make things confusing for comedic value. 'Shuffled except Important Text': For when you want comedy but don't want to impact gameplay. Text that has an impact on gameplay is not shuffled. This includes all hint text, key text, Good Deal! items sold in shops, random price scrubs, chicken count and poe count.",
+"our_default": "none",
+"kind": "choice",
+"values": [
+[
+"none",
+"none"
+],
+[
+"except_hints",
+"except_hints"
+],
+[
+"complete",
+"complete"
+]
+],
+"default_index": 0
 },
 {
 "name": "correct_chest_appearances",
@@ -6461,14 +6833,6 @@
 "default_index": 2
 },
 {
-"name": "key_appearance_match_dungeon",
-"label": "Key Appearance Matches Dungeon",
-"help": "Small keys and boss keys (not key rings) will use custom models to match their dungeon.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
 "name": "potcrate_textures_specific",
 "label": "Pot and Crate Textures",
 "help": "Select specific pots and crates textures. Any unchecked option will make all items in the category appear in regular pots/crates.",
@@ -6496,6 +6860,14 @@
 ]
 },
 {
+"name": "key_appearance_match_dungeon",
+"label": "Key Appearance Matches Dungeon",
+"help": "Small keys and boss keys (not key rings) will use custom models to match their dungeon.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
 "name": "remake_item_looks",
 "label": "Free-Standing Items Look Like",
 "help": "How heart pieces, heart containers and keys standing in the world show the item they hold.",
@@ -6514,47 +6886,32 @@
 "default_index": 1
 },
 {
-"name": "ocarina_songs",
-"label": "Randomize Ocarina Melodies",
-"help": "Will need to memorize a new set of songs. Can be silly, but difficult. All songs are generally sensible, but warp songs are typically more difficult than top row songs. \"Top Row Songs\": Randomizes Zelda's Lullaby, Epona's Song, Saria's Song, Sun's Song, Song of Time, and Song of Storms. \"Warp Songs\": Randomizes Minuet of Forest, Bolero of Fire, Serenade of Water, Requiem of Spirit, Nocturne of Shadow, and Prelude of Light. \"Frogs Ocarina Game\": Randomizes the 14 notes of the final song of the Fabulous Five Froggish Tenors.",
-"our_default": [],
-"kind": "set",
-"keys": [
-"frog",
-"warp",
-"frogs2"
-],
-"default": []
+"name": "remake_racing",
+"label": "Racing",
+"help": "Every racer's seed plays the same: options that change how long scenes take (fanfares, song playbacks) are locked to the game's own.",
+"our_default": false,
+"kind": "bool",
+"default": false
 },
 {
-"name": "text_shuffle",
-"label": "Text Shuffle",
-"help": "Will make things confusing for comedic value. 'Shuffled except Important Text': For when you want comedy but don't want to impact gameplay. Text that has an impact on gameplay is not shuffled. This includes all hint text, key text, Good Deal! items sold in shops, random price scrubs, chicken count and poe count.",
-"our_default": "none",
-"kind": "choice",
-"values": [
-[
-"none",
-"none"
-],
-[
-"except_hints",
-"except_hints"
-],
-[
-"complete",
-"complete"
-]
-],
-"default_index": 0
+"name": "plandomized_locations",
+"label": "Plandomized Locations",
+"help": "",
+"our_default": {},
+"kind": "dict",
+"default": {}
 },
 {
 "name": "damage_multiplier",
 "label": "Damage Multiplier",
-"help": "Changes the amount of damage taken. 'OHKO': Link dies in one hit.",
+"help": "How much damage you take. x8 and x16 come from Ship of Harkinian and OoT3D Randomizer, and the logic treats them like One-Hit KO. None (God Mode): nothing that hurts Link takes a heart and hits don't knock him back, though wind still pushes him and falling into a pit or lava still costs a heart. Logic stays as it is.",
 "our_default": "normal",
 "kind": "choice",
 "values": [
+[
+"god",
+"god"
+],
 [
 "half",
 "half"
@@ -6572,24 +6929,6 @@
 "quadruple"
 ],
 [
-"ohko",
-"ohko"
-]
-],
-"default_index": 1
-},
-{
-"name": "remake_damage_multiplier",
-"label": "Damage x8 / x16 / God Mode",
-"help": "The two damage multipliers beyond OoTR's x4 (Ship of Harkinian / OoT3D Randomizer); logic treats both as one-hit KO. God mode: nothing that hurts Link takes a heart and hits don't knock him back, though wind still pushes him and falling into a pit or lava still costs a heart. Logic stays as it is.",
-"our_default": "normal",
-"kind": "choice",
-"values": [
-[
-"normal",
-"normal"
-],
-[
 "x8",
 "x8"
 ],
@@ -6598,245 +6937,11 @@
 "x16"
 ],
 [
-"god",
-"god"
+"ohko",
+"ohko"
 ]
 ],
-"default_index": 0
-},
-{
-"name": "remake_enemy_health",
-"label": "Enemy Health (%)",
-"help": "Every enemy and boss has this much of its usual health, in percent: 50 to 500, 100 is normal. Each keeps at least 1 and at most 99. The lowest stop, Insta-kill, puts every enemy and boss at 1, so one hit beats it. Deku Scrubs and Morpha's tentacles stay as they are, since a scripted hit beats them.",
-"our_default": 100,
-"kind": "range",
-"min": 25,
-"max": 500,
-"default": 100
-},
-{
-"name": "remake_one_hit_bosses",
-"label": "One-Hit Bosses",
-"help": "Every boss has 1 health, so one hit beats it (made for testing). It goes over Enemy Health.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_no_z_targeting",
-"label": "No Z-Targeting",
-"help": "You can't lock on to enemies. Link may still turn his head to look. Talking, reading signs and aiming work as usual. Some fights lean on lock-on (Big Octo, Morpha, Dark Link, Ganondorf's energy balls) and get a lot harder.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_no_gossip_fairies",
-"label": "No Gossip Stone Fairies",
-"help": "Playing a song at a Gossip Stone brings no healing fairy. Logic stops counting them as a way to bottle a fairy. Not with the Gossip Stone fairies shuffled. The Sun's Song and Song of Storms fairy spots still work.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_enemy_damage",
-"label": "Enemy Damage (%)",
-"help": "What every enemy's, boss's and enemy shot's hits are worth, in percent: 50 to 500, 100 is normal. Grabs, falls, fire and the like aren't enemy hits; the damage multiplier covers those.",
-"our_default": 100,
-"kind": "range",
-"min": 50,
-"max": 500,
-"default": 100
-},
-{
-"name": "remake_enemy_speed",
-"label": "Enemy Speed (%)",
-"help": "How fast enemies move and how soon they attack again, in percent: 75 to 200, 100 is normal. Bosses keep their pace, minibosses don't. Enemies that only move by their animations, like Octoroks and Skulltulas, stay as they are.",
-"our_default": 100,
-"kind": "range",
-"min": 75,
-"max": 200,
-"default": 100
-},
-{
-"name": "remake_shorter_timers",
-"label": "Shorter Timers",
-"help": "The dungeons' timed floor switches, timed eye switches and torches that burn out give you less time. Each puzzle keeps enough time to be done: at least 10 seconds for a floor switch, 6 for an eye switch, and for torches the time to walk round the room lighting them.",
-"our_default": "off",
-"kind": "choice",
-"values": [
-[
-"off",
-"off"
-],
-[
-"three_quarters",
-"three_quarters"
-],
-[
-"half",
-"half"
-]
-],
-"default_index": 0
-},
-{
-"name": "remake_enemies_respawn",
-"label": "Enemies Respawn",
-"help": "Ordinary enemies you beat come back once you leave the room or area and return, the way the game's own always-respawning Stalfos and ReDeads do. Bosses, minibosses, Poes, scrubs, Gold Skulltulas and Jabu-Jabu's tentacles stay beaten.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_no_bottles_in_combat",
-"label": "No Bottles in Combat",
-"help": "No drinking a potion or letting a fairy, fish, bugs or Blue Fire out of a bottle while an enemy is after you (its battle music plays) or in a boss fight: Link shakes his head. A fairy still saves you when you fall.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_no_dupe_bottles",
-"label": "No Duplicate Bottles",
-"help": "No two bottles of the same thing. You can't catch a second fairy, fish, bugs, Poe or Blue Fire (Link shakes his head), buy a second of the same potion, or milk a cow while a bottle holds milk. Something handed to you in a scene isn't checked.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_limited_ammo",
-"label": "Limited Ammo",
-"help": "Pots, grass, rocks, crates and enemies drop no arrows, Deku Seeds, bombs, Deku Nuts or Deku Sticks: a green rupee instead. The game's own supplies stay where a puzzle or a fight needs them (eye switches, the rooms before the bosses, the boss fights, Poe Meg, the Poe sisters), and so do the Deku Babas' sticks and nuts. Buy the rest: the logic only expects you to use bombs, arrows or the Slingshot once a shop or Deku Scrub that sells their ammo is in reach.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_lose_heart_on_death",
-"label": "Lose a Heart on Death",
-"help": "Each time you pick Try Again after a game over, you lose a heart container, down to 3 hearts. A fairy reviving you doesn't count, and neither does going back to the title. Careful with a Rainbow Bridge, Ganon's Boss Key, Light Arrow Cutscene or Ganon's Soul that wants hearts: if you die too much you might not have enough left for it. The app checks with you before it makes a seed like that.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_enemy_regen",
-"label": "Enemy Regeneration",
-"help": "Enemies slowly heal while they're alive, a little every few seconds and never past their full health. Bosses too, so don't dawdle.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_fairy_helps_enemies",
-"label": "Fairies Help Enemies Too",
-"help": "When a fairy heals you (one you let out of a bottle, or one that saves you from a game over), the enemies around you heal to full too.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_unequip_gear",
-"label": "Unequip Sword and Shield",
-"help": "In the Equipment menu, pick the sword or shield you have on to take it off, and pick it again to put it back on (done with a code patch: build the game again in Longshot after installing).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_unbreakable_bowling_grass",
-"label": "Unbreakable Bowling Grass",
-"help": "The bushes in the Bombchu Bowling lanes can't be broken, so you steer your Bombchus round them.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_cucco_revenge",
-"label": "Short-Tempered Cuccos",
-"help": "One hit on a Cucco and the whole flock comes for you, not four. Picking one up and throwing it doesn't count, so Anju's and Talon's Cucco games still work.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_harder_talon_cuccos",
-"label": "Harder Cucco Game at Lon Lon Ranch",
-"help": "Talon's Cucco game gives you 20 seconds instead of 30, there are five more Cuccos in the house, and a thrown Cucco walks off again right away.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_zora_ambush",
-"label": "Zora's Domain Ambush",
-"help": "The hidden hole in Zora's Domain isn't empty anymore: Skulltulas on the side caves' back walls, and one drops in the doorway behind you when you walk into a side cave.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_fireball_storms",
-"label": "Fireball Storms",
-"help": "Burning rocks rain down on three quiet stretches of Hyrule Field and the castle's front garden while you're there, like on Death Mountain. Dodge them.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_special_encounters",
-"label": "Special Encounters",
-"help": "A Dead Hand waits in two dark holes (east Hyrule Field's ReDead hole and the Baby Dodongo hole at the foot of Death Mountain), and an Iron Knuckle sits in the open grass of Hyrule Field until you hit it or bump it.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_more_enemies",
-"label": "More Enemies",
-"help": "A second Deku Baba, Keese, ReDead, Tektite and so on right next to the plain enemies of every area, for about every other one or all of them. Rooms that open once their enemies are beaten still open when the game's own are. More enemies cost frame rate.",
-"our_default": "off",
-"kind": "choice",
-"values": [
-[
-"off",
-"off"
-],
-[
-"half",
-"half"
-],
-[
-"double",
-"double"
-]
-],
-"default_index": 0
-},
-{
-"name": "remake_mega_like_likes",
-"label": "Mega Like Likes",
-"help": "Three big Like Likes in the Deku Tree's meadow, for both ages, with three times the life and a longer grab. One that swallows you takes a shield, even the Mirror Shield: kill one and you get it back, straight into your gear. They're back every visit, so you can always win it back.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_fake_pots",
-"label": "Fake Pots",
-"help": "About one in four plain pots of the kinds the game has flying pots for (Zora's River, Domain and Fountain, Gerudo Fortress and a few dungeons) is a flying pot that looks just like it, and comes at you when you get close. A pot that's a check in your seed (shuffled pots) stays a plain pot, so with every pot shuffled there are none.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_spawn_combo",
-"label": "Spawn Enemies (Both Sticks + D-Pad)",
-"help": "Hold both sticks in and press D-pad Down: a random enemy (Keese, Tektite, Deku Baba, Wolfos, Stalfos, ReDead, Like Like or Moblin) shows up a few steps in front of you. D-pad Up makes the same kind again. Just for fun.",
-"our_default": false,
-"kind": "bool",
-"default": false
+"default_index": 2
 },
 {
 "name": "deadly_bonks",
@@ -6873,198 +6978,6 @@
 "default_index": 0
 },
 {
-"name": "starting_tod",
-"label": "Starting Time of Day",
-"help": "Change up Link's sleep routine. Daytime officially starts at 6:30, nighttime at 18:00 (6:00 PM).",
-"our_default": "default",
-"kind": "choice",
-"values": [
-[
-"default",
-"default"
-],
-[
-"randomized",
-"random"
-],
-[
-"sunrise",
-"sunrise"
-],
-[
-"morning",
-"morning"
-],
-[
-"noon",
-"noon"
-],
-[
-"afternoon",
-"afternoon"
-],
-[
-"sunset",
-"sunset"
-],
-[
-"evening",
-"evening"
-],
-[
-"midnight",
-"midnight"
-],
-[
-"witching_hour",
-"witching-hour"
-]
-],
-"default_index": 0
-},
-{
-"name": "blue_fire_arrows",
-"label": "Blue Fire Arrows",
-"help": "Ice arrows gain the power of blue fire. They can be used to melt red ice and break the mud walls in Dodongo's Cavern.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_sunlight_arrows",
-"label": "Sunlight Arrows",
-"help": "Light Arrows light the sun switches the way the Mirror Shield's beam does. In logic, the Spirit Temple's Near Four Armos and Topmost chests and the end of the Spirit Trial take either one.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_slingshot_beehives",
-"label": "Slingshot Breaks Beehives",
-"help": "The Slingshot breaks beehives as the Bow already does (Ship of Harkinian).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_full_wallets",
-"label": "Full Wallets",
-"help": "Every wallet comes full, and a new file starts with a full wallet (Ship of Harkinian).",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "remake_gk_durability",
-"label": "Giant's Knife Durability",
-"help": "How many hits the Giant's Knife takes before it breaks (OoT3D Randomizer's GK Durability; one number per seed).",
-"our_default": "vanilla",
-"kind": "choice",
-"values": [
-[
-"vanilla",
-"vanilla"
-],
-[
-"random_risky",
-"random_risky"
-],
-[
-"random_safe",
-"random_safe"
-],
-[
-"fixed",
-"fixed"
-]
-],
-"default_index": 0
-},
-{
-"name": "remake_gk_durability_hits",
-"label": "Giant's Knife Hits",
-"help": "With \"A set number of hits\": how many, 1 to 999.",
-"our_default": 8,
-"kind": "range",
-"min": 1,
-"max": 999,
-"default": 8
-},
-{
-"name": "remake_frog_song_timer",
-"label": "Frog Song Time per Note",
-"help": "1 (vanilla) to 4 times the time per note in the frogs' final song (OoT3D Randomizer).",
-"our_default": 1,
-"kind": "range",
-"min": 1,
-"max": 4,
-"default": 1
-},
-{
-"name": "remake_dpad_gear",
-"label": "D-pad Gear Switching",
-"help": "Hold D-pad up for your accessories (Lens of Truth, masks) and D-pad down for the Hover and Iron Boots, without pausing. Hold to switch: keep holding and Link switches to the next one every second, and a tap puts the gear on or takes it off. Wheel: the game's item wheel opens on just that gear, letting go puts your pick on, and a tap toggles the gear when you let go, so holding never does; it changes the game's code, so build the game again in Longshot after installing. Wheel + tunics on D-pad left: the same, and holding D-pad left opens a wheel of your tunics once you have the Goron or Zora Tunic; a tap on D-pad left still plays the ocarina, when you let go. With masks shuffled or a mask to start with, Off still gets you Hold to switch, since that's how you switch masks: the pause menu only ever shows your first one.",
-"our_default": "off",
-"kind": "choice",
-"values": [
-[
-"off",
-"off"
-],
-[
-"hold",
-"hold"
-],
-[
-"wheel",
-"wheel"
-],
-[
-"wheel_tunics",
-"wheel_tunics"
-]
-],
-"default_index": 0
-},
-{
-"name": "remake_navi_return",
-"label": "Return with Navi",
-"help": "Press D-pad right and Navi offers a trip back, like the N64 game's save and quit. Dungeons: inside a dungeon, back to its entrance. Everywhere: also home from the overworld, Kokiri Forest as a child and the Temple of Time as an adult. Never in a boss or miniboss fight or while a minigame timer runs. Navi's area tutorial hints are replaced by it; her enemy hints stay.",
-"our_default": "off",
-"kind": "choice",
-"values": [
-[
-"off",
-"off"
-],
-[
-"dungeons",
-"dungeons"
-],
-[
-"everywhere",
-"everywhere"
-]
-],
-"default_index": 0
-},
-{
-"name": "fix_broken_drops",
-"label": "Fix Broken Drops",
-"help": "Enabling this fixes drops that are broken in the vanilla game. There is a deku shield drop from a pot in the Spirit Temple child side Anubis room that does not appear in the vanilla game, and logic might require you to get a deku shield this way. There is a magic jar on top of the Gerudo Training Ground eye statue that does not always refill your magic in the vanilla game.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
-"name": "tcg_requires_lens",
-"label": "Require Lens of Truth for Treasure Chest Game",
-"help": "Force the player to always lose the treasure chest game in the first room unless they have the Lens of Truth and a Magic Meter. Does not function if Treasure Chest Game small keys are shuffled.",
-"our_default": false,
-"kind": "bool",
-"default": false
-},
-{
 "name": "no_collectible_hearts",
 "label": "Hero Mode",
 "help": "No recovery hearts will drop from enemies or objects. (You might still find some freestanding or in chests depending on other settings.)",
@@ -7073,87 +6986,103 @@
 "default": false
 },
 {
-"name": "one_item_per_dungeon",
-"label": "Dungeons Have One Major Item",
-"help": "Dungeons have exactly one major item. This naturally makes each dungeon similar in value rather than vary based on shuffled locations. Spirit Temple Colossus hands count as part of the dungeon. Spirit Temple has TWO items to match vanilla distribution. Boss Keys and Fortress Keys only count as major items if they are shuffled Anywhere (Keysanity) or in Any Dungeon, and Small Keys only count as major items if they are shuffled Anywhere (Keysanity). This setting is disabled if Small Keys are shuffled in Any Dungeon. GS Tokens only count as major items if the bridge or Ganon Boss Key requirements are set to \"GS Tokens\". Heart Containers and Pieces of Heart only count as major items if the bridge or Ganon Boss Key requirements are set to \"Hearts\". Bombchus only count as major items if the \"Add Bombchu Bag and Drops\" setting is enabled. Pre-completed dungeons (if any) won't have a major item. This setting has potential to conflict with other randomizer settings. Should seeds continuously fail to generate, consider turning this option off.",
+"name": "remake_lose_heart_on_death",
+"label": "Lose a Heart on Death",
+"help": "Each time you pick Try Again after a game over, you lose a heart container, down to 3 hearts. A fairy reviving you doesn't count, and neither does going back to the title. Careful with a Rainbow Bridge, Ganon's Boss Key, Light Arrow Cutscene or Ganon's Soul that wants hearts: if you die too much you might not have enough left for it. The app checks with you before it makes a seed like that.",
 "our_default": false,
 "kind": "bool",
 "default": false
 },
 {
-"name": "gold_skulls_ignore_daytime",
-"label": "Nighttime Skulltulas in Daytime",
-"help": "GS Tokens that can only be obtained during the night do not disappear when it is day time.",
+"name": "remake_no_gossip_fairies",
+"label": "No Gossip Stone Fairies",
+"help": "Playing a song at a Gossip Stone brings no healing fairy. Logic stops counting them as a way to bottle a fairy. Not with the Gossip Stone fairies shuffled. The Sun's Song and Song of Storms fairy spots still work.",
 "our_default": false,
 "kind": "bool",
 "default": false
 },
 {
-"name": "remake_deku_bridge_safe",
-"label": "Safe Deku Tree Bridge",
-"help": "The wooden bridge in the Deku Tree's slingshot room never breaks, so a slip doesn't drop you to the basement. A bridge that already broke in your save stays broken. The logic doesn't change.",
+"name": "remake_no_bottles_in_combat",
+"label": "No Bottles in Combat",
+"help": "No drinking a potion or letting a fairy, fish, bugs or Blue Fire out of a bottle while an enemy is after you (its battle music plays) or in a boss fight: Link shakes his head. A fairy still saves you when you fall.",
 "our_default": false,
 "kind": "bool",
 "default": false
 },
 {
-"name": "item_pool_value",
-"label": "Item Pool",
-"help": "'Ludicrous': Every item in the game is a major item. Incompatible with one major item per dungeon. 'Plentiful': One additional copy of each major item is added. 'Balanced': Original item pool. 'Scarce': An extra copy of major item upgrades that are not required to open location checks is removed (e.g. Bow upgrade, Magic upgrade). Heart Containers are removed as well. Number of Bombchu items is reduced. 'Minimal': All major item upgrades not used to open location checks are removed. All health upgrades are removed. Only one Bombchu item is available.",
-"our_default": "balanced",
-"kind": "choice",
-"values": [
-[
-"ludicrous",
-"ludicrous"
-],
-[
-"plentiful",
-"plentiful"
-],
-[
-"balanced",
-"balanced"
-],
-[
-"scarce",
-"scarce"
-],
-[
-"minimal",
-"minimal"
-]
-],
-"default_index": 2
-},
-{
-"name": "remake_avoid_vanilla_spots",
-"label": "No Item in Its Own Spot",
-"help": "Off by default, as in OoT Randomizer, whose fill may put an item back in its own spot. Switch it on so that no check keeps its own vanilla item by chance.",
+"name": "remake_no_dupe_bottles",
+"label": "No Duplicate Bottles",
+"help": "No two bottles of the same thing. You can't catch a second fairy, fish, bugs, Poe or Blue Fire (Link shakes his head), buy a second of the same potion, or milk a cow while a bottle holds milk. Something handed to you in a scene isn't checked.",
 "our_default": false,
 "kind": "bool",
 "default": false
 },
 {
-"name": "remake_vanilla_items",
-"label": "Items Stay in Their Vanilla Spots",
-"help": "Every item goes back to its own spot (OoT3D Randomizer's Vanilla logic). Needs vanilla keys, maps and compasses, vanilla rewards and songs, and \"No item in its own spot\" off.",
+"name": "remake_limited_ammo",
+"label": "Limited Ammo",
+"help": "Pots, grass, rocks, crates and enemies drop no arrows, Deku Seeds, bombs, Deku Nuts or Deku Sticks: a green rupee instead. The game's own supplies stay where a puzzle or a fight needs them (eye switches, the rooms before the bosses, the boss fights, Poe Meg, the Poe sisters), and so do the Deku Babas' sticks and nuts. Buy the rest: the logic only expects you to use bombs, arrows or the Slingshot once a shop or Deku Scrub that sells their ammo is in reach.",
 "our_default": false,
 "kind": "bool",
 "default": false
 },
 {
-"name": "remake_remove_double_defense",
-"label": "No Double Defense",
-"help": "Double Defense becomes junk (OoT3D Randomizer).",
+"name": "remake_enemy_health",
+"label": "Enemy Health (%)",
+"help": "Every enemy and boss has this much of its usual health, in percent: 50 to 500, 100 is normal. Each keeps at least 1 and at most 99. The lowest stop, Insta-kill, puts every enemy and boss at 1, so one hit beats it. Deku Scrubs and Morpha's tentacles stay as they are, since a scripted hit beats them.",
+"our_default": 100,
+"kind": "range",
+"min": 25,
+"max": 500,
+"default": 100
+},
+{
+"name": "remake_enemy_damage",
+"label": "Enemy Damage (%)",
+"help": "What every enemy's, boss's and enemy shot's hits are worth, in percent: 50 to 500, 100 is normal. Grabs, falls, fire and the like aren't enemy hits; the damage multiplier covers those.",
+"our_default": 100,
+"kind": "range",
+"min": 50,
+"max": 500,
+"default": 100
+},
+{
+"name": "remake_enemy_speed",
+"label": "Enemy Speed (%)",
+"help": "How fast enemies move and how soon they attack again, in percent: 75 to 200, 100 is normal. Bosses keep their pace, minibosses don't. Enemies that only move by their animations, like Octoroks and Skulltulas, stay as they are.",
+"our_default": 100,
+"kind": "range",
+"min": 75,
+"max": 200,
+"default": 100
+},
+{
+"name": "remake_enemies_respawn",
+"label": "Enemies Respawn",
+"help": "Ordinary enemies you beat come back once you leave the room or area and return, the way the game's own always-respawning Stalfos and ReDeads do. Bosses, minibosses, Poes, scrubs, Gold Skulltulas and Jabu-Jabu's tentacles stay beaten.",
 "our_default": false,
 "kind": "bool",
 "default": false
 },
 {
-"name": "junk_ice_traps",
-"label": "Ice Traps",
-"help": "'Off': All Ice Traps are removed. 'Normal': Only Ice Traps from the base item pool are placed. 'Extra Ice Traps': Chance to add extra Ice Traps when junk items are added to the itempool. 'Ice Trap Mayhem': All added junk items will be Ice Traps. 'Ice Trap Onslaught': All junk items will be replaced by Ice Traps, even those in the base pool. 'Custom (count)': Allows specifying a specific number of \"Junk items\" to be converted to Ice Traps in the pool. 'Custom (%)': Allows specifiying a percentage of \"Junk\" items to be converted to Ice Traps in the pool.",
+"name": "remake_enemy_regen",
+"label": "Enemy Regeneration",
+"help": "Enemies slowly heal while they're alive, a little every few seconds and never past their full health. Bosses too, so don't dawdle.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_fairy_helps_enemies",
+"label": "Fairies Help Enemies Too",
+"help": "When a fairy heals you (one you let out of a bottle, or one that saves you from a game over), the enemies around you heal to full too.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_more_enemies",
+"label": "More Enemies",
+"help": "A second Deku Baba, Keese, ReDead, Tektite and so on right next to the plain enemies of every area, for about every other one or all of them. Rooms that open once their enemies are beaten still open when the game's own are. More enemies cost frame rate.",
 "our_default": "off",
 "kind": "choice",
 "values": [
@@ -7162,177 +7091,125 @@
 "off"
 ],
 [
-"normal",
-"normal"
+"half",
+"half"
 ],
 [
-"on",
-"on"
-],
-[
-"mayhem",
-"mayhem"
-],
-[
-"onslaught",
-"onslaught"
-],
-[
-"custom_count",
-"custom_count"
-],
-[
-"custom_percent",
-"custom_percent"
+"double",
+"double"
 ]
 ],
 "default_index": 0
 },
 {
-"name": "custom_ice_trap_percent",
-"label": "Custom Ice Trap Percent",
-"help": "Percentage of junk items that will be replaced with Ice Traps when using 'Custom' Ice Traps setting.",
-"our_default": 50,
-"kind": "range",
-"min": 0,
-"max": 100,
-"default": 50
+"name": "remake_mega_like_likes",
+"label": "Mega Like Likes",
+"help": "Three big Like Likes in the Deku Tree's meadow, for both ages, with three times the life and a longer grab. One that swallows you takes a shield, even the Mirror Shield: kill one and you get it back, straight into your gear. They're back every visit, so you can always win it back.",
+"our_default": false,
+"kind": "bool",
+"default": false
 },
 {
-"name": "custom_ice_trap_count",
-"label": "Custom Ice Trap Count",
-"help": "Number of junk items that will be replaced with Ice Traps when using 'Custom' Ice Traps setting.",
-"our_default": 100,
-"kind": "range",
-"min": 0,
-"max": 2000,
-"default": 100
+"name": "remake_one_hit_bosses",
+"label": "One-Hit Bosses",
+"help": "Every boss has 1 health, so one hit beats it (made for testing). It goes over Enemy Health.",
+"our_default": false,
+"kind": "bool",
+"default": false
 },
 {
-"name": "remake_trap_weight_ice",
-"label": "Ice Trap Weight",
-"help": "How often a trap is an ice trap, against the other kinds' numbers (0: never, unless they are all 0).",
-"our_default": 1,
-"kind": "range",
-"min": 0,
-"max": 100,
-"default": 1
+"name": "remake_no_z_targeting",
+"label": "No Z-Targeting",
+"help": "You can't lock on to enemies. Link may still turn his head to look. Talking, reading signs and aiming work as usual. Some fights lean on lock-on (Big Octo, Morpha, Dark Link, Ganondorf's energy balls) and get a lot harder.",
+"our_default": false,
+"kind": "bool",
+"default": false
 },
 {
-"name": "remake_trap_weight_shock",
-"label": "Shock Trap Weight",
-"help": "How often a trap is a shock trap, against the other kinds' numbers (0: never).",
-"our_default": 0,
-"kind": "range",
-"min": 0,
-"max": 100,
-"default": 0
-},
-{
-"name": "remake_trap_weight_fire",
-"label": "Fire Trap Weight",
-"help": "How often a trap is a fire trap, against the other kinds' numbers (0: never).",
-"our_default": 0,
-"kind": "range",
-"min": 0,
-"max": 100,
-"default": 0
-},
-{
-"name": "remake_trap_weight_rupee",
-"label": "Rupee Trap Weight",
-"help": "How often a trap is a rupee trap, against the other kinds' numbers (0: never).",
-"our_default": 0,
-"kind": "range",
-"min": 0,
-"max": 100,
-"default": 0
-},
-{
-"name": "ice_trap_appearance",
-"label": "Ice Trap Appearance",
-"help": "Changes the categories of items Ice Traps may appear as, both when freestanding and when in chests with Chest Size Matches Contents enabled. 'Major Items Only': Ice Traps appear as Major Items (and in large chests if CSMC enabled). 'Junk Items Only': Ice Traps appear as Junk Items (and in small chests if CSMC enabled). 'Anything': Ice Traps may appear as anything.",
-"our_default": "major_only",
+"name": "remake_shorter_timers",
+"label": "Shorter Timers",
+"help": "The dungeons' timed floor switches, timed eye switches and torches that burn out give you less time. Each puzzle keeps enough time to be done: at least 10 seconds for a floor switch, 6 for an eye switch, and for torches the time to walk round the room lighting them.",
+"our_default": "off",
 "kind": "choice",
 "values": [
 [
-"major_only",
-"major_only"
+"off",
+"off"
 ],
 [
-"junk_only",
-"junk_only"
+"three_quarters",
+"three_quarters"
 ],
 [
-"anything",
-"anything"
+"half",
+"half"
 ]
 ],
 "default_index": 0
 },
 {
-"name": "remake_drop_ice_traps",
-"label": "Ice Trap Appearance in Objects",
-"help": "What an ice trap hidden in a pot, rock or grass looks like.",
-"our_default": "disguised",
-"kind": "choice",
-"values": [
-[
-"classic",
-"classic"
-],
-[
-"disguised",
-"disguised"
-]
-],
-"default_index": 1
-},
-{
-"name": "remake_racing",
-"label": "Racing",
-"help": "Every racer's seed plays the same: options that change how long scenes take (fanfares, song playbacks) are locked to the game's own.",
+"name": "remake_unbreakable_bowling_grass",
+"label": "Unbreakable Bowling Grass",
+"help": "The bushes in the Bombchu Bowling lanes can't be broken, so you steer your Bombchus round them.",
 "our_default": false,
 "kind": "bool",
 "default": false
 },
 {
-"name": "remake_strict_object_logic",
-"label": "Strict Object Logic",
-"help": "A shuffled pot, crate, beehive, rock, boulder, grass tuft or bush in a dungeon waits until every chest and the boss of that dungeon are in reach, and one outside waits for what its area's grottos need (bombs, a song and so on). It only changes where items go. You don't need it: the logic already knows what each object's own spot needs. It's here so settings files that turn it on play the same.",
+"name": "remake_harder_talon_cuccos",
+"label": "Harder Cucco Game at Lon Lon Ranch",
+"help": "Talon's Cucco game gives you 20 seconds instead of 30, there are five more Cuccos in the house, and a thrown Cucco walks off again right away.",
 "our_default": false,
 "kind": "bool",
 "default": false
 },
 {
-"name": "shuffle_wonderitems",
-"label": "Shuffle Wonderitems",
-"help": "In the original game, wonder items are invisible items that drop something when Link touches a spot or hits it (OoTR's Shuffle Wonderitems). The remake doesn't use them, so this setting has nothing to shuffle and changes nothing.",
+"name": "remake_cucco_revenge",
+"label": "Short-Tempered Cuccos",
+"help": "One hit on a Cucco and the whole flock comes for you, not four. Picking one up and throwing it doesn't count, so Anju's and Talon's Cucco games still work.",
 "our_default": false,
 "kind": "bool",
 "default": false
 },
 {
-"name": "remake_wonderitems_area",
-"label": "Wonderitems Shuffled In",
-"help": "Ship of Harkinian's Shuffle Wonder Items: where wonderitems hold seed items. The remake has no wonderitems, so this changes nothing.",
-"our_default": "all",
-"kind": "choice",
-"values": [
-[
-"all",
-"all"
-],
-[
-"dungeons",
-"dungeons"
-],
-[
-"overworld",
-"overworld"
-]
-],
-"default_index": 0
+"name": "remake_zora_ambush",
+"label": "Zora's Domain Ambush",
+"help": "The hidden hole in Zora's Domain isn't empty anymore: Skulltulas on the side caves' back walls, and one drops in the doorway behind you when you walk into a side cave.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_fireball_storms",
+"label": "Fireball Storms",
+"help": "Burning rocks rain down on three quiet stretches of Hyrule Field and the castle's front garden while you're there, like on Death Mountain. Dodge them.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_special_encounters",
+"label": "Special Encounters",
+"help": "A Dead Hand waits in two dark holes (east Hyrule Field's ReDead hole and the Baby Dodongo hole at the foot of Death Mountain), and an Iron Knuckle sits in the open grass of Hyrule Field until you hit it or bump it.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_fake_pots",
+"label": "Fake Pots",
+"help": "About one in four plain pots of the kinds the game has flying pots for (Zora's River, Domain and Fountain, Gerudo Fortress and a few dungeons) is a flying pot that looks just like it, and comes at you when you get close. A pot that's a check in your seed (shuffled pots) stays a plain pot, so with every pot shuffled there are none.",
+"our_default": false,
+"kind": "bool",
+"default": false
+},
+{
+"name": "remake_spawn_combo",
+"label": "Spawn Enemies (Both Sticks + D-Pad)",
+"help": "Hold both sticks in and press D-pad Down: a random enemy (Keese, Tektite, Deku Baba, Wolfos, Stalfos, ReDead, Like Like or Moblin) shows up a few steps in front of you. D-pad Up makes the same kind again. Just for fun.",
+"our_default": false,
+"kind": "bool",
+"default": false
 }
 ]
 }

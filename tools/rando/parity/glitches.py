@@ -7,7 +7,7 @@ Every trick is OFF. There are two ways to use them:
     so we don't offer it. spoiler_settings puts "remake_glitched" back in the spoiler, and the spoiler's settings
     string makes the same seed.
   - One by one: a trick's name (logic_remake_glitch_...) in a settings file's allowed_tricks or in config/tricks.json
-    "enabled", like OoTR's own tricks, or "logic_remake_glitch_...": true. The app's Detailed Logic > Remake glitches
+    "enabled", like OoTR's own tricks, or "logic_remake_glitch_...": true. The app's Logic > Glitches
     section writes that, and generate.load_settings moves it into allowed_tricks.
 The names are registered with OoTR before settings are checked (generate.register_remake_tricks), so OoTR accepts
 them and rules can name them.

@@ -4,7 +4,7 @@ tools/release/resolve_settings.py calls split.
   - Logic Rules has Glitchless, "Glitched (remake glitches)" and No Logic. Glitched is logic_rules
     "remake_glitched" from parity/glitches.py. Its explanation is written for the remake, since OoTR's talks about
     its N64 "Advanced" logic, which we don't offer.
-  - Detailed Logic gets a "Remake glitches" section with one switch per remake glitch trick
+  - the Logic tab gets a "Glitches" section with one switch per remake glitch trick
     (data/rando/remake_glitch_tricks.json), saying what it is and where the logic may use it, instead of 14 unmarked
     entries among OoTR's 200 tricks. The app writes "logic_remake_glitch_...": true and generate.load_settings
     (trick_toggles) puts it in allowed_tricks. Glitched logic and No Logic grey the switches out, since Glitched
@@ -16,20 +16,20 @@ import sys
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(HERE, "tools", "rando"))
 
-SECTION = {"name": "remake_glitches_section", "text": "Remake glitches"}
+SECTION = {"name": "remake_glitches_section", "text": "Glitches"}
 GLITCHED = "remake_glitched"
 
 LOGIC_RULES_TIP = (
     "How the randomizer makes sure every seed can be beaten. "
-    "Glitchless: no glitch is ever needed; the tricks you turn on in Detailed Logic may be. "
+    "Glitchless: no glitch is ever needed; the tricks you turn on in the Logic tab may be. "
     "Glitched (remake glitches): Glitchless plus every remake glitch with a route shown to work in this remake "
-    "(jump slash cancels, actor jumps, the child Shadow Temple, the King Zora and Gerudo Card skips and more: Detailed "
-    "Logic > Remake glitches lists them and where they apply). A seed may need any of them. "
+    "(jump slash cancels, actor jumps, the child Shadow Temple, the King Zora and Gerudo Card skips and more: Logic > "
+    "Glitches lists them and where they apply). A seed may need any of them. "
     "OoT Randomizer's own glitched logic is for the N64 game, whose glitches don't work here, so it isn't offered. "
     "No Logic: items go anywhere and nothing is checked, so the seed may be impossible to beat.")
 ALLOWED_TRICKS_TIP = (
     "OoT Randomizer's tricks the logic may expect: a seed may need any trick you turn on here, never one left off. "
-    "The remake's glitches have their own list (Remake glitches).")
+    "The remake's glitches have their own list (Glitches).")
 GLITCHED_NOTE = "Glitched logic already includes every remake glitch with a route in logic."
 
 # name: (label, what it is, in plain words). The first sentence is the app's one-line summary.
@@ -106,11 +106,12 @@ def _areas(routes):
 
 
 def toggles(offered):
-    """The "Remake glitches" switches for the tricks the schema export found usable (`offered`), the ones with a route
-    in logic first."""
+    """The "Glitches" switches for the tricks the schema export found usable (`offered`) that have a route in
+    logic. One with no route yet changes no seed, so the app leaves it out until it has one (a settings file can still
+    turn it on)."""
     from parity import glitches
     tricks = glitches.tricks()
-    live, later = [], []
+    live = []
     for name in (n for n in tricks if n in offered):
         t = tricks[name]
         label, what = GLITCHES.get(name, (t["name"], t.get("description", "")))
@@ -120,18 +121,12 @@ def toggles(offered):
             tip = (f"{what} In logic: {', '.join(_areas(routes)) or 'see the checklist'} ({n} route"
                    f"{'s' if n != 1 else ''}). Glitched logic includes it.")
             live.append({"name": name, "label": label, "tooltip": tip, "default": False, "type": "bool"})
-        else:
-            n = sum(1 for r in t.get("candidates", []) if not r.get("refuted") and not r.get("blocked"))
-            tip = (f"{what} Not in logic yet: none of its routes has been done in the remake, so turning it on "
-                   f"changes no seed until one is ({n} to try in the game).")
-            later.append({"name": name, "label": f"{label} (not in logic yet)", "tooltip": tip, "default": False,
-                          "type": "bool"})
-    return live + later
+    return live
 
 
 def apply(tabs):
     """Fixes up the schema export's tabs for the remake's glitch logic. That's the Logic Rules explanation, OoTR's trick
-    list without the remake glitches, and the "Remake glitches" section after it."""
+    list without the remake glitches, and the "Glitches" section after it."""
     entries = {e["name"]: (t, sec, e) for t in tabs for sec in t["sections"] for e in sec["settings"]}
     if "logic_rules" not in entries or "allowed_tricks" not in entries:
         return

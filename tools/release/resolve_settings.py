@@ -39,9 +39,12 @@ def split_tables(d):
 
 def main(path, preset=None):
     import generate
+    import app_layout  # merged rows get their remake setting's choice back
     import glitch_ui  # the remake glitch tricks become the app's own switches
+    aliases = json.load(open(os.path.join(HERE, "config", "setting_aliases.json"), encoding="utf-8"))["names"]
     try:
-        d = glitch_ui.split(split_tables(generate.load_settings(os.path.abspath(path), preset)))
+        d = app_layout.fold(glitch_ui.split(split_tables(generate.load_settings(os.path.abspath(path), preset))),
+                            aliases)
     except Exception as e:  # noqa: BLE001 - shown to the player as is
         print(json.dumps({"error": str(e)}))
         return 1

@@ -158,9 +158,12 @@ def remake_section():
             for pid in _cosmetics_parts.BY_ID:
                 names.setdefault(_cosmetics_parts.setting(pid), []).append((f"{alias}.{pid}", a))
             continue
-        for value, on in a.get("on_values", {}).items():  # an OoTR setting's value from another randomizer
+        by_key = {}  # an OoTR setting's values from another randomizer, each remake key once
+        for value, on in a.get("on_values", {}).items():
             for rk in on:
-                names.setdefault(rk, []).append((f'{alias}: "{value}"', {"source": a.get("source")}))
+                by_key.setdefault(rk, []).append(f'"{value}"')
+        for rk, values in by_key.items():
+            names.setdefault(rk, []).append((f"{alias}: {' / '.join(values)}", {"source": a.get("source")}))
         if "key" in a:
             names.setdefault(a["key"], []).append((alias, a))
     out = ["## Remake settings (features OoTR doesn't have)", "",

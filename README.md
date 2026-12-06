@@ -578,11 +578,14 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
   log, or Rekarina's `profile/save`.
 - **Randomizer app** (`release/dist/RandoOfTime.exe`, source in `release/app/Randomizer.cs`, built by
   `release/build.ps1`). It's a WinForms window in the remake's colours.
-  - It has every setting the remake can make, in OoTR's tabs and sections with OoTR's labels and explanations. The
-    remake's own settings sit among them, each one next to the OoTR setting that OoTR or Ship of Harkinian lists it
-    with (`tools/release/remake_ui.py`). So grass, rocks and the other objects come after Shuffle Beehives, Ganon's
-    Soul after Ganon's Boss Key, and so on. The one with no such home (Racing) ends the Other tab. Settings that
-    another one turns off are greyed out, following OoTR's rules.
+  - It has every setting the remake can make, in nine tabs: Main Rules, Shuffle, Dungeon Items, Logic, Starting
+    Inventory, Gameplay, Difficulty, Cosmetics and SFX. `tools/release/app_layout.py` lays them out, and the export
+    stops if a setting has no home or shows twice. Each row has a one-line summary under its name and the whole
+    explanation on hover. Where an OoTR setting and one of ours did the same job, they're one row now (the Rainbow
+    Bridge's Triforce Pieces, the Light Arrow Cutscene's, Ganon's Soul as an item, the damage, hint and shop price
+    choices), and `resolve_settings.py` folds an old settings file's remake key back into that row. A setting only
+    shows when it does something with the rest: the counts for the bridge you picked, the prices for the shops
+    you shuffled, and so on. Settings that change nothing in the remake (OoTR's wonder items) don't show at all.
   - It makes the seed (generate, patch, cosmetics, both checks) and puts it where you play: Longshot
     (`tools/install.py`), Rekarina (`<game>\mods\OoT Remake Randomizer\romfs`, Rekarina's mods folder) or a LayeredFS
     folder for emulators and consoles (`atmosphere\contents\0400486024DEC000\romfs`). Then it opens the tracker,
@@ -1089,10 +1092,11 @@ What I tried in the game:
     `remake_glitched`, with a note on stderr. The spoiler shows `remake_glitched`, with a settings string that makes
     the same seed. Seed 4242 gives the same plan as Glitchless with those tricks, and the same again from its own
     string read back.
-  - In the app, Detailed Logic has a **Remake glitches** section with one switch per trick
+  - In the app, the Logic tab has a **Glitches** section with one switch per trick that has routes
     (`"logic_remake_glitch_jsc": true`, which `generate.load_settings` moves into `allowed_tricks`). Each one says
     what it is and where the logic uses it (`tools/release/glitch_ui.py`). Glitched and No Logic grey them out.
-    OoTR's Enable Tricks list doesn't hold them.
+    OoTR's Enable Tricks list doesn't hold them. A trick with no routes yet doesn't show, since it would change
+    nothing.
   - `python tools/rando/glitch_report.py check | coverage | uses SEED` checks the routes, counts the checks each
     trick opens, and tells you whether a seed's playthrough needs its tricks.
   - With every trick off, a seed is byte-identical to one built before the glitch tricks (I checked).

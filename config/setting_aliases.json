@@ -1659,6 +1659,100 @@
    },
    "source": "LACS - Triforce Pieces (shuffle_ganon_bosskey \"lacs_triforce\"). OoTR keeps Ganon's Boss Key on the hunt's goal, so here the cutscene plays at the count and the key still comes with the goal"
   },
+  "lacs_condition": {
+   "on_values": {
+    "triforce": {
+     "remake_triforce_lacs": true
+    }
+   },
+   "source": "Light Arrow Cutscene on Triforce Pieces (lacs_condition \"triforce\", the app's one row for it); the other values are OoTR's"
+  },
+  "remake_ganons_soul": {
+   "on_values": {
+    "item": {
+     "remake_shuffle_ganons_soul": true
+    }
+   },
+   "source": "Ganon's Soul as an item (remake_ganons_soul \"item\", the app's one row for Ganon's Soul)"
+  },
+  "damage_multiplier": {
+   "on_values": {
+    "x8": {
+     "remake_damage_multiplier": "x8"
+    },
+    "x16": {
+     "remake_damage_multiplier": "x16"
+    },
+    "god": {
+     "remake_damage_multiplier": "god"
+    }
+   },
+   "source": "Damage x8, x16 and God Mode (damage_multiplier \"x8\" / \"x16\" / \"god\", the app's one damage row); the other values are OoTR's"
+  },
+  "hint_dist": {
+   "on_values": {
+    "soh_useless": {
+     "remake_hint_distribution": "soh_useless"
+    },
+    "soh_balanced": {
+     "remake_hint_distribution": "soh_balanced"
+    },
+    "soh_strong": {
+     "remake_hint_distribution": "soh_strong"
+    },
+    "soh_very_strong": {
+     "remake_hint_distribution": "soh_very_strong"
+    },
+    "3ds_useless": {
+     "remake_hint_distribution": "3ds_useless"
+    },
+    "3ds_balanced": {
+     "remake_hint_distribution": "3ds_balanced"
+    },
+    "3ds_strong": {
+     "remake_hint_distribution": "3ds_strong"
+    },
+    "3ds_very_strong": {
+     "remake_hint_distribution": "3ds_very_strong"
+    },
+    "3ds_playthrough": {
+     "remake_hint_distribution": "3ds_playthrough"
+    }
+   },
+   "source": "Ship of Harkinian's and OoT3D Randomizer's hint mixes (hint_dist \"soh_...\" / \"3ds_...\", the app's one hint row); the other values are OoTR's"
+  },
+  "special_deal_price_distribution": {
+   "on_values": {
+    "cheap_balanced": {
+     "remake_shop_prices": "cheap_balanced"
+    },
+    "balanced": {
+     "remake_shop_prices": "balanced"
+    },
+    "fixed": {
+     "remake_shop_prices": "fixed"
+    },
+    "range": {
+     "remake_shop_prices": "range"
+    },
+    "wallet": {
+     "remake_shop_prices": "wallet"
+    },
+    "affordable": {
+     "remake_shop_prices": "affordable"
+    },
+    "child_wallet": {
+     "remake_shop_prices": "child_wallet"
+    },
+    "adult_wallet": {
+     "remake_shop_prices": "adult_wallet"
+    },
+    "giant_wallet": {
+     "remake_shop_prices": "giant_wallet"
+    }
+   },
+   "source": "Ship of Harkinian's and OoT3D Randomizer's shop price modes (special_deal_price_distribution, the app's one shop price row); vanilla, betavariate and uniform are OoTR's"
+  },
   "progression_places": {
    "key": "remake_key_item_locations",
    "convert": "_pool_key_items.from_progression_places",

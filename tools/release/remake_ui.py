@@ -41,23 +41,25 @@ PRICE_MODES = {"ootr": "OoTR's prices", "vanilla": "Vanilla", "cheap_balanced": 
                "giant_wallet": "Up to 500"}
 
 
-def _prices(kind, what, anchor):
+def _prices(kind, what, anchor, who):
     """A price mode and its numbers (parity/extras_prices.py), placed right after the OoTR shuffle they price. Ship of
     Harkinian lists its shop, scrub and merchant prices after each shuffle the same way."""
     out = {f"remake_{kind}_prices": (
-        anchor, f"{what}: Prices", PRICE_MODES,
-        "Ship of Harkinian's and OoT3D Randomizer's price modes. Balanced and the \"up to\" modes favour cheap "
-        "prices; by wallet weights draws how often a price needs no wallet, the child's, the adult's or the "
-        "giant's wallet. Every price is 0-500.")}
-    out[f"remake_{kind}_price_fixed"] = (anchor, f"{what}: Fixed Price", None, "Rupees, 0-500 (mode Fixed).")
-    out[f"remake_{kind}_price_range_1"] = (anchor, f"{what}: Range From", None, "Rupees, 0-500 (mode Range).")
-    out[f"remake_{kind}_price_range_2"] = (anchor, f"{what}: Range To", None, "Rupees, 0-500 (mode Range).")
-    for w, label in (("none", "Free"), ("child", "Child's Wallet"), ("adult", "Adult's Wallet"),
-                     ("giant", "Giant's Wallet")):
-        out[f"remake_{kind}_price_weight_{w}"] = (anchor, f"{what}: Weight, {label}", None,
-                                                  "0-100 (mode By wallet weights).")
+        anchor, f"{what} Prices", PRICE_MODES,
+        f"What {who} ask for their shuffled items. Balanced and the \"up to\" modes favour cheap prices; by wallet "
+        "weights draws how often a price needs no wallet, the child's, the adult's or the giant's wallet. Every "
+        "price is 0-500 (Ship of Harkinian's and OoT3D Randomizer's price modes).")}
+    out[f"remake_{kind}_price_fixed"] = (anchor, f"{what} Prices: Fixed", None, "The one price, 0-500 rupees.")
+    out[f"remake_{kind}_price_range_1"] = (anchor, f"{what} Prices: From", None, "The cheapest price, 0-500 rupees.")
+    out[f"remake_{kind}_price_range_2"] = (anchor, f"{what} Prices: To", None, "The dearest price, 0-500 rupees.")
+    for w, label, plain in (("none", "Free", "free"), ("child", "Child's Wallet", "within the child's wallet"),
+                            ("adult", "Adult's Wallet", "within the adult's wallet"),
+                            ("giant", "Giant's Wallet", "within the giant's wallet")):
+        out[f"remake_{kind}_price_weight_{w}"] = (anchor, f"{what} Prices: Weight, {label}", None,
+                                                  f"How often a price is {plain}, against the other weights "
+                                                  f"(0-100).")
     out[f"remake_{kind}_prices_affordable"] = (
-        anchor, f"{what}: Affordable", None,
+        anchor, f"{what} Prices: Affordable", None,
         "Each price drops to the cheapest of its wallet tier: 5, 100 or 205 rupees (Ship of Harkinian; not with "
         "a fixed price).")
     return out
@@ -100,7 +102,7 @@ UI = {
     "remake_vanilla_songs": ("shuffle_song_items", "Songs Stay Vanilla", None,
                              "Every song is taught where the vanilla game teaches it (Ship of Harkinian's Shuffle "
                              "Songs: Off). Needs songs on song locations."),
-    **_prices("shop", "Shop Special Deals", "special_deal_price_max"),
+    **_prices("shop", "Shop", "special_deal_price_max", "shops"),
     "remake_shop_shields_tunics_after_found": ("special_deal_price_max",
                                                "Shops Sell Shields and Tunics Only Once Found", None,
                                                "Shields and tunics appear in shops only after you've found one "
@@ -110,7 +112,7 @@ UI = {
     "remake_gs_positions": ("tokensanity", "Gold Skulltula Positions",
                             {"off": "Vanilla", "on": "Random", "new": "Random, never their own spot"},
                             "Gold Skulltulas that can move take another spot of their area (OoT3D Randomizer)."),
-    **_prices("scrub", "Business Scrubs", "shuffle_scrubs"),
+    **_prices("scrub", "Scrub", "shuffle_scrubs", "Business Scrubs"),
     # which freestanding items OoTR's "Shuffle Rupees & Hearts" takes in
     "remake_vanilla_freestanding_rupees": ("shuffle_freestanding_items", "Freestanding Rupees Stay Vanilla", None,
                                            "With freestanding items shuffled, the rupees lying around stay rupees "
@@ -229,9 +231,9 @@ UI = {
                                   "A magic bean soil (and its Gold Skulltula and leaf platform) only appears once you "
                                   "find its soul (Ship of Harkinian's Shuffle Bean Souls: 10 souls)."),
     # merchants (SoH: Shuffle Shops & Merchants)
-    **_prices("merchant", "Merchants", "shuffle_expensive_merchants"),
-    **_prices("fairy", "Great Fairies", "shuffle_expensive_merchants"),
-    "remake_fairy_prices": ("shuffle_expensive_merchants", "Great Fairies: Prices",
+    **_prices("merchant", "Merchant", "shuffle_expensive_merchants", "merchants"),
+    **_prices("fairy", "Great Fairy", "shuffle_expensive_merchants", "Great Fairies"),
+    "remake_fairy_prices": ("shuffle_expensive_merchants", "Great Fairy Prices",
                             dict(PRICE_MODES, ootr="Their own offering"),
                             "What each Great Fairy asks as her offering. Their own offering is 25 to 500 rupees, a "
                             "different one for each fairy. She says the new price, and logic counts the wallet it "
@@ -715,40 +717,48 @@ for _part in _cosmetics_parts.PARTS:  # part colours: Original, follow its paren
 
 # Rows the app greys out while another remake setting has a value, like OoTR's GUI does ("!v" means any value but v).
 RULES = {"remake_gk_durability": [{"when": "!fixed", "settings": ["remake_gk_durability_hits"]}],
-         "remake_ganons_soul": [{"when": "off", "settings": ["remake_ganons_soul_count"]}],
-         # on pieces, OoTR's own bridge rows don't count, so they grey out like the counts of another bridge do
-         "remake_triforce_bridge": [{"when": "False", "settings": ["remake_triforce_bridge_count"]},
-                                    {"when": "True", "settings": ["bridge", "bridge_medallions", "bridge_stones",
-                                                                  "bridge_rewards", "bridge_tokens", "bridge_hearts"]}],
-         "remake_triforce_lacs": [{"when": "False", "settings": ["remake_triforce_lacs_count"]},
-                                  {"when": "True", "settings": ["lacs_condition", "lacs_stones", "lacs_medallions",
-                                                                "lacs_rewards", "lacs_tokens", "lacs_hearts"]}],
+         # Ganon's Soul as an item to find needs no count (the app shows remake_shuffle_ganons_soul as "item" here)
+         "remake_ganons_soul": [{"when": v, "settings": ["remake_ganons_soul_count"]} for v in ("off", "item")],
          "remake_enemizer": [{"when": "off", "settings": ["remake_enemizer_vanilla"]}],
          "remake_honest_npc_rewards": [{"when": "False", "settings": ["remake_npcs_reveal_rewards"]}],
-         "remake_hint_distribution": [{"when": "!3ds_playthrough",
-                                       "settings": ["remake_hint_specificity", "remake_bonus_gossip_hints"]}],
          "remake_links_pocket": [{"when": v, "settings": ["remake_links_pocket_reward"]}
                                  for v in ("advancement", "anything", "nothing")]}
 # Rules added to an OoTR setting's own: the lockout guard is greyed out without No Logic, and the Triforce Hunt
-# extras while the hunt is off.
+# extras while the hunt is off. The app shows the bridge and the Light Arrow Cutscene on pieces as their "triforce"
+# choice (remake_triforce_bridge / remake_triforce_lacs, config/setting_aliases.json), the remake's hint mixes as
+# hint_dist choices and the remake's shop price modes as special_deal_price_distribution choices
+# (tools/release/app_layout.py MERGED).
 OOTR_RULES = {"logic_rules": [{"when": "!none", "settings": ["remake_no_logic_lockout_guard"]}],
               "triforce_hunt": [{"when": "False", "settings": [
-    "remake_triforce_hunt_ganon", "remake_triforce_bridge", "remake_triforce_bridge_count", "remake_triforce_lacs",
-    "remake_triforce_lacs_count"]}]}
+    "remake_triforce_hunt_ganon", "remake_triforce_bridge_count", "remake_triforce_lacs_count"]}],
+              "bridge": [{"when": "!triforce", "settings": ["remake_triforce_bridge_count"]}],
+              "lacs_condition": [{"when": "!triforce", "settings": ["remake_triforce_lacs_count"]}],
+              "hint_dist": [{"when": "!3ds_playthrough",
+                             "settings": ["remake_hint_specificity", "remake_bonus_gossip_hints"]}]}
 # Single choices of another setting the app greys out while a setting has a value (a setting left on one goes back to
 # its default). The generator still refuses the pair in a settings file (extras_qol.check_settings).
 CHOICE_RULES = {"free_bombchu_drops": [{"when": "False", "setting": "remake_bombchu_bowling",
-                                       "choices": ["bombchu_bag"]}]}
+                                       "choices": ["bombchu_bag"]}],
+                "triforce_hunt": [{"when": "False", "setting": s, "choices": ["triforce"]}
+                                  for s in ("bridge", "lacs_condition")]}
 for _box, (_by, _vals) in _pool_key_items.UNSHUFFLED.items():  # Key Item Locations boxes with nothing shuffled
     for _v in _vals:
         CHOICE_RULES.setdefault(_by, []).append({"when": str(_v), "setting": _pool_key_items.KEY, "choices": [_box]})
 for _kind in ("shop", "scrub", "merchant", "fairy"):
     _k = f"remake_{_kind}_price"
-    RULES[f"{_k}s"] = ([{"when": "!fixed", "settings": [f"{_k}_fixed"]},
-                        {"when": "!range", "settings": [f"{_k}_range_1", f"{_k}_range_2"]},
-                        {"when": "!wallet", "settings": [f"{_k}_weight_{w}" for w in ("none", "child", "adult",
-                                                                                     "giant")]}]
-                       + [{"when": v, "settings": [f"{_k}s_affordable"]} for v in ("ootr", "fixed", "affordable")])
+    # the app shows the shop modes as choices of OoTR's special_deal_price_distribution, where "ootr" is any of
+    # OoTR's own three
+    _own = ("vanilla", "betavariate", "uniform") if _kind == "shop" else ("ootr",)
+    (OOTR_RULES if _kind == "shop" else RULES)["special_deal_price_distribution" if _kind == "shop" else f"{_k}s"] = (
+        [{"when": "!fixed", "settings": [f"{_k}_fixed"]},
+         {"when": "!range", "settings": [f"{_k}_range_1", f"{_k}_range_2"]},
+         {"when": "!wallet", "settings": [f"{_k}_weight_{w}" for w in ("none", "child", "adult", "giant")]}]
+        + [{"when": v, "settings": [f"{_k}s_affordable"]} for v in _own + ("fixed", "affordable")])
+# OoTR's lowest and highest shop price only go with its own Weighted and Uniform
+OOTR_RULES["special_deal_price_distribution"] += [
+    {"when": v, "settings": ["special_deal_price_min", "special_deal_price_max"]}
+    for v in ("cheap_balanced", "balanced", "fixed", "range", "wallet", "affordable", "child_wallet", "adult_wallet",
+              "giant_wallet")]
 
 
 # Pairs the generator turns down (the plugins' check_settings), greyed out so the app never writes one. Whichever
@@ -766,18 +776,26 @@ def _add(table, name, *rules):
     table.setdefault(name, []).extend(rules)
 
 
-# only shopsanity puts items in the shops, and only Expensive Merchants or Magic Beans in a merchant's hands
-_add(OOTR_RULES, "shopsanity", {"when": "off", "settings": _price_rows("shop")})
+# only shopsanity puts items in the shops (none on the special deal shelves with 0), and only Expensive Merchants or
+# Magic Beans in a merchant's hands
+_add(OOTR_RULES, "shopsanity", *[{"when": v, "settings": _price_rows("shop")[1:]} for v in ("off", "0")])
 _add(OOTR_RULES, "shuffle_expensive_merchants",
      {"when": "False", "and": [["shuffle_beans", "False"]], "settings": _price_rows("merchant")})
 _add(OOTR_RULES, "shuffle_loach_reward", {"when": "off", "settings": ["remake_loach_hint"]})
 _add(OOTR_RULES, "shuffle_song_items", {"when": "!song", "settings": ["remake_vanilla_songs"]})
-# OoTR's own damage and Gossip Stone settings come first, the remake's extra ones only work on top of their defaults
-_add(OOTR_RULES, "damage_multiplier", {"when": "!normal", "settings": ["remake_damage_multiplier"]})
-_add(OOTR_RULES, "hint_dist", {"when": "!balanced", "settings": [
-    "remake_hint_distribution", "remake_hint_specificity", "remake_bonus_gossip_hints"]})
-_add(CHOICE_RULES, "logic_rules",
-     {"when": "none", "setting": "remake_hint_distribution", "choices": ["3ds_playthrough"]})
+# the Playthrough hint mix follows the logic's playthrough, which No Logic doesn't have
+_add(CHOICE_RULES, "logic_rules", {"when": "none", "setting": "hint_dist", "choices": ["3ds_playthrough"]})
+# Options that only do something under another setting's value, so the app only shows them then
+_add(OOTR_RULES, "shuffle_freestanding_items", {"when": "off", "settings": [
+    "remake_vanilla_freestanding_rupees", "remake_vanilla_freestanding_hearts"]})  # extras_pool._freestanding
+_add(OOTR_RULES, "shuffle_empty_pots", {"when": "False", "and": [["shuffle_empty_crates", "False"]],
+                                        "settings": ["remake_empty_object_contents"]})  # drops: OoTR's "Nothing"
+_add(OOTR_RULES, "shopsanity", {"when": "off", "settings": ["remake_split_potion_shops"]})  # shops: the two lists
+_add(OOTR_RULES, "shuffle_expensive_merchants", {"when": "False", "settings": ["remake_early_grannys_shop"]})
+_add(OOTR_RULES, "adult_trade_shuffle", {"when": "True", "settings": ["remake_early_grannys_shop"]})  # granny_on
+_add(RULES, "remake_fishsanity", *[{"when": v, "settings": ["remake_fishsanity_pond_count",
+                                                            "remake_fishsanity_age_split"]}
+                                   for v in ("off", "overworld")])  # extras_npcs: the pond's fish
 
 # Settings you're allowed to pick, but should hear about first. A seed that's still beatable if you play it right gets
 # one of these, never a grey-out. The app asks before it makes a seed with all of a warning's "when" pairs ([setting,
@@ -804,7 +822,6 @@ _add(RULES, "remake_shuffle_stone_fairies", {"when": "True", "settings": ["remak
 # Talon awake from the start skips Malon's castle egg, so a shuffled egg or chicken would never show up
 _add(OOTR_RULES, "shuffle_child_trade",
      *[{"when": t, "settings": ["remake_skip_talon"]} for t in ("Weird Egg", "Chicken")])
-_add(RULES, "remake_ganons_soul", {"when": "!off", "settings": ["remake_shuffle_ganons_soul"]})
 _add(RULES, "remake_shuffle_enemy_souls", {"when": "regional", "settings": ["remake_shuffle_boss_souls"]})
 # Vanilla items keeps the dungeon items, rewards and songs where OoT3DR's Vanilla logic does
 _add(RULES, "remake_vanilla_items", {"when": "True", "settings": ["remake_avoid_vanilla_spots"]})
