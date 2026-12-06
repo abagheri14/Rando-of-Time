@@ -1312,7 +1312,11 @@ def main():
         import native_tracker
         if not os.path.exists(os.path.join(a.out, "tracker.json")):
             raise SeedError("the seed's tracker.json wasn't written (see above)")
-        if native_tracker.add_got_flags(a.out):  # scene gives get a flag of their own, tracker.json again with them
+        got = native_tracker.add_got_flags(a.out)  # scene gives get a flag of their own
+        if mode != "off":  # and checks only their object's row records a taken bit the map can read
+            from parity import _tracker_bits
+            got = _tracker_bits.add(a.out) or got
+        if got:  # tracker.json again with them
             build_data.seed(a.out)
     if mode != "off":  # the tracker in the game's own map, made from tracker.json (rando/native_tracker.py)
         rb = native_tracker.add_to_plan(a.out, mode)

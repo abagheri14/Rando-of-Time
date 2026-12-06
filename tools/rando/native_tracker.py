@@ -13,7 +13,8 @@ new IconTypes (39 and up); a check none of them fits yet uses the map's own pict
 
 A check's "got" flag comes from the tracker data (tools/tracker/build_data.py): a named Bool (a chest's
 IsTreasureBoxOpen.<hash>, a borrowed flag) or a RandoChecked bit, which an expression reads. Gold Skulltulas and
-pickups whose flag is their object's own row (b64) can't be read by one, so the code patch hides those (OBJECT_MARK).
+placed pickups only have their object's own row (b64), which an expression can't read, so they get a RandoChecked
+bit of their own first (parity/_tracker_bits.py). The code patch still hides any icon left on a row (OBJECT_MARK).
 A check with no flag the game keeps (NPC gifts, shop items, silver rupees, scrubs, songs) has no icon yet.
 The game makes room for 10 icons a map; the code patch (parity/_native_tracker_code.py) makes it the seed's busiest
 map's count (pool_size).
@@ -681,7 +682,8 @@ def add_to_plan(out_dir, mode):
     cos["map_icons"] = list(_map_icons.KEYS)
     plan["_native_tracker"] = {"mode": mode, "pool": n, "lists": {k: len(v) for k, v in entries.items()},
                                "expressions": len(exps), "left_out": {k: v for k, v in report.items() if k != "icons"}}
-    plan["_verify_plugins"] = sorted(set(plan.get("_verify_plugins") or []) | {"_native_tracker_code"})
+    plan["_verify_plugins"] = sorted(set(plan.get("_verify_plugins") or []) | {"_native_tracker_code"} |
+                                     ({"_tracker_bits"} if plan.get("_tracker_bits") else set()))
     notes = plan.setdefault("_notes_native_tracker", [])
     notes.append(f"remake_native_tracker {mode}: {report['icons']} icons on {len(per_level)} maps, up to {n} on one; "
                  f"the code patch (exefs) needs the game built again in Longshot")

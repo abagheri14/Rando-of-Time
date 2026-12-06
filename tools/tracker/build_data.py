@@ -14,6 +14,8 @@ Check flags (what the tracker reads from slot_NN/progress.sav):
         once their item is taken, and the remake's ice-trap chest (it breaks). Not chests, opening one never writes
         it (tools/rando/chest_flags.py)
   bit   an element of the saved bool array RandoChecked, for the respawn model (tools/rando/drops.py CHECKED_ARRAY)
+        and, with the map tracker on, the taken bit of a check only its object's row records
+        (tools/rando/parity/_tracker_bits.py)
   bool  a named saved flag. A chest's IsTreasureBoxOpen.<placement hash>, which is the game's "opened" record
         (tools/rando/chest_flags.py), a flagless drop's borrowed flag (tools/rando/free_flags.py), a fairy's flag,
         or what a check's give sets (plan "_got_flags": give-once flags, sold flags, the map tracker's got flags)
@@ -369,6 +371,9 @@ def seed(out_dir):
     # flag, a scrub's sold flag, a Big Poe's fence flag. "nbool" is done once the flag is false (a special deal's
     # in-stock flag).
     got_flag = plan.get("_got_flags") or {}
+    # With the map tracker on, a check only its object's row records (hearts, rupees, Gold Skulltulas, boss hearts)
+    # has a taken bit too, which the game's own map can read (tools/rando/parity/_tracker_bits.py)
+    taken_bit = plan.get("_tracker_bits") or {}
     maps, checks = {}, []
     for name in sorted(spoiler.get("locations", {})):
         recs = by_loc.get(name, [])
@@ -391,6 +396,8 @@ def seed(out_dir):
             flags.append(dict(got_flag[name]))
         elif name in D.KEY_SPOTS:  # a freestanding key its room logic saves: the Bool the key's death sets
             flags.append({"t": "bool", "n": D.KEY_SPOTS[name]["flag"]})
+        elif name in taken_bit:
+            flags.append({"t": "bit", "a": array, "i": taken_bit[name]})
         else:
             flags += [{"t": "b64", "h": str(r["hash"])} for r in recs if r.get("has_flag")]
         spot = _pick_spot(recs, ages.get(name))
