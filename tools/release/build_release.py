@@ -6,6 +6,7 @@ of their own, with nothing taken from the game.
 What goes in:
   RandoOfTime.exe, tracker/dist/RandoOfTimeTracker.exe   (built first by release/build.ps1, tracker/build.ps1)
   tools/, data/, config/, vendor/ootr/                         the randomizer (OoTR is MIT licensed: its LICENSE goes too)
+  tools/_rotfast*.pyd                                          the C file readers and writers (tools/native), built first
   release/data/settings_schema.json                            what the app offers (tools/release/export_schema.py)
   tracker/research/{bntx,build_maps,mapinfo}.py                decode the tracker's map art from the player's own game
   python/                                                      this machine's Python with only the standard library,
@@ -15,7 +16,9 @@ builds those from the player's game the first time the tracker opens), seeds (ou
 """
 import os
 import shutil
+import subprocess
 import sys
+import sysconfig
 import zipfile
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -29,7 +32,9 @@ LEAVE_OUT = {"data/rando/hints_messages.json", "data/rando/hints_extra.json", "d
              # my own dev tools and notes, which stay on my machine (.gitignore "Local only")
              "data/rando/feature_matrix.json", "data/rando/soh_3dr_status.json", "tools/rando/soh_3dr_parity.py",
              "tools/rando/audit_scene_drops.py", "tools/gamedb/audit.py"}
-LEAVE_OUT_DIRS = {"data/rando/proposals", "tools/gamedb/audits"}
+LEAVE_OUT_DIRS = {"data/rando/proposals", "tools/gamedb/audits",
+                  "tools/native"}  # the C source: players get it built (tools/_rotfast*.pyd)
+NATIVE = "_rotfast" + sysconfig.get_config_var("EXT_SUFFIX")  # built for this Python, the one that ships
 SITE_PACKAGES = ("numpy", "numpy.libs", "PIL")  # what the tools import beyond the standard library
 # tkinter ships because the Archipelago client's window uses it (tools/archipelago/client/app.py). Its Tcl/Tk
 # DLLs were already in.
@@ -97,7 +102,8 @@ def _copytree(src, dst, keep=None):
 
 def _shipped(rel):
     rel = os.path.normpath(rel).replace(os.sep, "/")
-    return rel not in LEAVE_OUT and not any(rel.startswith(x + "/") for x in LEAVE_OUT_DIRS)
+    return (rel not in LEAVE_OUT and not any(rel.startswith(x + "/") for x in LEAVE_OUT_DIRS)
+            and not rel.endswith(".pyd.src"))  # (the native module's build stamp)
 
 
 def _game_text(path):
@@ -123,6 +129,10 @@ def check_version():
 
 def main(out=OUT):
     check_version()
+    # The tools run without the C module too, only slower, so a release always gets it built from the current source.
+    native = os.path.join(HERE, "tools", "native", "build.py")
+    if subprocess.run([sys.executable, native, "--check"], capture_output=True).returncode != 0:
+        subprocess.run([sys.executable, native], check=True)
     exe = os.path.join(HERE, "release", "dist", "RandoOfTime.exe")
     tracker = os.path.join(HERE, "tracker", "dist", "RandoOfTimeTracker.exe")
     for f in (exe, tracker):
@@ -163,6 +173,8 @@ def main(out=OUT):
             _copytree(base, os.path.join(py, "Lib", "site-packages", os.path.basename(base)))
     if not os.path.exists(os.path.join(py, "Lib", "os.py")) or not os.path.exists(os.path.join(py, "python.exe")):
         sys.exit(f"the Python copied from {PYTHON} is incomplete")
+    if not os.path.exists(os.path.join(out, "tools", NATIVE)):
+        sys.exit(f"tools/{NATIVE} didn't make it into the release")
     # No ._pth file, because it would also drop the script's own folder from sys.path. Instead the app runs this
     # Python with PYTHONNOUSERSITE and without PYTHONPATH/PYTHONHOME, so the player's own Python never mixes in.
     with open(os.path.join(out, "README.txt"), "w", encoding="utf-8") as f:
