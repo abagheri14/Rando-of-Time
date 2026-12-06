@@ -131,7 +131,9 @@ What the project can't do yet, and why, is in [LIMITATIONS.md](LIMITATIONS.md).
 3. Start a new save file for every seed. If you picked one of D-pad Gear Switching's **Wheel** choices, build the
    game again in the Longshot launcher first: those change the game's code, and Longshot only takes code changes
    when it builds the game. On Longshot 4.0, Play does the building for you, and the first time a seed changes the
-   game's code Longshot asks you to allow it. Say yes, or it leaves the whole seed out.
+   game's code Longshot asks you to allow it. Say yes, or it leaves that mod out. There the wheels and unequipping
+   are mods of their own, under the seed in Longshot's Mods list, so you can switch them off (from the next start)
+   without making a new seed. With the wheels off you still switch gear by holding the D-pad.
 4. Run `RandoOfTimeTracker.exe` next to the game. It reads your save, marks checks as you do them and shows where
    they are on the game's maps.
 

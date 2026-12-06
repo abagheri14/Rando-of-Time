@@ -139,6 +139,11 @@ Plan format (all sections optional):
   "exefs": [                               # code patches Longshot's Builder applies to the game's code when it builds
     {"file": "rando_of_time_gear_wheel.pchtxt", "text": "@nsobid-..."}   # the game: written to the "exefs" folder
   ],                                       #   beside the patch folder (a mod's romfs and exefs, side by side)
+  "switched": [                            # a code patch Longshot 4.0 puts in a mod of its own, with files the
+    {"code": "rando_of_time_gear_wheel.pchtxt",  # patch changes for it: that mod carries the patch's version of
+     "files": ["Sequence/ShortCut.module.ainb"],  # each, and the seed the "off" one ("ainb" edits of the vanilla
+     "off": [{"file": "...", "edits": []}]}  # file), or none (vanilla). Written to switched/<code's name>/ beside
+  ],                                       #   the patch folder: switched.json and off/<file> (write_switched)
   "cheats": [                              # a mod's cheats file (Atmosphere format, named by the game's build id):
     {"file": "E0F3CCFAF50065AE.txt", "text": "[...]"}   # written to the "cheats" folder beside the patch folder;
   ],                                       #   each cheat is a switch in Longshot's Insert menu (the Mods tab)
@@ -487,7 +492,7 @@ def load_plans(paths):
             "gamedata": [], "binary": [], "ainb": [],
             "cosmetics": {"slink": [], "textures": [], "effects": [], "hud": [], "map_icons": [], "heart_flash": [],
                           "title_badge": []},
-            "names": [], "new_files": [], "groups": [], "exefs": [], "cheats": []}
+            "names": [], "new_files": [], "groups": [], "exefs": [], "cheats": [], "switched": []}
     for p in paths:
         if p.lower().endswith(".csv"):
             with open(p, newline="", encoding="utf-8-sig") as f:
@@ -513,6 +518,7 @@ def load_plans(paths):
         plan["new_files"] += part.get("new_files", [])
         plan["groups"] += part.get("groups", [])  # new logic groups in level files (ADD_GROUP)
         plan["exefs"] += part.get("exefs", [])  # code patches (write_exefs)
+        plan["switched"] += part.get("switched", [])  # code patches with files of their own (write_switched)
         plan["cheats"] += part.get("cheats", [])  # the mod's cheats file (write_cheats)
         if part.get("trade_slot"):  # the trade button's picker and owned record (tools/trade_slot.py)
             plan["trade_slot"] = part["trade_slot"]
@@ -2958,6 +2964,13 @@ def exefs_dir(out_dir):
     return os.path.join(os.path.dirname(os.path.abspath(out_dir)), "exefs")
 
 
+def switched_dir(out_dir):
+    """Where a build's "switched" files go: a "switched" folder beside the patch folder, one folder per code patch
+    (its name without .pchtxt) with switched.json ({"code", "files", "off"}) and off/<file>. install.py reads it on
+    Longshot 4.0."""
+    return os.path.join(os.path.dirname(os.path.abspath(out_dir)), "switched")
+
+
 def write_exefs(out_dir, ops):
     """Writes the plan's code patches and removes the ones an earlier build left (ours only, by name). [names]"""
     d = exefs_dir(out_dir)
@@ -3104,6 +3117,47 @@ def main(romfs, out_dir, *plan_paths):
     # entry plus their growth and are marked new for tools/install.py
     new_event_files.update({op["to"]: op for op in plan["new_files"]
                             if re.fullmatch(r"Pack/Actor/[A-Za-z0-9_]+\.pack\.zs", op["to"])})
+
+    def write_switched():
+        """The plan's "switched" entries: each code patch's files (the patch's own version) and the version the
+        seed has with that code patch's mod switched off, off/<file>: the vanilla file with the entry's "off" edits.
+        Its size-table entry is raised for that one too. {code: {"files", "off"}}"""
+        import shutil
+        root = switched_dir(out_dir)
+        if os.path.isdir(root):  # an earlier build's (only this writes there)
+            shutil.rmtree(root)
+        codes = {op["file"] for op in plan["exefs"]}
+        changed = {w["file"]: w for w in written}
+        out = {}
+        for sw in plan["switched"]:
+            code, files = sw["code"], list(sw["files"])
+            if code not in codes or code in out:
+                raise PlanError(f"switched: {code} is no code patch of this build, or it's there twice")
+            missing = [rel for rel in files if rel not in changed or changed[rel].get("new")]
+            if missing:
+                raise PlanError(f"switched {code}: {missing[0]} isn't a game file the patch changes")
+            off = defaultdict(list)
+            for op in sw.get("off") or []:
+                if op.get("pack") or op.get("file") not in files:
+                    raise PlanError(f"switched {code}: its off edits are for its own loose files ({op.get('file')})")
+                off[op["file"]].append(op)
+            folder = os.path.join(root, code[:-len(".pchtxt")])
+            os.makedirs(folder)
+            for rel, ops in off.items():
+                data, did = load(rel)
+                new = patch_ainb(data, ops, rel)
+                dst = os.path.join(folder, "off", *rel.split("/"))
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                write(dst, new, did, rel.endswith(".zs"))
+                key = rel[:-3] if rel.endswith(".zs") else rel
+                old_entry = changed[rel]["size_table"][0]
+                if old_entry is not None and entry_for(key, old_entry, data, new) > rstb.get(key):
+                    rstb.set(key, entry_for(key, old_entry, data, new))
+                    changed[rel]["size_table"][1] = rstb.get(key)
+            out[code] = {"files": files, "off": sorted(off)}
+            with open(os.path.join(folder, "switched.json"), "w", encoding="utf-8") as f:
+                f.write(json.dumps(dict(out[code], code=code), indent=1))
+        return out
 
     def load(rel):
         if rel in new_event_files:  # a new scene file is its source renamed (the "new_files" op)
@@ -3314,6 +3368,7 @@ def main(romfs, out_dir, *plan_paths):
     for rel, ops in progress.span(text_ops.items(), 0.92, 0.94):
         run(rel, ops, patch_text)
 
+    switched = write_switched()
     if written:
         fs.snapshot(RSTB_PATH)
         dst = os.path.join(out_dir, RSTB_PATH)
@@ -3333,6 +3388,8 @@ def main(romfs, out_dir, *plan_paths):
         report_json["exefs"] = exefs
     if cheats:
         report_json["cheats"] = cheats
+    if switched:
+        report_json["switched"] = switched
     with open(os.path.join(out_dir, "patch_report.json"), "w", encoding="utf-8") as f:
         f.write(json.dumps(report_json, indent=1, ensure_ascii=False))  # (json.dumps: the C encoder)
     print(f"{len(changed)} rewards changed ({len(report)} listed), "
@@ -3348,6 +3405,9 @@ def main(romfs, out_dir, *plan_paths):
               f"Longshot after installing (Longshot 4.0 does that when you press Play, once you allow the seed's code)")
     if cheats:
         print(f"cheats file written to {cheats_dir(out_dir)} (switches in Longshot's Insert menu, the Mods tab)")
+    for code, sw in switched.items():
+        print(f"{code}: a mod of its own on Longshot 4.0, with {len(sw['files'])} file(s); the seed's version of "
+              f"{len(sw['off'])} of them for when it's off is in {switched_dir(out_dir)}")
 
 
 if __name__ == "__main__":

@@ -812,6 +812,7 @@ def world_plan(settings, world):
         notes.append(f"remake_faster_blocks: {len(d['blocks'])} push-block curves run in half the frames")
 
     gamedata, ainb, exefs, byml, text, names, cosmetics, groups, new_files = {}, [], [], [], [], [], {}, [], []
+    switched = []  # code patches Longshot 4.0 switches on and off, with files of their own (make_patch "switched")
     ainb += knockback  # God mode's hit reactions (remake_damage_multiplier above)
     if value(settings, "remake_sunlight_arrows"):
         from parity import _gaps_fire
@@ -861,6 +862,14 @@ def world_plan(settings, world):
         sections, readback["dpad"] = _extras_dpad.plan(d["dpad"], wheel=wheel, tunics=tunics)
         gamedata.update(sections["gamedata"])
         ainb += sections["ainb"]
+        if wheel:
+            # On Longshot 4.0 the wheels are a mod of their own you can switch off (tools/install.py CODE_MODS). It
+            # carries the wheels' two graphs with their code, and the seed keeps the hold graph, so with the mod off
+            # holding the D-pad switches the gear straight away, as "hold" does (and the masks stay switchable).
+            off, readback["dpad_off"] = _extras_dpad.plan(d["dpad"])
+            gamedata["add_boolexp"] = dict(gamedata.get("add_boolexp") or {}, **off["gamedata"]["add_boolexp"])
+            switched.append({"code": _extras_wheel.PATCH_FILE, "files": [d["dpad"]["file"], d["dpad"]["wheel"]["file"]],
+                             "off": off["ainb"]})
         if tunics:
             notes.append("remake_dpad_gear wheel_tunics: holding D-pad left opens the wheel on the adult's tunics; a tap "
                          "plays the ocarina when you let go")
@@ -1206,6 +1215,8 @@ def world_plan(settings, world):
         plan["ainb"] = ainb
     if exefs:
         plan["exefs"] = exefs
+    if switched:
+        plan["switched"] = switched
     if byml:
         plan["byml"] = byml
     if text:
@@ -1504,6 +1515,11 @@ def verify(patch, plan, romfs):
     if rb.get("dpad"):
         from parity import _extras_dpad
         bad += _extras_dpad.verify(patch, rb["dpad"], romfs, data()["dpad"])
+    if rb.get("dpad_off"):  # the hold graph the seed keeps for when the wheels' mod is off (make_patch "switched")
+        from parity import _extras_dpad, _extras_wheel
+        off = os.path.join(os.path.dirname(os.path.abspath(patch)), "switched", _extras_wheel.PATCH_FILE[:-7], "off")
+        bad += [f"with the wheels' mod off: {b}"
+                for b in _extras_dpad.verify(off, rb["dpad_off"], romfs, data()["dpad"], layers=[patch])]
     if rb.get("skull_kid"):
         from parity import _skull_kid
         bad += _skull_kid.verify(patch, romfs)

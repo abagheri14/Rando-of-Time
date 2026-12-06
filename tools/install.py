@@ -44,6 +44,12 @@ copy it made of that (mods/local~rando-of-time) is ours and the install takes it
 needs your yes in Longshot once for that code (it asks when you press Play, and leaves the whole seed out until
 you say yes). The yes stays for later seeds with the same code. Play builds the game when it has to, so there's no
 separate build step.
+The D-pad wheels and unequipping get mods of their own (CODE_MODS), each a switch in Longshot's Mods list: Longshot
+builds a code mod's patch in whether it's on or off and sets its switch when the game starts, so switching one takes
+effect at the next start, with no new build. Their lines keep your switch from seed to seed, just under the seed's.
+The wheels' mod also carries the D-pad graphs that open them (make_patch's "switched" folder, switched_of), and the
+seed keeps the plain hold graph, so with the wheels off holding the D-pad switches your gear straight away. A seed
+made before that keeps its wheels in its own mod.
 
 Originals come from ./original (SHA256SUMS.txt). The installed patch is recorded in
 ./installed.json. Installing a new patch first puts back the files of the old one. A file only
@@ -120,6 +126,45 @@ def cheats_files(patch_dir):
     if not os.path.isdir(d):
         return {}
     return {fn: os.path.join(d, fn) for fn in sorted(os.listdir(d)) if re.fullmatch(r"[0-9A-F]{16}[.]txt", fn)}
+
+
+def switched_of(patch_dir):
+    """make_patch's "switched" folder beside the patch folder: {code patch: {"files": [rel], "off": {rel: path}}}, the
+    files a code patch's own mod carries on Longshot 4.0 (the patch's version) and the version the seed keeps of each
+    for when that mod is off (one not in "off": the game's own)."""
+    root = os.path.join(os.path.dirname(os.path.abspath(patch_dir)), "switched")
+    out = {}
+    for name in sorted(os.listdir(root)) if os.path.isdir(root) else []:
+        try:
+            with open(os.path.join(root, name, "switched.json"), encoding="utf-8") as f:
+                info = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if isinstance(info, dict) and info.get("code"):
+            out[info["code"]] = {"files": [os.path.normpath(r) for r in info.get("files") or []],
+                                 "off": {os.path.normpath(r): os.path.join(root, name, "off", *r.split("/"))
+                                         for r in info.get("off") or []}}
+    return out
+
+
+def seed_files(patch_dir, game):
+    """({rel: path} of the seed's mod, {code patch: {rel: path}} of the files that go in its CODE_MODS mod instead).
+    On Longshot 4.0 a code patch with "switched" files takes the patch's version of them to its own mod, and the seed
+    gets each one's off version, or leaves it out. Elsewhere the patch is the seed, as it is."""
+    files = patch_files(patch_dir)
+    moved = {}
+    if game:
+        code = exefs_files(patch_dir)
+        for name, sw in switched_of(patch_dir).items():
+            if name not in CODE_MODS or name not in code or not all(rel in files for rel in sw["files"]):
+                continue
+            moved[name] = {rel: files[rel] for rel in sw["files"]}
+            for rel in sw["files"]:
+                if os.path.isfile(sw["off"].get(rel) or ""):
+                    files[rel] = sw["off"][rel]
+                else:
+                    del files[rel]
+    return files, moved
 
 
 MAIN_IN_IMAGE = 0x20000  # Longshot's image.bin: the game's code from 0x80000000, main at 0x80020000
@@ -455,6 +500,110 @@ OLD_MOD_NAMES = ("OoT Remake Randomizer",)
 OLD_MOD_RECORDS = ("remake-rando.json",)
 
 
+# Longshot 4.0: the code patches that get a mod of their own, {patch file: (folder, name, what it does, whether it
+# needs its "switched" files)}. Its id is local/<folder>. Its mod.toml never changes with the seed, since Longshot
+# asks again about a mod whose mod.toml changed (CODE_MOD_VERSION only moves with these texts). One that needs its
+# files stays in the seed's mod when the seed has none (one made before they were split off).
+CODE_MODS = {
+    "rando_of_time_gear_wheel.pchtxt": (
+        "rando-of-time-wheels", "Rando of Time: D-pad wheels",
+        "The gear wheels holding the D-pad opens in your Rando of Time seed. Switch it off and holding the D-pad "
+        "switches your gear straight away instead. Takes effect the next time the game starts.", True),
+    "rando_of_time_unequip.pchtxt": (
+        "rando-of-time-unequip", "Rando of Time: unequip",
+        "In your Rando of Time seed, picking the sword or shield you have on in the Equipment menu takes it off. "
+        "Switch it off and the menu works the game's way. Takes effect the next time the game starts.", False),
+}
+CODE_MOD_VERSION = "1.0.0"
+
+
+def code_mod_toml(name):
+    """The mod.toml of CODE_MODS[name]'s mod. order = "last": it loads after the seed, so its files win over the
+    seed's."""
+    folder, title, about, _ = CODE_MODS[name]
+
+    def q(v):
+        return json.dumps(v, ensure_ascii=False)
+    return (f"id = {q('local/' + folder)}\nname = {q(title)}\nversion = {q(CODE_MOD_VERSION)}\n"
+            f"description = {q(about)}\nlicense = \"MIT\"\norder = \"last\"\npermissions = [\"exefs\"]\n")
+
+
+def code_mod_dirs(game):
+    """Longshot 4.0: {patch file: its mod's folder} in the profile, there or not."""
+    return {name: os.path.join(game.mods, folder) for name, (folder, _, _, _) in CODE_MODS.items()}
+
+
+def foreign_code_mods(game):
+    """CODE_MODS folders in the profile that we didn't make (no record of ours in them): left alone, and the install
+    stops rather than write over them."""
+    return [d for d in code_mod_dirs(game).values()
+            if os.path.lexists(d) and not os.path.isfile(os.path.join(d, MOD_RECORD))]
+
+
+def own_code(game, code, moved):
+    """The seed's code patches that go in CODE_MODS mods ({name: path}): on Longshot 4.0, the ones that need no files
+    and the ones the seed has its files for (seed_files)."""
+    return {n: p for n, p in code.items() if game and n in CODE_MODS and (not CODE_MODS[n][3] or n in moved)}
+
+
+def place_code_mods(game, own, moved):
+    """Longshot 4.0: puts each code patch of `own` in its mod (exefs/<name>, its files of `moved` in romfs, the
+    mod.toml and our record), and takes out the CODE_MODS mods the seed doesn't have, lines and all. Their lines are
+    list_code_mods'. Returns {name: {"id", "folder", "sha", "files"}} of the ones placed."""
+    import longshot_game
+    placed = {}
+    for name, d in code_mod_dirs(game).items():
+        folder = os.path.basename(d)
+        mid = "local/" + folder
+        if os.path.isdir(d):
+            shutil.rmtree(d)
+        if name not in own:
+            if longshot_game.drop_mod(game, mid):
+                print(f"  removed   {CODE_MODS[name][1]} (this seed doesn't have it), and its line in the Mods list")
+            continue
+        raw = open(own[name], "rb").read()
+        os.makedirs(os.path.join(d, "exefs"))
+        with open(os.path.join(d, "exefs", name), "wb") as f:
+            f.write(raw)
+        info = {"id": mid, "folder": folder, "sha": hashlib.sha256(raw).hexdigest(), "files": {}}
+        for rel, src in sorted((moved.get(name) or {}).items()):
+            data = open(src, "rb").read()
+            dst = os.path.join(d, "romfs", rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with open(dst, "wb") as f:
+                f.write(data)
+            info["files"][rel.replace(os.sep, "/")] = hashlib.sha256(data).hexdigest()
+        with open(os.path.join(d, MOD_TOML), "w", encoding="utf-8", newline="\n") as f:
+            f.write(code_mod_toml(name))
+        with open(os.path.join(d, MOD_RECORD), "w", encoding="utf-8") as f:
+            f.write(json.dumps(dict(info, code=name), indent=1))
+        placed[name] = info
+    return placed
+
+
+def list_code_mods(game, placed):
+    """Their lines in the Mods list, just under the seed's (where they were, switched as you left them; a new one on).
+    """
+    import longshot_game
+    for info in placed.values():
+        longshot_game.set_mod(game, info["id"], info["folder"], after=longshot_game.MOD_ID)
+
+
+def remove_code_mods(game):
+    """Longshot 4.0: takes out the CODE_MODS mods we put in the profile, lines and all. True when one was there."""
+    import longshot_game
+    removed = False
+    for name, d in code_mod_dirs(game).items():
+        if os.path.isdir(d) and os.path.isfile(os.path.join(d, MOD_RECORD)):
+            shutil.rmtree(d)
+            print(f"  removed   {d}")
+            removed = True
+        if not os.path.lexists(d) and longshot_game.drop_mod(game, "local/" + os.path.basename(d)):
+            print(f"  removed   the line of {CODE_MODS[name][1]} in Longshot's Mods list")
+            removed = True
+    return removed
+
+
 def game_of(romfs):
     """Longshot 4.0's game (tools/longshot_game.py) when romfs is our game files folder for it, else None."""
     import longshot_game
@@ -626,7 +775,8 @@ def mod_remove(romfs, everywhere=False):
         shutil.rmtree(d)
         print(f"  removed   {d}")
         removed = True
-    if game and everywhere:
+    if game and everywhere:  # (an install keeps them: their lines hold your switches)
+        removed = remove_code_mods(game) or removed
         import longshot_game
         for g, d in old_seeds(game):
             shutil.rmtree(d)
@@ -651,9 +801,9 @@ def mod_install(romfs, patch_dir, sums, merge=True):
     """Installs `patch_dir` as Longshot's mod (see "As a mod" in the module docstring)."""
     if game_running():
         sys.exit("Stopped, nothing changed: Longshot's game is running (close it first: mods are read at its start)")
-    files = patch_files(patch_dir)
     import longshot_game
     four = game_of(romfs)  # Longshot 4.0: the seed goes to our own profile, made below if it isn't there yet
+    files, moved = seed_files(patch_dir, four)
     too_long = long_paths(os.path.join(longshot_game.planned_profile(four.home), "mods", longshot_game.MOD_FOLDER)
                           if four else mod_dir(romfs), files)
     if too_long:
@@ -663,6 +813,9 @@ def mod_install(romfs, patch_dir, sums, merge=True):
                  f"game stops when it needs one. Move Longshot's folder closer to the drive root (like E:\\Longshot) "
                  f"and install again.")
     game = game_of(romfs)
+    if game and longshot_game.is_ours(game.profile) and foreign_code_mods(game):
+        sys.exit(f"Stopped, nothing changed: {foreign_code_mods(game)[0]} is there and has no {MOD_RECORD}: not a "
+                 f"folder the randomizer wrote")
     made = None
     if game and not longshot_game.is_ours(game.profile):  # our own profile, made now that nothing stops the install
         made = longshot_game.make_profile(game.home)
@@ -732,7 +885,11 @@ def mod_install(romfs, patch_dir, sums, merge=True):
             raw = pc_worded(fs, rel, raw, pc)
         open(dst, "wb").write(raw)
         record["files"][rel.replace(os.sep, "/")] = hashlib.sha256(raw).hexdigest()
-    code = exefs_files(patch_dir)  # code patches: Longshot's Builder applies them when it builds the game
+    every_code = exefs_files(patch_dir)  # code patches: Longshot's Builder applies them when it builds the game
+    own = own_code(game, every_code, moved)  # 4.0: some in mods of their own
+    code = {n: p for n, p in every_code.items() if n not in own}
+    if game:
+        record["code_mods"] = place_code_mods(game, own, moved)
     if code:
         record["exefs"] = {}
         os.makedirs(os.path.join(d, "exefs"))
@@ -760,6 +917,7 @@ def mod_install(romfs, patch_dir, sums, merge=True):
     if game:
         import longshot_game
         listed = longshot_game.set_mod(game, longshot_game.MOD_ID, longshot_game.MOD_FOLDER)
+        list_code_mods(game, record["code_mods"])
     print(f"done: {len(files)} files from {patch_dir} as the mod {d}")
     if made:
         print(f"  made the {profile_name(game)} profile in Longshot's launcher for your seeds, with your Default's "
@@ -779,15 +937,25 @@ def mod_install(romfs, patch_dir, sums, merge=True):
         entry = next((m for m in longshot_game.mod_list(game) if m.get("id") == longshot_game.MOD_ID), {})
         if entry.get("on") is False:
             print("  WARNING  it's switched off in Longshot's Mods list: switch it on there, or the game is unchanged")
+        view = longshot_game.builder_view(game) if every_code else None
         if code:
             raw = {n: open(os.path.join(d, "exefs", n), "rb").read() for n in code}
-            asked = longshot_game.code_state(game, longshot_game.MOD_ID, longshot_game.code_hash(raw))
+            asked = longshot_game.code_state(game, longshot_game.MOD_ID, longshot_game.code_hash(raw), view=view)
             if asked == "allowed":
                 print(f"  and {len(code)} code patch(es) in its exefs folder, which you allowed in Longshot before: "
                       f"Play builds them in")
             else:
                 print(f"  and {len(code)} code patch(es) in its exefs folder: when you press Play, Longshot asks you "
                       f"to allow this seed's code. Say yes, or Longshot leaves the whole seed out of the game")
+        for name, info in sorted(record["code_mods"].items()):
+            cd = os.path.join(game.mods, info["folder"])
+            entry = next((m for m in longshot_game.mod_list(game) if m.get("id") == info["id"]), {})
+            asked = longshot_game.code_state(game, info["id"], longshot_game.code_hash({name: open(own[name], "rb").read()}),
+                                             view=view, source=longshot_game.content_from(cd))
+            print(f"  and {CODE_MODS[name][1]}, a mod of its own you can switch off in Longshot's Mods list (from the "
+                  f"next start): " + ("switched OFF, as you left it" if entry.get("on") is False else "on") +
+                  (", its code allowed before" if asked == "allowed" else
+                   ". Longshot asks you to allow its code when you press Play: say yes, or it's left out"))
     elif code:
         print(f"  and {len(code)} code patch(es) in its exefs folder: build the game again in Longshot before "
               f"playing, or they aren't in the game")
@@ -822,15 +990,40 @@ def mod_status(romfs):
         entry = next((m for m in longshot_game.mod_list(game) if m.get("id") == longshot_game.MOD_ID), None)
         print("  in Longshot's Mods list: " + ("NO (it isn't loaded: install it again)" if entry is None else
                                                 "on" if entry.get("on", True) else "OFF (the game is unchanged)"))
+        view = longshot_game.builder_view(game) if rec.get("exefs") or rec.get("code_mods") else None
         if rec.get("exefs"):
             raw = {n: open(os.path.join(d, "exefs", n), "rb").read() for n in rec["exefs"]
                    if os.path.exists(os.path.join(d, "exefs", n))}
-            asked = longshot_game.code_state(game, longshot_game.MOD_ID, longshot_game.code_hash(raw))
+            asked = longshot_game.code_state(game, longshot_game.MOD_ID, longshot_game.code_hash(raw), view=view)
             print("  its code: " + ("allowed in Longshot" if asked == "allowed" else
                                     "NOT allowed yet: Longshot asks when you press Play, and leaves the seed out "
                                     "until you say yes"))
-    for n in rec.get("exefs") or {}:  # a code patch only counts once Longshot has built the game with it
-        built = code_built(romfs, os.path.join(d, "exefs", n))
+        ids = [m.get("id") for m in longshot_game.mod_list(game)]
+        for name, info in sorted((rec.get("code_mods") or {}).items()):
+            cd = os.path.join(game.mods, info["folder"])
+            title = CODE_MODS.get(name, (0, name))[1]
+            path = os.path.join(cd, "exefs", name)
+            entry = next((m for m in longshot_game.mod_list(game) if m.get("id") == info["id"]), None)
+            if sha(path) != info.get("sha") or any(sha(os.path.join(cd, "romfs", *rel.split("/"))) != h
+                                                   for rel, h in (info.get("files") or {}).items()):
+                print(f"  {title}: CHANGED or gone ({cd}): install the seed again")
+                continue
+            asked = longshot_game.code_state(game, info["id"], longshot_game.code_hash({name: open(path, "rb").read()}),
+                                             view=view, source=longshot_game.content_from(cd))
+            print(f"  {title}, a mod of its own: " +
+                  ("NOT in Longshot's Mods list (install the seed again)" if entry is None else
+                   "on" if entry.get("on", True) else "switched off (the game starts without it)") +
+                  ("; its code allowed" if asked == "allowed" else
+                   "; its code NOT allowed yet: Longshot asks when you press Play") +
+                  ("; ABOVE the seed in the Mods list, so the seed's files win over its own: install the seed again"
+                   if entry is not None and longshot_game.MOD_ID in ids and ids.index(info["id"]) <
+                   ids.index(longshot_game.MOD_ID) else ""))
+    code_paths = {n: os.path.join(d, "exefs", n) for n in rec.get("exefs") or {}}
+    if game:
+        code_paths.update({n: os.path.join(game.mods, info["folder"], "exefs", n)
+                           for n, info in (rec.get("code_mods") or {}).items()})
+    for n, path in sorted(code_paths.items()):  # a code patch only counts once Longshot has built the game with it
+        built = code_built(romfs, path)
         if built is not None:
             print(f"  {n}: " + ("in the game Longshot built" if built else
                                 "not in the game Longshot built yet: Play builds it in" if game else
@@ -838,7 +1031,7 @@ def mod_status(romfs):
     # Check whether the patch was rebuilt after it was installed, otherwise the status says "complete" with 232
     # differences. Mals files are skipped since install applies Longshot's PC wording to them.
     if os.path.isdir(rec["patch"]):
-        now = patch_files(rec["patch"])
+        now = seed_files(rec["patch"], game)[0]
         names = {rel.replace(os.sep, "/"): src for rel, src in now.items()}
         mixed = set((rec.get("merge") or {}).get("merged") or ())  # files with other mods' changes in them
         plain = {rel: h for rel, h in rec["files"].items() if not rel.startswith("Mals/") and rel not in mixed}

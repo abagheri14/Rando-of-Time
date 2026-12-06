@@ -156,6 +156,19 @@ namespace RandoOfTime
                 return !Directory.Exists(ModDir) && Directory.Exists(old) ? old : ModDir;
             }
         }
+        // Longshot 4.0: the seed's code patches that get a mod of their own beside it, so each is a switch in the
+        // Mods list (tools/install.py CODE_MODS): {patch file, folder, name}
+        public static readonly string[][] CodeMods4 =
+        {
+            new[] { "rando_of_time_gear_wheel.pchtxt", "rando-of-time-wheels", "Rando of Time: D-pad wheels" },
+            new[] { "rando_of_time_unequip.pchtxt", "rando-of-time-unequip", "Rando of Time: unequip" },
+        };
+        // those of them in the profile, each holding our record
+        public List<string> CodeModDirs()
+        {
+            if (!Four) return new List<string>();
+            return CodeMods4.Select(c => Path.Combine(Profile, "mods", c[1])).Where(d => File.Exists(RecordIn(d))).ToList();
+        }
         // Longshot 4.0: seeds an older version put in the player's other profiles, before we had our own: their
         // mods\rando-of-time holding our record, or the launcher's copy of a 3.x seed. tools/install.py mod-remove
         // takes them out too (old_seeds), and install leaves them, so the player can finish one there.
@@ -2529,9 +2542,10 @@ namespace RandoOfTime
         // a licence and a settings folder, whose Mods list has our id switched off on the launcher's copy of a 3.x
         // seed (mods\local~rando-of-time). "Make the seed" unpacks the game files into
         // DIR\LongshotHome4\rando-of-time\romfs and installs the seed into our own profile, which it makes beside
-        // Default (Default's game, upscalers and settings, not its licence), leaving Default as it was. Then
-        // mod-status, and "Restore the original game" (mod-remove), which takes the seed out of our profile and the
-        // old one out of Default, and keeps both profiles. DIR\selftest.log gets OK or FAILED, each check, then the
+        // Default (Default's game, upscalers and settings, not its licence), leaving Default as it was, with the
+        // D-pad wheels' and unequip's code in mods of their own under the seed's line when the seed has them. Then
+        // mod-status, and "Restore the original game" (mod-remove), which takes the seed and those mods out of our
+        // profile and the old one out of Default, and keeps both profiles. DIR\selftest.log gets OK or FAILED, each check, then the
         // app's log. The junction and the unpacked files are removed at the end.
         public void SelfTestLongshot4(string dir, string seed, string settingsFile, string real)
         {
@@ -2678,8 +2692,30 @@ namespace RandoOfTime
                     check(rels.Count > 0 && present == rels.Count, present + " of the " + rels.Count + " listed files are in the mod's romfs");
                     check(InstalledSeed(record) == seed, "the mod's record names seed " + seed);
                     var line = oursIn(mine);
-                    check(line != null && (line["path"] as string) == "mods/" + LongshotGame.ModFolder4 && line["on"] is bool && (bool)line["on"] && listedIn(mine).Count == 1,
-                          "our profile's Mods list: just our line, at " + (line != null ? line["path"] : "nothing") + ", switched on");
+                    var seedCode = CodePatches(Path.Combine(root, "out", "seed_" + seed)).Select(Path.GetFileName).ToList();
+                    var split = LongshotGame.CodeMods4.Where(c => seedCode.Contains(c[0])).ToList();
+                    var ids = listedIn(mine).Select(m => m.ContainsKey("id") ? m["id"] as string : null).ToList();
+                    check(line != null && (line["path"] as string) == "mods/" + LongshotGame.ModFolder4 && line["on"] is bool && (bool)line["on"]
+                          && ids.SequenceEqual(new[] { LongshotGame.ModId4 }.Concat(split.Select(c => "local/" + c[1])))
+                          && listedIn(mine).All(m => m["on"] is bool && (bool)m["on"]),
+                          "our profile's Mods list: our line, at " + (line != null ? line["path"] : "nothing") + ", then " + split.Count + " code mod(s) of its own under it, all on");
+                    string seedOut = Path.Combine(root, "out", "seed_" + seed), dpad = Path.Combine("Sequence", "UpdateShortCutOpenHoldFrameCounter.module.ainb"),
+                           wheelGraph = Path.Combine("Sequence", "ShortCut.module.ainb"), wheelsOff = Path.Combine(seedOut, "switched", "rando_of_time_gear_wheel", "off");
+                    foreach (var c in split)
+                    {
+                        string cm = Path.Combine(mine, "mods", c[1]), toml = Path.Combine(cm, "mod.toml");
+                        bool files = c[0] != "rando_of_time_gear_wheel.pchtxt" ||
+                                     File.Exists(Path.Combine(cm, "romfs", dpad)) && File.ReadAllBytes(Path.Combine(cm, "romfs", dpad)).SequenceEqual(File.ReadAllBytes(Path.Combine(seedOut, "patch", dpad)))
+                                     && File.Exists(Path.Combine(cm, "romfs", wheelGraph)) && File.ReadAllBytes(Path.Combine(cm, "romfs", wheelGraph)).SequenceEqual(File.ReadAllBytes(Path.Combine(seedOut, "patch", wheelGraph)));
+                        check(File.Exists(Path.Combine(cm, "exefs", c[0])) && File.Exists(LongshotGame.RecordIn(cm)) && File.Exists(toml)
+                              && File.ReadAllText(toml).Contains("id = \"local/" + c[1] + "\"") && File.ReadAllText(toml).Contains("order = \"last\"")
+                              && !File.Exists(Path.Combine(ourMod, "exefs", c[0])) && files,
+                              c[2] + ": its own mod, " + cm + ", with its code, its mod.toml" + (c[0] == "rando_of_time_gear_wheel.pchtxt" ? " and the wheels' two D-pad graphs" : "") + "; not in the seed's exefs");
+                    }
+                    if (split.Any(c => c[0] == "rando_of_time_gear_wheel.pchtxt"))
+                        check(File.Exists(Path.Combine(ourMod, "romfs", dpad)) && File.ReadAllBytes(Path.Combine(ourMod, "romfs", dpad)).SequenceEqual(File.ReadAllBytes(Path.Combine(wheelsOff, dpad)))
+                              && !File.Exists(Path.Combine(ourMod, "romfs", wheelGraph)),
+                              "the seed keeps the plain hold graph for when the wheels' mod is off, and not the wheel's own graph");
                     // Default left as it was: the old seed and its line stay, so it can still be finished there
                     var old = ours();
                     check(Directory.Exists(copy) && !Directory.Exists(mod) && old != null && (old["path"] as string) == "mods/local~rando-of-time" && old["on"] is bool && !(bool)old["on"]
@@ -2703,14 +2739,19 @@ namespace RandoOfTime
                             check(said.Contains("installed as a mod:") && said.Contains(" files, complete") && !said.Contains(" CHANGED"), "mod-status: complete");
                             check(said.Contains("in the " + LongshotGame.OurProfileName + " profile") && said.Contains("in Longshot's Mods list: on")
                                   && said.Contains("an older seed is in your Self-test profile"), "mod-status: in our profile, switched on, and Default's older seed");
+                            var splitNow = LongshotGame.CodeMods4.Where(c => Directory.Exists(Path.Combine(mine, "mods", c[1]))).ToList();
+                            check(splitNow.All(c => said.Contains(c[2] + ", a mod of its own: on")) && !said.Contains("ABOVE the seed"),
+                                  "mod-status: " + splitNow.Count + " code mod(s) of its own, each on and under the seed");
                             var plan = PlanRestore("longshot", home);
-                            check(plan.HasMod && !plan.OldInstall && plan.Message.Contains(ourMod) && plan.Message.Contains(seed) && plan.Message.Contains(copy),
-                                  "the restore question names the seed, its mod folder and Default's older seed");
+                            check(plan.HasMod && !plan.OldInstall && plan.Message.Contains(ourMod) && plan.Message.Contains(seed) && plan.Message.Contains(copy)
+                                  && splitNow.All(c => plan.Message.Contains(Path.Combine(mine, "mods", c[1]))),
+                                  "the restore question names the seed, its mod folder, its code mods and Default's older seed");
                             Restore(false, ok2 =>
                             {
                                 check(ok2, "Restore the original game: done");
-                                check(!Directory.Exists(ourMod) && oursIn(mine) == null && File.Exists(Path.Combine(mine, "profile.json")),
-                                      "the mod folder and its line are gone from our profile, which stays");
+                                check(!Directory.Exists(ourMod) && oursIn(mine) == null && File.Exists(Path.Combine(mine, "profile.json"))
+                                      && LongshotGame.CodeMods4.All(c => !Directory.Exists(Path.Combine(mine, "mods", c[1]))) && listedIn(mine).Count == 0,
+                                      "the mod folder, its code mods and their lines are gone from our profile, which stays");
                                 check(!Directory.Exists(copy) && ours() == null && listed().Count == 1, "Default's older seed and its line are gone, the other mod's stays");
                                 check(realState() == before, "the real game folder and profiles are still unchanged");
                                 var after = PlanRestore("longshot", home);
@@ -3184,8 +3225,11 @@ namespace RandoOfTime
                         {
                             // Longshot 4.0 builds the code in when you press Play, once you've allowed that code
                             // (tools/install.py says whether you already have)
-                            Log("This seed also changes the game's code (its exefs folder). If Longshot asks you to allow the seed's code when you press Play, say yes: "
-                                + "until you do, Longshot leaves the whole seed out of the game.");
+                            var own = LongshotGame.CodeMods4.Where(c => Directory.Exists(Path.Combine(game.Profile, "mods", c[1]))).Select(c => c[2]).ToList();
+                            Log("This seed also changes the game's code. If Longshot asks you to allow code when you press Play, say yes to each of the seed's mods: "
+                                + "until you do, Longshot leaves that one out of the game."
+                                + (own.Count > 0 ? " " + string.Join(" and ", own) + (own.Count > 1 ? " are mods" : " is a mod") + " of their own in its Mods list, "
+                                                   + "so you can switch them off there to play without them (from the next start)." : ""));
                             status = "Done: seed " + seed + " is in the " + game.ProfileName + " profile. Press Play (allow its code if Longshot asks), then begin a NEW file.";
                         }
                         else if (CodePatches(final).Count > 0)
@@ -3710,6 +3754,9 @@ namespace RandoOfTime
                 {
                     msg.Append((seed != null ? "Seed " + seed + " is" : "The seed is") + " a Longshot mod: its folder, " + plan.ModDir
                                + ", is deleted. The seed never changed Longshot's own game files, so they stay as they are, and so do other mods.");
+                    var codeMods = game.CodeModDirs();
+                    if (codeMods.Count > 0)
+                        msg.Append("\n\nIts mods of their own come out with it: " + string.Join(", ", codeMods) + ".");
                     foreach (var o in oldSeeds)
                         msg.Append("\n\nAn older seed in another of your profiles comes out too: " + o + ".");
                     if (plan.OldInstall)

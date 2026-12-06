@@ -571,15 +571,16 @@ def _verify_wheel(patch, romfs, d, a, gd, tunics=False):
     return bad
 
 
-def verify(patch, note, romfs, d):
-    """Problems with the built D-pad edit: the hook, the timing, and every switch over the states tried."""
+def verify(patch, note, romfs, d, layers=()):
+    """Problems with the built D-pad edit: the hook, the timing, and every switch over the states tried. layers: more
+    patch folders under `patch` (the save data of the wheels' seed, for its hold graph in switched/)."""
     import ainb
     from romtools import Romfs, byml_load, murmur3_32
     bad = []
     path = os.path.join(patch, d["file"])
     if not os.path.exists(path):
         return [f"{d['file']}: not in the patch"]
-    fs = Romfs(romfs, os.path.join(HERE, "original"), [patch])
+    fs = Romfs(romfs, os.path.join(HERE, "original"), [patch, *layers])
     a = ainb.Ainb(open(path, "rb").read())
     base = ainb.Ainb(Romfs(romfs, os.path.join(HERE, "original")).raw(d["file"]))
     n = d["nodes"]

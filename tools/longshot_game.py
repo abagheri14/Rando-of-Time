@@ -515,6 +515,31 @@ def code_hash(files):
     return "sha256:" + h.hexdigest()
 
 
+def content_from(folder):
+    """trust.json's "from" for the mod in `folder`: for one with a mod.toml its content, a SHA-256 over its mod.toml
+    and its entry script (each by name, then a 0 byte, its size as a u64 and its bytes, in name order: nothing else
+    of the mod counts), and FILES_FROM for one without."""
+    import re
+    try:
+        with open(os.path.join(folder, "mod.toml"), "rb") as f:
+            toml = f.read()
+    except OSError:
+        return FILES_FROM
+    files = {"mod.toml": toml}
+    m = re.search(rb'(?m)^\s*entry\s*=\s*"([^"]+)"', toml)
+    if m:
+        entry = m.group(1).decode("utf-8")
+        try:
+            with open(os.path.join(folder, *entry.split("/")), "rb") as f:
+                files[entry] = f.read()
+        except OSError:
+            pass
+    h = hashlib.sha256()
+    for name in sorted(files):
+        h.update(name.encode("utf-8") + b"\0" + struct.pack("<Q", len(files[name])) + files[name])
+    return "content:sha256:" + h.hexdigest()
+
+
 def accepted(game, mod_id, code, source=FILES_FROM):
     """Has the player accepted this code (code_hash) for this mod, from this source? The source is what the mod was
     when they said yes: a mod.toml mod's is its files, ours (no mod.toml) is always FILES_FROM, so a new seed with
@@ -542,17 +567,20 @@ def builder_view(game):
     return {m.get("id"): m for m in (top.get("result") or {}).get("mods") or [] if isinstance(m, dict)}
 
 
-def code_state(game, mod_id, code):
+def code_state(game, mod_id, code, view=False, source=FILES_FROM):
     """For a mod with code patches (code = code_hash of them): "allowed", "asks" (Longshot asks the player at Play,
     and leaves the whole mod out until they say yes) or None when we can't tell. Longshot's own answer when its
-    builder gives one, else trust.json."""
-    view = (builder_view(game) or {}).get(mod_id)
+    builder gives one (view: a builder_view already asked for), else trust.json, where the mod's source is `source`
+    (content_from of its folder)."""
+    if view is False:
+        view = builder_view(game)
+    view = (view or {}).get(mod_id)
     trust = (view or {}).get("trust")
     if isinstance(trust, dict) and (view.get("code_hash") in (None, code)):
         return "allowed" if trust.get("accepted") else "asks"
     if os.path.isfile(os.path.join(game.profile, "trust.json")) or os.path.isfile(os.path.join(game.profile,
                                                                                                 "profile.json")):
-        return "allowed" if accepted(game, mod_id, code) else "asks"
+        return "allowed" if accepted(game, mod_id, code, source) else "asks"
     return None
 
 
@@ -570,9 +598,10 @@ def _save_profile(game, prof):
     os.replace(tmp, path)
 
 
-def set_mod(game, mod_id, folder, on=None):
+def set_mod(game, mod_id, folder, on=None, after=None):
     """Puts the mod in the profile's list at mods/<folder>, where it was or else at the bottom (the lower mod wins a
-    file both have). on=None keeps the player's switch (a new entry is on). Other entries of the same id go.
+    file both have). on=None keeps the player's switch (a new entry is on). Other entries of the same id go. after:
+    a mod id it has to come below (moved just under that one's line when it's above it).
     Returns what changed ("added", "updated") or ""."""
     path = os.path.join(game.profile, "profile.json")
     prof = _json(path)
@@ -591,6 +620,12 @@ def set_mod(game, mod_id, folder, on=None):
     else:
         mods.append({"id": mod_id, "on": True if on is None else on, "path": want})
         changed = "added"
+    at = next(i for i, m in enumerate(mods) if m.get("id") == mod_id)
+    above = [i for i, m in enumerate(mods) if after and m.get("id") == after]
+    if above and at < above[0]:
+        entry = mods.pop(at)
+        mods.insert(above[0], entry)  # the popped line was above it, so this is just under it
+        changed = changed or "updated"
     if changed:
         prof["mods"] = mods
         _save_profile(game, prof)
