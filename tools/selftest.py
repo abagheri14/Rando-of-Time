@@ -22,6 +22,9 @@ usage: python tools/selftest.py ROMFS_DIR
    enforces, tools/packpaths.py), and make_patch's check refuses a shared file edited in one pack only
 10. a copied scene step (add_graph "copy") and its original keep their own values when a plan edits either one
    (make_patch unshare_copies), and an edit that would still reach two steps is refused (check_unshared)
+11. the C module (tools/native/rotfast.c, when it's built) gives exactly what the Python code it stands in for gives:
+   every Banc/RSDB BYML read and written, every 3rd event flow, every 4th AI file of AI.Global, one language's text.
+   Change a Python reader or writer without its C twin and this fails.
 """
 import json
 import os
@@ -453,6 +456,7 @@ def main(romfs):
     ok &= copy_ok
 
     ok &= copied_steps(romfs)
+    ok &= native_agrees(romfs)
     print("ALL PASSED" if ok else "SOME CHECKS FAILED")
     sys.exit(0 if ok else 1)
 
@@ -532,6 +536,83 @@ def copied_steps(romfs):
         make_patch.unshare_copies = keep
     print(f"   An edit that would reach two steps is refused: {'yes' if refused else 'NO'}")
     return good and refused
+
+
+def native_agrees(romfs):
+    """11. The C module against the Python code, on game files: the same values, types, key order, float bits and
+    bytes."""
+    try:
+        import _rotfast  # noqa: F401
+    except ImportError:
+        print("11. C module: not built (python tools/native/build.py), the tools run the Python code: skipped")
+        return True
+    import struct
+    import romtools
+    import evfl
+    import ainb
+    import msbt
+    mods = (romtools, evfl, ainb, msbt)
+
+    def same(a, b):
+        if type(a) is not type(b):
+            return False
+        if isinstance(a, dict):
+            return list(a) == list(b) and all(same(a[k], b[k]) for k in a)
+        if isinstance(a, (list, tuple)):
+            return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+        if isinstance(a, float):
+            return struct.pack("<d", a) == struct.pack("<d", b)
+        if isinstance(a, ainb.StringPool):
+            return same(vars(a), vars(b))
+        if isinstance(a, msbt.Tag):
+            return (a.group, a.type, a.params, a.close) == (b.group, b.type, b.params, b.close)
+        return a == b  # (sets too: a flow's pointer slots are only used as a set)
+
+    def agree(fn):  # fn() with the C module, then with the Python code
+        keep = [m._NATIVE for m in mods]
+        try:
+            fast = fn()
+            for m in mods:
+                m._NATIVE = None
+            slow = fn()
+        finally:
+            for m, k in zip(mods, keep):
+                m._NATIVE = k
+        return same(fast, slow)
+    fs = Romfs(romfs, VANILLA)
+    counts, bad = [0, 0, 0, 0], []
+    for sub in ("Banc", "RSDB"):
+        for dp, _, fns in os.walk(os.path.join(romfs, sub)):
+            for fn in sorted(fns):
+                if fn.endswith(".byml.zs"):
+                    data = fs.read(os.path.relpath(os.path.join(dp, fn), romfs))
+                    tree = byml_load(data, allow_big=True)
+                    big = romtools.byml_is_big(data)
+                    if not (agree(lambda: byml_load(data, allow_big=True))
+                            and agree(lambda: byml_dump(tree[0], tree[1], big))):
+                        bad.append(fn)
+                    counts[0] += 1
+    flows = sorted(f for f in os.listdir(os.path.join(romfs, "Event", "EventFlow")) if f.endswith(".bfevfl.zs"))
+    for fn in flows[::3]:
+        data = fs.read(f"Event/EventFlow/{fn}")
+        if not agree(lambda: (lambda e: (e.d, e.version, e.reloc_off, e.file_size, e.flowcharts, e.timelines,
+                                         e.str_slots, e.ptr_slots))(evfl.Evfl(data))):
+            bad.append(fn)
+        counts[1] += 1
+    pack = sarc_files(fs.read("Pack/AI.Global.Product.111.pack.zs"))
+    for fn in sorted(n for n, b in pack.items() if b[:4] == b"AIB ")[::4]:
+        if not agree(lambda: vars(ainb.Ainb(pack[fn]))):
+            bad.append(fn)
+        counts[2] += 1
+    for fn, data in sorted(sarc_files(fs.read("Mals/USen.Product.110.sarc.zs")).items()):
+        if data[:8] == b"MsgStdBn":
+            if not agree(lambda: msbt.Msbt(data).messages):
+                bad.append(fn)
+            counts[3] += 1
+    good = not bad and all(counts)
+    print(f"11. the C module gives what the Python code gives: {counts[0]} BYML read and written, {counts[1]} event "
+          f"flows, {counts[2]} AI files, {counts[3]} text files: {'yes' if good else 'NO ' + ', '.join(bad[:5])}")
+    return good
 
 
 if __name__ == "__main__":
