@@ -1749,6 +1749,9 @@ namespace RandoOfTime
             if (p != null) ApplyPreset(p);
         }
 
+        const string MoreNote = "Tournament and community settings. Anything the remake can't make stays at its default, and "
+                                + "the log says which.";
+
         Popup PresetsPopup()
         {
             var p = new Popup();
@@ -1761,12 +1764,12 @@ namespace RandoOfTime
             }
             Func<float, FontStyle, Font> font = (pt, style) => Fonts.Get(Dpi, pt, style, Fonts.Ui);
             int textW = PresetsWidth() - 2 - Px(36);
-            Func<string, int> aboutH = t => TextRenderer.MeasureText(t, font(9f, FontStyle.Regular), new Size(textW, 2000), Gfx.Wrap).Height;
+            Func<string, float, int> textH = (t, pt) => TextRenderer.MeasureText(t, font(pt, FontStyle.Regular), new Size(textW, 2000), Gfx.Wrap).Height;
             p.List.RowHeightOf = i =>
             {
                 var r = (PresetRow)p.List.Items[i];
-                if (r.P != null) return (Px(12) + Px(22) + aboutH(r.P.About) + Px(12)) * 96 / Dpi;
-                return r.Header ? 58 : 30;
+                if (r.P != null) return (Px(12) + Px(22) + textH(r.P.About, 9f) + Px(12)) * 96 / Dpi;
+                return r.Header ? (Px(32) + textH(MoreNote, 8.5f) + Px(8)) * 96 / Dpi : 30;
             };
             p.List.Selectable = i => !((PresetRow)p.List.Items[i]).Header;
             p.List.Selected = current == null ? -1 : presets.IndexOf(current);
@@ -1778,8 +1781,8 @@ namespace RandoOfTime
                 {
                     using (var pen = new Pen(Paper.Border)) g.DrawLine(pen, rect.X + Px(12), rect.Y + Px(8), rect.Right - Px(12), rect.Y + Px(8));
                     Gfx.Text(g, "More presets", font(10f, FontStyle.Bold), new Rectangle(x, rect.Y + Px(12), w, Px(22)), Paper.Ink, Gfx.Left);
-                    Gfx.Text(g, "Tournament and community settings. Anything the remake can't make stays at its default, and the log says which.",
-                             font(8.5f, FontStyle.Regular), new Rectangle(x, rect.Y + Px(32), w, rect.Height - Px(32)), Paper.InkDim, Gfx.Left);
+                    Gfx.Text(g, MoreNote, font(8.5f, FontStyle.Regular), new Rectangle(x, rect.Y + Px(32), w, rect.Height - Px(32)),
+                             Paper.InkDim, Gfx.Wrap);
                     return;
                 }
                 if (s.Hover || s.Selected) Gfx.Fill(g, new Rectangle(rect.X + Px(4), rect.Y + 1, rect.Width - Px(8), rect.Height - 2), Px(4), s.Hover ? Paper.Hover : Paper.Bg);
