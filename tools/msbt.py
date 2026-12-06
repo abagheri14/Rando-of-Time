@@ -49,6 +49,8 @@ else:
         import _rotfast as _NATIVE
     except ImportError:
         _NATIVE = None
+    if not hasattr(_NATIVE, "msbt_txt2"):  # (a module built before it could read text: _decode below)
+        _NATIVE = None
 
 HASH_MUL = 0x492
 PAD = b"\xab"
