@@ -984,7 +984,7 @@ namespace RandoOfTime
     {
         static readonly Dictionary<string, double> Typical = new Dictionary<string, double>
         {
-            { "generate", 7 }, { "patch", 17 }, { "cosmetics_check", 0.5 }, { "check", 11 },
+            { "generate", 5 }, { "patch", 9 }, { "cosmetics_check", 0.5 }, { "check", 9 },
             { "install", 4 }, { "rekarina", 4 }, { "export", 2 }
         };
 
