@@ -222,6 +222,27 @@ that, so if you change a reader or writer in Python, change its C twin the same 
    so save first.
 6. After a game or Longshot update, run `python tools/selftest.py ROMFS`.
 
+### In-game tests (Longshot 4.0)
+
+`python tools/ingame/run.py out/myseed` plays a seed by itself and checks it. There's no window, and it doesn't touch
+your profile, saves or builds. It uses Longshot 4.0's test mode: the game loads the seed and a small test mod
+(`tools/ingame/mod`), plays a copy of your newest save, and quits when the tests are done.
+
+- The smoke test checks that the seed's files load and Link gets into play. `--chests 0` runs only that, so it's the
+  boot check on 4.0.
+- The chest tests take Link to the seed's chests and open them, and the item the game gives has to be the one the
+  plan put there. It does 6 by default (one chest from each of 6 maps), `--chests 20` for more, `--chests all` for
+  every one. The test mod moves Link itself (`mod/src/driver.ts`) and writes how each chest went to the log, and the
+  tests check it from there. Chests that only show up once their room's enemies, switch or puzzle are done get
+  skipped unless your save has done that already.
+- `--shots` saves a screenshot of every item Link gets, named after its chest, plus one when he gets to each chest.
+  It talks to the game over Longshot's control bridge for those (`tools/ingame/bridge.py`).
+
+Everything it needs goes in `<launcher folder>/rando-of-time/tests`: its own build of the game (about 3 GB, once per
+Longshot version, built without upscalers so there's no licence to accept), its own profile with a copy of your save,
+and the last run's files in `run/` (the game's log, `results.json`, `cases.json`). Seeds that change the game's code
+(the D-pad wheels, the map tracker in the game's map, unequipping) can't be tested this way yet.
+
 **Always install with `tools/install.py` for the workflow above.** Longshot serves its resource size table from
 `<game folder>/prompts/rsizetable.zs`, and the entries for its PC button icons are already raised there. A file
 bigger than its entry fails to load. I once had the small-chest scene go 18 KB over its entry, and none of the small

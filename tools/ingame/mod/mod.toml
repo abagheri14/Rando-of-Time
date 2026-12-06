@@ -1,0 +1,14 @@
+#:schema https://longshot.magicbean.dev/schemas/mod.schema.json
+# Rando of Time's in-game tests (tools/ingame/run.py puts a copy of this folder beside the seed for Longshot's test
+# mode). It's never installed for playing: in test mode it walks Link through the seed and the tests check the log.
+id = "local/rot-tests"
+name = "Rando of Time tests"
+version = "0.1.0"
+api = "0.1"
+runtime = "js"
+multiplayer = "host"
+entry = "src/main.ts"
+permissions = ["state.read", "state.write", "actors.read", "actors.write", "items.read", "input.write"]
+
+[game]
+builds = ["*"]
