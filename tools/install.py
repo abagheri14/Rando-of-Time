@@ -31,9 +31,13 @@ Longshot only draws your pad's button icons on the game's own UI files, so when 
 (tools/longshot_prompts.py).
 
 Longshot 4.0
-Mods live in the launcher's profile (profiles/default/mods), and the profile's profile.json lists them in order with
-a switch each; a folder it doesn't list isn't loaded. So the seed goes to <profile>/mods/rando-of-time and gets its
-line in that list: the line it had stays where it was (and on or off as you left it), a new one goes at the bottom.
+Mods live in the launcher's profiles (profiles/<id>/mods), and a profile's profile.json lists them in order with a
+switch each; a folder it doesn't list isn't loaded. Seeds go into our own "Rando of Time" profile, which the first
+install makes (tools/longshot_game.py make_profile), so your Default profile keeps playing the game as it is and
+needs no restore: you pick the profile in the launcher. The seed goes to <that profile>/mods/rando-of-time and gets
+its line in the list: the line it had stays where it was (and on or off as you left it), a new one goes at the
+bottom. A seed an older version put in your Default profile stays there (you can finish it there) until mod-remove,
+which takes the seeds out of every profile and leaves the profiles themselves, saves and all.
 The folder has no mod.toml, because Longshot 4.0 doesn't run the cheats of a mod that has one (the map switches are
 cheats). Its id is then local/rando-of-time, the id the launcher gave our 3.x mod when it brought it over, so the
 copy it made of that (mods/local~rando-of-time) is ours and the install takes it out. A seed with code patches
@@ -500,6 +504,29 @@ def mod_dirs(romfs):
     return [mod_dir(romfs)] + [os.path.join(mods, name) for name in OLD_MOD_NAMES]
 
 
+def old_seeds(game):
+    """Longshot 4.0: seeds in the player's other profiles, put there before we had our own (mods/rando-of-time with
+    our record, or the launcher's copy of a 3.x seed), as [(that profile's Game, the folder)]."""
+    import longshot_game
+    out = []
+    for p in longshot_game.profiles_of(game.home):
+        if os.path.normcase(os.path.abspath(p)) == os.path.normcase(game.profile):
+            continue
+        g = longshot_game.Game(game.home, p)
+        d = os.path.join(g.mods, longshot_game.MOD_FOLDER)
+        if os.path.isdir(d) and not os.path.islink(d) and (record_path(d) or os.path.exists(os.path.join(d, MOD_LIST))):
+            out.append((g, d))
+        out += [(g, c) for c in imported_copies(g)]
+    return out
+
+
+def profile_name(game):
+    """The profile's name in the launcher."""
+    import longshot_game
+    prof = longshot_game._json(os.path.join(game.profile, "profile.json"))
+    return prof.get("name") if isinstance(prof, dict) and prof.get("name") else os.path.basename(game.profile)
+
+
 def record_path(d):
     """The install record in mod folder `d` (under its old name too), or None."""
     for name in (MOD_RECORD,) + OLD_MOD_RECORDS:
@@ -581,9 +608,10 @@ def mod_record(romfs):
     return json.load(open(path, encoding="utf-8")) if path else None
 
 
-def mod_remove(romfs):
+def mod_remove(romfs, everywhere=False):
     """Deletes the randomizer's mod folder and one left under an old name, but only folders holding our record (or,
-    on Longshot 4.0, the launcher's copy of our 3.x seed)."""
+    on Longshot 4.0, the launcher's copy of our 3.x seed). everywhere: on Longshot 4.0 the seeds in the player's other
+    profiles too (old_seeds), with their lines in those profiles' Mods lists."""
     removed = False
     game = game_of(romfs)
     copies = imported_copies(game) if game else []
@@ -598,6 +626,14 @@ def mod_remove(romfs):
         shutil.rmtree(d)
         print(f"  removed   {d}")
         removed = True
+    if game and everywhere:
+        import longshot_game
+        for g, d in old_seeds(game):
+            shutil.rmtree(d)
+            print(f"  removed   {d}")
+            if longshot_game.drop_mod(g, longshot_game.MOD_ID):
+                print(f"  removed   its line in the Mods list of your {profile_name(g)} profile")
+            removed = True
     return removed
 
 
@@ -616,7 +652,10 @@ def mod_install(romfs, patch_dir, sums, merge=True):
     if game_running():
         sys.exit("Stopped, nothing changed: Longshot's game is running (close it first: mods are read at its start)")
     files = patch_files(patch_dir)
-    too_long = long_paths(mod_dir(romfs), files)
+    import longshot_game
+    four = game_of(romfs)  # Longshot 4.0: the seed goes to our own profile, made below if it isn't there yet
+    too_long = long_paths(os.path.join(longshot_game.planned_profile(four.home), "mods", longshot_game.MOD_FOLDER)
+                          if four else mod_dir(romfs), files)
     if too_long:
         n, longest = too_long
         sys.exit(f"Stopped, nothing changed: {n} of the mod's files would get a path of {MAX_PATH} characters or more "
@@ -624,6 +663,10 @@ def mod_install(romfs, patch_dir, sums, merge=True):
                  f"game stops when it needs one. Move Longshot's folder closer to the drive root (like E:\\Longshot) "
                  f"and install again.")
     game = game_of(romfs)
+    made = None
+    if game and not longshot_game.is_ours(game.profile):  # our own profile, made now that nothing stops the install
+        made = longshot_game.make_profile(game.home)
+        game = game_of(romfs)
     state = None if game else load_state(romfs)  # Longshot 4.0 never had a patch in its game files
     if state:  # a patch installed the old way comes off first, so the RomFS under the mod is the original
         problems = restore_problems(romfs, state, sums)
@@ -718,6 +761,15 @@ def mod_install(romfs, patch_dir, sums, merge=True):
         import longshot_game
         listed = longshot_game.set_mod(game, longshot_game.MOD_ID, longshot_game.MOD_FOLDER)
     print(f"done: {len(files)} files from {patch_dir} as the mod {d}")
+    if made:
+        print(f"  made the {profile_name(game)} profile in Longshot's launcher for your seeds, with your Default's "
+              f"game, upscalers and settings (not its saves or mods)")
+    if game:
+        print(f"  to play it, pick the {profile_name(game)} profile in Longshot's launcher and press Play. Your "
+              f"other profiles play the game as it is")
+        for g, old in old_seeds(game):
+            print(f"  NOTE: an older seed is still in your {profile_name(g)} profile ({old}), so that one isn't the "
+                  f"plain game. You can finish it there; Restore the original game takes it out")
     if listed == "added":
         print("  added to the bottom of Longshot's Mods list, switched on")
     for line in merge_lines + button_lines:
@@ -745,6 +797,10 @@ def mod_install(romfs, patch_dir, sums, merge=True):
 
 def mod_status(romfs):
     rec = mod_record(romfs)
+    game = game_of(romfs)
+    if game:  # Longshot 4.0: seeds an older version put in the player's other profiles
+        for g, old in old_seeds(game):
+            print(f"  an older seed is in your {profile_name(g)} profile: {old}")
     if rec is None:
         print("installed as a mod: none")
         return
@@ -758,9 +814,11 @@ def mod_status(romfs):
           + (f", code patches: {', '.join(rec['exefs'])}" if rec.get("exefs") else ""))
     if d != mod_dir(romfs):
         print(f"  in {d}, the folder's old name: the next install moves it to {MOD_NAME}")
-    game = game_of(romfs)
     if game:  # Longshot 4.0: the profile's list and the player's yes for the code
         import longshot_game
+        print(f"  in the {profile_name(game)} profile" + ("" if longshot_game.is_ours(game.profile) else
+                                                         " (from an older version: the next install moves it to "
+                                                         "a profile of its own)"))
         entry = next((m for m in longshot_game.mod_list(game) if m.get("id") == longshot_game.MOD_ID), None)
         print("  in Longshot's Mods list: " + ("NO (it isn't loaded: install it again)" if entry is None else
                                                 "on" if entry.get("on", True) else "OFF (the game is unchanged)"))
@@ -802,7 +860,7 @@ def main(cmd, romfs, patch_dir=None, *flags):
     if cmd == "mod-remove":
         if game_running():
             sys.exit("Stopped, nothing changed: Longshot's game is running (close it first)")
-        removed = mod_remove(romfs)
+        removed = mod_remove(romfs, everywhere=True)
         game = game_of(romfs)
         if game:  # Longshot 4.0: its line in the profile's Mods list goes with it
             import longshot_game

@@ -29,9 +29,9 @@ namespace RandoOfTimeTracker
     // Where Longshot keeps its saves and log. That's the launcher's folder (the one with builds.json), found in the
     // places the randomizer looks (%LOCALAPPDATA%\LongshotLauncher, %USERPROFILE%\LongshotLauncher-data,
     // \LongshotLauncher-data on a fixed drive), and its default build (else the first listed) for the log.
-    // Longshot 4.0's launcher folder has library.json instead: the saves are in its profile
-    // (profiles\default\saves\save), and the log is the newest game folder's, so the log setting is the launcher
-    // folder itself (LogWatcher follows it).
+    // Longshot 4.0's launcher folder has library.json instead: the saves are in a profile (profiles\<id>\saves\save),
+    // the randomizer's own "Rando of Time" one once its first install made it (else Default), and the log is the
+    // newest game folder's, so the log setting is the launcher folder itself (LogWatcher follows it).
     public static class LongshotHome
     {
         public static bool Four(string home)
@@ -39,12 +39,42 @@ namespace RandoOfTimeTracker
             return File.Exists(Path.Combine(home, "library.json")) && Directory.Exists(Path.Combine(home, "versions"));
         }
 
+        // the randomizer's own profile, else the player's Default, else their first (tools/longshot_game.py _profile_of)
         static string Profile(string home)
         {
-            string profiles = Path.Combine(home, "profiles"), d = Path.Combine(profiles, "default");
-            if (File.Exists(Path.Combine(d, "profile.json"))) return d;
-            try { return Directory.GetDirectories(profiles).OrderBy(x => x, StringComparer.OrdinalIgnoreCase).FirstOrDefault(x => File.Exists(Path.Combine(x, "profile.json"))); }
-            catch (Exception) { return null; }
+            var all = new List<string>();
+            try
+            {
+                all = Directory.GetDirectories(Path.Combine(home, "profiles")).Where(x => File.Exists(Path.Combine(x, "profile.json")))
+                               .OrderBy(x => Path.GetFileName(x), StringComparer.Ordinal).ToList();
+            }
+            catch (Exception) { }
+            return all.FirstOrDefault(IsOurs) ?? all.FirstOrDefault(x => Path.GetFileName(x) == "default") ?? all.FirstOrDefault();
+        }
+
+        // the randomizer's own profile: its profile.json's rando_of_time key holds its own id (tools/longshot_game.py)
+        static bool IsOurs(string profile)
+        {
+            try
+            {
+                var j = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(Path.Combine(profile, "profile.json")));
+                object v;
+                return j != null && j.TryGetValue("rando_of_time", out v) && v as string == Path.GetFileName(profile);
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>True when the randomizer's own profile is there and `root` is the Default profile's saves, where
+        /// seeds were played before it.</summary>
+        public static bool DefaultsSaves(string home, string root)
+        {
+            string p = Profile(home);
+            if (p == null || !IsOurs(p) || string.IsNullOrEmpty(root)) return false;
+            try
+            {
+                return string.Equals(Path.GetFullPath(root).TrimEnd('\\', '/'), Path.Combine(home, "profiles", "default", "saves", "save"), StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception) { return false; }
         }
 
         public static string Home()
@@ -96,7 +126,8 @@ namespace RandoOfTimeTracker
             return h == null ? "" : Path.Combine(h, "user", "save");
         }
 
-        /// <summary>Every save folder of the launcher folder's: a 3.x build's (user\save) and the 4.0 profile's.</summary>
+        /// <summary>Every save folder of the launcher folder's: a 3.x build's (user\save) and the 4.0 profile's (the
+        /// randomizer's own one, once there).</summary>
         public static IEnumerable<string> SaveRoots()
         {
             string h = Home();
@@ -162,12 +193,14 @@ namespace RandoOfTimeTracker
         // Longshot 4.0 keeps the saves in its profile and writes its log in a game folder of its own, a new one per
         // build. Once the launcher folder has 4.0, settings saved for 3.x follow it: its 3.x save folder becomes the
         // profile's (SaveWatcher still reads both, the newest save wins), and a log of its (or one that's gone)
-        // becomes the launcher folder, where LogWatcher reads whichever log was written last.
+        // becomes the launcher folder, where LogWatcher reads whichever log was written last. Once the randomizer has
+        // its own profile, the Default profile's save folder moves to that one's, so a plain game played in Default
+        // never stands in for the seed.
         void FollowLongshot()
         {
             string home = LongshotHome.Home();
             if (home == null || !LongshotHome.Four(home)) return;
-            if (string.IsNullOrEmpty(SaveRoot) || Same(SaveRoot, Path.Combine(home, "user", "save")))
+            if (string.IsNullOrEmpty(SaveRoot) || Same(SaveRoot, Path.Combine(home, "user", "save")) || LongshotHome.DefaultsSaves(home, SaveRoot))
                 SaveRoot = LongshotHome.SaveRoot();
             if (string.IsNullOrEmpty(LogPath) ||
                 (!Directory.Exists(LogPath) && (!File.Exists(LogPath) || Under(LogPath, home))))

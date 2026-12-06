@@ -43,22 +43,36 @@ def default_save_root():
     return ''
 
 
+def _our_profile(profile):
+    """The app's own Longshot profile, where its seeds go (tools/longshot_game.py is_ours): its profile.json's
+    rando_of_time key holds its own id."""
+    try:
+        with open(os.path.join(profile, 'profile.json'), encoding='utf-8-sig') as stream:
+            return json.load(stream).get('rando_of_time') == os.path.basename(profile)
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 def _longshot_profiles(home):
-    """Longshot 4.0's profile folders under a launcher folder (default first), or [] when it has no 4.0."""
+    """Longshot 4.0's profile folders under a launcher folder (the app's own first, then default), or [] when it has
+    no 4.0."""
     if not (os.path.isfile(os.path.join(home, 'library.json')) and os.path.isdir(os.path.join(home, 'versions'))):
         return []
     profiles = os.path.join(home, 'profiles')
     try:
-        names = sorted(os.listdir(profiles), key=lambda n: (n.lower() != 'default', n.lower()))
+        names = [n for n in os.listdir(profiles) if os.path.isfile(os.path.join(profiles, n, 'profile.json'))]
     except OSError:
         return []
-    return [os.path.join(profiles, n) for n in names if os.path.isfile(os.path.join(profiles, n, 'profile.json'))]
+    ours = {n for n in names if _our_profile(os.path.join(profiles, n))}
+    names.sort(key=lambda n: (n not in ours, n.lower() != 'default', n.lower()))
+    return [os.path.join(profiles, n) for n in names]
 
 
 def longshot_saves(root):
     """Longshot 3.x keeps the saves in its launcher folder's user/save, 4.0 in its profile (profiles/<id>/saves/save).
-    For either of a launcher folder that has 4.0, the one holding the newest save (the profile's when none has one),
-    so a save folder chosen under 3.x follows the player to 4.0. Any other folder (an emulator's) stays as it is."""
+    For either of a launcher folder that has 4.0, the app's own profile's once it has a save (seeds are played there,
+    and the plain game in the others), else the one holding the newest save (the profile's when none has one), so a
+    save folder chosen under 3.x follows the player to 4.0. Any other folder (an emulator's) stays as it is."""
     if not root:
         return root
     p = os.path.normpath(root)
@@ -76,6 +90,8 @@ def longshot_saves(root):
     if not profiles:
         return root
     places = [os.path.join(x, 'saves', 'save') for x in profiles] + [os.path.join(home, 'user', 'save')]
+    if _our_profile(profiles[0]) and find_saves(places[0]):
+        return places[0]
     newest = []
     for place in places:
         saves = find_saves(place)

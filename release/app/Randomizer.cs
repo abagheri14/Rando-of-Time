@@ -98,8 +98,9 @@ namespace RandoOfTime
     // portable, so there's no fixed place.
     // Longshot 4.0 (Launcher 2.0) has library.json ({"default": a version id}) and versions\<id> in the launcher
     // folder. version.json there names the game folder, versions\<id>\builds\<name>, which the builder makes anew
-    // whenever the mods' code changes. Mods, saves and settings are in a profile (profiles\default), whose
-    // profile.json lists the mods in order. The game files stay packed in the .nup, so the tools read our unpacked
+    // whenever the mods' code changes. Mods, saves and settings are in a profile (profiles\<id>), whose
+    // profile.json lists the mods in order. Seeds go into our own "Rando of Time" profile, which tools/install.py
+    // makes at the first install (tools/longshot_game.py make_profile), so the player's Default stays the plain game. The game files stay packed in the .nup, so the tools read our unpacked
     // copy of the ones they need, <launcher folder>\rando-of-time\romfs (tools/longshot_game.py export, made before
     // the first seed). A launcher folder with library.json is always Longshot 4.0's: its old 3.x build folders aren't
     // what the launcher plays any more.
@@ -120,6 +121,10 @@ namespace RandoOfTime
         // Longshot 4.0: <profile>\mods\rando-of-time with no mod.toml, so its id is local/rando-of-time
         // (tools/longshot_game.py MOD_FOLDER, MOD_ID)
         public const string ModFolder4 = "rando-of-time", ModId4 = "local/rando-of-time";
+        // Longshot 4.0: our own profile's name, and the key in its profile.json holding its own id
+        // (tools/longshot_game.py PROFILE_NAME, PROFILE_KEY)
+        public const string OurProfileName = "Rando of Time", ProfileKey = "rando_of_time";
+        public bool OurProfile;     // Profile is our own one (else the player's, until the first install makes ours)
         public string ModDir { get { return Folder == "" ? "" : Four ? Path.Combine(Profile, "mods", ModFolder4) : Path.Combine(Folder, "mods", ModName); } }
         // 4.0: the launcher's copy of a seed we installed on 3.x (its id with "~" for "/"), which tools/install.py
         // takes out
@@ -151,6 +156,27 @@ namespace RandoOfTime
                 return !Directory.Exists(ModDir) && Directory.Exists(old) ? old : ModDir;
             }
         }
+        // Longshot 4.0: seeds an older version put in the player's other profiles, before we had our own: their
+        // mods\rando-of-time holding our record, or the launcher's copy of a 3.x seed. tools/install.py mod-remove
+        // takes them out too (old_seeds), and install leaves them, so the player can finish one there.
+        public List<string> OldSeeds()
+        {
+            var found = new List<string>();
+            if (!Four) return found;
+            try
+            {
+                foreach (var p in Directory.GetDirectories(Path.Combine(Home, "profiles")).OrderBy(d => Path.GetFileName(d), StringComparer.Ordinal))
+                {
+                    if (string.Equals(Path.GetFullPath(p).TrimEnd('\\'), Profile, StringComparison.OrdinalIgnoreCase) || !File.Exists(Path.Combine(p, "profile.json"))) continue;
+                    string d = Path.Combine(p, "mods", ModFolder4), copy = Path.Combine(p, "mods", ModId4.Replace('/', '~'));
+                    if (File.Exists(RecordIn(d)) || File.Exists(Path.Combine(d, "randomizer_files.txt"))) found.Add(d);
+                    if (Directory.Exists(copy)) found.Add(copy);
+                }
+            }
+            catch (Exception) { }
+            return found;
+        }
+
         public static string RecordIn(string modDir)
         {
             string now = Path.Combine(modDir, Record), old = Path.Combine(modDir, OldRecord);
@@ -193,18 +219,79 @@ namespace RandoOfTime
             catch (Exception) { return null; }
         }
 
-        // Longshot 4.0: the default profile's game (the same choice as tools/longshot_game.py)
+        // Longshot 4.0: is this profile folder our own one? Its profile.json's ProfileKey holds its own id (a copy the
+        // launcher makes of it gets another id)
+        public static bool IsOurProfile(string profile)
+        {
+            var p = string.IsNullOrEmpty(profile) ? null : Json(Path.Combine(profile, "profile.json"));
+            return p != null && Str(p, ProfileKey) == Path.GetFileName(profile.TrimEnd('\\'));
+        }
+
+        // Longshot 4.0: our own profile, else the player's Default, else their first (tools/longshot_game.py _profile_of)
+        static string ProfileOf(string home)
+        {
+            var all = new List<string>();
+            try
+            {
+                string profiles = Path.Combine(home, "profiles");
+                if (Directory.Exists(profiles))
+                    all = Directory.GetDirectories(profiles).Where(d => File.Exists(Path.Combine(d, "profile.json")))
+                                   .OrderBy(d => Path.GetFileName(d), StringComparer.Ordinal).ToList();
+            }
+            catch (Exception) { }
+            return all.FirstOrDefault(IsOurProfile) ?? all.FirstOrDefault(d => Path.GetFileName(d) == "default")
+                ?? all.FirstOrDefault(d => !IsOurProfile(d));
+        }
+
+        // Longshot 4.0: the game folder a profile plays. The builder makes one per set of code mods (longshot_build.json
+        // lists them) and profiles with the same set share it, so it's the one whose code mods are all on in the
+        // profile, the most of them, then the newest; null when no build has a record (tools/longshot_game.py _build_of)
+        static string BuildOf(string builds, Dictionary<string, object> prof)
+        {
+            var on = new HashSet<string>();
+            object mods;
+            if (prof.TryGetValue("mods", out mods) && mods is IEnumerable)
+                foreach (var o in (IEnumerable)mods)
+                {
+                    var m = o as Dictionary<string, object>;
+                    object v;
+                    if (m == null || Str(m, "id") == null) continue;
+                    if (m.TryGetValue("on", out v) && v is bool && !(bool)v) continue;
+                    if (m.TryGetValue("copied", out v) && v is bool && (bool)v) continue;
+                    on.Add(Str(m, "id"));
+                }
+            string best = null;
+            int bestN = -1;
+            DateTime bestT = DateTime.MinValue;
+            try
+            {
+                foreach (var d in Directory.GetDirectories(builds))
+                {
+                    var rec = Json(Path.Combine(d, "longshot_build.json"));
+                    if (rec == null || !File.Exists(Path.Combine(d, "data", "longshot_romfs.idx"))) continue;
+                    object r, list;
+                    var ids = new HashSet<string>();
+                    var rm = rec.TryGetValue("mods", out r) ? r as Dictionary<string, object> : null;
+                    if (rm != null && rm.TryGetValue("mods", out list) && list is IEnumerable)
+                        foreach (var o in (IEnumerable)list)
+                        {
+                            var m = o as Dictionary<string, object>;
+                            if (m != null && Str(m, "id") != null) ids.Add(Str(m, "id"));
+                        }
+                    if (!ids.IsSubsetOf(on)) continue;
+                    var t = Directory.GetLastWriteTimeUtc(d);
+                    if (ids.Count > bestN || ids.Count == bestN && t > bestT) { best = d; bestN = ids.Count; bestT = t; }
+                }
+            }
+            catch (Exception) { }
+            return best;
+        }
+
+        // Longshot 4.0: our own profile's game, else the player's Default's (the same choice as tools/longshot_game.py)
         static LongshotGame FromLibrary(string home)
         {
             var g = new LongshotGame { Home = home };
-            string profiles = Path.Combine(home, "profiles"), profile = Path.Combine(profiles, "default");
-            try
-            {
-                if (!File.Exists(Path.Combine(profile, "profile.json")))
-                    profile = Directory.Exists(profiles) ? Directory.GetDirectories(profiles).OrderBy(d => d, StringComparer.OrdinalIgnoreCase)
-                                                                    .FirstOrDefault(d => File.Exists(Path.Combine(d, "profile.json"))) : null;
-            }
-            catch (Exception) { profile = null; }
+            string profile = ProfileOf(home);
             if (profile == null)
             {
                 g.Why = "Longshot has no profile in " + home + " yet: start the launcher once and press Play";
@@ -222,8 +309,9 @@ namespace RandoOfTime
             Func<string, bool> built = d => File.Exists(Path.Combine(d, "data", "longshot_romfs.idx"));
             try
             {
-                if (name != null && built(Path.Combine(builds, name))) folder = Path.Combine(builds, name);
-                else if (builds != null && Directory.Exists(builds))
+                if (builds != null && Directory.Exists(builds)) folder = BuildOf(builds, prof);
+                if (folder == null && name != null && built(Path.Combine(builds, name))) folder = Path.Combine(builds, name);
+                else if (folder == null && builds != null && Directory.Exists(builds))
                     folder = Directory.GetDirectories(builds).Where(built).OrderByDescending(Directory.GetLastWriteTimeUtc).FirstOrDefault();
             }
             catch (Exception) { }
@@ -237,6 +325,7 @@ namespace RandoOfTime
             g.Folder = Path.GetFullPath(folder).TrimEnd('\\');
             g.Profile = Path.GetFullPath(profile).TrimEnd('\\');
             g.ProfileName = Str(prof, "name") ?? Path.GetFileName(g.Profile);
+            g.OurProfile = IsOurProfile(g.Profile);
             return g;
         }
 
@@ -1361,9 +1450,12 @@ namespace RandoOfTime
                 text = p == "" ? "Pick Longshot's launcher folder: the seed goes in its game as a mod."
                      : g.Why != null ? g.Why + "."
                      : "No Longshot game there: pick the launcher's folder (the one with library.json, or builds.json before Longshot 4.0) or a game folder (with romfs and bin).";
-            else if (g.Four)
+            else if (g.Four && g.OurProfile)
                 text = "Game: " + g.Short() + " (" + (g.Default ? "the launcher's default version" : "the profile's version") + "), profile " + g.ProfileName
-                     + ". The seed goes in its Mods list, as a mod.";
+                     + ". The seed goes in its Mods list, as a mod. Your other profiles play the game as it is.";
+            else if (g.Four)
+                text = "Game: " + g.Short() + " (" + (g.Default ? "the launcher's default version" : "the profile's version") + "). The seed goes in a profile of its own, "
+                     + LongshotGame.OurProfileName + ", made beside your " + g.ProfileName + " profile at the first install, so " + g.ProfileName + " keeps playing the game as it is.";
             else if (g.Picked)
                 text = "The seed goes in this game's mods folder, as a mod. Longshot's own game files aren't changed.";
             else
@@ -2433,12 +2525,14 @@ namespace RandoOfTime
         // Self-test of the Longshot 4.0 mod path (--selftest DIR SEED --longshot LAUNCHER, a launcher folder with
         // library.json) on a scratch launcher folder, DIR\LongshotHome4, never the real one. Its library.json is the
         // real one's, its versions\<id> a junction to the real version folder (only read: the game folder, the
-        // builder, the game files index), and its profiles\default a new profile naming the real .nup, whose Mods list
-        // has our id switched off on the launcher's copy of a 3.x seed (mods\local~rando-of-time). "Make the seed"
-        // unpacks the game files into DIR\LongshotHome4\rando-of-time\romfs, installs the seed (taking over that line,
-        // switched off as it was, and removing the copy), then mod-status and "Restore the original game"
-        // (mod-remove, the line goes). DIR\selftest.log gets OK or FAILED, each check, then the app's log. The
-        // junction and the unpacked files are removed at the end.
+        // builder, the game files index), and its profiles\default a new profile naming the real .nup, with upscalers,
+        // a licence and a settings folder, whose Mods list has our id switched off on the launcher's copy of a 3.x
+        // seed (mods\local~rando-of-time). "Make the seed" unpacks the game files into
+        // DIR\LongshotHome4\rando-of-time\romfs and installs the seed into our own profile, which it makes beside
+        // Default (Default's game, upscalers and settings, not its licence), leaving Default as it was. Then
+        // mod-status, and "Restore the original game" (mod-remove), which takes the seed out of our profile and the
+        // old one out of Default, and keeps both profiles. DIR\selftest.log gets OK or FAILED, each check, then the
+        // app's log. The junction and the unpacked files are removed at the end.
         public void SelfTestLongshot4(string dir, string seed, string settingsFile, string real)
         {
             testing = true;
@@ -2453,13 +2547,15 @@ namespace RandoOfTime
             Action<bool, string> check = (ok, what) => { lines.Add((ok ? "ok      " : "FAILED  ") + what); if (!ok) good = false; };
             Func<string, bool> isLink = q => Directory.Exists(q) && (File.GetAttributes(q) & FileAttributes.ReparsePoint) != 0;
             Func<string, Dictionary<string, object>> json = f => { try { return new JavaScriptSerializer().DeserializeObject(File.ReadAllText(f)) as Dictionary<string, object>; } catch (Exception) { return null; } };
-            Func<List<Dictionary<string, object>>> listed = () =>
+            Func<string, List<Dictionary<string, object>>> listedIn = p =>
             {
-                var top = json(Path.Combine(profile, "profile.json"));
+                var top = json(Path.Combine(p, "profile.json"));
                 object m;
                 return top != null && top.TryGetValue("mods", out m) && m is IEnumerable ? ((IEnumerable)m).OfType<Dictionary<string, object>>().ToList() : new List<Dictionary<string, object>>();
             };
-            Func<Dictionary<string, object>> ours = () => listed().FirstOrDefault(m => m.ContainsKey("id") && (m["id"] as string) == LongshotGame.ModId4);
+            Func<List<Dictionary<string, object>>> listed = () => listedIn(profile);
+            Func<string, Dictionary<string, object>> oursIn = p => listedIn(p).FirstOrDefault(m => m.ContainsKey("id") && (m["id"] as string) == LongshotGame.ModId4);
+            Func<Dictionary<string, object>> ours = () => oursIn(profile);
             string realGame = null;
             Func<string> realState = () =>  // the real game folder's data and the real profile's list, so any write would show
             {
@@ -2472,8 +2568,9 @@ namespace RandoOfTime
                         newest = Math.Max(newest, f.LastWriteTimeUtc.Ticks);
                     }
                 string prof = Path.Combine(real, "profiles", "default", "profile.json");
+                int profiles = Directory.Exists(Path.Combine(real, "profiles")) ? Directory.GetDirectories(Path.Combine(real, "profiles")).Length : 0;
                 return n + " files, " + bytes + " bytes, newest " + new DateTime(newest, DateTimeKind.Utc).ToString("u")
-                     + "; profile.json " + (File.Exists(prof) ? File.GetLastWriteTimeUtc(prof).Ticks.ToString() : "none");
+                     + "; profile.json " + (File.Exists(prof) ? File.GetLastWriteTimeUtc(prof).Ticks.ToString() : "none") + "; " + profiles + " profile(s)";
             };
             Action end = () =>
             {
@@ -2520,6 +2617,10 @@ namespace RandoOfTime
                 foreach (var k in new[] { "game", "version", "language", "v" }) if (realProfile.ContainsKey(k)) prof[k] = realProfile[k];
                 prof["name"] = "Self-test";
                 prof["mods_recorded"] = 1;
+                prof["upscalers"] = new List<object> { "dlss" };
+                prof["licenses"] = new Dictionary<string, object> { { "nvidia", "self-test" } };
+                Directory.CreateDirectory(Path.Combine(profile, "settings"));
+                File.WriteAllText(Path.Combine(profile, "settings", "settings.toml"), "# the self-test's settings\n");
                 prof["mods"] = new List<object> { new Dictionary<string, object> { { "id", "local/another-mod" }, { "on", true }, { "path", "mods/another-mod" } },
                                                   new Dictionary<string, object> { { "id", LongshotGame.ModId4 }, { "on", false }, { "path", "mods/local~rando-of-time" } } };
                 Directory.CreateDirectory(Path.Combine(mods, "another-mod", "romfs"));
@@ -2528,8 +2629,8 @@ namespace RandoOfTime
 
                 // finding the game
                 var g = LongshotGame.Find(home);
-                check(g.Four && g.Home == home && g.Version == realG.Version && g.Default && g.Profile == profile && g.ProfileName == "Self-test",
-                      "the launcher folder: its default version, " + g.Short() + ", profile " + g.ProfileName);
+                check(g.Four && g.Home == home && g.Version == realG.Version && g.Default && g.Profile == profile && g.ProfileName == "Self-test" && !g.OurProfile,
+                      "the launcher folder: its default version, " + g.Short() + ", profile " + g.ProfileName + " (ours isn't made yet)");
                 check(g.Folder.StartsWith(versionLink + "\\") && File.Exists(Path.Combine(g.Folder, "data", "longshot_romfs.idx")), "its game folder: " + g.Folder);
                 check(g.Romfs == Path.Combine(unpacked, "romfs") && g.ModDir == mod, "game files " + g.Romfs + ", the seed's mod " + g.ModDir);
                 check(LongshotGame.Find(g.Folder).Folder == g.Folder && LongshotGame.Find(profile).Folder == g.Folder, "its game folder or its profile: the same game");
@@ -2548,32 +2649,51 @@ namespace RandoOfTime
                 // the seed, as a mod
                 left.Targets.Pick("longshot");
                 left.PathBox.Text = home;
-                check(left.RomfsTitle.Contains(g.Short()) && left.RomfsTitle.Contains("Self-test"), "the note under the box names the version and profile: " + left.RomfsTitle);
+                check(left.RomfsTitle.Contains(g.Short()) && left.RomfsTitle.Contains("Self-test") && left.RomfsTitle.Contains(LongshotGame.OurProfileName),
+                      "the note under the box names the version, the player's profile and ours: " + left.RomfsTitle);
                 left.Seed.Text = seed;
                 Run(null, ok =>
                 {
                     check(ok, "Make the seed: made, and installed as a Longshot mod");
                     check(File.Exists(Path.Combine(unpacked, "romfs", ".rando-of-time-game.json")) && Directory.Exists(Path.Combine(unpacked, "romfs", "Pack")),
                           "the game files the tools read are unpacked in " + Path.Combine(unpacked, "romfs"));
-                    string list = Path.Combine(mod, "randomizer_files.txt"), record = Path.Combine(mod, "rando-of-time.json");
-                    check(File.Exists(record) && File.Exists(list) && File.Exists(Path.Combine(mod, "seed.txt")), "the mod folder has its record, file list and seed.txt: " + mod);
-                    check(!File.Exists(Path.Combine(mod, "mod.toml")), "no mod.toml (Longshot 4.0 runs a mod's cheats only without one)");
+                    // our own profile, made beside Default
+                    var g2 = LongshotGame.Find(home);
+                    string mine = g2.Profile ?? "", ourMod = Path.Combine(mine, "mods", LongshotGame.ModFolder4);
+                    check(g2.OurProfile && g2.ProfileName == LongshotGame.OurProfileName && Path.GetDirectoryName(mine) == Path.Combine(home, "profiles")
+                          && Path.GetFileName(mine).StartsWith("p-") && g2.Folder == g.Folder,
+                          "the seed's profile is our own, " + mine + ", playing the same game folder");
+                    var made = json(Path.Combine(mine, "profile.json")) ?? new Dictionary<string, object>();
+                    object v;
+                    check((made.TryGetValue(LongshotGame.ProfileKey, out v) ? v as string : null) == Path.GetFileName(mine) && Equals(made.ContainsKey("game") ? made["game"] : null, prof["game"])
+                          && made.ContainsKey("upscalers") && !made.ContainsKey("licenses") && !made.ContainsKey("copy_of"),
+                          "our profile.json: our key, Default's game and upscalers, not its licence");
+                    check(File.Exists(Path.Combine(mine, "settings", "settings.toml")) && !Directory.Exists(Path.Combine(mine, "saves")) && !File.Exists(Path.Combine(mine, "trust.json")),
+                          "our profile has Default's settings, and no saves or trust of its own yet");
+                    string list = Path.Combine(ourMod, "randomizer_files.txt"), record = Path.Combine(ourMod, "rando-of-time.json");
+                    check(File.Exists(record) && File.Exists(list) && File.Exists(Path.Combine(ourMod, "seed.txt")), "the mod folder has its record, file list and seed.txt: " + ourMod);
+                    check(!File.Exists(Path.Combine(ourMod, "mod.toml")), "no mod.toml (Longshot 4.0 runs a mod's cheats only without one)");
                     var rels = File.Exists(list) ? File.ReadAllLines(list).Where(r => r.Trim() != "").ToList() : new List<string>();
-                    int present = rels.Count(r => File.Exists(Long(Path.Combine(mod, "romfs", r))));
+                    int present = rels.Count(r => File.Exists(Long(Path.Combine(ourMod, "romfs", r))));
                     check(rels.Count > 0 && present == rels.Count, present + " of the " + rels.Count + " listed files are in the mod's romfs");
                     check(InstalledSeed(record) == seed, "the mod's record names seed " + seed);
-                    check(!Directory.Exists(copy), "the launcher's copy of the 3.x seed is gone");
-                    var line = ours();
-                    var all = listed();
-                    check(line != null && (line["path"] as string) == "mods/" + LongshotGame.ModFolder4 && line["on"] is bool && !(bool)line["on"]
-                          && all.Count == 2 && all.FindIndex(m => m.ContainsKey("id") && (m["id"] as string) == LongshotGame.ModId4) == 1,
-                          "the profile's Mods list: our line points at " + (line != null ? line["path"] : "nothing") + ", still switched off, still last");
-                    check(LogText().Contains("switched off (" + Path.Combine(profile, "profile.json")), "the log notices the mod switched off in Longshot's Mods list");
+                    var line = oursIn(mine);
+                    check(line != null && (line["path"] as string) == "mods/" + LongshotGame.ModFolder4 && line["on"] is bool && (bool)line["on"] && listedIn(mine).Count == 1,
+                          "our profile's Mods list: just our line, at " + (line != null ? line["path"] : "nothing") + ", switched on");
+                    // Default left as it was: the old seed and its line stay, so it can still be finished there
+                    var old = ours();
+                    check(Directory.Exists(copy) && !Directory.Exists(mod) && old != null && (old["path"] as string) == "mods/local~rando-of-time" && old["on"] is bool && !(bool)old["on"]
+                          && listed().Count == 2, "Default is as it was: the launcher's copy of the 3.x seed and its line (off) stay");
+                    check(LogText().Contains("pick the " + LongshotGame.OurProfileName + " profile") && LogText().Contains("older seed is still in your Self-test profile"),
+                          "the log says which profile to pick, and that Default still has an older seed");
+                    check(LogText().Contains("installed as a Longshot mod, in " + ourMod + ".") && LogText().Contains("Pick the " + LongshotGame.OurProfileName + " profile in Longshot's launcher")
+                          && !LogText().Contains("has the randomizer's mod switched off"),
+                          "the app's own Done line names our profile and its mod folder, and sees our line on");
                     string usen = Path.Combine("Mals", "USen.Product.110.sarc.zs"), patchText = Path.Combine(root, "out", "seed_" + seed, "patch", usen);
-                    check(File.Exists(patchText) && File.Exists(Path.Combine(mod, "romfs", usen))
-                          && !File.ReadAllBytes(patchText).SequenceEqual(File.ReadAllBytes(Path.Combine(mod, "romfs", usen))),
+                    check(File.Exists(patchText) && File.Exists(Path.Combine(ourMod, "romfs", usen))
+                          && !File.ReadAllBytes(patchText).SequenceEqual(File.ReadAllBytes(Path.Combine(ourMod, "romfs", usen))),
                           "the mod's English text carries Longshot's PC wording");
-                    check(realState() == before, "the real game folder and profile are unchanged: " + before);
+                    check(realState() == before, "the real game folder and profiles are unchanged: " + before);
                     var status = new Thread(() =>
                     {
                         Step("Test: the mod's status", "tools/install.py mod-status " + Q(g.Romfs));
@@ -2581,15 +2701,18 @@ namespace RandoOfTime
                         SafeInvoke(() =>
                         {
                             check(said.Contains("installed as a mod:") && said.Contains(" files, complete") && !said.Contains(" CHANGED"), "mod-status: complete");
-                            check(said.Contains("in Longshot's Mods list: OFF"), "mod-status: switched off in Longshot's Mods list");
+                            check(said.Contains("in the " + LongshotGame.OurProfileName + " profile") && said.Contains("in Longshot's Mods list: on")
+                                  && said.Contains("an older seed is in your Self-test profile"), "mod-status: in our profile, switched on, and Default's older seed");
                             var plan = PlanRestore("longshot", home);
-                            check(plan.HasMod && !plan.OldInstall && plan.Message.Contains(mod) && plan.Message.Contains(seed), "the restore question names the seed and its mod folder");
+                            check(plan.HasMod && !plan.OldInstall && plan.Message.Contains(ourMod) && plan.Message.Contains(seed) && plan.Message.Contains(copy),
+                                  "the restore question names the seed, its mod folder and Default's older seed");
                             Restore(false, ok2 =>
                             {
                                 check(ok2, "Restore the original game: done");
-                                check(!Directory.Exists(mod), "the mod folder is gone");
-                                check(ours() == null && listed().Count == 1, "its line in the profile's Mods list is gone, the other mod's stays");
-                                check(realState() == before, "the real game folder and profile are still unchanged");
+                                check(!Directory.Exists(ourMod) && oursIn(mine) == null && File.Exists(Path.Combine(mine, "profile.json")),
+                                      "the mod folder and its line are gone from our profile, which stays");
+                                check(!Directory.Exists(copy) && ours() == null && listed().Count == 1, "Default's older seed and its line are gone, the other mod's stays");
+                                check(realState() == before, "the real game folder and profiles are still unchanged");
                                 var after = PlanRestore("longshot", home);
                                 check(after.Nothing != null, "afterwards there's nothing to restore");
                                 end();
@@ -3047,20 +3170,23 @@ namespace RandoOfTime
                         var game = LongshotGame.Find(dest);
                         if (Step("Installing the seed as a Longshot mod", "tools/install.py mod-install " + Q(romfs) + " " + Q(patch), "install") != 0)
                         { result = "The seed couldn't be installed: " + (string.IsNullOrEmpty(lastStepLine) ? "see the log." : lastStepLine); Log(result); return; }
+                        if (game.Four) game = LongshotGame.Find(dest);  // the first install on 4.0 makes our own profile
                         try { File.WriteAllText(Path.Combine(game.ModDir, "seed.txt"), "Seed " + seed + Environment.NewLine + "Made " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + Environment.NewLine + "Files: " + final + Environment.NewLine); }
                         catch (Exception) { }
                         result = "Done: seed " + seed + " is installed as a Longshot mod, in " + game.ModDir + ". Longshot's own game files are untouched. "
-                               + "Start the game from Longshot and begin a NEW file. " + (game.Four ? "Longshot's Mods list" : "Longshot's Mods tab (F1 in game)") + " lists the seed; "
+                               + (game.Four ? "Pick the " + game.ProfileName + " profile in Longshot's launcher, press Play and begin a NEW file (your other profiles play the game as it is). Its Mods list"
+                                            : "Start the game from Longshot and begin a NEW file. Longshot's Mods tab (F1 in game)") + " lists the seed; "
                                + "\"Restore the original game\" takes it out.";
                         Log(result);
-                        status = "Done: seed " + seed + " is a Longshot mod. Begin a NEW file.";
+                        status = game.Four ? "Done: seed " + seed + " is in the " + game.ProfileName + " profile. Begin a NEW file there."
+                                           : "Done: seed " + seed + " is a Longshot mod. Begin a NEW file.";
                         if (game.Four && CodePatches(final).Count > 0)
                         {
                             // Longshot 4.0 builds the code in when you press Play, once you've allowed that code
                             // (tools/install.py says whether you already have)
                             Log("This seed also changes the game's code (its exefs folder). If Longshot asks you to allow the seed's code when you press Play, say yes: "
                                 + "until you do, Longshot leaves the whole seed out of the game.");
-                            status = "Done: seed " + seed + " is a Longshot mod. Press Play (allow its code if Longshot asks), then begin a NEW file.";
+                            status = "Done: seed " + seed + " is in the " + game.ProfileName + " profile. Press Play (allow its code if Longshot asks), then begin a NEW file.";
                         }
                         else if (CodePatches(final).Count > 0)
                         {
@@ -3561,6 +3687,13 @@ namespace RandoOfTime
                 plan.HasMod = File.Exists(LongshotGame.RecordIn(plan.ModDir)) || File.Exists(Path.Combine(plan.ModDir, "randomizer_files.txt"))
                               || (game.Four && Directory.Exists(game.ImportedCopy));  // 4.0: the launcher's copy of a 3.x seed
                 if (game.Four && !File.Exists(LongshotGame.RecordIn(plan.ModDir)) && Directory.Exists(game.ImportedCopy)) plan.ModDir = game.ImportedCopy;
+                var oldSeeds = game.OldSeeds();  // 4.0: seeds in the player's other profiles, from before our own profile
+                if (!plan.HasMod && oldSeeds.Count > 0)
+                {
+                    plan.HasMod = true;
+                    plan.ModDir = oldSeeds[0];
+                    oldSeeds.RemoveAt(0);
+                }
                 plan.OldInstall = File.Exists(record) && File.Exists(Path.Combine(store, "SHA256SUMS.txt"));
                 if (!plan.HasMod && !plan.OldInstall)
                 {
@@ -3577,6 +3710,8 @@ namespace RandoOfTime
                 {
                     msg.Append((seed != null ? "Seed " + seed + " is" : "The seed is") + " a Longshot mod: its folder, " + plan.ModDir
                                + ", is deleted. The seed never changed Longshot's own game files, so they stay as they are, and so do other mods.");
+                    foreach (var o in oldSeeds)
+                        msg.Append("\n\nAn older seed in another of your profiles comes out too: " + o + ".");
                     if (plan.OldInstall)
                         msg.Append("\n\nAn older seed" + (old != null && old != seed ? " (" + old + ")" : "") + " that this randomizer put into the game files "
                                    + "themselves comes out first: Longshot's original files go back in " + plan.Romfs + ".");
@@ -3585,7 +3720,9 @@ namespace RandoOfTime
                     msg.Append((seed != null ? "Seed " + seed + " was" : "A seed was") + " put into Longshot's game files themselves, as the randomizer did "
                                + "before Longshot had mods: Longshot's original files go back in " + plan.Romfs + ", from the copies kept next to the game.");
                 msg.Append("\n\nYour saves stay as they are. Afterwards Longshot plays the vanilla game, with no seed, until you make a new one.");
-                if (plan.HasMod) msg.Append(" To play without the seed only for a while, switch it off on Longshot's Mods tab (F1 in game) instead.");
+                if (plan.HasMod && game.Four && game.OurProfile)
+                    msg.Append(" To play the game as it is only for a while, pick another profile in Longshot's launcher instead: the seed stays in " + game.ProfileName + ".");
+                else if (plan.HasMod) msg.Append(" To play without the seed only for a while, switch it off on Longshot's Mods tab (F1 in game) instead.");
                 plan.Message = msg.ToString();
                 plan.DoneMessage = (plan.HasMod ? "The seed's mod folder is gone from " + Path.GetDirectoryName(plan.ModDir) + (plan.OldInstall ? ", and " : ". ") : "")
                                  + (plan.OldInstall ? "Longshot's original game files are back in " + plan.Romfs + (plan.HasMod ? " (an older seed had changed them). " : ". ")

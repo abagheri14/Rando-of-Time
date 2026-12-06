@@ -14,6 +14,13 @@ Longshot 4.0 (with Launcher 2.0) moved everything around:
   Longshot version, and the mod list as {"id", "path", "on"}, where the lower mod wins a file both have), trust.json
   (whose code the player accepted), mods/<folder>, saves/save/<account>/slot_NN. The game folder's mods folder isn't
   read any more.
+
+Seeds go into a profile of our own, "Rando of Time" (make_profile: the install makes it the first time), so your
+Default profile stays the plain game and playing it never needs a restore. It's a new profile beside yours, with your
+Default's game, language, upscalers and settings folder, and nothing else of it: no mods but ours, no saves, no trust.
+You pick it in the launcher like any profile. Its profile.json has our key PROFILE_KEY holding its own id, which is
+how we find it again (every writer of profile.json keeps keys it doesn't know, and a copy the launcher makes of it
+gets another id, so it isn't ours).
 - The game files aren't unpacked any more. The game reads them straight from the .nup you gave the launcher, through
   data/longshot_romfs.idx: "LSRI", u32 version 1, u64 file count, the .nup's size and SHA-256, the lengths of the
   .nup's path and of the name table, that path, then each file (u64 offset in the .nup, u64 stored size, u64 size,
@@ -45,6 +52,9 @@ SKIPPED = ("TerrainArc/", "Bake/", "Tex/", "Model/", "Event/Movie/", "Sound/Reso
 EXPORT_FORMAT = 1
 SIDE = "rando-of-time"  # our folder in the launcher folder: romfs (the game files), original
 DEFAULT_PROFILE = "default"
+PROFILE_NAME = "Rando of Time"  # our own profile's name in the launcher
+PROFILE_KEY = "rando_of_time"  # in our profile's profile.json: its own id
+PROFILE_COLOR = "#C9A23F"  # the app's gold
 MOD_FOLDER = "rando-of-time"  # the seed's folder in a profile's mods: with no mod.toml its id is local/<this>
 MOD_ID = "local/" + MOD_FOLDER
 FILES_FROM = "content:sha256:" + hashlib.sha256(b"").hexdigest()  # trust.json's "from" for a mod without mod.toml
@@ -76,6 +86,36 @@ def _plain(path):
     return path[4:] if path.startswith("\\\\?\\") else path
 
 
+def _on_ids(prof):
+    """The ids of the mods a profile.json has switched on (a "copied" one is one Longshot found and left off)."""
+    return {m.get("id") for m in (prof or {}).get("mods") or []
+            if isinstance(m, dict) and m.get("on", True) is not False and not m.get("copied")}
+
+
+def _build_of(builds, prof):
+    """The game folder a profile plays. The builder makes one per set of code mods (longshot_build.json lists them),
+    and profiles with the same set share it, so it's the one whose code mods are all on in the profile, the most of
+    them, then the newest. None when no build folder has a record."""
+    want = _on_ids(prof)
+    best = None
+    try:
+        names = os.listdir(builds)
+    except OSError:
+        return None
+    for name in names:
+        path = os.path.join(builds, name)
+        rec = _json(os.path.join(path, "longshot_build.json"))
+        if not isinstance(rec, dict) or not os.path.exists(os.path.join(path, "data", "longshot_romfs.idx")):
+            continue
+        mods = rec.get("mods") if isinstance(rec.get("mods"), dict) else {}
+        ids = {m.get("id") for m in mods.get("mods") or [] if isinstance(m, dict)}
+        if ids <= want:
+            key = (len(ids), os.path.getmtime(path))
+            if best is None or key > best[0]:
+                best = (key, path)
+    return best[1] if best else None
+
+
 class Game:
     """One profile of a Longshot 4.0 launcher folder, and the game it plays."""
 
@@ -91,11 +131,12 @@ class Game:
         self.version = (info or {}).get("version") or (info or {}).get("name")
         self.build = None  # the game folder
         if self.version_dir:
-            name = _name((info or {}).get("build"))
             builds = os.path.join(self.version_dir, "builds")
-            if name and os.path.isdir(os.path.join(builds, name)):
+            self.build = _build_of(builds, prof)
+            name = _name((info or {}).get("build"))
+            if not self.build and name and os.path.isdir(os.path.join(builds, name)):
                 self.build = os.path.join(builds, name)
-            elif os.path.isdir(builds):  # the newest one with game files
+            elif not self.build and os.path.isdir(builds):  # the newest one with game files
                 found = [os.path.join(builds, d) for d in os.listdir(builds)
                          if os.path.exists(os.path.join(builds, d, "data", "longshot_romfs.idx"))]
                 self.build = max(found, key=os.path.getmtime) if found else None
@@ -149,27 +190,97 @@ def is_profile(path):
     return bool(path) and os.path.isfile(os.path.join(path, "profile.json"))
 
 
-def _profile_of(home):
-    profiles = os.path.join(home, "profiles")
-    if is_profile(os.path.join(profiles, DEFAULT_PROFILE)):
-        return os.path.join(profiles, DEFAULT_PROFILE)
+def profiles_of(home):
+    """Every profile folder of the launcher folder, sorted by id."""
+    root = os.path.join(home, "profiles")
     try:
-        found = sorted(os.path.join(profiles, d) for d in os.listdir(profiles) if is_profile(os.path.join(profiles, d)))
+        return [os.path.join(root, d) for d in sorted(os.listdir(root)) if is_profile(os.path.join(root, d))]
     except OSError:
-        found = []
-    return found[0] if found else None
+        return []
+
+
+def is_ours(profile):
+    prof = _json(os.path.join(profile, "profile.json"))
+    return isinstance(prof, dict) and prof.get(PROFILE_KEY) == os.path.basename(os.path.normpath(profile))
+
+
+def our_profile(home):
+    """Our own profile's folder, once an install made it, else None."""
+    return next((p for p in profiles_of(home) if is_ours(p)), None)
+
+
+def base_profile(home):
+    """The player's own profile ours is made from (and where seeds went before ours): Default, else the first."""
+    theirs = [p for p in profiles_of(home) if not is_ours(p)]
+    return next((p for p in theirs if os.path.basename(p) == DEFAULT_PROFILE), theirs[0] if theirs else None)
+
+
+def _profile_of(home):
+    return our_profile(home) or base_profile(home)
+
+
+def planned_profile(home):
+    """Our profile's folder: where it is, or where make_profile puts it (p- and 8 hex digits, like the launcher's ids,
+    the same on every PC unless a profile there has it already)."""
+    have = our_profile(home)
+    if have:
+        return have
+    root = os.path.join(home, "profiles")
+    return next(os.path.join(root, f"p-{h}") for h in (hashlib.sha256(f"{SIDE}:{i}".encode()).hexdigest()[:8]
+                                                         for i in range(1000))
+                if not os.path.lexists(os.path.join(root, f"p-{h}")))
+
+
+def make_profile(home):
+    """Our own profile, made the first time (see the top of this file), and its folder returned. It's put together in
+    our folder beside the profiles and moved in whole, so the launcher never sees half of it."""
+    have = our_profile(home)
+    if have:
+        return have
+    base = base_profile(home)
+    bp = _json(os.path.join(base, "profile.json")) if base else None
+    if not isinstance(bp, dict) or bp.get("v", 1) != 1:
+        raise ValueError(f"no profile in {home} to make the {PROFILE_NAME} profile from: play the game once in "
+                         f"Longshot's launcher first")
+    root = os.path.join(home, "profiles")
+    pid = os.path.basename(planned_profile(home))
+    prof = {"v": 1, "name": PROFILE_NAME, "color": PROFILE_COLOR}
+    lib = _json(os.path.join(home, "library.json")) or {}
+    if bp.get("version") and bp.get("version") != lib.get("default"):
+        prof["version"] = bp["version"]  # a version they chose for Default (else the launcher's, as it changes)
+    for k in ("game", "language", "upscalers", "prepare_shaders"):  # not its licences: those are the player's to give
+        if k in bp:
+            prof[k] = bp[k]
+    prof["mods"] = []
+    prof[PROFILE_KEY] = pid
+    import shutil
+    tmp = os.path.join(home, SIDE, "profile.part")
+    if os.path.lexists(tmp):
+        shutil.rmtree(tmp)
+    os.makedirs(os.path.join(tmp, "mods"))
+    if os.path.isdir(os.path.join(base, "settings")):  # the game's settings (graphics, controls) as in Default
+        shutil.copytree(os.path.join(base, "settings"), os.path.join(tmp, "settings"), symlinks=True)
+    if os.path.isfile(os.path.join(base, "longshot_env.txt")):  # and the game switches you gave it
+        shutil.copyfile(os.path.join(base, "longshot_env.txt"), os.path.join(tmp, "longshot_env.txt"))
+    with open(os.path.join(tmp, "profile.json"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(prof, indent=2, ensure_ascii=False) + "\n")
+    os.makedirs(root, exist_ok=True)
+    os.replace(tmp, os.path.join(root, pid))
+    return os.path.join(root, pid)
 
 
 def find(path):
     """The Game for a launcher folder, a profile, a version folder, a game (build) folder or our game files folder
-    (or anything inside the launcher folder), or None when it isn't Longshot 4.0's."""
+    (or anything inside the launcher folder), or None when it isn't Longshot 4.0's. Short of a profile named, it's
+    our own profile, else the player's Default."""
     if not path:
         return None
     p = os.path.abspath(_plain(path))
     stamp = _json(os.path.join(p, STAMP))
     if stamp and is_home(stamp.get("home") or ""):
         prof = stamp.get("profile")
-        return Game(stamp["home"], prof if is_profile(prof or "") else _profile_of(stamp["home"]))
+        return Game(stamp["home"], our_profile(stamp["home"]) or (prof if is_profile(prof or "") else
+                                                                  _profile_of(stamp["home"])))
     d = p
     for _ in range(6):  # up to the launcher folder
         if is_home(d):
@@ -529,6 +640,7 @@ def main(cmd, path):
                   "builder", "export_dir"):
             print(f"{k:11} {getattr(game, k)}")
         print(f"{'exported':11} {exported(game) or 'no'}")
+        print(f"{'ours':11} {our_profile(game.home) or 'not made yet (the first install makes it)'}")
         for m in mod_list(game):
             print(f"  mod {m.get('id')} ({m.get('path')}) {'on' if m.get('on', True) else 'off'}")
     elif cmd == "export":
