@@ -334,8 +334,12 @@ def main():
     report = casemod.report(_json(res) if res else None, os.path.join(run, "longshot_log.txt"), cases)
     for line in report["lines"]:
         say(line)
+    # (the game itself exits 1 on every run: test mode counts the seed, which has no script, as a mod that didn't
+    # start. So its exit code only says something when a test failed)
+    why = ("the game ran past --timeout and got stopped; " if code is None
+           else f"game exit {code}; " if report["failed"] else "")
     say(f"{report['passed']} passed, {report['failed']} failed, {report['skipped']} skipped in {took / 60:.1f} min"
-        f" (game exit {code}; everything is in {run})")
+        f" ({why}everything is in {run})")
     sys.exit(0 if res and report["failed"] == 0 else 1)
 
 
