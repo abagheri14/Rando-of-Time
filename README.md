@@ -251,9 +251,9 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
   OoTR's last junk pass is made to respect item rules (`install_rule_fill`). The generator runs with
   `PYTHONHASHSEED=0` so a seed always comes out as the same game, and `RANDO_DEBUG=1` prints why each failed attempt
   failed.
-- **No vanilla spots by chance** (`tools/rando/no_vanilla.py`). Nothing keeps its own vanilla item unless a setting
-  locks it there. It's the remake setting `remake_avoid_vanilla_spots`, on by default, and `false` leaves OoTR's fill
-  exactly as it is.
+- **No vanilla spots by chance** (`tools/rando/no_vanilla.py`). With the remake setting `remake_avoid_vanilla_spots`
+  on, nothing keeps its own vanilla item unless a setting locks it there. It's off by default, which leaves OoTR's
+  fill exactly as it is.
   - Dungeon-confined items (keys, maps, compasses and boss keys in their own dungeon, hideout keys in the fortress)
     refuse their own vanilla spot during OoTR's fill. If the fill finds no spot for an item, that item drops the
     rule, and after 10 failed attempts every item does.
