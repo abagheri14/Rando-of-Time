@@ -12,6 +12,8 @@ namespace RandoOfTime
     class Setting
     {
         public string Name, Label, Tooltip, Summary, Type, Tab, Section;
+        public bool Looks;  // on the Cosmetics or SFX tab: presets leave it alone
+        public bool Quick;  // a Quick Setup row: picks values for other settings, and is never written itself
         public object Default;
         public List<string[]> Choices = new List<string[]>();
         public int Min, Max = 1000, Step = 1;

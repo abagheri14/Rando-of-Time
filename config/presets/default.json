@@ -1,0 +1,7 @@
+{
+ "_name": "Default",
+ "_order": 0,
+ "_about": "The classic randomizer: items, songs and rewards are shuffled, keys stay where the game has them, and the world opens up the way it does in the game.",
+ "base": "config/rando_settings.json",
+ "settings": {}
+}

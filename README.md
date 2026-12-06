@@ -114,8 +114,10 @@ As far as I know, no other remake randomizer does all of this in one place.
   the game only gives the other age: the adult walks into the Deku Tree and the Bottom of the Well, you can leave the
   Water Temple without a Scale or Iron Boots, and with entrances shuffled the child gets past the walls in front of
   the Forest and Fire Temples.
-- **Presets:** Easy, Open world, Keysanity, Full shuffle and Races, plus OoTR's own presets, under the app's
-  Presets button. OoTR settings strings work from the command line.
+- **Presets and Quick Setup:** pick a preset (Default, Beginner, Open World, Race or Full Shuffle), or mix your own on
+  the Quick Setup tab: World, Ganon's Castle, Item Spots, Dungeon Items, Difficulty, Pace and Help, and Chaos, one
+  pick each, so Keysanity with Hard difficulty and Chaos on is three clicks. Tournament and community presets are
+  there too. None of it touches your colours and sounds. Settings strings work from the command line.
 - **Race seeds:** turn off Create Spoiler Log and the seed folder only gets the settings, no items.
 
 What the project can't do yet, and why, is in [LIMITATIONS.md](LIMITATIONS.md).
@@ -124,7 +126,8 @@ What the project can't do yet, and why, is in [LIMITATIONS.md](LIMITATIONS.md).
 
 1. Get Longshot running with your own copy of the game.
 2. Open `RandoOfTime.exe` and choose your target (Longshot, Rekarina, a Switch emulator or a modded Switch). Pick
-   your settings (or start from one under **Presets**) and press **Make the seed**. On Longshot the seed installs as a separate mod, and **Restore the
+   a preset under **Settings** or mix one on the **Quick Setup** tab (and change anything you like) and press
+   **Make the seed**. On Longshot the seed installs as a separate mod, and **Restore the
    original game** takes it out again so you play from the original files.
 3. Start a new save file for every seed. If you picked one of D-pad Gear Switching's **Wheel** choices, build the
    game again in the Longshot launcher first: those change the game's code, and Longshot only takes code changes
@@ -594,9 +597,13 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     files back (`tools/install.py restore`). In a mod folder it removes the seed's files, going by its
     `randomizer_files.txt` list, so other mods stay.
   - Settings files load through `tools/release/resolve_settings.py`, which handles base chains and familiar names,
-    and they keep their list order. A seed folder's `settings_used.json` brings its seed along. The Presets button
-    lists the defaults, our presets (`config/presets/*.json`, settings files with a `_name`, `_order` and `_about`)
-    and OoTR's (`resolve_settings.py --preset NAME`, over our defaults). The app only writes what differs from each setting's default. That's the base
+    and they keep their list order. A seed folder's `settings_used.json` brings its seed along. The preset picker
+    lists our presets (`config/presets/*.json`, settings files with a `_name`, `_order` and `_about`) and the
+    tournament and community ones (`resolve_settings.py --preset NAME`, over our defaults). The export resolves and
+    checks each of ours into the schema, so picking one is instant and leaves Cosmetics and SFX alone, and the picker
+    shows which preset your settings match, or Custom. The Quick Setup tab comes from `config/quick_setup.json`:
+    rows that each own their settings, with a few choices each. The export checks that no two rows share a setting,
+    that no mix of choices greys out one of their values, and that every preset is one choice from each row. The app only writes what differs from each setting's default. That's the base
     file's value, or else the generator's own, which for remake settings without `REMAKE_DEFAULTS` is
     `remake_ui.DEFAULTS`. The export refuses a setting with no default at all. So a setting you leave alone behaves
     the same as without the app, and the same settings make the same seed. We checked that, and one of my test plans

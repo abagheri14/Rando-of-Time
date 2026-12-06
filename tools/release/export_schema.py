@@ -564,11 +564,17 @@ def main(out=OUT):
         for name, *_ in w["when"] + w.get("any", []):
             if name not in shown:
                 sys.exit(f"remake_ui.py: a warning needs {name}, which the app doesn't show")
-    json.dump({"format": 1, "tabs": tabs, "presets": presets, "warnings": remake_ui.WARNINGS},
+    import resolve_settings  # our presets, resolved the way the app loads a settings file
+    base = json.load(open(os.path.join(HERE, "config", "rando_settings.json"), encoding="utf-8")).get("settings", {})
+    ours = app_layout.presets(tabs, resolve_settings.resolve, base)
+    quick = app_layout.quick_setup(tabs, base, ours)
+    json.dump({"format": 1, "tabs": tabs, "quick_setup": quick, "app_presets": ours, "presets": presets,
+               "warnings": remake_ui.WARNINGS},
               open(out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     n = sum(len(s["settings"]) for t in tabs for s in t["sections"])
     print(f"{out}: {len(tabs)} tabs, {n} settings; {probed['values']} values tried, not offered: "
-          f"{', '.join(probed['dropped']) or 'none'}; left to settings files: {', '.join(hidden)}")
+          f"{', '.join(probed['dropped']) or 'none'}; left to settings files: {', '.join(hidden)}; "
+          f"presets: {', '.join(p['name'] for p in ours)}")
 
 
 if __name__ == "__main__":

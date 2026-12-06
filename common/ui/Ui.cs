@@ -310,6 +310,7 @@ namespace RemakeUi
         public ButtonKind Kind = ButtonKind.Secondary;
         public float FontPt = 10f;
         public string Glyph;  // an optional symbol before the text (Segoe UI Symbol / Segoe MDL2 Assets)
+        public bool Drop;     // opens a list: the text sits at the left and a chevron at the right
         bool hover, down;
 
         public FlatButton() { Cursor = Cursors.Hand; TabStop = true; }
@@ -363,7 +364,13 @@ namespace RemakeUi
             Gfx.Stroke(g, r, rad, Focused && ShowFocusCues ? Pal.GoldHi : border, Math.Max(1f, S));
             var font = Kind == ButtonKind.Primary ? F(FontPt + 1f, FontStyle.Bold, Fonts.Serif) : F(FontPt);
             string text = string.IsNullOrEmpty(Glyph) ? Text : Glyph + "  " + Text;
-            Gfx.Text(g, text, font, ClientRectangle, Enabled || Kind == ButtonKind.Primary ? fg : faint, Gfx.Center);
+            var ink = Enabled || Kind == ButtonKind.Primary ? fg : faint;
+            if (Drop)
+            {
+                Gfx.Text(g, text, font, new Rectangle(Px(12), 0, Width - Px(12) - Px(30), Height), ink, Gfx.Left);
+                Gfx.Chevron(g, new RectangleF(Width - Px(30), 0, Px(22), Height), ink, Math.Max(1.4f, 1.6f * S));
+            }
+            else Gfx.Text(g, text, font, ClientRectangle, ink, Gfx.Center);
         }
     }
 
@@ -856,6 +863,25 @@ namespace RemakeUi
 
         public void ShowUnder(Control owner, Rectangle anchor, int dpi, int width, int rows)
         {
+            Fit(dpi, width, rows);
+            var p = owner.PointToScreen(new Point(anchor.Left, anchor.Bottom + 2 * dpi / 96));
+            var wa = Screen.FromControl(owner).WorkingArea;
+            if (p.Y + Height > wa.Bottom) p.Y = owner.PointToScreen(new Point(0, anchor.Top)).Y - Height - 2 * dpi / 96;
+            Show(p);
+            List.Focus();
+        }
+
+        // at a point on the screen (its top left), for a list that opens beside its owner
+        public void ShowAt(Point screen, int dpi, int width, int rows)
+        {
+            Fit(dpi, width, rows);
+            Show(screen);
+            List.Focus();
+        }
+
+        // its size for the first `rows` rows at this DPI, scrolled to the selected row
+        public void Fit(int dpi, int width, int rows)
+        {
             List.ForcedDpi = dpi;
             int h = 0;
             for (int i = 0; i < List.Items.Count && i < rows; i++)
@@ -872,11 +898,6 @@ namespace RemakeUi
                 var r = List.RowRect(List.Selected);
                 List.Scroll.ScrollTo(r.Top + List.Scroll.Offset - h / 3, r.Bottom + List.Scroll.Offset);
             }
-            var p = owner.PointToScreen(new Point(anchor.Left, anchor.Bottom + 2 * dpi / 96));
-            var wa = Screen.FromControl(owner).WorkingArea;
-            if (p.Y + Height > wa.Bottom) p.Y = owner.PointToScreen(new Point(0, anchor.Top)).Y - Height - 2 * dpi / 96;
-            Show(p);
-            List.Focus();
         }
     }
 

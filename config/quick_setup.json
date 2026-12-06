@@ -1,0 +1,125 @@
+{
+ "_about": "The app's Quick Setup tab: one pick per row, and each row only changes its own settings, so any mix works. The first choice of each row is the defaults. Settings use the app's own names. config/presets/*.json are whole setups, and tools/release/export_schema.py checks that each one is a choice from every row (plus anything no row covers).",
+ "sections": [
+  {
+   "name": "The World",
+   "rows": [
+    {
+     "id": "world",
+     "name": "World",
+     "about": "How much of the world is open from the start.",
+     "choices": [
+      {"id": "game", "name": "As in the Game", "about": "Everything opens up the way it does in the game.", "settings": {}},
+      {"id": "open", "name": "Open", "about": "The forest, Kakariko's gate, the Door of Time and Jabu-Jabu are open, and only one carpenter needs saving in Gerudo's Fortress.",
+       "settings": {"open_forest": "open", "open_kakariko": "open", "open_door_of_time": "open", "remake_jabu_mouth": "open", "gerudo_fortress": "fast"}},
+      {"id": "wide", "name": "Wide Open", "about": "Nothing blocks your way: every gate, door, river and bridge is open from the start, and the carpenters are already free.",
+       "settings": {"open_forest": "open", "open_kakariko": "open", "open_door_of_time": "open", "remake_jabu_mouth": "open", "gerudo_fortress": "open",
+                    "zora_fountain": "open", "remake_sleeping_waterfall": "open", "remake_gerudo_bridge_open": true}}
+     ]
+    },
+    {
+     "id": "goal",
+     "name": "Ganon's Castle",
+     "about": "What the Rainbow Bridge, the Light Arrows and Ganon's Boss Key ask for.",
+     "choices": [
+      {"id": "game", "name": "As in the Game", "about": "The bridge appears once you have the Shadow and Spirit Medallions, all six trials are up, and Ganon's Boss Key is in his castle.", "settings": {}},
+      {"id": "three", "name": "Three Dungeons", "about": "The bridge needs any three Stones or Medallions, there are no trials, and there's no Ganon's Boss Key to find.",
+       "settings": {"bridge": "dungeons", "bridge_rewards": 3, "trials": 0, "shuffle_ganon_bosskey": "remove"}},
+      {"id": "four_seven", "name": "Four and Seven", "about": "The bridge needs four Stones or Medallions, there are no trials, and Zelda gives you the Light Arrows and Ganon's Boss Key once you have seven.",
+       "settings": {"bridge": "dungeons", "bridge_rewards": 4, "trials": 0, "shuffle_ganon_bosskey": "on_lacs", "lacs_condition": "dungeons", "lacs_rewards": 7}},
+      {"id": "nine", "name": "All Nine", "about": "The bridge needs all three Stones and all six Medallions. The trials and Ganon's Boss Key stay as in the game.",
+       "settings": {"bridge": "dungeons"}},
+      {"id": "down", "name": "Bridge Down", "about": "The Rainbow Bridge is there from the start, with no trials and no Ganon's Boss Key: find the Light Arrows and go.",
+       "settings": {"bridge": "open", "trials": 0, "shuffle_ganon_bosskey": "remove"}}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Items",
+   "rows": [
+    {
+     "id": "spots",
+     "name": "Item Spots",
+     "about": "Which places can hold items.",
+     "choices": [
+      {"id": "standard", "name": "Standard", "about": "Chests, Heart Pieces, song spots, bosses and everyone who gives you something.", "settings": {}},
+      {"id": "more", "name": "More", "about": "Songs can be anywhere, and shops, Business Scrubs, merchants and the Potion Shop sell items too, at fair prices.",
+       "settings": {"shuffle_song_items": "any", "shopsanity": "4", "shuffle_scrubs": "low", "shuffle_expensive_merchants": true,
+                    "remake_merchant_prices": "cheap_balanced", "remake_fairy_prices": "cheap_balanced", "remake_shuffle_potion_shop": true}},
+      {"id": "everything", "name": "Everything", "about": "All of More, and every pot, crate, beehive, cow, Gold Skulltula and loose rupee or heart holds something. Long and demanding.",
+       "settings": {"shuffle_song_items": "any", "shopsanity": "4", "shuffle_scrubs": "low", "shuffle_expensive_merchants": true,
+                    "remake_merchant_prices": "cheap_balanced", "remake_fairy_prices": "cheap_balanced", "remake_shuffle_potion_shop": true,
+                    "shuffle_pots": "all", "shuffle_crates": "all", "shuffle_beehives": true, "shuffle_cows": true, "tokensanity": "all",
+                    "shuffle_freestanding_items": "all"}}
+     ]
+    },
+    {
+     "id": "dungeon",
+     "name": "Dungeon Items",
+     "about": "Where keys, maps and compasses can be.",
+     "choices": [
+      {"id": "standard", "name": "Standard", "about": "Keys are where the game has them, and maps and compasses are left out.", "settings": {}},
+      {"id": "maps", "name": "Standard, with Maps", "about": "Keys are where the game has them, and you start with every map and compass.",
+       "settings": {"shuffle_map": "startwith", "shuffle_compass": "startwith"}},
+      {"id": "simple", "name": "Simple", "about": "Boss doors are open (there are no boss keys), and you start with every map and compass.",
+       "settings": {"shuffle_bosskeys": "remove", "shuffle_map": "startwith", "shuffle_compass": "startwith"}},
+      {"id": "any", "name": "Any Dungeon", "about": "Keys, maps and compasses can be in any dungeon, not just their own.",
+       "settings": {"shuffle_smallkeys": "any_dungeon", "shuffle_bosskeys": "any_dungeon", "shuffle_map": "any_dungeon", "shuffle_compass": "any_dungeon"}},
+      {"id": "keysanity", "name": "Keysanity", "about": "Small and boss keys can be anywhere in the world, you start with every map and compass, and the Threads of Time menu keeps track of your keys.",
+       "settings": {"shuffle_smallkeys": "keysanity", "shuffle_bosskeys": "keysanity", "shuffle_map": "startwith", "shuffle_compass": "startwith", "remake_keys_page": true}}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "How It Plays",
+   "rows": [
+    {
+     "id": "difficulty",
+     "name": "Difficulty",
+     "about": "How tough the fights are and how much help is lying around.",
+     "choices": [
+      {"id": "normal", "name": "Normal", "about": "Damage, enemies and items as in the game.", "settings": {}},
+      {"id": "relaxed", "name": "Relaxed", "about": "You take half damage, and there's a spare copy of every major item out there.",
+       "settings": {"damage_multiplier": "half", "item_pool_value": "plentiful"}},
+      {"id": "hard", "name": "Hard", "about": "You take double damage, nothing drops hearts, enemies have half again as much health, Gossip Stones give no fairies, and there are fewer spare items.",
+       "settings": {"damage_multiplier": "double", "no_collectible_hearts": true, "remake_enemy_health": 150, "remake_no_gossip_fairies": true, "item_pool_value": "scarce"}},
+      {"id": "brutal", "name": "Brutal", "about": "You take four times the damage, nothing drops hearts, enemies have twice their health, rolling into walls hurts, Gossip Stones give no fairies, and there's nothing spare at all.",
+       "settings": {"damage_multiplier": "quadruple", "no_collectible_hearts": true, "remake_enemy_health": 200, "remake_no_gossip_fairies": true, "item_pool_value": "minimal", "deadly_bonks": "normal"}}
+     ]
+    },
+    {
+     "id": "pace",
+     "name": "Pace and Help",
+     "about": "Skipped scenes, timesavers and helpers.",
+     "choices": [
+      {"id": "game", "name": "As in the Game", "about": "Every scene and side quest plays out the way it does in the game.", "settings": {}},
+      {"id": "faster", "name": "Faster", "about": "Intros and long scenes are cut, chests open fast, the beans are planted, the mask quest is done, and the Cucco and Big Poe hunts need just one.",
+       "settings": {"remake_skip_intro": true, "remake_skip_movies": true, "remake_skip_area_intros": true, "fast_chests": true, "no_guard_stealth": true,
+                    "no_escape_sequence": true, "remake_early_beds": true, "remake_faster_blocks": true, "fast_bunny_hood": true, "remake_kakariko_owl": true,
+                    "scarecrow_behavior": "free", "complete_mask_quest": true, "plant_beans": true, "chicken_count": 1, "big_poe_count": 1,
+                    "gold_skulls_ignore_daytime": true}},
+      {"id": "helpers", "name": "Faster, with Helpers", "about": "All of Faster, and your checks show on the game's map, chests look like what's inside, you hear when you have enough for a goal, and the D-pad switches your gear.",
+       "settings": {"remake_skip_intro": true, "remake_skip_movies": true, "remake_skip_area_intros": true, "fast_chests": true, "no_guard_stealth": true,
+                    "no_escape_sequence": true, "remake_early_beds": true, "remake_faster_blocks": true, "fast_bunny_hood": true, "remake_kakariko_owl": true,
+                    "scarecrow_behavior": "free", "complete_mask_quest": true, "plant_beans": true, "chicken_count": 1, "big_poe_count": 1,
+                    "gold_skulls_ignore_daytime": true, "remake_native_tracker": "on", "correct_chest_appearances": "both", "remake_goal_messages": true,
+                    "remake_dpad_gear": "hold"}}
+     ]
+    },
+    {
+     "id": "chaos",
+     "name": "Chaos",
+     "about": "Extra trouble on top of everything else.",
+     "choices": [
+      {"id": "off", "name": "Off", "about": "No extra trouble.", "settings": {}},
+      {"id": "on", "name": "On", "about": "Enemies are shuffled and there are more of them, Cuccos hold a grudge, fireballs rain on Hyrule Field, flying pots hide among the real ones, and a few nasty surprises wait in holes.",
+       "settings": {"remake_enemizer": "on", "remake_more_enemies": "half", "remake_cucco_revenge": true, "remake_fireball_storms": true,
+                    "remake_fake_pots": true, "remake_special_encounters": true, "remake_zora_ambush": true}}
+     ]
+    }
+   ]
+  }
+ ]
+}

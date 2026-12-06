@@ -1,19 +1,19 @@
 {
- "_name": "Open world",
+ "_name": "Open World",
  "_order": 2,
- "_about": "Nothing blocks your way: the forest, Kakariko, the Door of Time, the fountain and the fortress are open, the bridge is down and Ganon's Castle has no trials or boss key.",
+ "_about": "Everything's open from the start and the Rainbow Bridge is already down. Find the Light Arrows and go wherever you like.",
  "base": "config/rando_settings.json",
  "settings": {
   "open_forest": "open",
   "open_kakariko": "open",
   "open_door_of_time": "open",
-  "zora_fountain": "open",
+  "remake_jabu_mouth": "open",
   "gerudo_fortress": "open",
+  "zora_fountain": "open",
+  "remake_sleeping_waterfall": "open",
+  "remake_gerudo_bridge_open": true,
   "bridge": "open",
-  "shuffle_ganon_bosskey": "remove",
   "trials": 0,
-  "starting_inventory": [
-   "zeldas_letter"
-  ]
+  "shuffle_ganon_bosskey": "remove"
  }
 }

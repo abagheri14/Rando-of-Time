@@ -564,7 +564,7 @@ def apply(tabs, aliases):
     for t in tabs:
         if t["name"] in KEEP_TABS:
             placed.update(e["name"] for s in t["sections"] for e in s["settings"])
-            out.append(dict(t, blurb=TAB_BLURBS.get(t["name"], "")))
+            out.append(dict(t, blurb=TAB_BLURBS.get(t["name"], ""), looks=True))  # presets leave these alone
     left = [n for n in by if n not in placed and n not in gone]
     if left:
         sys.exit(f"app_layout.py: no place in TABS for {left}")
@@ -582,3 +582,129 @@ def apply(tabs, aliases):
         e["summary"] = summary(e)
     tabs[:] = out
     return sorted(gone)
+
+
+def _greyed(by, values):
+    """The rows another setting greys out, the way the app works it out (MainWindow.ApplyDisables): a greyed row
+    counts as its default for the rules of the rest."""
+    def value(n, off):
+        return by[n]["default"] if n in off else values.get(n, by[n]["default"])
+    off = set()
+    for _ in range(3):
+        now = set()
+        for n, e in by.items():
+            if n in off:
+                continue
+            for r in e.get("disable", []):
+                if _hold(value(n, off), r["when"]) and all(_hold(value(a, off), w) for a, w in r.get("and", [])):
+                    now.update(r["settings"])
+        if now == off:
+            break
+        off = now
+    return off
+
+
+def _offered(e, v):
+    """Whether the app can show v for this row."""
+    t = e["type"]
+    if t == "bool":
+        return isinstance(v, bool)
+    if t == "int":
+        lo, hi, step = e.get("min", 0), e.get("max", 1000), max(1, e.get("step", 1))
+        return isinstance(v, int) and not isinstance(v, bool) and lo <= v <= hi and (v - lo) % step == 0
+    keys = {c[0] for c in e.get("choices") or []}
+    if t == "choice":
+        return str(v) in keys
+    if t == "list":
+        return isinstance(v, list) and all(str(x) in keys for x in v)
+    return True
+
+
+def presets(tabs, resolve, base):
+    """config/presets/*.json as the app applies them: each one's values for the rows it changes from the app's
+    defaults (the base file's value, else the row's own). The export stops if a preset sets something the app can't
+    show, a look (presets leave Cosmetics and SFX alone), or a row its own values grey out."""
+    import glob
+    import json
+    import os
+    by = {e["name"]: e for t in tabs if not t.get("looks") for s in t["sections"] for e in s["settings"]}
+    looks = {e["name"] for t in tabs if t.get("looks") for s in t["sections"] for e in s["settings"]}
+    default = {n: base.get(n, e.get("default")) for n, e in by.items()}
+    here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    plain = resolve(os.path.join(here, "config", "rando_settings.json"))
+    out = []
+    for path in glob.glob(os.path.join(here, "config", "presets", "*.json")):
+        meta = json.load(open(path, encoding="utf-8"))
+        name, about, order = meta.get("_name"), meta.get("_about"), meta.get("_order", 99)
+        where = f"config/presets/{os.path.basename(path)}"
+        if not name or not about:
+            sys.exit(f"app_layout.py: {where} needs a _name and an _about")
+        d = resolve(path)
+        values, bad = {}, []
+        for k, v in d.items():
+            if k in by:
+                if v != default[k]:
+                    values[k] = v
+            elif v != plain.get(k):
+                bad.append(f"{k} ({'a look' if k in looks else 'not in the app'})")
+        for k, v in values.items():
+            if not _offered(by[k], v):
+                bad.append(f"{k} = {v!r} (not one of its choices)")
+        off = _greyed(by, values)
+        bad += [f"{k} (greyed out by the preset's other values)" for k in values if k in off]
+        if bad:
+            sys.exit(f"app_layout.py: {where} sets {'; '.join(bad)}")
+        out.append({"id": os.path.splitext(os.path.basename(path))[0], "name": name, "about": about,
+                    "order": order, "values": dict(sorted(values.items()))})
+    out.sort(key=lambda p: (p["order"], p["name"]))
+    if not out or out[0]["values"]:
+        sys.exit("app_layout.py: the first preset should be the defaults (config/presets/default.json)")
+    return [{k: v for k, v in p.items() if k != "order"} for p in out]
+
+
+def quick_setup(tabs, base, ours):
+    """config/quick_setup.json for the app's Quick Setup tab, checked: rows own separate settings, each choice's values
+    are ones the app offers, no mix of choices greys out a value one of them sets, and every preset is one choice from
+    each row (plus settings no row covers). -> the schema's "quick_setup" sections, each row with the settings it owns."""
+    import itertools
+    import json
+    import os
+    here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    q = json.load(open(os.path.join(here, "config", "quick_setup.json"), encoding="utf-8"))
+    by = {e["name"]: e for t in tabs if not t.get("looks") for s in t["sections"] for e in s["settings"]}
+    default = {n: base.get(n, e.get("default")) for n, e in by.items()}
+    rows = [r for s in q["sections"] for r in s["rows"]]
+    owner = {}
+    for r in rows:
+        if not r["choices"] or r["choices"][0]["settings"]:
+            sys.exit(f"app_layout.py: quick setup row {r['id']}: its first choice should be the defaults (no settings)")
+        r["owns"] = sorted({k for c in r["choices"] for k in c["settings"]})
+        for k in r["owns"]:
+            if k not in by:
+                sys.exit(f"app_layout.py: quick setup row {r['id']} sets {k}, which isn't an app setting (or is a look)")
+            if owner.setdefault(k, r["id"]) != r["id"]:
+                sys.exit(f"app_layout.py: quick setup rows {owner[k]} and {r['id']} both set {k}")
+        for c in r["choices"]:
+            for k, v in c["settings"].items():
+                if v == default[k] or not _offered(by[k], v):
+                    sys.exit(f"app_layout.py: quick setup {r['id']}/{c['id']}: {k} = {v!r} is its default or not offered")
+    for mix in itertools.product(*[r["choices"] for r in rows]):
+        values = {k: v for c in mix for k, v in c["settings"].items()}
+        off = _greyed(by, values)
+        if off & set(values):
+            sys.exit(f"app_layout.py: quick setup {'+'.join(c['id'] for c in mix)} greys out {sorted(off & set(values))}")
+
+    def pick(r, values):
+        want = {k: values.get(k, default[k]) for k in r["owns"]}
+        for c in r["choices"]:
+            if all(want[k] == c["settings"].get(k, default[k]) for k in r["owns"]):
+                return c["id"]
+        return None
+    for p in ours:
+        miss = [r["id"] for r in rows if pick(r, p["values"]) is None]
+        if miss:
+            sys.exit(f"app_layout.py: preset {p['name']} isn't one choice of quick setup row(s) {', '.join(miss)}")
+    return [{"name": s["name"], "rows": [{"id": r["id"], "name": r["name"], "about": r["about"], "owns": r["owns"],
+                                          "choices": [{"id": c["id"], "name": c["name"], "about": c["about"],
+                                                       "values": c["settings"]} for c in r["choices"]]}
+                                         for r in s["rows"]]} for s in q["sections"]]

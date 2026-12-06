@@ -526,7 +526,8 @@ namespace RandoOfTime
         }
     }
 
-    // the left column: where the seed goes, the game files, the seed, settings files, and the two big buttons
+    // the left column: where the seed goes, the game files, the preset and settings files, the seed, and the two big
+    // buttons
     class LeftPanel : UiControl
     {
         public readonly TargetList Targets = new TargetList();
@@ -541,13 +542,14 @@ namespace RandoOfTime
         public readonly FlatButton Dice = new FlatButton { Text = "New", FontPt = 9.5f };
         public readonly FlatButton Load = new FlatButton { Text = "Load settings", FontPt = 9.5f };
         public readonly FlatButton Save = new FlatButton { Text = "Save settings", FontPt = 9.5f };
-        public readonly FlatButton Reset = new FlatButton { Text = "Presets", FontPt = 9.5f };  // the defaults are its first entry
+        public readonly FlatButton Preset = new FlatButton { Text = "Preset: Default", FontPt = 10f, Drop = true };
+        public string PresetAbout = "";  // what the preset does, under its name
         public readonly FlatButton Tracker = new FlatButton { Text = "Open the tracker" };
         public readonly ProgressButton Make = new ProgressButton { Text = "Make the seed", Kind = ButtonKind.Primary, FontPt = 12f };
         public string PathTitle = "", RomfsTitle = "";
         public bool ShowRomfs = true;  // Longshot has its own game files, so there's no box to fill
         public const string Note = "Point at a setting for its explanation; right-click it to set it back. Begin a NEW file for each seed.";
-        int yHead1, yPathLabel, yRomfsLabel, yHead2, yNote, noteBottom;
+        int yHead1, yPathLabel, yRomfsLabel, yHead2, yAbout, aboutH, yHead3, yNote, noteBottom;
         // The two big buttons sit on their own footer. When a short window can't hold everything above them (a long
         // folder path wraps over several lines), that part scrolls under the footer instead of running into the
         // buttons. You scroll with the mouse wheel or by tabbing to a field, and a thin bar at the right shows where
@@ -558,7 +560,7 @@ namespace RandoOfTime
         public LeftPanel()
         {
             BackColor = Pal.Panel;
-            var above = new Control[] { Targets, PathBox, Browse, RomfsBox, Browse2, Restore, Seed, Dice, Load, Save, Reset };
+            var above = new Control[] { Targets, PathBox, Browse, RomfsBox, Browse2, Restore, Preset, Load, Save, Seed, Dice };
             foreach (Control c in above)
             {
                 Controls.Add(c);
@@ -579,6 +581,14 @@ namespace RandoOfTime
                 t.WrapLines = true;  // a long folder path wraps, never cut
                 t.Box.TextChanged += (s, e) => PerformLayout();
             }
+        }
+
+        public void ShowPreset(string name, string about)
+        {
+            Preset.Text = "Preset: " + name;
+            PresetAbout = about ?? "";
+            PerformLayout();
+            Invalidate();
         }
 
         protected override void OnMouseWheel(MouseEventArgs e)
@@ -656,10 +666,12 @@ namespace RandoOfTime
             else y += Px(2);
             Restore.SetBounds(x, y, w, fh); y += fh + Px(14);
             yHead2 = y; y += Px(28);
-            Seed.SetBounds(x, y, w - Px(64) - gap, Px(34)); Dice.SetBounds(x + w - Px(64), y, Px(64), Px(34)); y += Px(34) + gap;
-            int third = (w - 2 * gap) / 3;
-            Load.SetBounds(x, y, third, fh); Save.SetBounds(x + third + gap, y, third, fh); Reset.SetBounds(x + 2 * (third + gap), y, w - 2 * (third + gap), fh);
-            y += fh + Px(10);
+            Preset.SetBounds(x, y, w, Px(34)); y += Px(34) + Px(6);
+            yAbout = y; aboutH = string.IsNullOrEmpty(PresetAbout) ? 0 : LabelHeight(PresetAbout, w); y += aboutH + Px(4);
+            int half = (w - gap) / 2;
+            Load.SetBounds(x, y, half, fh); Save.SetBounds(x + half + gap, y, w - half - gap, fh); y += fh + Px(14);
+            yHead3 = y; y += Px(28);
+            Seed.SetBounds(x, y, w - Px(64) - gap, Px(34)); Dice.SetBounds(x + w - Px(64), y, Px(64), Px(34)); y += Px(34) + Px(10);
             yNote = y;
             return y + off;
         }
@@ -678,7 +690,9 @@ namespace RandoOfTime
             Gfx.Text(g, "Where the seed goes", hf, new Rectangle(pad, yHead1, w, Px(28)), Pal.Gold, Gfx.Left);
             Gfx.Text(g, PathTitle, F(9f), new Rectangle(pad, yPathLabel, w, LabelHeight(PathTitle, w)), Pal.Gold, Gfx.Wrap);
             Gfx.Text(g, RomfsTitle, F(9f), new Rectangle(pad, yRomfsLabel, w, LabelHeight(RomfsTitle, w)), Pal.Gold, Gfx.Wrap);
-            Gfx.Text(g, "Seed", hf, new Rectangle(pad, yHead2, w, Px(28)), Pal.Gold, Gfx.Left);
+            Gfx.Text(g, "Settings", hf, new Rectangle(pad, yHead2, w, Px(28)), Pal.Gold, Gfx.Left);
+            if (aboutH > 0) Gfx.Text(g, PresetAbout, F(9f), new Rectangle(pad, yAbout, w, aboutH), Pal.TextDim, Gfx.Wrap);
+            Gfx.Text(g, "Seed", hf, new Rectangle(pad, yHead3, w, Px(28)), Pal.Gold, Gfx.Left);
             if (noteBottom - yNote > Px(40))
                 Gfx.Text(g, Note, F(9f), new Rectangle(pad, yNote, w, noteBottom - yNote), Pal.TextDim, Gfx.Wrap);
             if (maxScroll > 0)  // a thin bar along the right, above the footer, shows where the scrolled part is
@@ -938,7 +952,32 @@ namespace RandoOfTime
         public int ForceDpi;    // --dpi N for testing, lays it out as at that scaling
         readonly AppConfig cfg = AppConfig.Load();
         readonly List<Setting> settings = new List<Setting>();
-        readonly List<string> ootrPresets = new List<string>();  // OoTR's own presets, by name (the schema's "presets")
+        readonly List<string> ootrPresets = new List<string>();  // tournament and community presets, by name (the schema's "presets")
+        // our presets (the schema's "app_presets", from config/presets): a name, what it does and the values it sets
+        class Preset
+        {
+            public string Name, About;
+            public Dictionary<string, object> Values;
+            public Dictionary<string, string> Keys;  // every setting's value as CurrentPreset compares it, made on first use
+        }
+        readonly List<Preset> presets = new List<Preset>();
+        // the schema's "quick_setup" (config/quick_setup.json): rows that each pick values for their own settings
+        class QuickChoice
+        {
+            public string Id, Name, About;
+            public Dictionary<string, object> Values;
+        }
+        class QuickRow
+        {
+            public string Name;
+            public List<string> Owns;
+            public List<QuickChoice> Choices = new List<QuickChoice>();
+            public Setting St;
+        }
+        readonly List<QuickRow> quickRows = new List<QuickRow>();
+        const string QuickBlurb = "Pick one of each, in any mix: each row only changes its own settings, and the other tabs have "
+                                  + "every setting there is. A preset on the left fills these in for you.";
+        string presetFrom;  // the preset or file the settings came from, for "changed from" once you change them
         // the schema's "warnings": settings you can pick but should hear about first, asked before a seed is made
         class Warning
         {
@@ -1067,8 +1106,8 @@ namespace RandoOfTime
         {
             view.IsChanged = st => !st.Off && !Same(Value(st), st.Default);
             view.Shown = ShownValue;
-            view.Changed += st => { ApplyDisables(); tabs.Invalidate(); PerformLayout(); };
-            view.ResetOne += st => { SetValue(st, st.Default); ApplyDisables(); view.Invalidate(); tabs.Invalidate(); };
+            view.Changed += st => { if (st.Quick) ApplyQuick(st); ApplyDisables(); tabs.Invalidate(); PerformLayout(); };
+            view.ResetOne += st => { SetValue(st, st.Default); if (st.Quick) ApplyQuick(st); ApplyDisables(); view.Invalidate(); tabs.Invalidate(); };
             tabs.Changed = p => p.All.Count(st => !st.Off && !Same(Value(st), st.Default));
             tabs.Picked += i => { if (search.Text != "") search.Text = ""; ShowTab(i); };
             search.Box.TextChanged += (s, e) =>
@@ -1099,7 +1138,7 @@ namespace RandoOfTime
                         SetStatus("Settings saved to " + d.FileName, Pal.TextDim);
                     }
             };
-            left.Reset.Click += (s, e) => ShowPresets();
+            left.Preset.Click += (s, e) => ShowPresets();
             left.Make.Click += (s, e) => Run();
             progressTimer.Tick += (s, e) => ProgressTick();
             left.Tracker.Click += (s, e) => OpenTracker();
@@ -1256,6 +1295,41 @@ namespace RandoOfTime
             object names;
             if (d.TryGetValue("presets", out names) && names is ArrayList)
                 foreach (object n in (ArrayList)names) if (n is string) ootrPresets.Add((string)n);
+            object ours;
+            if (d.TryGetValue("app_presets", out ours) && ours is ArrayList)
+                foreach (Dictionary<string, object> pr in (ArrayList)ours)
+                    presets.Add(new Preset { Name = Convert.ToString(pr["name"]), About = Convert.ToString(pr["about"]),
+                                             Values = (Dictionary<string, object>)pr["values"] });
+            object qs;
+            if (d.TryGetValue("quick_setup", out qs) && qs is ArrayList)
+            {
+                var page = new Page { Title = "Quick Setup", Blurb = QuickBlurb };
+                foreach (Dictionary<string, object> sec in (ArrayList)qs)
+                {
+                    var list = new List<Setting>();
+                    foreach (Dictionary<string, object> r in (ArrayList)sec["rows"])
+                    {
+                        var row = new QuickRow { Name = Convert.ToString(r["name"]), Owns = ((ArrayList)r["owns"]).Cast<object>().Select(Convert.ToString).ToList() };
+                        foreach (Dictionary<string, object> c in (ArrayList)r["choices"])
+                            row.Choices.Add(new QuickChoice { Id = Convert.ToString(c["id"]), Name = Convert.ToString(c["name"]), About = Convert.ToString(c["about"]),
+                                                              Values = (Dictionary<string, object>)c["values"] });
+                        var st = new Setting
+                        {
+                            Name = "quick_" + Convert.ToString(r["id"]), Label = row.Name, Type = "choice", Quick = true,
+                            Tooltip = Convert.ToString(r["about"]) + "\n\n" + string.Join("\n", row.Choices.Select(c => c.Name + ": " + c.About)),
+                            Summary = row.Choices[0].About, Default = row.Choices[0].Id, C = 0, Tab = page.Title, Section = Convert.ToString(sec["name"])
+                        };
+                        foreach (var c in row.Choices) st.Choices.Add(new[] { c.Id, c.Name });
+                        st.Choices.Add(new[] { "custom", "Custom" });
+                        st.OffChoices = new HashSet<string> { "custom" };  // shown when nothing matches, never picked
+                        row.St = st;
+                        quickRows.Add(row);
+                        list.Add(st);
+                    }
+                    page.Sections.Add(new KeyValuePair<string, List<Setting>>(Convert.ToString(sec["name"]), list));
+                }
+                pages.Add(page);
+            }
             object warns;
             if (d.TryGetValue("warnings", out warns) && warns is ArrayList)
                 foreach (Dictionary<string, object> w in (ArrayList)warns)
@@ -1272,8 +1346,9 @@ namespace RandoOfTime
                 }
             foreach (Dictionary<string, object> t in (ArrayList)d["tabs"])
             {
-                object bl;
+                object bl, lk;
                 var page = new Page { Title = (string)t["text"], Blurb = t.TryGetValue("blurb", out bl) ? Convert.ToString(bl) : "" };
+                bool looks = t.TryGetValue("looks", out lk) && lk is bool && (bool)lk;
                 foreach (Dictionary<string, object> sec in (ArrayList)t["sections"])
                 {
                     var list = new List<Setting>();
@@ -1281,7 +1356,7 @@ namespace RandoOfTime
                     {
                         var st = MakeSetting(e);
                         if (st == null) continue;
-                        st.Tab = page.Title; st.Section = (string)sec["text"];
+                        st.Tab = page.Title; st.Section = (string)sec["text"]; st.Looks = looks;
                         list.Add(st);
                         settings.Add(st);
                         byName[st.Name] = st;
@@ -1416,6 +1491,7 @@ namespace RandoOfTime
             }
             if (changed) view.Rebuild(); else view.Invalidate();
             tabs.Invalidate();
+            ShowCurrentPreset();
         }
 
         // a rule's value: v is when, or with "!when" anything but it. On a list, when is one of its choices ticked.
@@ -1551,29 +1627,29 @@ namespace RandoOfTime
             }
         }
 
-        void ResetSettings()
-        {
-            foreach (var st in settings) SetValue(st, st.Default);
-            ApplyDisables();
-        }
-
         // Loads a settings file the way the generator reads it, with its "base" chain and familiar names such as
         // shuffle_trees (tools/release/resolve_settings.py). Settings it doesn't name keep their default.
         void LoadSettingsFile(string path, bool tell)
         {
             path = Path.GetFullPath(path);  // Python runs in the randomizer's folder
-            if (LoadResolved(Q(PyPath(path)), path, tell)) cfg.LastSettings = path;
+            if (LoadResolved(Q(PyPath(path)), path, tell, false))
+            {
+                cfg.LastSettings = path;
+                presetFrom = tell ? Path.GetFileName(path) : null;
+                ShowCurrentPreset();
+            }
         }
 
-        // An OoTR preset by name, over our defaults.
+        // A tournament or community preset by name, over our defaults.
         void LoadOotrPreset(string name)
         {
-            if (LoadResolved("--preset " + Q(name), "OoTR's " + name + " preset", true)) cfg.LastSettings = null;
+            presetFrom = name;
+            if (LoadResolved("--preset " + Q(name), "the " + name + " preset", true, true)) cfg.LastSettings = null;
         }
 
         // Sets every setting from what tools/release/resolve_settings.py prints for `args` (a settings file or
         // --preset NAME). `path` names it in the log. False when nothing was loaded.
-        bool LoadResolved(string args, string path, bool tell)
+        bool LoadResolved(string args, string path, bool tell, bool keepLooks)
         {
             try
             {
@@ -1605,6 +1681,7 @@ namespace RandoOfTime
                 var notOffered = new List<string>();
                 foreach (var st in settings)
                 {
+                    if (keepLooks && st.Looks) continue;  // a preset leaves your colours and sounds alone
                     object v = s.ContainsKey(st.Name) ? s[st.Name] : st.Default;
                     if (!SetValue(st, v))
                     {
@@ -1636,61 +1713,203 @@ namespace RandoOfTime
             catch (Exception e) { Log("Couldn't load " + path + ": " + e.Message); return false; }
         }
 
-        // The Presets button's menu: our defaults, our presets (config/presets, each a settings file with its own
-        // "_name", "_order" and "_about") and OoTR's.
-        void ShowPresets()
+        // The preset picker: our presets, each with what it does, then the tournament and community presets
+        // (resolve_settings.py --preset NAME, over our defaults).
+        class PresetRow
         {
-            var m = PresetsMenu();
-            m.Show(left.Reset, new Point(0, left.Reset.Height + 2 * Dpi / 96));
+            public Preset P;       // one of ours
+            public string More;    // a tournament or community preset, by name
+            public bool Header;    // the line above those
         }
 
-        public ContextMenuStrip PresetsMenu()
+        // It opens beside the left panel, level with the picker, and as tall as the window lets it (the rest scrolls).
+        public Popup ShowPresets()  // the screenshot runs open it too (--presets-menu)
         {
-            var m = Menus.New();
-            m.ShowItemToolTips = true;
-            var def = new ToolStripMenuItem("Defaults") { ToolTipText = TipLines("Every setting back to Rando of Time's own default.") };
-            def.Click += (s, e) => { ResetSettings(); cfg.LastSettings = null; Log("Settings back to the defaults."); SetStatus("Settings back to the defaults", Pal.TextDim); };
-            m.Items.Add(def);
-            var own = new List<KeyValuePair<double, ToolStripMenuItem>>();
-            string dir = Path.Combine(root, "config", "presets");
-            if (Directory.Exists(dir))
-                foreach (string f in Directory.GetFiles(dir, "*.json"))
-                {
-                    try
-                    {
-                        var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(f));
-                        object name, about, order;
-                        if (d == null || !d.TryGetValue("_name", out name) || !(name is string)) continue;
-                        d.TryGetValue("_about", out about);
-                        d.TryGetValue("_order", out order);
-                        string file = f, label = (string)name;
-                        var it = new ToolStripMenuItem(label) { ToolTipText = TipLines(about as string ?? "") };
-                        it.Click += (s, e) => { if (LoadResolved(Q(PyPath(file)), file, false)) { cfg.LastSettings = null; Log("Preset: " + label + "."); SetStatus("Preset: " + label, Pal.TextDim); } };
-                        own.Add(new KeyValuePair<double, ToolStripMenuItem>(order == null ? 99 : Convert.ToDouble(order, CultureInfo.InvariantCulture), it));
-                    }
-                    catch (Exception) { }  // a broken preset file just isn't offered
-                }
-            if (own.Count > 0) m.Items.Add(new ToolStripSeparator());
-            foreach (var kv in own.OrderBy(x => x.Key).ThenBy(x => x.Value.Text)) m.Items.Add(kv.Value);
+            var p = PresetsPopup();
+            var client = RectangleToScreen(ClientRectangle);
+            int room = client.Height - Px(24), h = 0, rows = 0;
+            for (; rows < p.List.Items.Count; rows++)
+            {
+                int next = p.List.RowHeightOf(rows) * Dpi / 96;
+                if (rows > 0 && h + next > room) break;
+                h += next;
+            }
+            h += Px(10);  // the popup's own edge and padding
+            var at = left.PointToScreen(new Point(left.Width + Px(6), left.Preset.Top));
+            at.Y = Math.Max(client.Top + Px(12), Math.Min(at.Y, client.Bottom - Px(12) - h));
+            p.ShowAt(at, Dpi, PresetsWidth(), rows);
+            return p;
+        }
+
+        int PresetsWidth() { return Px(500); }
+
+        public void TestPreset(string name)  // --preset NAME for the screenshot runs
+        {
+            var p = presets.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (p != null) ApplyPreset(p);
+        }
+
+        Popup PresetsPopup()
+        {
+            var p = new Popup();
+            var current = CurrentPreset();
+            foreach (var pr in presets) p.List.Items.Add(new PresetRow { P = pr });
             if (ootrPresets.Count > 0)
             {
-                m.Items.Add(new ToolStripSeparator());
-                m.Items.Add(new ToolStripMenuItem("OoT Randomizer's presets") { Enabled = false });
-                foreach (string n in ootrPresets)
-                {
-                    string name = n;
-                    var it = new ToolStripMenuItem(name) { ToolTipText = TipLines("OoT Randomizer's " + name + " preset, over our defaults. "
-                                                                                  + "Anything the remake can't make stays at its default, and the log says which.") };
-                    it.Click += (s, e) => LoadOotrPreset(name);
-                    m.Items.Add(it);
-                }
+                p.List.Items.Add(new PresetRow { Header = true });
+                foreach (string n in ootrPresets) p.List.Items.Add(new PresetRow { More = n });
             }
-            Menus.Prepare(m, Dpi);
-            return m;
+            Func<float, FontStyle, Font> font = (pt, style) => Fonts.Get(Dpi, pt, style, Fonts.Ui);
+            int textW = PresetsWidth() - 2 - Px(36);
+            Func<string, int> aboutH = t => TextRenderer.MeasureText(t, font(9f, FontStyle.Regular), new Size(textW, 2000), Gfx.Wrap).Height;
+            p.List.RowHeightOf = i =>
+            {
+                var r = (PresetRow)p.List.Items[i];
+                if (r.P != null) return (Px(12) + Px(22) + aboutH(r.P.About) + Px(12)) * 96 / Dpi;
+                return r.Header ? 58 : 30;
+            };
+            p.List.Selectable = i => !((PresetRow)p.List.Items[i]).Header;
+            p.List.Selected = current == null ? -1 : presets.IndexOf(current);
+            p.List.DrawRow = (g, rect, i, s) =>
+            {
+                var r = (PresetRow)p.List.Items[i];
+                int x = rect.X + Px(18), w = rect.Width - Px(36);
+                if (r.Header)
+                {
+                    using (var pen = new Pen(Paper.Border)) g.DrawLine(pen, rect.X + Px(12), rect.Y + Px(8), rect.Right - Px(12), rect.Y + Px(8));
+                    Gfx.Text(g, "More presets", font(10f, FontStyle.Bold), new Rectangle(x, rect.Y + Px(12), w, Px(22)), Paper.Ink, Gfx.Left);
+                    Gfx.Text(g, "Tournament and community settings. Anything the remake can't make stays at its default, and the log says which.",
+                             font(8.5f, FontStyle.Regular), new Rectangle(x, rect.Y + Px(32), w, rect.Height - Px(32)), Paper.InkDim, Gfx.Left);
+                    return;
+                }
+                if (s.Hover || s.Selected) Gfx.Fill(g, new Rectangle(rect.X + Px(4), rect.Y + 1, rect.Width - Px(8), rect.Height - 2), Px(4), s.Hover ? Paper.Hover : Paper.Bg);
+                if (r.P != null)
+                {
+                    bool now = r.P == current;
+                    if (now) Gfx.Fill(g, new RectangleF(rect.X + Px(8), rect.Y + Px(14), Px(3), Px(18)), Px(1.5f), Paper.Gold);
+                    Gfx.Text(g, r.P.Name, font(10.5f, FontStyle.Bold), new Rectangle(x, rect.Y + Px(12), w, Px(22)), Paper.Ink, Gfx.Left);
+                    Gfx.Text(g, r.P.About, font(9f, FontStyle.Regular), new Rectangle(x, rect.Y + Px(12) + Px(22), w, rect.Height - Px(34)), Paper.InkDim, Gfx.Wrap);
+                }
+                else Gfx.Text(g, r.More, font(10f, FontStyle.Regular), new Rectangle(x, rect.Y, w, rect.Height), Paper.Ink, Gfx.Left);
+            };
+            Action<int> pick = i =>
+            {
+                var r = (PresetRow)p.List.Items[i];
+                if (r.Header) return;
+                p.Close();
+                if (r.P != null) ApplyPreset(r.P); else LoadOotrPreset(r.More);
+            };
+            p.List.RowClick += (i, e) => { if (e.Button == MouseButtons.Left) pick(i); };
+            p.List.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter && p.List.Selected >= 0) pick(p.List.Selected);
+                if (e.KeyCode == Keys.Escape) p.Close();
+            };
+            return p;
         }
 
-        // For the screenshot runs: where the Presets menu opens, in the window's coordinates.
-        public Point PresetsMenuAt() { return PointToClient(left.Reset.PointToScreen(new Point(0, left.Reset.Height + 2 * Dpi / 96))); }
+        // Every setting but the looks (Cosmetics and SFX) to the preset's value, or its default where the preset has
+        // none. Instant: the export already resolved and checked each preset.
+        void ApplyPreset(Preset p)
+        {
+            foreach (var st in settings)
+            {
+                if (st.Looks) continue;
+                object v;
+                if (!p.Values.TryGetValue(st.Name, out v) || !SetValue(st, v)) SetValue(st, st.Default);
+            }
+            presetFrom = p.Name;
+            cfg.LastSettings = null;
+            ApplyDisables();
+            Log("Preset: " + p.Name + ". Your colours and sounds stay as they were.");
+            SetStatus("Preset: " + p.Name, Pal.TextDim);
+        }
+
+        // A value the way the preset check compares it: as JSON, a list's choices in one order.
+        static string CompareKey(object v)
+        {
+            if (v is System.Collections.IEnumerable && !(v is string) && !(v is IDictionary))
+                v = ((System.Collections.IEnumerable)v).Cast<object>().Select(Convert.ToString).OrderBy(x => x, StringComparer.Ordinal).ToList();
+            return new JavaScriptSerializer().Serialize(v);
+        }
+
+        // The preset every setting (but the looks) matches, or null when it's a mix of your own.
+        Preset CurrentPreset()
+        {
+            var have = new Dictionary<string, string>();
+            foreach (var st in settings)
+            {
+                if (st.Looks) continue;
+                object v = st.Off ? null : Value(st);
+                have[st.Name] = CompareKey(v ?? st.Default);  // greyed out or empty: what the seed gets is the default
+            }
+            foreach (var p in presets)
+            {
+                if (p.Keys == null)
+                {
+                    p.Keys = new Dictionary<string, string>();
+                    foreach (var st in settings)
+                    {
+                        if (st.Looks) continue;
+                        object v;
+                        p.Keys[st.Name] = CompareKey(p.Values.TryGetValue(st.Name, out v) ? v : st.Default);
+                    }
+                }
+                if (have.All(kv => p.Keys[kv.Key] == kv.Value)) return p;
+            }
+            return null;
+        }
+
+        // A Quick Setup row's pick: its own settings to the choice's values, or their defaults where it has none.
+        void ApplyQuick(Setting st)
+        {
+            var row = quickRows.FirstOrDefault(r => r.St == st);
+            var choice = row == null || st.C < 0 || st.C >= st.Choices.Count ? null : row.Choices.FirstOrDefault(c => c.Id == st.Choices[st.C][0]);
+            if (choice == null) return;
+            foreach (string k in row.Owns)
+            {
+                Setting o;
+                if (!byName.TryGetValue(k, out o)) continue;
+                object v;
+                if (!choice.Values.TryGetValue(k, out v) || !SetValue(o, v)) SetValue(o, o.Default);
+            }
+            cfg.LastSettings = null;
+            Log(row.Name + ": " + choice.Name + ".");
+        }
+
+        // Each Quick Setup row shows the choice its settings match, or Custom, with what that means underneath.
+        void ShowQuickRows()
+        {
+            bool resized = false;
+            foreach (var row in quickRows)
+            {
+                var keys = row.Owns.Where(byName.ContainsKey).ToDictionary(k => k, k => byName[k]);
+                var hit = row.Choices.FirstOrDefault(c => keys.All(kv =>
+                {
+                    object want, have = kv.Value.Off ? null : Value(kv.Value);
+                    if (!c.Values.TryGetValue(kv.Key, out want)) want = kv.Value.Default;
+                    return CompareKey(have ?? kv.Value.Default) == CompareKey(want);
+                }));
+                string about = hit != null ? hit.About : "Your own mix: these settings don't match any choice here. Pick one to set them all.";
+                row.St.C = hit != null ? row.Choices.IndexOf(hit) : row.St.Choices.Count - 1;
+                if (row.St.Summary != about)
+                {
+                    resized = true;
+                    row.St.Summary = about;
+                }
+            }
+            if (resized) view.Rebuild(); else view.Invalidate();
+        }
+
+        void ShowCurrentPreset()
+        {
+            ShowQuickRows();
+            if (presets.Count == 0) return;
+            var p = CurrentPreset();
+            if (p != null) left.ShowPreset(p.Name, p.About);
+            else left.ShowPreset("Custom", (presetFrom != null ? "Your own mix, changed from " + presetFrom + "." : "Your own mix of settings.")
+                                           + " Pick a preset to start over, or save these settings to use them again.");
+        }
 
         // A tooltip's text in lines of about 70 characters (menu tooltips don't wrap by themselves).
         static string TipLines(string text)
@@ -3263,7 +3482,7 @@ namespace RandoOfTime
         // --screenshot FILE [PAGE] [--scroll PX|end] [--dialog restore|restored|nothing]: render the window to a PNG
         //   and exit. PAGE is a settings page's number, setup, log, or search:WORDS. --scroll scrolls the page that
         //   far first. --dialog shows the restore question, its closing message or its "nothing to restore" over the
-        //   window.
+        //   window. --presets-menu shows the preset list open. --preset NAME applies one of our presets first.
         // --dpi N: laid out as at that scaling (96 = 100%, 144 = 150%, 192 = 200%). --size W H is then at 96 DPI.
         // --target longshot|rekarina|sdcard|emulator [--path DIR]: where the seed goes, for the test (not remembered).
         // --restore-test LOG: "Restore the original game" for that target without its dialogs. LOG gets OK or FAILED
@@ -3322,11 +3541,14 @@ namespace RandoOfTime
                 string scroll = sci >= 0 && sci + 1 < args.Length ? args[sci + 1] : null;
                 int dli = Array.IndexOf(args, "--dialog");
                 string dialogKind = dli >= 0 && dli + 1 < args.Length ? args[dli + 1] : null;
-                bool presets = Array.IndexOf(args, "--presets-menu") >= 0;  // the Presets menu open over the window
+                bool presets = Array.IndexOf(args, "--presets-menu") >= 0;  // the preset list open over the window
+                int pri = Array.IndexOf(args, "--preset");
+                string presetName = pri >= 0 && pri + 1 < args.Length ? args[pri + 1] : null;
                 form.NoMemory();
                 form.Shown += (s, e) =>
                 {
                     if (testTarget != null || testPath != null) form.TestTarget(testTarget, testPath);
+                    if (presetName != null) form.TestPreset(presetName);
                     form.SelectTab(tab);
                     if (scroll != null) form.TestScroll(scroll);
                     var t = new System.Windows.Forms.Timer { Interval = 1200 };
@@ -3354,16 +3576,21 @@ namespace RandoOfTime
                             }
                             if (presets)
                             {
-                                var m = form.PresetsMenu();
-                                var at = form.PresetsMenuAt();
-                                m.Show(form, at);
+                                var m = form.ShowPresets();
                                 Application.DoEvents();
                                 using (var ob = new Bitmap(m.Width, m.Height))
                                 using (var g = Graphics.FromImage(bmp))
                                 {
                                     m.DrawToBitmap(ob, new Rectangle(0, 0, m.Width, m.Height));
-                                    var client = form.PointToScreen(Point.Empty);
-                                    g.DrawImage(ob, at.X + client.X - form.Left, at.Y + client.Y - form.Top, m.Width, m.Height);
+                                    // the list is a control the popup hosts: drawn over the frame where it sits
+                                    using (var lb = new Bitmap(m.List.Width, m.List.Height))
+                                    using (var og = Graphics.FromImage(ob))
+                                    {
+                                        m.List.DrawToBitmap(lb, new Rectangle(0, 0, lb.Width, lb.Height));
+                                        var lp = m.PointToClient(m.List.PointToScreen(Point.Empty));
+                                        og.DrawImage(lb, lp.X, lp.Y);
+                                    }
+                                    g.DrawImage(ob, m.Left - form.Left, m.Top - form.Top, m.Width, m.Height);
                                 }
                                 m.Close();
                             }
