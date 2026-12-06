@@ -922,6 +922,17 @@
          "settings": [
           "remake_triforce_lacs_count"
          ]
+        },
+        {
+         "when": "True",
+         "settings": [
+          "lacs_condition",
+          "lacs_stones",
+          "lacs_medallions",
+          "lacs_rewards",
+          "lacs_tokens",
+          "lacs_hearts"
+         ]
         }
        ]
       },
@@ -3773,6 +3784,116 @@
        "tooltip": "The door to Ganondorf opens only once you find Ganon's Soul somewhere in the world (Ship of Harkinian's Ganon's Soul, Anywhere). Not with the count version.",
        "default": false,
        "type": "bool"
+      },
+      {
+       "name": "lacs_condition",
+       "label": "Light Arrow Cutscene",
+       "tooltip": "When Zelda shows up in the Temple of Time with the Light Arrows (or whatever's shuffled there). Vanilla: once the Spirit and Shadow sages are awake, like the original game. The others: once you have enough Spiritual Stones, medallions, dungeon rewards, Gold Skulltula Tokens or hearts (the number below), then go to the Temple of Time as adult. With Ganon's Boss Key on Light Arrow Cutscene, she brings the key too.",
+       "default": "vanilla",
+       "disable": [
+        {
+         "when": "!stones",
+         "settings": [
+          "lacs_stones"
+         ]
+        },
+        {
+         "when": "!medallions",
+         "settings": [
+          "lacs_medallions"
+         ]
+        },
+        {
+         "when": "!dungeons",
+         "settings": [
+          "lacs_rewards"
+         ]
+        },
+        {
+         "when": "!tokens",
+         "settings": [
+          "lacs_tokens"
+         ]
+        },
+        {
+         "when": "!hearts",
+         "settings": [
+          "lacs_hearts"
+         ]
+        }
+       ],
+       "type": "choice",
+       "choices": [
+        [
+         "vanilla",
+         "Vanilla"
+        ],
+        [
+         "stones",
+         "Stones"
+        ],
+        [
+         "medallions",
+         "Medallions"
+        ],
+        [
+         "dungeons",
+         "Dungeon Rewards"
+        ],
+        [
+         "tokens",
+         "Tokens"
+        ],
+        [
+         "hearts",
+         "Hearts"
+        ]
+       ]
+      },
+      {
+       "name": "lacs_stones",
+       "label": "Spiritual Stones Required for the Light Arrow Cutscene",
+       "tooltip": "How many Spiritual Stones you need before Zelda shows up with the Light Arrows.",
+       "default": 3,
+       "type": "int",
+       "min": 1,
+       "max": 3
+      },
+      {
+       "name": "lacs_medallions",
+       "label": "Medallions Required for the Light Arrow Cutscene",
+       "tooltip": "How many medallions you need before Zelda shows up with the Light Arrows.",
+       "default": 6,
+       "type": "int",
+       "min": 1,
+       "max": 6
+      },
+      {
+       "name": "lacs_rewards",
+       "label": "Dungeon Rewards Required for the Light Arrow Cutscene",
+       "tooltip": "How many dungeon rewards (stones and medallions) you need before Zelda shows up with the Light Arrows.",
+       "default": 9,
+       "type": "int",
+       "min": 1,
+       "max": 9
+      },
+      {
+       "name": "lacs_tokens",
+       "label": "Gold Skulltula Tokens Required for the Light Arrow Cutscene",
+       "tooltip": "How many Gold Skulltula Tokens you need before Zelda shows up with the Light Arrows.",
+       "default": 100,
+       "type": "int",
+       "min": 1,
+       "max": 100
+      },
+      {
+       "name": "lacs_hearts",
+       "label": "Hearts Required for the Light Arrow Cutscene",
+       "tooltip": "How many hearts you need before Zelda shows up with the Light Arrows.",
+       "default": 20,
+       "type": "int",
+       "min": 4,
+       "max": 20
       },
       {
        "name": "shuffle_silver_rupees",

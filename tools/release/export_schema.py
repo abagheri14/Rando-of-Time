@@ -59,6 +59,10 @@ NO_PROBE = {"disabled_locations"}  # 2,000+ spots, any of them can be left out
 # Settings files use these but OoTR's GUI never shows them (its tabs split them up), so they go in a tab's last section
 EXTRA_IN_TAB = {"starting_tab": ["starting_items"],  # (OoTR: its general tab)
                 "other_tab": ["create_spoiler", "show_seed_info", "user_message", "password_lock"]}
+# Same, but each goes right after an OoTR setting. The Light Arrow Cutscene rule is in OoTR's presets and settings
+# files, and the Ganon's Boss Key choice "Light Arrow Cutscene" hangs on it.
+LACS_COUNTS = ["lacs_stones", "lacs_medallions", "lacs_rewards", "lacs_tokens", "lacs_hearts"]
+EXTRA_AFTER = {"ganon_bosskey_hearts": ["lacs_condition"] + LACS_COUNTS}
 # OoTR settings where our default (config/rando_settings.json) isn't OoTR's, with our own text
 REMAKE_DEFAULTS = {
     "auto_equip_masks": (True, "The remake already keeps a worn mask on through area changes and reloads (time "
@@ -86,7 +90,20 @@ EXTRA_LABELS = {"starting_items": ("Other starting items", 'Item names and count
                                    "number and the seed's hash (the five icons at the top of the spoiler log), so "
                                    "you can check you're playing the seed you made."),
                 "user_message": ("User-Configurable Message", "A line of your own (up to 42 characters) under the seed info in a "
-                                 "new file's first text box. Needs Show Seed Info.")}
+                                 "new file's first text box. Needs Show Seed Info."),
+                "lacs_condition": ("Light Arrow Cutscene", "When Zelda shows up in the Temple of Time with the Light "
+                                   "Arrows (or whatever's shuffled there). Vanilla: once the Spirit and Shadow sages "
+                                   "are awake, like the original game. The others: once you have enough Spiritual "
+                                   "Stones, medallions, dungeon rewards, Gold Skulltula Tokens or hearts (the number "
+                                   "below), then go to the Temple of Time as adult. With Ganon's Boss Key on Light "
+                                   "Arrow Cutscene, she brings the key too."),
+                **{f"lacs_{k}": (f"{what} Required for the Light Arrow Cutscene",
+                                 f"How many {plain} you need before Zelda shows up with the Light Arrows.")
+                   for k, what, plain in (("stones", "Spiritual Stones", "Spiritual Stones"),
+                                          ("medallions", "Medallions", "medallions"),
+                                          ("rewards", "Dungeon Rewards", "dungeon rewards (stones and medallions)"),
+                                          ("tokens", "Gold Skulltula Tokens", "Gold Skulltula Tokens"),
+                                          ("hearts", "Hearts", "hearts"))}}
 # The password is only written in the spoiler log, so OoTR refuses the password lock without one
 EXTRA_RULES = {"create_spoiler": [{"when": "False", "settings": ["password_lock"]}]}
 
@@ -319,6 +336,8 @@ def main(out=OUT):
             tip = tip.replace(typo, fixed)
         tip = REMAKE_TIPS.get(name, tip)
         e = {"name": name, "label": info.gui_text or name, "tooltip": tip, "default": _plain(info.default)}
+        if name in EXTRA_LABELS:
+            e["label"], e["tooltip"] = EXTRA_LABELS[name]
         if name in REMAKE_DEFAULTS:
             e["default"], e["tooltip"] = REMAKE_DEFAULTS[name]
         rules = _disable_rules(info) + remake_ui.OOTR_RULES.get(name, [])
@@ -397,7 +416,8 @@ def main(out=OUT):
         for sec in t.get("sections", []):
             if sec.get("exclude_from_electron") or sec["name"].endswith("_patcher"):
                 continue
-            items = [x for x in (entry(n) for n in sec.get("settings", []) if n not in seen) if x]
+            names = [m for n in sec.get("settings", []) for m in [n] + EXTRA_AFTER.get(n, [])]
+            items = [x for x in (entry(n) for n in names if n not in seen) if x]
             seen.update(x["name"] for x in items)
             if items:
                 secs.append({"name": sec["name"], "text": sec.get("text") or "", "settings": items})
@@ -405,7 +425,6 @@ def main(out=OUT):
         if more:
             seen.update(x["name"] for x in more)
             for x in more:
-                x["label"], x["tooltip"] = EXTRA_LABELS.get(x["name"], (x["label"], x["tooltip"]))
                 if x["name"] in EXTRA_RULES:
                     x["disable"] = EXTRA_RULES[x["name"]]
             secs.append({"name": "advanced", "text": "Advanced", "settings": more})

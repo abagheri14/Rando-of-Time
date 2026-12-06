@@ -2740,6 +2740,90 @@
 "default": false
 },
 {
+"name": "lacs_condition",
+"label": "Light Arrow Cutscene",
+"help": "When Zelda shows up in the Temple of Time with the Light Arrows (or whatever's shuffled there). Vanilla: once the Spirit and Shadow sages are awake, like the original game. The others: once you have enough Spiritual Stones, medallions, dungeon rewards, Gold Skulltula Tokens or hearts (the number below), then go to the Temple of Time as adult. With Ganon's Boss Key on Light Arrow Cutscene, she brings the key too.",
+"our_default": "vanilla",
+"kind": "choice",
+"values": [
+[
+"vanilla",
+"vanilla"
+],
+[
+"stones",
+"stones"
+],
+[
+"medallions",
+"medallions"
+],
+[
+"dungeons",
+"dungeons"
+],
+[
+"tokens",
+"tokens"
+],
+[
+"hearts",
+"hearts"
+]
+],
+"default_index": 0
+},
+{
+"name": "lacs_stones",
+"label": "Spiritual Stones Required for the Light Arrow Cutscene",
+"help": "How many Spiritual Stones you need before Zelda shows up with the Light Arrows.",
+"our_default": 3,
+"kind": "range",
+"min": 1,
+"max": 3,
+"default": 3
+},
+{
+"name": "lacs_medallions",
+"label": "Medallions Required for the Light Arrow Cutscene",
+"help": "How many medallions you need before Zelda shows up with the Light Arrows.",
+"our_default": 6,
+"kind": "range",
+"min": 1,
+"max": 6,
+"default": 6
+},
+{
+"name": "lacs_rewards",
+"label": "Dungeon Rewards Required for the Light Arrow Cutscene",
+"help": "How many dungeon rewards (stones and medallions) you need before Zelda shows up with the Light Arrows.",
+"our_default": 9,
+"kind": "range",
+"min": 1,
+"max": 9,
+"default": 9
+},
+{
+"name": "lacs_tokens",
+"label": "Gold Skulltula Tokens Required for the Light Arrow Cutscene",
+"help": "How many Gold Skulltula Tokens you need before Zelda shows up with the Light Arrows.",
+"our_default": 100,
+"kind": "range",
+"min": 1,
+"max": 100,
+"default": 100
+},
+{
+"name": "lacs_hearts",
+"label": "Hearts Required for the Light Arrow Cutscene",
+"help": "How many hearts you need before Zelda shows up with the Light Arrows.",
+"our_default": 20,
+"kind": "range",
+"min": 4,
+"max": 20,
+"default": 20
+},
+{
 "name": "shuffle_silver_rupees",
 "label": "Shuffle Silver Rupees",
 "help": "Enabling this shuffles the Silver Rupee puzzles into to the item pool. Silver Rupees are grouped into sets of 5 (except for some Master Quest dungeons, which have sets of other amounts), each of which permanently unlocks something in a dungeon once all the rupees in that set are collected. Hints will only tell you the dungeon a Silver Rupee corresponds to, but upon collecting it, you will be told the exact room. The vanilla locations of Silver Rupees hold shuffled items. 'Remove': Silver Rupees are removed and the puzzles are solved. This will add a small amount of money and refill items to the pool. 'Vanilla': Silver Rupees will appear in their vanilla locations. You will have to collect all of a set in one go to to solve a puzzle. 'Own Dungeon': Silver Rupees can only appear in their respective dungeon. 'Regional': Silver Rupees can only appear in regions near the original dungeon (including the dungeon itself or other dungeons in the region). <a href=\"https://wiki.ootrandomizer.com/index.php?title=Hints#Hint_Regions\" target=\"_blank\">The Wiki has a list of corresponding regions here.</a> 'Overworld Only': Silver Rupees can only appear outside of dungeons. 'Any Dungeon': Silver Rupees can only appear in a dungeon, but not necessarily the dungeon they are for. 'Anywhere': Silver Rupees can appear anywhere in the world.",
