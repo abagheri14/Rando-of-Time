@@ -1065,6 +1065,494 @@
    }
   ]
  },
+ "sign_places": {
+  "KF Adventurers Guide Board": [
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     -75.78,
+     118.15,
+     -13.94
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     -75.78,
+     118.15,
+     -13.94
+    ]
+   }
+  ],
+  "KF Mido Rupee Board": [
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     -49.24,
+     113.2,
+     -38.68
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     -49.24,
+     113.2,
+     -38.68
+    ]
+   }
+  ],
+  "KF Pond Signs": [
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     -1.61,
+     110.12,
+     1.2
+    ]
+   },
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     -14.49,
+     109.74,
+     -12.02
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     -14.49,
+     109.74,
+     -12.02
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     -1.61,
+     110.12,
+     1.2
+    ]
+   }
+  ],
+  "KF Roll Attack Sign": [
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     -57.51,
+     117.35,
+     -3.6
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     -57.51,
+     117.35,
+     -3.6
+    ]
+   }
+  ],
+  "KF Kokiri Trial Sign": [
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     -84.83,
+     118.86,
+     24.14
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     -84.83,
+     118.86,
+     24.14
+    ]
+   }
+  ],
+  "LW Deku Theater Sign": [
+   {
+    "level": "LostWood_Adult",
+    "pos": [
+     0.58,
+     82.97,
+     -44.6
+    ]
+   },
+   {
+    "level": "LostWood_Child",
+    "pos": [
+     0.58,
+     82.97,
+     -44.6
+    ]
+   }
+  ],
+  "Market Mask Shop Sign": [
+   {
+    "level": "Market_Child",
+    "pos": [
+     6.52,
+     100.27,
+     -18.61
+    ]
+   }
+  ],
+  "ToT Altar": [
+   {
+    "level": "Market_Adult",
+    "pos": [
+     110.43,
+     103.88,
+     -34.0
+    ]
+   },
+   {
+    "level": "Market_Child",
+    "pos": [
+     110.43,
+     103.88,
+     -34.0
+    ]
+   }
+  ],
+  "Graveyard Dampe Tour Sign": [
+   {
+    "level": "Graveyard_Child",
+    "pos": [
+     -4.63,
+     101.64,
+     -0.33
+    ]
+   }
+  ],
+  "Graveyard Flat Grave": [
+   {
+    "level": "Graveyard_Adult",
+    "pos": [
+     42.46,
+     104.56,
+     6.99
+    ]
+   },
+   {
+    "level": "Graveyard_Child",
+    "pos": [
+     42.46,
+     104.56,
+     6.99
+    ]
+   }
+  ],
+  "Graveyard Sharp Grave": [
+   {
+    "level": "Graveyard_Adult",
+    "pos": [
+     42.46,
+     104.56,
+     -1.72
+    ]
+   },
+   {
+    "level": "Graveyard_Child",
+    "pos": [
+     42.46,
+     104.56,
+     -1.72
+    ]
+   }
+  ],
+  "Graveyard Royal Tomb Poem": [
+   {
+    "level": "Graveyard_Adult",
+    "pos": [
+     153.51,
+     98.04,
+     2.63
+    ]
+   },
+   {
+    "level": "Graveyard_Child",
+    "pos": [
+     153.51,
+     98.04,
+     2.63
+    ]
+   }
+  ],
+  "Wasteland Poe Altar": [
+   {
+    "level": "HountedWasteland_Adult",
+    "pos": [
+     15.94,
+     106.68,
+     -85.31
+    ]
+   },
+   {
+    "level": "HountedWasteland_Child",
+    "pos": [
+     15.94,
+     106.68,
+     -85.31
+    ]
+   }
+  ],
+  "LH Fishing Sign": [
+   {
+    "level": "HyruleField_Adult",
+    "pos": [
+     -103.87,
+     134.4,
+     486.37
+    ]
+   },
+   {
+    "level": "HyruleField_Child",
+    "pos": [
+     -103.87,
+     134.4,
+     486.37
+    ]
+   }
+  ],
+  "LH Island Tablet": [
+   {
+    "level": "HyruleField_Adult",
+    "pos": [
+     -186.42,
+     131.33,
+     516.28
+    ]
+   },
+   {
+    "level": "HyruleField_Child",
+    "pos": [
+     -186.42,
+     131.33,
+     516.28
+    ]
+   }
+  ],
+  "ZR Sleepless Waterfall Plaque": [
+   {
+    "level": "ZoraRiver_Adult",
+    "pos": [
+     127.5,
+     130.0,
+     -40.75
+    ]
+   },
+   {
+    "level": "ZoraRiver_Child",
+    "pos": [
+     127.5,
+     130.0,
+     -40.75
+    ]
+   }
+  ],
+  "GC Grotto Hole Signs": [
+   {
+    "level": "GoronCity_Adult",
+    "pos": [
+     -56.76,
+     94.69,
+     29.15
+    ]
+   },
+   {
+    "level": "GoronCity_Child",
+    "pos": [
+     -56.76,
+     94.69,
+     29.15
+    ]
+   }
+  ],
+  "Bottom of the Well Floor Sign": [
+   {
+    "level": "BottomOfTheWell",
+    "pos": [
+     0.03,
+     99.88,
+     17.0
+    ]
+   }
+  ],
+  "Bottom of the Well Monument": [
+   {
+    "level": "BottomOfTheWell",
+    "pos": [
+     16.99,
+     101.49,
+     -38.91
+    ]
+   }
+  ],
+  "Dodongos Cavern Lower Tablet": [
+   {
+    "level": "DodongoCavern",
+    "pos": [
+     0.0,
+     101.78,
+     4.5
+    ]
+   }
+  ],
+  "Dodongos Cavern Upper Tablet": [
+   {
+    "level": "DodongoCavern",
+    "pos": [
+     0.0,
+     116.25,
+     -33.66
+    ]
+   }
+  ],
+  "Spirit Temple Right Snake Tablet": [
+   {
+    "level": "SpiritTemple",
+    "pos": [
+     5.38,
+     100.56,
+     -14.2
+    ]
+   }
+  ],
+  "Spirit Temple Left Snake Tablet": [
+   {
+    "level": "SpiritTemple",
+    "pos": [
+     -5.38,
+     100.56,
+     -14.21
+    ]
+   }
+  ],
+  "Shadow Temple Beak Statue": [
+   {
+    "level": "ShadowTemple",
+    "pos": [
+     39.15,
+     90.37,
+     1.38
+    ]
+   }
+  ],
+  "Shadow Temple Entrance Floor Sign 1": [
+   {
+    "level": "ShadowTemple",
+    "pos": [
+     29.1,
+     90.32,
+     7.37
+    ]
+   }
+  ],
+  "Shadow Temple Entrance Floor Sign 2": [
+   {
+    "level": "ShadowTemple",
+    "pos": [
+     49.3,
+     90.33,
+     1.33
+    ]
+   }
+  ],
+  "Shadow Temple Entrance Floor Sign 3": [
+   {
+    "level": "ShadowTemple",
+    "pos": [
+     13.85,
+     90.18,
+     56.33
+    ]
+   }
+  ],
+  "Shadow Temple Entrance Wall Sign 1": [
+   {
+    "level": "ShadowTemple",
+    "pos": [
+     10.54,
+     93.96,
+     -4.64
+    ]
+   }
+  ],
+  "Shadow Temple Entrance Wall Sign 2": [
+   {
+    "level": "ShadowTemple",
+    "pos": [
+     2.64,
+     93.92,
+     -11.43
+    ]
+   }
+  ],
+  "Shadow Temple Entrance Wall Sign 3": [
+   {
+    "level": "ShadowTemple",
+    "pos": [
+     2.57,
+     93.83,
+     2.07
+    ]
+   }
+  ],
+  "Shadow Temple First Beamos Sign": [
+   {
+    "level": "ShadowTemple",
+    "pos": [
+     101.37,
+     88.03,
+     -36.7
+    ]
+   }
+  ],
+  "Shadow Temple Falling Spikes Sign": [
+   {
+    "level": "ShadowTemple",
+    "pos": [
+     31.31,
+     56.3,
+     92.2
+    ]
+   }
+  ],
+  "Shadow Temple Wind Tunnel Sign": [
+   {
+    "level": "ShadowTemple",
+    "pos": [
+     129.7,
+     53.34,
+     6.43
+    ]
+   }
+  ],
+  "Shadow Temple Invisible Spikes Sign": [
+   {
+    "level": "ShadowTemple",
+    "pos": [
+     35.22,
+     52.44,
+     33.08
+    ]
+   }
+  ],
+  "Shadow Temple Beyond Boat Sign": [
+   {
+    "level": "ShadowTemple",
+    "pos": [
+     -208.44,
+     41.25,
+     -43.65
+    ]
+   }
+  ]
+ },
  "fish": {
   "pond": {
    "file": "MiniGame_Fishing",

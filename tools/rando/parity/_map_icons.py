@@ -56,6 +56,9 @@ ICONS = [
     # the Gerudo hanging sign (Obj_Gerudo_HangingSign_B_01: model Obj_Gerudo_HangingSign_B_01, whose shape isn't in its
     # file either) from its own texture: the emblem board over the red cloth (sign_face)
     ("hanging_sign", {"sign": "Land_gerudoValley_FlagSign_A_01_Alb"}),
+    # a sign check (signs, tablets, graves you read): the game's own wooden signpost, Obj_SignBoard_A_01's model. The
+    # map's own "Sign" picture (IconType 24) is the Skulltula House's web.
+    ("sign", {"model": ("Obj_Kokiri_Signboard_A", "Obj_Kokiri_Signboard_A_01"), "yaw": -20, "pitch": 5}),
     ("heart", {"model": ("Obj_Heart", "Obj_Heart"), "yaw": 0, "pitch": 5, "tint": (1.0, 0.22, 0.25)}),
     ("heart_container", {"model": ("Obj_Heart_Container", "Obj_Heart_Container"), "yaw": 0, "pitch": 5,
                          "tint": (1.0, 0.3, 0.3)}),
@@ -160,6 +163,7 @@ HIDE_GROUPS = [
                                   "broken_sword", "cojiro", "eye_drops", "eyeball_frog", "odd_potion", "poacher_saw",
                                   "prescription", "ruto_letter", "gerudo_card", "key", "boss_key"]),
     ("bosses", ["boss"]),
+    ("signs, tablets and graves you read", ["sign"]),
     ("Gerudo signs, palm fruit and skulls", ["hanging_sign", "palm_fruit", "cow_skull"]),
 ]
 GAME_MARKERS = "the game's own markers (shops, minigames, Great Fairies)"  # IconType 1-38, the game's own records

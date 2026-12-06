@@ -16,6 +16,7 @@ from what the plugin expects.
   catch (short path, then the poe checks; long path, the first catch ever).
 - signs: for every sign spot with a scene row of its own (data/rando/extras_npcs.json "signs"), the row's flow
   entry and its first step.
+- sign_places: where each of those signs stands, for the map trackers (tools/tracker/spots.py).
 - fish: MiniGame_Fishing's two catch entries (Step01_CatchFish_Child / _Adult, each a call of :CatchFish_Sub and
   then the end, and the only callers), Dm_SY_InsertBottle's step where the caught actor is still the guest
   performer (its EventTriggerAttentionOffClientAll), and the child Zora's Domain layout's five Animal_Fish_Blue (by
@@ -349,6 +350,59 @@ def sign_data(fs, romfs):
     return out
 
 
+GROUP = 10.0  # m: one sign check's placements this close in one level are one spot (Goron City's six signs)
+
+
+def sign_places(fs, romfs):
+    """{location: [{"level", "pos"}]}: where each sign check is read. A placement is the sign's when its Gyaml or
+    its EventNameFromInstanceParam is the check's scene row, else when the row names its Gyaml with more around it
+    (the graves' Obj_Graveyard_Tombstone_A_02_D_T, the fishing sign's SignBoardChack_Obj_LakeHrl_SignBoard_A_01)
+    and it's the only such object of its level file. A check's placements within GROUP m of each other in one
+    level are one spot, at their middle."""
+    import glob
+    spec = json.load(open(SPEC, encoding="utf-8"))["signs"]["locations"]
+    rows = {row: loc for loc, s in spec.items() for row in s["rows"]}
+    exact, named = {}, {}
+    for p in sorted(glob.glob(os.path.join(romfs, "Banc", "*", "*.bcett.byml.zs"))):
+        rel = os.path.relpath(p, romfs).replace(os.sep, "/")
+        level = os.path.basename(rel).split(".")[0].rsplit("_", 1)[0]  # (X_Child_Static -> X_Child)
+        try:
+            actors = byml_load(fs.read(rel))[0].get("Actors") or []
+        except Exception:  # noqa: BLE001 - a level file the parser can't read holds no sign of ours
+            continue
+        for a in actors:
+            g, pos = a.get("Gyaml") or "", a.get("Translate")
+            if not pos:
+                continue
+            at = (level, str(a.get("Hash")), tuple(round(float(v), 2) for v in pos))
+            for key in {g, (a.get("Dynamic") or {}).get("EventNameFromInstanceParam")}:
+                if key in rows:
+                    exact.setdefault(rows[key], set()).add(at)
+            for row, loc in rows.items():
+                if g.startswith("Obj_") and g != row and g in row:
+                    named.setdefault(loc, {}).setdefault((rel, row), []).append(at)
+    out = {}
+    for loc in spec:
+        found = exact.get(loc)
+        if not found:
+            per_file = (named.get(loc) or {}).values()
+            if any(len(v) != 1 for v in per_file):
+                raise BuildError(f"{loc}: its row names an object a level file has more than once")
+            found = {v[0] for v in per_file}
+        if not found:
+            raise BuildError(f"{loc}: no placement for scene row {spec[loc]['rows']}")
+        groups = []  # [(level, [pos])]
+        for level, _, pos in sorted(found):
+            g = next((g for g in groups if g[0] == level and
+                      any(sum((x - y) ** 2 for x, y in zip(pos, q)) <= GROUP ** 2 for q in g[1])), None)
+            if g is None:
+                groups.append((level, [pos]))
+            elif pos not in g[1]:
+                g[1].append(pos)
+        out[loc] = [{"level": level, "pos": [round(sum(c) / len(ps), 2) for c in zip(*ps)]} for level, ps in groups]
+    return out
+
+
 def fish_data(fs, romfs):
     spec = json.load(open(SPEC, encoding="utf-8"))["fish"]
     per = []
@@ -417,6 +471,7 @@ def main(romfs):
     data = {"_about": __doc__.strip().splitlines()[0] + " Built by tools/rando/parity/_extras_npcs_build.py.",
             "fire_gorons": goron_data(fs, romfs), "beggar": beggar_data(fs, romfs), "hat": hat_data(fs, romfs),
             "pole": pole_data(fs, romfs), "big_poes": poe_data(fs, romfs), "signs": sign_data(fs, romfs),
+            "sign_places": sign_places(fs, romfs),
             "fish": fish_data(fs, romfs), "potion_shop": potion_shop_data(fs, romfs)}
     data["flags_checked"] = check_flags(fs, flag_names(data))
     json.dump(data, open(OUT, "w", encoding="utf-8"), indent=1, sort_keys=False)

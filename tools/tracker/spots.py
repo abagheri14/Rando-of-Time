@@ -10,6 +10,7 @@ Where each one comes from (all read from the player's game files when the seed i
   boss      at the boss room's door on its dungeon's map (MapParam Floor Door IsBossRoom)
   scrub     at the scrub (the shop map's placements), a grotto's at the grotto's way in
   silver    at the spot's silver rupee (the dungeons plugin's tokens, plan "_gaps" silver_rupees)
+  sign      at the sign, tablet or grave you read (data/rando/extras_npcs_data.json "sign_places")
   poe/fish  at the Big Poe of its fence number, the Zora's Domain fish of its number
 Each spot also names its icon (parity/_map_icons.py key, or "type" for one of the map's own pictures).
 """
@@ -244,6 +245,16 @@ def records(fs, plan, names, proto=None):
             if at:
                 add(name, _rec(name, _level_of(p["file"]), at[0], "scrub", "scrub", n=k))
                 break
+    # signs: at the sign (or one spot for signs standing together), read from the levels by the extras build
+    try:
+        from parity import extras_npcs
+        sign_places = extras_npcs.DATA.get("sign_places") or {}
+    except Exception:  # noqa: BLE001 - without the plugin's data the signs stay without a spot
+        sign_places = {}
+    for name, places in sorted(sign_places.items()):
+        if name in names:
+            for k, p in enumerate(places):
+                add(name, _rec(name, p["level"], p["pos"], "sign", "sign", n=k))
     # bosses: at the boss room's door
     for name, dungeon in BOSS.items():
         if name not in names or dungeon not in mp:
