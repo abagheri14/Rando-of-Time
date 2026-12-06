@@ -27,7 +27,7 @@ namespace RandoOfTimeTracker
         // LongshotLauncher-data\user\save. For a Longshot save folder (or one holding no save) we look in all of
         // them and the newest save wins. Another game's folder (an emulator's) is read on its own, so a Longshot
         // save never stands in for it.
-        IEnumerable<string> Roots()
+        public IEnumerable<string> Roots()
         {
             var roots = new List<string>();
             if (!string.IsNullOrEmpty(Root)) roots.Add(Root);
@@ -37,7 +37,7 @@ namespace RandoOfTimeTracker
             {
                 string app = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
                 foreach (var name in new[] { "Longshot", "Hookshot" }) roots.Add(Path.Combine(app, name, "save"));
-                roots.AddRange(LongshotHome.SaveRoots());  // Longshot 4.0's profile and 3.x's user\save
+                roots.AddRange(LongshotHome.SaveRoots());  // Longshot 4.0's profiles and 3.x's user\save
             }
             return roots.Where(Directory.Exists).Distinct(StringComparer.OrdinalIgnoreCase);
         }
