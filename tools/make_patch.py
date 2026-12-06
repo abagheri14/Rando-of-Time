@@ -3009,7 +3009,7 @@ def write_cheats(out_dir, ops):
 
 
 def _write(zs, dst, data, dict_id, compress):
-    """Writes one patch file, zstd-compressed (the game's dictionary, level 16) when `compress`. main runs these on
+    """Writes one patch file, zstd-compressed (the game's dictionary, level 9: romtools' Zs.compress) when `compress`. main runs these on
     worker threads."""
     with open(dst, "wb") as f:
         f.write(zs.compress(data, dict_id) if compress else data)
@@ -3032,7 +3032,7 @@ def main(romfs, out_dir, *plan_paths):
     catalog = {r["id"]: r for r in json.load(open(CATALOG, encoding="utf-8"))}
     fs = Romfs(romfs, VANILLA)
     AINB_FS = fs
-    # Compressing the written files (zstd level 16) took a quarter of a build on one core, so it runs on worker
+    # Compressing the written files (zstd level 9) took a quarter of a build on one core, so it runs on worker
     # threads (zstd releases the GIL and the bytes come out the same). Every write has finished before the report
     # gets written.
     from concurrent.futures import ThreadPoolExecutor
