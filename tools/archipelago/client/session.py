@@ -36,10 +36,57 @@ def default_save_root():
             return root
     except (OSError, ValueError, AttributeError):
         pass
-    for root in (os.path.join(os.environ.get('LOCALAPPDATA', ''), 'LongshotLauncher', 'user', 'save'),):
+    home = os.path.join(os.environ.get('LOCALAPPDATA', ''), 'LongshotLauncher')
+    for root in (os.path.join(home, 'user', 'save'), os.path.join(home, 'profiles', 'default', 'saves', 'save')):
         if root and os.path.isdir(root):
             return root
     return ''
+
+
+def _longshot_profiles(home):
+    """Longshot 4.0's profile folders under a launcher folder (default first), or [] when it has no 4.0."""
+    if not (os.path.isfile(os.path.join(home, 'library.json')) and os.path.isdir(os.path.join(home, 'versions'))):
+        return []
+    profiles = os.path.join(home, 'profiles')
+    try:
+        names = sorted(os.listdir(profiles), key=lambda n: (n.lower() != 'default', n.lower()))
+    except OSError:
+        return []
+    return [os.path.join(profiles, n) for n in names if os.path.isfile(os.path.join(profiles, n, 'profile.json'))]
+
+
+def longshot_saves(root):
+    """Longshot 3.x keeps the saves in its launcher folder's user/save, 4.0 in its profile (profiles/<id>/saves/save).
+    For either of a launcher folder that has 4.0, the one holding the newest save (the profile's when none has one),
+    so a save folder chosen under 3.x follows the player to 4.0. Any other folder (an emulator's) stays as it is."""
+    if not root:
+        return root
+    p = os.path.normpath(root)
+    up = [p]
+    for _ in range(4):
+        up.append(os.path.dirname(up[-1]))
+    tail = [os.path.basename(x).lower() for x in up[:4]]
+    if tail[:2] == ['save', 'user']:
+        home = up[2]
+    elif tail[:2] == ['save', 'saves'] and tail[3] == 'profiles':
+        home = up[4]
+    else:
+        return root
+    profiles = _longshot_profiles(home)
+    if not profiles:
+        return root
+    places = [os.path.join(x, 'saves', 'save') for x in profiles] + [os.path.join(home, 'user', 'save')]
+    newest = []
+    for place in places:
+        saves = find_saves(place)
+        if saves:
+            try:
+                newest.append((os.path.getmtime(saves[0]), place))
+            except OSError:
+                pass
+    if newest:
+        return max(newest)[1]
+    return places[0] if os.path.isdir(places[0]) else root
 
 
 def load_ids(folder=None):
@@ -102,7 +149,7 @@ class Session:
         self.seed = Seed(seed_folder)
         self.clock = clock
         self.send_marks, self.marks_path = send_marks, marks_path
-        self.saves = SaveFinder(self.seed, save_root or default_save_root(), save_path)
+        self.saves = SaveFinder(self.seed, longshot_saves(save_root or default_save_root()), save_path)
         tables = tables or D.find_tables()
         self.ids = load_ids(tables)
         codes, version = D.load_codes(tables)
