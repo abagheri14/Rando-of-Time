@@ -32,7 +32,7 @@ import tempfile
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RANDO = os.path.join(HERE, "tools", "rando")
 GAME = "Rando of Time"
-WORLD_VERSION = "0.9.17"
+WORLD_VERSION = "0.9.18"
 AP_DIR = os.path.join(HERE, "data", "archipelago")
 # With no mailbox plugin (tools/rando/parity/archipelago.py) the placeholder is an item every location kind can give
 DEFAULT_PLACEHOLDER = "Recovery Heart"

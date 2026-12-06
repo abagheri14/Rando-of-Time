@@ -20,9 +20,9 @@ using RemakeUi;
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly: System.Reflection.AssemblyTitle("Rando of Time Tracker")]
 [assembly: System.Reflection.AssemblyProduct("Rando of Time Tracker")]
-[assembly: System.Reflection.AssemblyVersion("0.9.17.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.9.17.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.9.17")]
+[assembly: System.Reflection.AssemblyVersion("0.9.18.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.9.18.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.9.18")]
 
 namespace RandoOfTimeTracker
 {
