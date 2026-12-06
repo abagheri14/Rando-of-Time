@@ -1284,6 +1284,10 @@ def world_plan(settings, world):
                  and p["location"] in scene}
         if quiet:  # heart spots holding junk: read back by drops.verify_touch with the scene drops' junk tags
             out["_drops_quiet_spots"] = dict(sorted(quiet.items()))
+        if getattr(settings, "free_bombchu_drops", False):  # the first Bombchu pack is the bag, so it gets held up
+            bag = sorted({p["tag"] for p in pickups if p.get("quiet") and p["item"] in drop_tools.CHU_PACKS})
+            if bag:  # (_songs_trade_lake._junk_give, read back by drops.verify_touch)
+                out["_drops_chu_bag_tags"] = bag
     if dis:
         k = len(out.get("_drops_looks_disguise", {}).get("shows", []))
         look = f"shows one of {k} item models at random (_drops_looks_disguise)" if k else "looks like a Piece of Heart"

@@ -3202,6 +3202,12 @@ QUIET_JUNK = frozenset({"Rupee (1)", "Rupees (5)", "Rupees (20)", "Rupees (50)",
                         "Arrows (5)", "Arrows (10)", "Arrows (30)", "Bombs (5)", "Bombs (10)", "Bombs (20)",
                         "Bombchus (5)", "Bombchus (10)", "Bombchus (20)", "Bombchus", "Deku Nuts (5)",
                         "Deku Nuts (10)", "Deku Stick (1)", "Deku Seeds (30)"})
+# Bombchu packs. With free_bombchu_drops the first one you find is the Bombchu Bag, so until you have the bag
+# (IsGet.Item_Bombchu) the carrier holds one up with the bag's window, and after that it's quiet junk like the rest
+# (parity/_songs_trade_lake.py _junk_give, checked by verify_touch).
+CHU_PACKS = frozenset({"Bombchus (5)", "Bombchus (10)", "Bombchus (20)", "Bombchus"})
+CHU_OWNED = "IsGet.Item_Bombchu"
+HAS_BAG, NO_BAG = 0, 1  # its query's answers (progressive.YES, NO)
 
 
 def _touch_ops(fs, pack, files, comp, actor, src):
@@ -3410,9 +3416,11 @@ def verify_drop_at(patch_dir, plan, romfs=DEFAULT_ROMFS):
     return bad, len(ops)
 
 
-def _walk_scene(fc, start, flowcharts):
+def _walk_scene(fc, start, flowcharts, follow=None):
     """Every step reachable from event index `start` of flowchart `fc`, following calls into the same file. Returns
-    [(kind, what, params)] with kind "action" ("Actor.Action"), "call" ("File:Entry") or "query"."""
+    [(kind, what, params)] with kind "action" ("Actor.Action"), "call" ("File:Entry") or "query".
+    follow: {GameDataName: case value}. A game-data query on one of those names only goes on with that case."""
+    follow = follow or {}
     out, todo, seen = [], [(fc, start)], set()
     while todo:
         f, i = todo.pop()
@@ -3428,7 +3436,8 @@ def _walk_scene(fc, start, flowcharts):
         elif e["type"] == "switch":
             a = f["actors"][e["actor"]]
             out.append(("query", f"{a['name']}.{a['queries'][e['query']]}", items))
-            todo += [(f, c["next"]) for c in e.get("cases") or []]
+            only = follow.get(items.get("GameDataName"))
+            todo += [(f, c["next"]) for c in e.get("cases") or [] if only is None or c["value"] == only]
         elif e["type"] == "subflow":
             out.append(("call", f"{e.get('flowchart') or f['name']}:{e.get('entry_point')}", items))
             g = flowcharts.get(e.get("flowchart") or f["name"])
@@ -3452,7 +3461,9 @@ def verify_touch(patch_dir, plan, items, romfs=DEFAULT_ROMFS):
       for the Lake Hylia Fire Arrows pickup when the patch makes it a touch pickup.
     - Every scene-drop tag whose item is QUIET_JUNK, in both get scenes. Its branch has to hand the item over with
       PouchSystemActor.EventTriggerAddOrRemovePouchContent and no get event, and call no hold-up, window or other scene
-      (no call at all, no UISystemActor step)."""
+      (no call at all, no UISystemActor step).
+    - Bombchus with free_bombchu_drops (plan "_drops_chu_bag_tags"): that's only once you have the Bombchu Bag. The tag
+      has to ask CHU_OWNED, and without the bag hand the pack over with a hold-up or window, the bag's announcement."""
     from romtools import Romfs, sarc_files, byml_load
     import evfl
     new = Romfs(romfs, os.path.join(HERE, "original"), [patch_dir])
@@ -3516,6 +3527,9 @@ def verify_touch(patch_dir, plan, items, romfs=DEFAULT_ROMFS):
     if set(plan.get("_drops_quiet_spots") or {}) - {n for n in items if items.get(n) in QUIET_JUNK}:
         bad.append("_drops_quiet_spots names a spot whose item isn't junk")
     quiet |= spots
+    bag = set(plan.get("_drops_chu_bag_tags") or ())
+    if bag - quiet:
+        bad.append(f"_drops_chu_bag_tags names tags {sorted(bag - quiet)} that hold no Bombchus")
     stats["held"] = len(set((plan.get("_drops_scene_drops") or {}).values()) - quiet)
     if not quiet:
         return bad, stats
@@ -3535,7 +3549,18 @@ def verify_touch(patch_dir, plan, items, romfs=DEFAULT_ROMFS):
             if t not in cases:
                 bad.append(f"{name}: no case for junk tag {t}")
                 continue
-            steps = _walk_scene(fc, cases[t], flows)
+            if t in bag:  # the first pack is the Bombchu Bag: held up until you have it, quiet after
+                every = _walk_scene(fc, cases[t], flows)
+                if not any(k == "query" and p.get("GameDataName") == CHU_OWNED for k, _, p in every):
+                    bad.append(f"{name}: Bombchu tag {t} never asks {CHU_OWNED}: the pack that is the Bombchu Bag "
+                               f"would come with no word of it")
+                    continue
+                first = _walk_scene(fc, cases[t], flows, {CHU_OWNED: NO_BAG})
+                if not any(k == "call" and not w.startswith("Dm_SY_Get:RandoST_") or
+                           k == "action" and w.startswith("UISystemActor.") for k, w, _ in first):
+                    bad.append(f"{name}: Bombchu tag {t} gives the first pack (the Bombchu Bag) with no hold-up or "
+                               f"window")
+            steps = _walk_scene(fc, cases[t], flows, {CHU_OWNED: HAS_BAG} if t in bag else None)
             calls = [w for k, w, _ in steps if k == "call" and not w.startswith("Dm_SY_Get:RandoST_")]
             ui = [w for k, w, _ in steps if k == "action" and w.startswith("UISystemActor.") and w not in HEAL_UI]
             adds = [p for k, w, p in steps if w == "PouchSystemActor.EventTriggerAddOrRemovePouchContent"]

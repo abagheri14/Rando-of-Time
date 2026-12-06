@@ -195,6 +195,28 @@ def _quiet_give(n, k, t, nxt):
     return f"{k}_own0"
 
 
+CHU_OWNED = "IsGet.Item_Bombchu"  # you have the Bombchu Bag (parity/_chu_bag.py OWNED)
+
+
+def _bag_pack(o, item):
+    """True for a Bombchu pack with free_bombchu_drops on, where the first pack you find is the Bombchu Bag."""
+    import drops as drop_tools  # tools/rando/drops.py
+    settings = getattr(getattr(o, "world", None), "settings", None)
+    return item in drop_tools.CHU_PACKS and bool(getattr(settings, "free_bombchu_drops", False))
+
+
+def _junk_give(o, n, k, t, item, nxt, hold):
+    """Junk a carrier brings, taken like its own pickup (_quiet_give). With free_bombchu_drops the first Bombchu pack
+    is the Bombchu Bag, though, and that one has to say so: while you don't have the bag (CHU_OWNED) the pack is held
+    up like any other item, and its window says "You found a Bombchu Bag!" (parity/_chu_bag_text.py). Once you have
+    it, Bombchus are taken quietly like the rest of the ammo. Returns the first node's label."""
+    quiet = _quiet_give(n, k, t, nxt)
+    if not _bag_pack(o, item):
+        return quiet
+    n[f"{k}_bag"] = ops.flag_query(CHU_OWNED, quiet, _resident_give(o, n, k, t, item, nxt, hold))
+    return f"{k}_bag"
+
+
 def _branch(o, n, name, k, flag, target, item, hide, death, hold=False):
     """Nodes for one pickup in a Dm_SY_Get graph, since that file has the GameDataActor the flag needs."""
     n[f"{k}_q"] = ops.flag_query(flag, f"{k}_gone", f"{k}_hide")
@@ -205,7 +227,7 @@ def _branch(o, n, name, k, flag, target, item, hide, death, hold=False):
     quiet = item in drop_tools.QUIET_JUNK and (target.get("actor") or target.get("heal"))
     # Junk goes through _quiet_give so there's no hold-up or window, everything else through _resident_give.
     # A {"nothing"} target from world_plan_ops goes straight on and gives nothing.
-    after = done if target.get("nothing") else _quiet_give(n, k, target, done) if quiet else f"{k}_give"
+    after = done if target.get("nothing") else _junk_give(o, n, k, target, item, done, hold) if quiet else f"{k}_give"
     if death:
         n[f"{k}_set"] = ops.flag_set(flag, f"{k}_death")
         n[f"{k}_death"] = {"copy": death, "next": after}
@@ -253,10 +275,10 @@ def _heart_branch(o, n, p, hide, death, hold=False):
 
 def _give(o, n, k, t, p, hold):
     """A heart spot's or scene drop's give. Junk a carrier brings (p["quiet"], drops.QUIET_JUNK) is taken like its own
-    pickup (_quiet_give), anything else goes through _resident_give (the hold-up standing, the window in the air or
-    water)."""
+    pickup (_junk_give: the first Bombchu pack with free_bombchu_drops is held up, it's the Bombchu Bag), anything else
+    goes through _resident_give (the hold-up standing, the window in the air or water)."""
     if p.get("quiet") and (t.get("actor") or t.get("heal")):  # a recovery heart gets the game's heal, quietly
-        return _quiet_give(n, k, t, f"{k}_death")
+        return _junk_give(o, n, k, t, p["item"], f"{k}_death", hold)
     return _resident_give(o, n, k, t, p["item"], f"{k}_death", hold)
 
 
