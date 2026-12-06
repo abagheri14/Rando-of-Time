@@ -485,13 +485,15 @@ def validate(folder):
 
 def _let_go():
     """With the world built, drop what only building it needed: the parsed game files the tools keep (romtools' and
-    evfl's memos, our modules' lru_caches). The server runs as long as the tracker does, and they were half its
-    memory. Anything a query still asks for is worked out again."""
+    evfl's memos, romtools' unpacked files, our modules' lru_caches). The server runs as long as the tracker does,
+    and they were half its memory. Anything a query still asks for is worked out again."""
     import functools
     import gc
     for name, memo in (("romtools", ("_BYML_MEMO", "_BYML_SEEN")), ("evfl", ("_EVFL_MEMO", "_EVFL_SEEN"))):
         for attr in memo:
             getattr(sys.modules.get(name), attr, set()).clear()
+    if hasattr(sys.modules.get("romtools"), "forget_unpacked"):
+        sys.modules["romtools"].forget_unpacked()
     tools = os.path.normcase(os.path.join(HERE, "tools"))
     for m in list(sys.modules.values()):
         if not os.path.normcase(getattr(m, "__file__", None) or "").startswith(tools):

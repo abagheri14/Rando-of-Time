@@ -5,8 +5,10 @@
 - BYML v7 (read + write, type-preserving)
 - RESTBL resource size table (read + write)
 """
+import collections
 import os
 import struct
+import threading
 import zlib
 from compression import zstd
 
@@ -128,6 +130,29 @@ def game_listdir(root, rel=""):
     return sorted(names)
 
 
+# Unpacked game files, shared by every Romfs in the process. A run reads some of them again and again (AI.Global's
+# pack for every AI check, the text archives, a heart piece's pack for every placement), so from a file's second read
+# on it comes from here. Only the game's own files: a patch an overlay adds is always read fresh. The key holds the
+# file's size and time, so a file that changed is never served stale. At most 32 MB (no file over half of it), the
+# least recently used out first: about all a bigger one would save. zstd gives bytes, so every reader shares one
+# object nobody can change.
+_UNPACKED = collections.OrderedDict()
+_UNPACKED_SEEN = set()
+_UNPACKED_MAX = 32 << 20
+_UNPACKED_LOCK = threading.Lock()
+_unpacked_size = 0
+
+
+def forget_unpacked():
+    """Empties that cache, for a process that keeps running once it's done with the game files (the tracker's logic
+    server)."""
+    global _unpacked_size
+    with _UNPACKED_LOCK:
+        _UNPACKED.clear()
+        _UNPACKED_SEEN.clear()
+        _unpacked_size = 0
+
+
 class Romfs:
     """Reads game files as vanilla. A saved original (in vanilla_dir) wins over the live romfs file, so files we've
     patched in place still read as their originals.
@@ -160,7 +185,8 @@ class Romfs:
                     files = json.load(open(rec, encoding="utf-8")).get("files") or {}
                     self.patched |= {f.replace("\\", "/") for f in files}
                     self.game_side = side
-        self.zs = Zs(self.path("Pack/ZsDic.pack.zs"))
+        self.zs_src = self.path("Pack/ZsDic.pack.zs")
+        self.zs = Zs(self.zs_src)
 
     def path(self, rel):
         for o in self.overlays:  # e.g. a built patch, to read the game as it would be with it installed
@@ -207,7 +233,31 @@ class Romfs:
         return open(self.path(rel), "rb").read()
 
     def read(self, rel):
-        return self.zs.decompress(self.raw(rel))
+        global _unpacked_size
+        p = self.path(rel)
+        src = getattr(self, "zs_src", None)
+        if src is None or any(p == os.path.join(o, rel) for o in self.overlays):
+            return self.zs.decompress(open(p, "rb").read())
+        try:
+            st = os.stat(p)
+        except OSError:  # (open raises it the way it always did)
+            return self.zs.decompress(open(p, "rb").read())
+        key = (p, st.st_size, st.st_mtime_ns, src)
+        with _UNPACKED_LOCK:
+            hit = _UNPACKED.get(key)
+            if hit is not None:
+                _UNPACKED.move_to_end(key)
+                return hit
+        data = self.zs.decompress(open(p, "rb").read())
+        with _UNPACKED_LOCK:
+            if key not in _UNPACKED_SEEN:
+                _UNPACKED_SEEN.add(key)
+            elif key not in _UNPACKED and len(data) <= _UNPACKED_MAX // 2:
+                _UNPACKED[key] = data
+                _unpacked_size += len(data)
+                while _unpacked_size > _UNPACKED_MAX and _UNPACKED:
+                    _unpacked_size -= len(_UNPACKED.popitem(last=False)[1])
+        return data
 
     def snapshot(self, rel):
         """Keeps a vanilla copy of a file before it gets patched for the first time. It has to be the game's own file.
