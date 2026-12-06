@@ -19,8 +19,17 @@ EVENT_TYPES = {0: "action", 1: "switch", 2: "fork", 3: "join", 4: "subflow", 5: 
 # container item types
 T_ARG, T_CONT, T_INT, T_BOOL, T_FLOAT, T_STR, T_WSTR, T_INTS, T_BOOLS, T_FLOATS, T_STRS, T_WSTRS, T_ACTOR = range(13)
 _U16, _U32, _I32, _F32, _U64 = (struct.Struct(f).unpack_from for f in ("<H", "<I", "<i", "<f", "<Q"))
-# make_patch and in_game_check often parse the same flows 2,200-3,700 times per run, so from the second parse on
-# we cache a flow's parsed state, keyed by its BLAKE2b digest. The bytes stay out of the cache.
+# tools/_rotfast (tools/native/rotfast.c) reads a flow the same way in C. REMAKE_NO_NATIVE=1 (or no built module)
+# runs the Python reader below instead.
+if os.environ.get("REMAKE_NO_NATIVE") == "1":
+    _NATIVE = None
+else:
+    try:
+        import _rotfast as _NATIVE
+    except ImportError:
+        _NATIVE = None
+# Without it: make_patch and in_game_check often parse the same flows 2,200-3,700 times per run, so from the second
+# parse on we cache a flow's parsed state, keyed by its BLAKE2b digest. The bytes stay out of the cache.
 # Unpickling gives each EvflBuilder or EvflEditor its own mutable copy, with list and dict order kept.
 # ptr_slots can come back in a different order. check() only uses it as a set, so sort it if a caller
 # ever needs a fixed order.
@@ -35,6 +44,15 @@ EVFL_MEMO_FIRST = False
 class Evfl:
     def __init__(self, data):
         self.d = bytes(data)
+        # The C reader gives the same model, faster than even the memo's copy, so with it there's no memo. A file it
+        # doesn't read the way the code below would (a broken one) comes back here.
+        if _NATIVE is not None:
+            try:
+                (self.ptr_slots, self.str_slots, self.version, self.reloc_off, self.file_size, self.flowcharts,
+                 self.timelines) = _NATIVE.evfl_parse(self.d)
+                return
+            except _NATIVE.Fallback:
+                pass
         key = None
         if _EVFL_MEMO_ON:
             import hashlib
