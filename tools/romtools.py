@@ -485,9 +485,36 @@ _BYML_MEMO_ON = os.environ.get("REMAKE_NO_CACHE") != "1"
 BYML_MEMO_FIRST = False
 
 
+def _native():
+    """tools/_rotfast (built from tools/native/rotfast.c), set up with our value classes, or None without it.
+    REMAKE_NO_NATIVE=1 runs the Python code instead (it gives the same results, slower)."""
+    if os.environ.get("REMAKE_NO_NATIVE") == "1":
+        return None
+    try:
+        import _rotfast
+    except ImportError:
+        return None
+    _rotfast.init(U32, I64, U64, F64, Bin, HashDict)
+    return _rotfast
+
+
+_NATIVE = _native()
+
+
 def byml_load(data, allow_big=False):
     """(root, version). Big-endian files load only with allow_big=True, and must be written back with
     byml_dump(..., big=True) (see byml_is_big) so their byte order doesn't silently change."""
+    # The C reader gives the same tree, faster than even the memo's copy, so with it there's no memo. Anything it
+    # doesn't read the way BymlReader would (a broken file) comes back to the Python code below.
+    if _NATIVE is not None and isinstance(data, (bytes, bytearray)):
+        try:
+            big, version, root = _NATIVE.byml_load(data)
+        except _NATIVE.Fallback:
+            pass
+        else:
+            if big and not allow_big:
+                raise ValueError("big-endian BYML: load with allow_big=True and write with byml_dump(..., big=True)")
+            return root, version
     key = None
     if _BYML_MEMO_ON and type(data) is bytes:
         import hashlib
@@ -574,6 +601,13 @@ def byml_is_big(data):
 
 def byml_dump(root, version=7, big=False):
     """BYML bytes. big=True writes big-endian ("BY"), the byte order of GameData/GameDataList."""
+    # The C writer gives the same bytes. Anything it isn't sure of (a value of a class it doesn't know, a number out of
+    # range) comes back here, so the Python code below writes it or fails the way it always did.
+    if _NATIVE is not None:
+        try:
+            return _NATIVE.byml_dump(root, version, big)
+        except _NATIVE.Fallback:
+            pass
     e = ">" if big else "<"
     bigf = {t: e + f[1:] for t, f in _BIG.items()}
     keys, strs = set(), set()
