@@ -198,6 +198,12 @@ Players don't need any of this, because the app (`RandoOfTime.exe`) runs all the
 portable release, run `release/build.ps1` and `tracker/build.ps1`, then `python tools/release/build_release.py`.
 `python tools/release/make_icons.py` draws the icons.
 
+The game file readers and writers the tools spend most of their time in (BYML, event flows, AI files, text, ASTC
+textures) also come in C, in `tools/native/rotfast.c`. `python tools/native/build.py` builds it with Visual Studio's
+C++ build tools, and `build_release.py` builds it for the release. Without it everything still works, just slower,
+and `REMAKE_NO_NATIVE=1` turns it off. It gives exactly what the Python code gives, and `tools/selftest.py` checks
+that, so if you change a reader or writer in Python, change its C twin the same way.
+
 ## Workflow
 
 1. Build the catalog (once, and again after any game update):
