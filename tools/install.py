@@ -999,7 +999,7 @@ def mod_install(romfs, patch_dir, sums, merge=True, take_out_old=False):
     if common:
         try:
             buttons, button_lines, info = longshot_prompts.bake(
-                romfs, {r: merged.get(r) or open(src, "rb").read() for r, src in common.items()}, fs.zs)
+                romfs, {r: merged.get(r) or open(src, "rb").read() for r, src in common.items()}, fs.zs, game=game)
             if info:
                 record["prompts"] = info
         except Exception as e:  # the seed still goes in, with the Switch's buttons on those screens

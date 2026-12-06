@@ -62,19 +62,14 @@ a seed on them yet. A Switch 2 console can't easily be modded yet, so that targe
 
 ### Button icons with the in-game map tracker or HUD colours
 Longshot draws your pad's buttons (the ocarina buttons, the A B X Y letters, the controller guide, the Talk ring) by
-rewriting the game's UI files in memory, and it leaves them alone when a mod brings its own copy. The in-game map
-tracker and the HUD colours change those files, so the install puts your pad's buttons into the seed's copy itself,
-the same way Longshot does. That happens once, for the controller you last played with and your Longshot button
-setup. Longshot can't swap them while you play anymore, and keyboard players get the Switch's icons on those screens
-(Longshot does the same for the keyboard). The ocarina hint keeps the game's spacing if Longshot would have widened it
-for one of your buttons.
-**To lift it:** after changing controller or buttons, make the seed again (Load settings, then the seed folder's
+rewriting the game's UI files, and it leaves them alone when a mod brings its own copy. The in-game map tracker and
+the HUD colours change those files, so the install puts your pad's buttons into the seed's copy itself, the same way
+Longshot does. That happens once, for the controller you last played with and your Longshot controls, so Longshot
+can't swap them while you play anymore. On Longshot 3.x keyboard players get the Switch's icons on those screens
+(Longshot does the same there), and the ocarina hint keeps the game's spacing if Longshot would have widened it for
+one of your buttons. On 4.0 the keyboard gets its own keys, and the hint is spaced the way Longshot spaces it.
+**To lift it:** after changing controller or controls, make the seed again (Load settings, then the seed folder's
 `settings_used.json`: same seed, same save). Fully fixing it needs Longshot to draw its icons on a mod's copy too.
-
-On Longshot 4.0 the install can't put your buttons in yet. 4.0 keeps its button icons in a new format
-(`prompts/textures.bin` and its `.base` files) that the randomizer doesn't read, so the seed's copy keeps the game's
-own Switch buttons. The install says so when it happens.
-**To lift it:** read 4.0's icon format and bake from it like on 3.x (`tools/longshot_prompts.py`).
 
 ### Master Quest
 The game has no Master Quest yet. It might come later as paid extra content. The game files already have an add-on
