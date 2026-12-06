@@ -31,6 +31,14 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def _romfs():
+    """The game files the app picked (REMAKE_ROMFS), like every other tool, else Longshot's default game."""
+    import romtools
+    return os.environ.get("REMAKE_ROMFS") or romtools.longshot_romfs()
+
+
 sys.path.insert(0, os.path.join(HERE, "tools"))
 sys.path.insert(0, os.path.join(HERE, "tools", "rando"))
 MAPPARAM = "Banc/BancBasedResource/MapParam.byml.zs"
@@ -265,7 +273,7 @@ def verify_got(patch, plan, romfs=None):
     want = set((plan.get("_native_tracker_got") or {}).values())
     if not want:
         return []
-    zs = romtools.Romfs(romfs or romtools.longshot_romfs(), os.path.join(HERE, "original")).zs
+    zs = romtools.Romfs(romfs or _romfs(), os.path.join(HERE, "original")).zs
     found = set()
     d = os.path.join(patch, "Event", "EventFlow")
     for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
@@ -349,7 +357,7 @@ def _mask(tex):
         return _masks[tex]
     import hashlib
     import romtools
-    fs = romtools.Romfs(romtools.longshot_romfs(), os.path.join(HERE, "original"))
+    fs = romtools.Romfs(_romfs(), os.path.join(HERE, "original"))
     rel = f"UI/CustomTex/Map/Field/{tex}.bntx.zs"
     try:
         raw = fs.raw(rel)
@@ -593,7 +601,7 @@ def plan_sections(out_dir, compass=False, mapparam=None, logic=None):
     tracker = json.load(open(os.path.join(out_dir, "tracker.json"), encoding="utf-8"))
     proto = json.load(open(os.path.join(HERE, "tracker", "research", "checks_proto.json"), encoding="utf-8"))
     if mapparam is None:
-        fs = romtools.Romfs(romtools.longshot_romfs(), os.path.join(HERE, "original"))
+        fs = romtools.Romfs(_romfs(), os.path.join(HERE, "original"))
         mapparam = romtools.byml_load(fs.read(MAPPARAM), allow_big=True)[0]
     sys.path.insert(0, os.path.join(HERE, "tools", "tracker"))
     import build_data  # the outside tracker's records: the same spots and names
@@ -607,7 +615,7 @@ def plan_sections(out_dir, compass=False, mapparam=None, logic=None):
     plan = json.load(open(os.path.join(out_dir, "plan.json"), encoding="utf-8"))
     bare = {c["name"] for c in tracker["checks"]
             if not any(r.get("level") in mapparam and r.get("pos") for r in recs.get(c["name"], []))}
-    fs = romtools.Romfs(romtools.longshot_romfs(), os.path.join(HERE, "original"))
+    fs = romtools.Romfs(_romfs(), os.path.join(HERE, "original"))
     for name, rows in spots.records(fs, plan, bare, proto).items():
         recs[name] = rows
     chest_floor = _chest_floors(mapparam)
@@ -720,7 +728,7 @@ def add_to_plan(out_dir, mode, logic=None):
     bad = code.check_here()
     if bad:
         raise RuntimeError("remake_native_tracker: the code patch doesn't fit this game: " + "; ".join(bad[:3]))
-    fs = romtools.Romfs(romtools.longshot_romfs(), os.path.join(HERE, "original"))
+    fs = romtools.Romfs(_romfs(), os.path.join(HERE, "original"))
     mapparam = romtools.byml_load(fs.read(MAPPARAM), allow_big=True)[0]
     ops, exps, report, entries, per_level = plan_sections(out_dir, compass=mode == "compass", mapparam=mapparam,
                                                           logic=logic)
