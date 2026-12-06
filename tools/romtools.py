@@ -48,7 +48,17 @@ def longshot_romfs():
     it's our own one (tools/longshot_game.py, unpacked the first time). Before 4.0 it's builds.json's default build.
     A Longshot update renames its build folder (builds/stable/v3.1.0 became v3.1.1 in place), so a version written
     into the path goes stale. Failing that it's the newest build folder with game files, and failing that a path
-    naming what's missing so the error can show it."""
+    naming what's missing so the error can show it.
+    Found once per run: every tool module asks for it on import, and on 4.0 each look reads the whole game index."""
+    if not _LONGSHOT_ROMFS:
+        _LONGSHOT_ROMFS.append(_find_longshot_romfs())
+    return _LONGSHOT_ROMFS[0]
+
+
+_LONGSHOT_ROMFS = []
+
+
+def _find_longshot_romfs():
     import glob
     import json
     import sys
