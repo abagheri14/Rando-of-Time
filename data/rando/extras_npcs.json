@@ -321,7 +321,15 @@
  },
  "signs": {
   "setting": "remake_shuffle_signs",
-  "file_note": "Sign spots with a scene row of their own (the row's flow entry is used by that row only and called by no other flow): the item comes at the start of the read, once. Flag: HavePlayedEvent.<row> (saved; the engine sets it after the row's scene has played, nothing else reads it), set again by the patch right after the item; the two Spirit Temple tablets use claimed flags (SageOfSpirit sets their own). Signs on the shared generic rows (SignboardCheck, SignboardCheck_OnlyFront)",
+  "file_note": "Sign spots with a scene row of their own (the row's flow entry is used by that row only and called by no other flow): the item comes at the start of the read, once. Flag: HavePlayedEvent.<row> (saved; the engine sets it after the row's scene has played, nothing else reads it), set again by the patch right after the item; the two Spirit Temple tablets use claimed flags (SageOfSpirit sets their own). Most signs share the generic rows (SignboardCheck, SignboardCheck_OnlyFront), so those have a \"spot\" instead: their level folder, their position and the label(s) they have there. Each placement of the sign on its spot gets a new anchor named after its own_flag (a saved flag the patch adds) and links it, and SignboardWood asks for each anchor among the sign's links right before the text, so only that sign gives its item. left_out: the shared-row signs that aren't spots, and why.",
+  "left_out": {
+   "_note": "level folder/label (or the object, when it has no label). The build stops on a shared-row sign that's in neither list.",
+   "Market/HrlCity_002": "The Bombchu Shop's 'closed' sign on its door. It's gone once the shop opens, so its item could be missed for good.",
+   "HyruleField/HyruleField_14": "Talon's note on the ranch house door. It's gone once Talon is back, so its item could be missed for good.",
+   "ZoraDomain/ZoraDomain_03": "The audience sign in another adult layout of Zora's Domain. We don't know yet when the game loads that layout.",
+   "GoronCity/GoronCity_005": "A carpet with no text: there's nothing to read.",
+   "HyruleField/Obj_TimeTemple_SpiritStoneBase_A_01": "A stone base far outside the field with no label: there's nothing to read."
+  },
   "locations": {
    "KF Adventurers Guide Board": {
     "rows": [
@@ -714,6 +722,925 @@
     "labels": [
      "ShadowTemple_09"
     ]
+   },
+   "KF Training Grounds Sign": {
+    "spot": {
+     "level": "KokiriForest",
+     "pos": [
+      -60.28,
+      116.54,
+      -10.45
+     ]
+    },
+    "region": "Kokiri Forest",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "KokiriForest_001"
+    ],
+    "own_flag": "RandoSign_00"
+   },
+   "KF Lost Woods Signpost": {
+    "spot": {
+     "level": "KokiriForest",
+     "pos": [
+      -29.29,
+      121.44,
+      -62.93
+     ]
+    },
+    "region": "Kokiri Forest",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "KokiriForest_003"
+    ],
+    "own_flag": "RandoSign_01"
+   },
+   "KF Shop Sign": {
+    "spot": {
+     "level": "KokiriForest",
+     "pos": [
+      -3.61,
+      110.56,
+      -15.44
+     ]
+    },
+    "region": "Kokiri Forest",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "KokiriForest_004"
+    ],
+    "own_flag": "RandoSign_02"
+   },
+   "KF Links House Sign": {
+    "spot": {
+     "level": "KokiriForest",
+     "pos": [
+      -30.38,
+      111.65,
+      13.88
+     ]
+    },
+    "region": "Kokiri Forest",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "KokiriForest_005"
+    ],
+    "own_flag": "RandoSign_03"
+   },
+   "KF Forest Exit Sign": {
+    "spot": {
+     "level": "KokiriForest",
+     "pos": [
+      -79.18,
+      115.41,
+      -39.82
+     ]
+    },
+    "region": "Kokiri Forest",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "KokiriForest_006"
+    ],
+    "own_flag": "RandoSign_04"
+   },
+   "KF Crawlspace Sign": {
+    "spot": {
+     "level": "KokiriForest",
+     "pos": [
+      -69.66,
+      118.53,
+      5.79
+     ]
+    },
+    "region": "Kokiri Forest",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "KokiriForest_008"
+    ],
+    "own_flag": "RandoSign_05"
+   },
+   "KF Midos House Sign": {
+    "spot": {
+     "level": "KokiriForest",
+     "pos": [
+      -54.42,
+      112.25,
+      -29.98
+     ]
+    },
+    "region": "Kokiri Forest",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "KokiriForest_010"
+    ],
+    "own_flag": "RandoSign_06"
+   },
+   "KF Know It All House Sign": {
+    "spot": {
+     "level": "KokiriForest",
+     "pos": [
+      -71.08,
+      116.97,
+      -12.99
+     ]
+    },
+    "region": "Kokiri Forest",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "KokiriForest_011"
+    ],
+    "own_flag": "RandoSign_07"
+   },
+   "KF House of Twins Sign": {
+    "spot": {
+     "level": "KokiriForest",
+     "pos": [
+      12.57,
+      109.98,
+      9.88
+     ]
+    },
+    "region": "Kokiri Forest",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "KokiriForest_012"
+    ],
+    "own_flag": "RandoSign_08"
+   },
+   "KF Sarias House Sign": {
+    "spot": {
+     "level": "KokiriForest",
+     "pos": [
+      -12.75,
+      111.6,
+      10.24
+     ]
+    },
+    "region": "Kokiri Forest",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "KokiriForest_013"
+    ],
+    "own_flag": "RandoSign_09"
+   },
+   "HF Stone Sign": {
+    "spot": {
+     "level": "HyruleField",
+     "pos": [
+      8.19,
+      149.1,
+      92.78
+     ]
+    },
+    "region": "Hyrule Field",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "HyruleField_12"
+    ],
+    "own_flag": "RandoSign_10"
+   },
+   "HF Zora River Signpost": {
+    "spot": {
+     "level": "HyruleField",
+     "pos": [
+      210.52,
+      158.48,
+      129.65
+     ]
+    },
+    "region": "Hyrule Field",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "HyruleField_02"
+    ],
+    "own_flag": "RandoSign_11"
+   },
+   "HF Kakariko Signpost": {
+    "spot": {
+     "level": "HyruleField",
+     "pos": [
+      123.08,
+      153.03,
+      37.64
+     ]
+    },
+    "region": "Hyrule Field",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "HyruleField_09"
+    ],
+    "own_flag": "RandoSign_12"
+   },
+   "HF Gerudo Valley Signpost 1": {
+    "spot": {
+     "level": "HyruleField",
+     "pos": [
+      -307.2,
+      137.67,
+      172.98
+     ]
+    },
+    "region": "Hyrule Field",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "HyruleField_06"
+    ],
+    "own_flag": "RandoSign_13"
+   },
+   "HF Gerudo Valley Signpost 2": {
+    "spot": {
+     "level": "HyruleField",
+     "pos": [
+      -100.09,
+      151.7,
+      115.04
+     ]
+    },
+    "region": "Hyrule Field",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "HyruleField_06"
+    ],
+    "own_flag": "RandoSign_14"
+   },
+   "HF Gerudo Valley Signpost 3": {
+    "spot": {
+     "level": "HyruleField",
+     "pos": [
+      -66.2,
+      144.91,
+      354.23
+     ]
+    },
+    "region": "Hyrule Field",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "HyruleField_06"
+    ],
+    "own_flag": "RandoSign_15"
+   },
+   "HF Lake Hylia Signpost 1": {
+    "spot": {
+     "level": "HyruleField",
+     "pos": [
+      -187.19,
+      138.86,
+      295.9
+     ]
+    },
+    "region": "Hyrule Field",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "HyruleField_05"
+    ],
+    "own_flag": "RandoSign_16"
+   },
+   "HF Lake Hylia Signpost 2": {
+    "spot": {
+     "level": "HyruleField",
+     "pos": [
+      -40.36,
+      146.13,
+      366.56
+     ]
+    },
+    "region": "Hyrule Field",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "HyruleField_05"
+    ],
+    "own_flag": "RandoSign_17"
+   },
+   "HF Ranch Signpost": {
+    "spot": {
+     "level": "HyruleField",
+     "pos": [
+      -14.99,
+      145.59,
+      133.26
+     ]
+    },
+    "region": "Hyrule Field",
+    "rule": "is_adult and 'Wake Up Adult Talon'",
+    "dungeon": false,
+    "labels": [
+     "HyruleField_03"
+    ],
+    "own_flag": "RandoSign_18"
+   },
+   "HF Ranch Sign": {
+    "spot": {
+     "level": "HyruleField",
+     "pos": [
+      -56.62,
+      149.73,
+      181.38
+     ]
+    },
+    "region": "Hyrule Field",
+    "rule": "is_child or 'Wake Up Adult Talon'",
+    "dungeon": false,
+    "labels": [
+     "HyruleField_03",
+     "HyruleField_11"
+    ],
+    "own_flag": "RandoSign_19"
+   },
+   "LH Directions Sign": {
+    "spot": {
+     "level": "HyruleField",
+     "pos": [
+      -121.8,
+      132.44,
+      434.43
+     ]
+    },
+    "region": "Lake Hylia",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "LakeHylia_04"
+    ],
+    "own_flag": "RandoSign_20"
+   },
+   "LH Sinking Lure Sign": {
+    "spot": {
+     "level": "HyruleField",
+     "pos": [
+      -98.95,
+      133.0,
+      520.77
+     ]
+    },
+    "region": "LH Fishing Island",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "LakeHylia_03"
+    ],
+    "own_flag": "RandoSign_21"
+   },
+   "LH Lab Sign": {
+    "spot": {
+     "level": "HyruleField",
+     "pos": [
+      -166.23,
+      137.67,
+      422.01
+     ]
+    },
+    "region": "Lake Hylia",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "LakeHylia_00"
+    ],
+    "own_flag": "RandoSign_22"
+   },
+   "Market Shooting Gallery Sign": {
+    "spot": {
+     "level": "Market",
+     "pos": [
+      -9.08,
+      102.9,
+      -11.64
+     ]
+    },
+    "region": "Market",
+    "rule": "is_child",
+    "dungeon": false,
+    "labels": [
+     "HrlCity_000"
+    ],
+    "own_flag": "RandoSign_23"
+   },
+   "Kak Shooting Gallery Sign": {
+    "spot": {
+     "level": "KakarikoVillage",
+     "pos": [
+      -59.28,
+      94.47,
+      67.82
+     ]
+    },
+    "region": "Kakariko Village",
+    "rule": "is_adult",
+    "dungeon": false,
+    "labels": [
+     "HrlCity_000"
+    ],
+    "own_flag": "RandoSign_24"
+   },
+   "Kak Hyrule Field Signpost": {
+    "spot": {
+     "level": "KakarikoVillage",
+     "pos": [
+      -105.22,
+      97.48,
+      57.01
+     ]
+    },
+    "region": "Kakariko Village",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "KakarikoVillage_000"
+    ],
+    "own_flag": "RandoSign_25"
+   },
+   "Kak Death Mountain Gate Sign": {
+    "spot": {
+     "level": "KakarikoVillage",
+     "pos": [
+      -41.02,
+      109.51,
+      -6.14
+     ]
+    },
+    "region": "Kakariko Village",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "KakarikoVillage_001"
+    ],
+    "own_flag": "RandoSign_26"
+   },
+   "Kak Graveyard Signpost": {
+    "spot": {
+     "level": "KakarikoVillage",
+     "pos": [
+      -7.46,
+      101.58,
+      71.12
+     ]
+    },
+    "region": "Kakariko Village",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "KakarikoVillage_003"
+    ],
+    "own_flag": "RandoSign_27"
+   },
+   "Kak Granny Shop Sign": {
+    "spot": {
+     "level": "KakarikoVillage",
+     "pos": [
+      -21.79,
+      105.19,
+      29.45
+     ]
+    },
+    "region": "Kak Backyard",
+    "rule": "is_child",
+    "dungeon": false,
+    "labels": [
+     "KakarikoVillage_004"
+    ],
+    "own_flag": "RandoSign_28"
+   },
+   "Kak Broken Lock Sign": {
+    "spot": {
+     "level": "KakarikoVillage",
+     "pos": [
+      -31.64,
+      109.16,
+      6.04
+     ]
+    },
+    "region": "Kakariko Village",
+    "rule": "is_child",
+    "dungeon": false,
+    "labels": [
+     "KakarikoVillage_005"
+    ],
+    "own_flag": "RandoSign_29"
+   },
+   "Kak Well Sign": {
+    "spot": {
+     "level": "KakarikoVillage",
+     "pos": [
+      -29.2,
+      99.21,
+      41.74
+     ]
+    },
+    "region": "Kakariko Village",
+    "rule": "is_child",
+    "dungeon": false,
+    "labels": [
+     "KakarikoVillage_006"
+    ],
+    "own_flag": "RandoSign_30"
+   },
+   "Graveyard Tour Closed Sign": {
+    "spot": {
+     "level": "Graveyard",
+     "pos": [
+      -14.44,
+      99.98,
+      14.53
+     ]
+    },
+    "region": "Graveyard",
+    "rule": "is_adult",
+    "dungeon": false,
+    "labels": [
+     "GraveYard_001"
+    ],
+    "own_flag": "RandoSign_31"
+   },
+   "Graveyard Sheikah Monument": {
+    "spot": {
+     "level": "Graveyard",
+     "pos": [
+      -12.88,
+      100.01,
+      8.44
+     ]
+    },
+    "region": "Graveyard",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "GraveYard_Monument_01"
+    ],
+    "own_flag": "RandoSign_32"
+   },
+   "Graveyard Dampe Grave": {
+    "spot": {
+     "level": "Graveyard",
+     "pos": [
+      -4.03,
+      103.0,
+      -11.18
+     ]
+    },
+    "region": "Graveyard",
+    "rule": "is_adult",
+    "dungeon": false,
+    "labels": [
+     "GraveYard_TombDampe"
+    ],
+    "own_flag": "RandoSign_33"
+   },
+   "DMT Kakariko Signpost": {
+    "spot": {
+     "level": "DeathMountainTrail",
+     "pos": [
+      -58.37,
+      94.03,
+      59.21
+     ]
+    },
+    "region": "Death Mountain",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "DeathMountainTrail_000"
+    ],
+    "own_flag": "RandoSign_34"
+   },
+   "DMT Dodongos Cavern Sign": {
+    "spot": {
+     "level": "DeathMountainTrail",
+     "pos": [
+      -47.01,
+      109.67,
+      -13.19
+     ]
+    },
+    "region": "Death Mountain",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "DeathMountainTrail_001"
+    ],
+    "own_flag": "RandoSign_35"
+   },
+   "DMT Goron City Signpost": {
+    "spot": {
+     "level": "DeathMountainTrail",
+     "pos": [
+      -27.67,
+      120.84,
+      31.64
+     ]
+    },
+    "region": "Death Mountain",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "DeathMountainTrail_002"
+    ],
+    "own_flag": "RandoSign_36"
+   },
+   "DMT Halfway Signpost": {
+    "spot": {
+     "level": "DeathMountainTrail",
+     "pos": [
+      -25.1,
+      121.14,
+      32.57
+     ]
+    },
+    "region": "Death Mountain",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "DeathMountainTrail_008"
+    ],
+    "own_flag": "RandoSign_37"
+   },
+   "DMT Bomb Flower Sign": {
+    "spot": {
+     "level": "DeathMountainTrail",
+     "pos": [
+      -34.22,
+      123.52,
+      -8.58
+     ]
+    },
+    "region": "Death Mountain",
+    "rule": "is_child",
+    "dungeon": false,
+    "labels": [
+     "DeathMountainTrail_005"
+    ],
+    "own_flag": "RandoSign_38"
+   },
+   "DMT Goron City Sign": {
+    "spot": {
+     "level": "DeathMountainTrail",
+     "pos": [
+      -7.08,
+      119.11,
+      -47.98
+     ]
+    },
+    "region": "Death Mountain",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "DeathMountainTrail_006"
+    ],
+    "own_flag": "RandoSign_39"
+   },
+   "DMT Summit Sign": {
+    "spot": {
+     "level": "DeathMountainTrail",
+     "pos": [
+      -18.88,
+      147.0,
+      -18.62
+     ]
+    },
+    "region": "Death Mountain Summit",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "DeathMountainTrail_004"
+    ],
+    "own_flag": "RandoSign_40"
+   },
+   "DMT Crater Signpost": {
+    "spot": {
+     "level": "DeathMountainTrail",
+     "pos": [
+      4.09,
+      208.16,
+      -144.3
+     ]
+    },
+    "region": "Death Mountain Summit",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "DeathMountainTrail_007"
+    ],
+    "own_flag": "RandoSign_41"
+   },
+   "GC Rolling Goron Sign": {
+    "spot": {
+     "level": "GoronCity",
+     "pos": [
+      9.04,
+      109.85,
+      -20.16
+     ]
+    },
+    "region": "Goron City",
+    "rule": "is_child",
+    "dungeon": false,
+    "labels": [
+     "GoronCity_000"
+    ],
+    "own_flag": "RandoSign_42"
+   },
+   "GC Flame Pillar Sign": {
+    "spot": {
+     "level": "GoronCity",
+     "pos": [
+      -3.76,
+      97.94,
+      -17.09
+     ]
+    },
+    "region": "Goron City",
+    "rule": "is_child",
+    "dungeon": false,
+    "labels": [
+     "GoronCity_001"
+    ],
+    "own_flag": "RandoSign_43"
+   },
+   "GC Danger Sign": {
+    "spot": {
+     "level": "GoronCity",
+     "pos": [
+      -14.5,
+      110.16,
+      30.75
+     ]
+    },
+    "region": "Goron City",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "GoronCity_002"
+    ],
+    "own_flag": "RandoSign_44"
+   },
+   "DMC Goron City Sign": {
+    "spot": {
+     "level": "DeathMountainCrater",
+     "pos": [
+      -61.65,
+      122.12,
+      -19.0
+     ]
+    },
+    "region": "DMC Lower Nearby",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "DeathMountainTrail_006"
+    ],
+    "own_flag": "RandoSign_45"
+   },
+   "ZD Signpost": {
+    "spot": {
+     "level": "ZoraDomain",
+     "pos": [
+      9.61,
+      103.86,
+      -28.73
+     ]
+    },
+    "region": "Zoras Domain",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "ZoraDomain_00"
+    ],
+    "own_flag": "RandoSign_46"
+   },
+   "ZD Audience Chamber Signpost": {
+    "spot": {
+     "level": "ZoraDomain",
+     "pos": [
+      -6.42,
+      104.3,
+      5.54
+     ]
+    },
+    "region": "Zoras Domain",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "ZoraDomain_01"
+    ],
+    "own_flag": "RandoSign_47"
+   },
+   "ZF Offering Sign": {
+    "spot": {
+     "level": "ZoraFountain",
+     "pos": [
+      1.26,
+      101.58,
+      -20.68
+     ]
+    },
+    "region": "Zoras Fountain",
+    "rule": "is_child",
+    "dungeon": false,
+    "labels": [
+     "ZoraFountain_00"
+    ],
+    "own_flag": "RandoSign_48"
+   },
+   "GV Hyrule Field Signpost": {
+    "spot": {
+     "level": "GerudoValley",
+     "pos": [
+      40.45,
+      99.55,
+      -6.7
+     ]
+    },
+    "region": "Gerudo Valley",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "GerudoValley_001"
+    ],
+    "own_flag": "RandoSign_49"
+   },
+   "GV Fortress Sign": {
+    "spot": {
+     "level": "GerudoValley",
+     "pos": [
+      -60.43,
+      102.61,
+      -2.12
+     ]
+    },
+    "region": "GV Fortress Side",
+    "rule": "True",
+    "dungeon": false,
+    "labels": [
+     "GerudoValley_002"
+    ],
+    "own_flag": "RandoSign_50"
+   },
+   "GF Training Ground Sign": {
+    "spot": {
+     "level": "GerudoFortress",
+     "pos": [
+      4.34,
+      110.03,
+      -4.19
+     ]
+    },
+    "region": "Gerudo Fortress",
+    "rule": "is_adult",
+    "dungeon": false,
+    "labels": [
+     "GerudoFortress_001"
+    ],
+    "own_flag": "RandoSign_51"
+   },
+   "GF Horseback Archery Signpost": {
+    "spot": {
+     "level": "GerudoFortress",
+     "pos": [
+      -6.34,
+      109.75,
+      -33.86
+     ]
+    },
+    "region": "Gerudo Fortress",
+    "rule": "is_adult",
+    "dungeon": false,
+    "labels": [
+     "GerudoFortress_004"
+    ],
+    "own_flag": "RandoSign_52"
+   },
+   "Gerudo Training Ground Lobby Sign": {
+    "spot": {
+     "level": "GerudoTrainingGround",
+     "pos": [
+      0.78,
+      99.25,
+      -11.1
+     ]
+    },
+    "region": "Gerudo Training Ground Lobby",
+    "rule": "True",
+    "dungeon": true,
+    "labels": [
+     "GerudoTrainingGround_001"
+    ],
+    "own_flag": "RandoSign_53"
    }
   }
  },

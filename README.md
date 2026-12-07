@@ -82,7 +82,7 @@ checks**.
 - **Objects:** pots, crates, beehives, grass tufts, the Hyrule Field bushes, rocks, bomb boulders, silver rocks,
   trees, icicles, red ice and palm fruit.
 - **Fairies:** Gossip Stone, fountain, bean plant, Fairy Note and butterfly fairies, over 160 fairy spots in all.
-- **NPCs and extras:** the beggar, the nine Fire Temple Gorons, the Big Poes, 35 signs, the fishing pole, the
+- **NPCs and extras:** the beggar, the nine Fire Temple Gorons, the Big Poes, 89 signs, the fishing pole, the
   fisherman's hat and the Gerudo Fortress cow.
 - **Fishsanity:** the fishing pond and the overworld fish.
 - **Souls and enemies:** enemy souls (every family or one per area), boss souls, bean souls and Ganon's soul, each
@@ -458,9 +458,9 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     fire and rupee traps.
   - `parity/extras_npcs.py` has `remake_shuffle_beggar` (6),
     `remake_shuffle_fire_gorons` (9), `remake_shuffle_fishermans_hat`, `remake_shuffle_fishing_pole`,
-    `remake_shuffle_big_poes` (10, given when you bottle each soul) and `remake_shuffle_signs` (35 spots, each with
-    its own scene row). The hints plugin's `remake_extra_hints` adds the static NPC hints in every language, and
-    with `great_fairies` each Great Fairy says what she grants before she asks for her offering.
+    `remake_shuffle_big_poes` (10, given when you bottle each soul) and `remake_shuffle_signs` (89 spots, nearly every
+    sign, tablet and grave you can read). The hints plugin's `remake_extra_hints` adds the static NPC hints in every
+    language, and with `great_fairies` each Great Fairy says what she grants before she asks for her offering.
   - Fishsanity is in `parity/extras_npcs.py` too.
     The settings are `remake_fishsanity` (off / pond / overworld / both),
     `remake_fishsanity_pond_count` (0-17) and `remake_fishsanity_age_split`, also as `fishsanity`

@@ -2210,7 +2210,7 @@
 {
 "name": "remake_shuffle_signs",
 "label": "Shuffle Signs",
-"help": "Reading a sign, tablet or grave the first time gives an item (35 spots).",
+"help": "Reading a sign, tablet or grave the first time gives an item (89 spots).",
 "our_default": "off",
 "kind": "choice",
 "values": [

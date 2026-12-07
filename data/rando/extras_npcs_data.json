@@ -1065,6 +1065,1239 @@
    }
   ]
  },
+ "shared_signs": {
+  "file": "SignboardWood",
+  "flowchart": "SignboardWood",
+  "hooks": {
+   "SignboardCheck": {
+    "event": "Event8",
+    "next": null,
+    "preds": [
+     [
+      "next",
+      "Event10",
+      null
+     ]
+    ],
+    "entry": "Talk_NoLook"
+   },
+   "SignboardCheck_OnlyFront": {
+    "event": "Event20",
+    "next": null,
+    "preds": [
+     [
+      "case",
+      "Event21",
+      0
+     ]
+    ],
+    "entry": "Talk_NoLookReadableOnlyFront"
+   }
+  },
+  "anchor_from": {
+   "file": "Banc/DeathMountainTrail/DeathMountainTrail_Child_Static.bcett.byml.zs",
+   "hash": "10491229337776050159"
+  },
+  "places": {
+   "KF Training Grounds Sign": [
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Adult_Static.bcett.byml.zs",
+     "hash": "16314530014716380118",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -60.28,
+      116.54,
+      -10.45
+     ],
+     "anchor": "9061301337272692038"
+    },
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs",
+     "hash": "14822900610639623669",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -60.28,
+      116.54,
+      -10.45
+     ],
+     "anchor": "3548428161107031396"
+    }
+   ],
+   "KF Lost Woods Signpost": [
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Adult_Static.bcett.byml.zs",
+     "hash": "8426613726792257310",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -29.29,
+      121.44,
+      -62.93
+     ],
+     "anchor": "1416112197701411659"
+    },
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs",
+     "hash": "12237388174863825652",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -29.29,
+      121.44,
+      -62.93
+     ],
+     "anchor": "3500872253972860408"
+    }
+   ],
+   "KF Shop Sign": [
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Adult_Static.bcett.byml.zs",
+     "hash": "11427440099789284834",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -3.61,
+      110.56,
+      -15.44
+     ],
+     "anchor": "8152372962142539483"
+    },
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs",
+     "hash": "7498143092772391584",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -3.61,
+      110.56,
+      -15.44
+     ],
+     "anchor": "8347595177620982988"
+    }
+   ],
+   "KF Links House Sign": [
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Adult_Static.bcett.byml.zs",
+     "hash": "6805664850540403446",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -30.38,
+      111.65,
+      13.88
+     ],
+     "anchor": "3720317857226380710"
+    },
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs",
+     "hash": "12912552292955267819",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -30.38,
+      111.65,
+      13.88
+     ],
+     "anchor": "2226772390419314595"
+    }
+   ],
+   "KF Forest Exit Sign": [
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Adult_Static.bcett.byml.zs",
+     "hash": "14787307060976847957",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -79.18,
+      115.41,
+      -39.82
+     ],
+     "anchor": "2128128017806720636"
+    },
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs",
+     "hash": "2015691413204231997",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -79.18,
+      115.41,
+      -39.82
+     ],
+     "anchor": "6617797336921104246"
+    }
+   ],
+   "KF Crawlspace Sign": [
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Adult_Static.bcett.byml.zs",
+     "hash": "10601949812094993407",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -69.66,
+      118.53,
+      5.79
+     ],
+     "anchor": "3472962420047148295"
+    },
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs",
+     "hash": "15131690039555192282",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -69.66,
+      118.53,
+      5.79
+     ],
+     "anchor": "8669506560513229828"
+    }
+   ],
+   "KF Midos House Sign": [
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Adult_Static.bcett.byml.zs",
+     "hash": "18308701163849829275",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -54.42,
+      112.25,
+      -29.98
+     ],
+     "anchor": "6278401741944715791"
+    },
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs",
+     "hash": "11623315614926186744",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -54.42,
+      112.25,
+      -29.98
+     ],
+     "anchor": "2163363566322608465"
+    }
+   ],
+   "KF Know It All House Sign": [
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Adult_Static.bcett.byml.zs",
+     "hash": "15704995521200105239",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -71.08,
+      116.97,
+      -12.99
+     ],
+     "anchor": "6229069399732429003"
+    },
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs",
+     "hash": "3444569822631615540",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -71.08,
+      116.97,
+      -12.99
+     ],
+     "anchor": "8660230389899313550"
+    }
+   ],
+   "KF House of Twins Sign": [
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Adult_Static.bcett.byml.zs",
+     "hash": "3237808072420952257",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      12.57,
+      109.98,
+      9.88
+     ],
+     "anchor": "4006126614051840355"
+    },
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs",
+     "hash": "217689930190083205",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      12.57,
+      109.98,
+      9.88
+     ],
+     "anchor": "4244906743576106867"
+    }
+   ],
+   "KF Sarias House Sign": [
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Adult_Static.bcett.byml.zs",
+     "hash": "6380876661006626566",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -12.75,
+      111.6,
+      10.24
+     ],
+     "anchor": "6869212233858128689"
+    },
+    {
+     "file": "Banc/KokiriForest/KokiriForest_Child_Static.bcett.byml.zs",
+     "hash": "5337883246609832515",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -12.75,
+      111.6,
+      10.24
+     ],
+     "anchor": "1890854603061481914"
+    }
+   ],
+   "HF Stone Sign": [
+    {
+     "file": "Banc/HyruleField/HyruleField_Adult_Dynamic.bcett.byml.zs",
+     "hash": "12510169937864154282",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      8.19,
+      149.1,
+      92.78
+     ],
+     "anchor": "8537394426452225623"
+    },
+    {
+     "file": "Banc/HyruleField/HyruleField_Child_Dynamic.bcett.byml.zs",
+     "hash": "681099264417154066",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      8.19,
+      149.1,
+      92.79
+     ],
+     "anchor": "1397136345957201695"
+    }
+   ],
+   "HF Zora River Signpost": [
+    {
+     "file": "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs",
+     "hash": "8209561174948594227",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      210.52,
+      158.48,
+      129.65
+     ],
+     "anchor": "8451004397916846024"
+    },
+    {
+     "file": "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs",
+     "hash": "16994544654427161298",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      210.52,
+      158.48,
+      129.65
+     ],
+     "anchor": "6862410127325971469"
+    }
+   ],
+   "HF Kakariko Signpost": [
+    {
+     "file": "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs",
+     "hash": "221338763435564151",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      123.08,
+      153.03,
+      37.64
+     ],
+     "anchor": "8265419100997318747"
+    },
+    {
+     "file": "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs",
+     "hash": "11903063644363392220",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      123.08,
+      153.03,
+      37.64
+     ],
+     "anchor": "6639378166132591570"
+    }
+   ],
+   "HF Gerudo Valley Signpost 1": [
+    {
+     "file": "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs",
+     "hash": "4223595286686604440",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -307.2,
+      137.67,
+      172.98
+     ],
+     "anchor": "8426171129851094909"
+    },
+    {
+     "file": "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs",
+     "hash": "5806021194354934731",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -307.2,
+      137.67,
+      172.98
+     ],
+     "anchor": "1474391208381870877"
+    }
+   ],
+   "HF Gerudo Valley Signpost 2": [
+    {
+     "file": "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs",
+     "hash": "3992846659391376106",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -100.09,
+      151.7,
+      115.04
+     ],
+     "anchor": "1901393953976584110"
+    },
+    {
+     "file": "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs",
+     "hash": "5592196231598013091",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -100.09,
+      151.7,
+      115.04
+     ],
+     "anchor": "3582383698374788679"
+    }
+   ],
+   "HF Gerudo Valley Signpost 3": [
+    {
+     "file": "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs",
+     "hash": "8019151792827448575",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -66.2,
+      144.91,
+      354.23
+     ],
+     "anchor": "8074878422674675157"
+    },
+    {
+     "file": "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs",
+     "hash": "317479552250561685",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -66.2,
+      144.91,
+      354.23
+     ],
+     "anchor": "6128803517562354101"
+    }
+   ],
+   "HF Lake Hylia Signpost 1": [
+    {
+     "file": "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs",
+     "hash": "15277669839758391085",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -187.19,
+      138.86,
+      295.9
+     ],
+     "anchor": "3498047808724254039"
+    },
+    {
+     "file": "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs",
+     "hash": "5919933315796470839",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -187.19,
+      138.86,
+      295.9
+     ],
+     "anchor": "4095310197291715477"
+    }
+   ],
+   "HF Lake Hylia Signpost 2": [
+    {
+     "file": "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs",
+     "hash": "3734365673621498795",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -40.36,
+      146.13,
+      366.56
+     ],
+     "anchor": "2288107457001226990"
+    },
+    {
+     "file": "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs",
+     "hash": "10993813070340168297",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -40.36,
+      146.13,
+      366.56
+     ],
+     "anchor": "5942081869414926850"
+    }
+   ],
+   "HF Ranch Signpost": [
+    {
+     "file": "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs",
+     "hash": "17882738011250794122",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -14.99,
+      145.59,
+      133.26
+     ],
+     "anchor": "2222788554013269191"
+    }
+   ],
+   "HF Ranch Sign": [
+    {
+     "file": "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs",
+     "hash": "16552914287092300474",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -56.62,
+      149.73,
+      181.38
+     ],
+     "anchor": "8653989038909539930"
+    },
+    {
+     "file": "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs",
+     "hash": "9944773521768662647",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -56.62,
+      149.73,
+      181.38
+     ],
+     "anchor": "4242778366625819344"
+    }
+   ],
+   "LH Directions Sign": [
+    {
+     "file": "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs",
+     "hash": "4334253562778201227",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -121.8,
+      132.44,
+      434.43
+     ],
+     "anchor": "1405998869954871760"
+    },
+    {
+     "file": "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs",
+     "hash": "9872071526812939716",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -121.8,
+      132.44,
+      434.43
+     ],
+     "anchor": "6555732831930535244"
+    }
+   ],
+   "LH Sinking Lure Sign": [
+    {
+     "file": "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs",
+     "hash": "12334051181793794980",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -98.95,
+      133.0,
+      520.77
+     ],
+     "anchor": "8975458690875195947"
+    },
+    {
+     "file": "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs",
+     "hash": "2104658804090987961",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -98.95,
+      133.0,
+      520.77
+     ],
+     "anchor": "1874219332383543269"
+    }
+   ],
+   "LH Lab Sign": [
+    {
+     "file": "Banc/HyruleField/HyruleField_Adult_Static.bcett.byml.zs",
+     "hash": "6970701387844926836",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -166.23,
+      137.67,
+      422.01
+     ],
+     "anchor": "8936660126929158624"
+    },
+    {
+     "file": "Banc/HyruleField/HyruleField_Child_Static.bcett.byml.zs",
+     "hash": "14316541403328496656",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -166.23,
+      137.67,
+      422.01
+     ],
+     "anchor": "5966381701087075164"
+    }
+   ],
+   "Market Shooting Gallery Sign": [
+    {
+     "file": "Banc/Market/Market_Child_Dynamic.bcett.byml.zs",
+     "hash": "6553846784439837397",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -9.08,
+      102.9,
+      -11.64
+     ],
+     "anchor": "9120312997920132890"
+    }
+   ],
+   "Kak Shooting Gallery Sign": [
+    {
+     "file": "Banc/KakarikoVillage/KakarikoVillage_Adult_Alternative_Dynamic.bcett.byml.zs",
+     "hash": "8169901424931893792",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -59.28,
+      94.47,
+      67.82
+     ],
+     "anchor": "3498041834840652543"
+    },
+    {
+     "file": "Banc/KakarikoVillage/KakarikoVillage_Adult_Dynamic.bcett.byml.zs",
+     "hash": "7049727275234683631",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -59.28,
+      94.47,
+      67.82
+     ],
+     "anchor": "1639335962395198891"
+    }
+   ],
+   "Kak Hyrule Field Signpost": [
+    {
+     "file": "Banc/KakarikoVillage/KakarikoVillage_Adult_Alternative_Static.bcett.byml.zs",
+     "hash": "197687225905667631",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -105.22,
+      97.48,
+      57.01
+     ],
+     "anchor": "3537312765618730106"
+    },
+    {
+     "file": "Banc/KakarikoVillage/KakarikoVillage_Adult_Static.bcett.byml.zs",
+     "hash": "8309968976205804778",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -105.22,
+      97.48,
+      57.01
+     ],
+     "anchor": "8725486249607329893"
+    },
+    {
+     "file": "Banc/KakarikoVillage/KakarikoVillage_Child_Static.bcett.byml.zs",
+     "hash": "8753029953447716912",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -105.22,
+      97.48,
+      57.01
+     ],
+     "anchor": "5804413131780451961"
+    }
+   ],
+   "Kak Death Mountain Gate Sign": [
+    {
+     "file": "Banc/KakarikoVillage/KakarikoVillage_Adult_Alternative_Static.bcett.byml.zs",
+     "hash": "15340056358865565566",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -41.02,
+      109.51,
+      -6.14
+     ],
+     "anchor": "3775406854220203066"
+    },
+    {
+     "file": "Banc/KakarikoVillage/KakarikoVillage_Adult_Static.bcett.byml.zs",
+     "hash": "18032039765922360284",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -41.02,
+      109.51,
+      -6.14
+     ],
+     "anchor": "2282656842821226881"
+    },
+    {
+     "file": "Banc/KakarikoVillage/KakarikoVillage_Child_Static.bcett.byml.zs",
+     "hash": "17283701103558446183",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -41.02,
+      109.51,
+      -6.14
+     ],
+     "anchor": "8488172885616595429"
+    }
+   ],
+   "Kak Graveyard Signpost": [
+    {
+     "file": "Banc/KakarikoVillage/KakarikoVillage_Adult_Alternative_Static.bcett.byml.zs",
+     "hash": "14554018320219760870",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -7.46,
+      101.58,
+      71.12
+     ],
+     "anchor": "1934052500506512608"
+    },
+    {
+     "file": "Banc/KakarikoVillage/KakarikoVillage_Adult_Static.bcett.byml.zs",
+     "hash": "13439481562897846880",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -7.46,
+      101.58,
+      71.12
+     ],
+     "anchor": "3477769169839383367"
+    },
+    {
+     "file": "Banc/KakarikoVillage/KakarikoVillage_Child_Static.bcett.byml.zs",
+     "hash": "11870383802563788462",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -7.46,
+      101.58,
+      71.12
+     ],
+     "anchor": "1962315670603011815"
+    }
+   ],
+   "Kak Granny Shop Sign": [
+    {
+     "file": "Banc/KakarikoVillage/KakarikoVillage_Child_Dynamic.bcett.byml.zs",
+     "hash": "3442052719725122607",
+     "row": "SignboardCheck",
+     "pos": [
+      -21.79,
+      105.19,
+      29.45
+     ],
+     "anchor": "4054000455641780590"
+    }
+   ],
+   "Kak Broken Lock Sign": [
+    {
+     "file": "Banc/KakarikoVillage/KakarikoVillage_Child_Dynamic.bcett.byml.zs",
+     "hash": "12058401379789003498",
+     "row": "SignboardCheck",
+     "pos": [
+      -31.64,
+      109.16,
+      6.04
+     ],
+     "anchor": "8094905473089564424"
+    }
+   ],
+   "Kak Well Sign": [
+    {
+     "file": "Banc/KakarikoVillage/KakarikoVillage_Child_Static.bcett.byml.zs",
+     "hash": "2205513830557597893",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -29.2,
+      99.21,
+      41.74
+     ],
+     "anchor": "8524196193928312820"
+    }
+   ],
+   "Graveyard Tour Closed Sign": [
+    {
+     "file": "Banc/Graveyard/Graveyard_Adult_Static.bcett.byml.zs",
+     "hash": "17299801829333422935",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -14.44,
+      99.98,
+      14.53
+     ],
+     "anchor": "6167361829126143285"
+    }
+   ],
+   "Graveyard Sheikah Monument": [
+    {
+     "file": "Banc/Graveyard/Graveyard_Adult_Static.bcett.byml.zs",
+     "hash": "15342827664555099022",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -12.88,
+      100.01,
+      8.44
+     ],
+     "anchor": "1238584287687931540"
+    },
+    {
+     "file": "Banc/Graveyard/Graveyard_Child_Static.bcett.byml.zs",
+     "hash": "10361282667478606543",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -12.88,
+      100.01,
+      8.44
+     ],
+     "anchor": "6278379279230914828"
+    }
+   ],
+   "Graveyard Dampe Grave": [
+    {
+     "file": "Banc/Graveyard/Graveyard_Adult_Static.bcett.byml.zs",
+     "hash": "5311975875436508504",
+     "row": "SignboardCheck",
+     "pos": [
+      -4.03,
+      103.0,
+      -11.18
+     ],
+     "anchor": "4482858523959069548"
+    }
+   ],
+   "DMT Kakariko Signpost": [
+    {
+     "file": "Banc/DeathMountainTrail/DeathMountainTrail_Adult_Static.bcett.byml.zs",
+     "hash": "12736637884387668781",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -58.37,
+      94.03,
+      59.21
+     ],
+     "anchor": "1722222528798181262"
+    },
+    {
+     "file": "Banc/DeathMountainTrail/DeathMountainTrail_Child_Static.bcett.byml.zs",
+     "hash": "13159993630639803112",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -58.37,
+      94.03,
+      59.21
+     ],
+     "anchor": "3488278481195930507"
+    }
+   ],
+   "DMT Dodongos Cavern Sign": [
+    {
+     "file": "Banc/DeathMountainTrail/DeathMountainTrail_Adult_Static.bcett.byml.zs",
+     "hash": "8298060003093197217",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -47.01,
+      109.67,
+      -13.19
+     ],
+     "anchor": "8682502616177952275"
+    },
+    {
+     "file": "Banc/DeathMountainTrail/DeathMountainTrail_Child_Static.bcett.byml.zs",
+     "hash": "17679742966781617260",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -47.01,
+      109.67,
+      -13.19
+     ],
+     "anchor": "8155587079259811102"
+    }
+   ],
+   "DMT Goron City Signpost": [
+    {
+     "file": "Banc/DeathMountainTrail/DeathMountainTrail_Adult_Static.bcett.byml.zs",
+     "hash": "6129321961332280965",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -27.67,
+      120.84,
+      31.64
+     ],
+     "anchor": "6123278036904553078"
+    },
+    {
+     "file": "Banc/DeathMountainTrail/DeathMountainTrail_Child_Static.bcett.byml.zs",
+     "hash": "15221227183670920944",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -27.67,
+      120.84,
+      31.64
+     ],
+     "anchor": "8340313114008755660"
+    }
+   ],
+   "DMT Halfway Signpost": [
+    {
+     "file": "Banc/DeathMountainTrail/DeathMountainTrail_Adult_Static.bcett.byml.zs",
+     "hash": "8926802055659397042",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -25.1,
+      121.14,
+      32.57
+     ],
+     "anchor": "6302540464887566254"
+    },
+    {
+     "file": "Banc/DeathMountainTrail/DeathMountainTrail_Child_Static.bcett.byml.zs",
+     "hash": "17691242496466314249",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -25.1,
+      121.14,
+      32.57
+     ],
+     "anchor": "1935533876219752227"
+    }
+   ],
+   "DMT Bomb Flower Sign": [
+    {
+     "file": "Banc/DeathMountainTrail/DeathMountainTrail_Child_Static.bcett.byml.zs",
+     "hash": "6683122206402815530",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -34.22,
+      123.52,
+      -8.58
+     ],
+     "anchor": "6280173083926739890"
+    }
+   ],
+   "DMT Goron City Sign": [
+    {
+     "file": "Banc/DeathMountainTrail/DeathMountainTrail_Adult_Dynamic.bcett.byml.zs",
+     "hash": "16066779026321047403",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -7.08,
+      119.11,
+      -47.98
+     ],
+     "anchor": "4396684290952099785"
+    },
+    {
+     "file": "Banc/DeathMountainTrail/DeathMountainTrail_Child_Dynamic.bcett.byml.zs",
+     "hash": "2344650054052972238",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -7.08,
+      119.11,
+      -47.98
+     ],
+     "anchor": "8672982028806883676"
+    }
+   ],
+   "DMT Summit Sign": [
+    {
+     "file": "Banc/DeathMountainTrail/DeathMountainTrail_Adult_Static.bcett.byml.zs",
+     "hash": "7940732200336528641",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -18.88,
+      147.0,
+      -18.62
+     ],
+     "anchor": "8605876344463103075"
+    },
+    {
+     "file": "Banc/DeathMountainTrail/DeathMountainTrail_Child_Static.bcett.byml.zs",
+     "hash": "14993245899814928797",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -18.88,
+      147.0,
+      -18.62
+     ],
+     "anchor": "3891775548856107279"
+    }
+   ],
+   "DMT Crater Signpost": [
+    {
+     "file": "Banc/DeathMountainTrail/DeathMountainTrail_Adult_Static.bcett.byml.zs",
+     "hash": "1526470097010610521",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      4.09,
+      208.16,
+      -144.3
+     ],
+     "anchor": "8627531662646098530"
+    },
+    {
+     "file": "Banc/DeathMountainTrail/DeathMountainTrail_Child_Static.bcett.byml.zs",
+     "hash": "16960070018301249213",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      4.09,
+      208.16,
+      -144.3
+     ],
+     "anchor": "8696945207731320373"
+    }
+   ],
+   "GC Rolling Goron Sign": [
+    {
+     "file": "Banc/GoronCity/GoronCity_Child_Static.bcett.byml.zs",
+     "hash": "5027760269036258092",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      9.04,
+      109.85,
+      -20.16
+     ],
+     "anchor": "5800277588024426985"
+    }
+   ],
+   "GC Flame Pillar Sign": [
+    {
+     "file": "Banc/GoronCity/GoronCity_Child_Static.bcett.byml.zs",
+     "hash": "2504148361865537705",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -3.76,
+      97.94,
+      -17.09
+     ],
+     "anchor": "6162061881738293780"
+    }
+   ],
+   "GC Danger Sign": [
+    {
+     "file": "Banc/GoronCity/GoronCity_Adult_Static.bcett.byml.zs",
+     "hash": "7874983413962315152",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -14.5,
+      110.16,
+      30.75
+     ],
+     "anchor": "5907900190197858182"
+    },
+    {
+     "file": "Banc/GoronCity/GoronCity_Child_Static.bcett.byml.zs",
+     "hash": "201205598754057614",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -14.5,
+      110.16,
+      30.75
+     ],
+     "anchor": "5771897353926831783"
+    }
+   ],
+   "DMC Goron City Sign": [
+    {
+     "file": "Banc/DeathMountainCrater/DeathMountainCrater_Adult_Dynamic.bcett.byml.zs",
+     "hash": "1233567783471664958",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -61.65,
+      122.12,
+      -19.0
+     ],
+     "anchor": "8862071534711583531"
+    },
+    {
+     "file": "Banc/DeathMountainCrater/DeathMountainCrater_Child_Dynamic.bcett.byml.zs",
+     "hash": "361935898459011197",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -61.65,
+      122.12,
+      -19.0
+     ],
+     "anchor": "2075819730065268778"
+    }
+   ],
+   "ZD Signpost": [
+    {
+     "file": "Banc/ZoraDomain/ZoraDomain_Adult_Alternative_Static.bcett.byml.zs",
+     "hash": "4502004966063059489",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      9.61,
+      103.86,
+      -28.73
+     ],
+     "anchor": "1445524197855207211"
+    },
+    {
+     "file": "Banc/ZoraDomain/ZoraDomain_Adult_Static.bcett.byml.zs",
+     "hash": "9326622770992329232",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      9.61,
+      103.86,
+      -28.73
+     ],
+     "anchor": "1765434459305443895"
+    },
+    {
+     "file": "Banc/ZoraDomain/ZoraDomain_Child_Static.bcett.byml.zs",
+     "hash": "5153177414555846433",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      9.61,
+      103.86,
+      -28.73
+     ],
+     "anchor": "2201618597966876297"
+    }
+   ],
+   "ZD Audience Chamber Signpost": [
+    {
+     "file": "Banc/ZoraDomain/ZoraDomain_Adult_Alternative_Static.bcett.byml.zs",
+     "hash": "13598363673889215394",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -6.42,
+      104.3,
+      5.54
+     ],
+     "anchor": "8310571094963424407"
+    },
+    {
+     "file": "Banc/ZoraDomain/ZoraDomain_Adult_Static.bcett.byml.zs",
+     "hash": "5960747006494997598",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -6.42,
+      104.3,
+      5.54
+     ],
+     "anchor": "8720450058208300944"
+    },
+    {
+     "file": "Banc/ZoraDomain/ZoraDomain_Child_Static.bcett.byml.zs",
+     "hash": "3909653742291084654",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -6.42,
+      104.3,
+      5.54
+     ],
+     "anchor": "4417128716585855917"
+    }
+   ],
+   "ZF Offering Sign": [
+    {
+     "file": "Banc/ZoraFountain/ZoraFountain_Child_Static.bcett.byml.zs",
+     "hash": "13900228636579078839",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      1.26,
+      101.58,
+      -20.68
+     ],
+     "anchor": "2087284783617154731"
+    }
+   ],
+   "GV Hyrule Field Signpost": [
+    {
+     "file": "Banc/GerudoValley/GerudoValley_Adult_Static.bcett.byml.zs",
+     "hash": "2908902184936313888",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      40.45,
+      99.55,
+      -6.7
+     ],
+     "anchor": "6112064576851507551"
+    },
+    {
+     "file": "Banc/GerudoValley/GerudoValley_Child_Static.bcett.byml.zs",
+     "hash": "13241287171005251470",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      40.45,
+      99.55,
+      -6.7
+     ],
+     "anchor": "2154749249749972898"
+    }
+   ],
+   "GV Fortress Sign": [
+    {
+     "file": "Banc/GerudoValley/GerudoValley_Adult_Static.bcett.byml.zs",
+     "hash": "9682345145482839817",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -60.43,
+      102.61,
+      -2.12
+     ],
+     "anchor": "3838515370088766656"
+    },
+    {
+     "file": "Banc/GerudoValley/GerudoValley_Child_Static.bcett.byml.zs",
+     "hash": "5749619480272599461",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -60.43,
+      102.61,
+      -2.12
+     ],
+     "anchor": "1883191851749684000"
+    }
+   ],
+   "GF Training Ground Sign": [
+    {
+     "file": "Banc/GerudoFortress/GerudoFortress_Adult_Static.bcett.byml.zs",
+     "hash": "14148127861371835940",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      4.34,
+      110.03,
+      -4.19
+     ],
+     "anchor": "8641343935807515199"
+    }
+   ],
+   "GF Horseback Archery Signpost": [
+    {
+     "file": "Banc/GerudoFortress/GerudoFortress_Adult_Static.bcett.byml.zs",
+     "hash": "2022455741532544974",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      -6.34,
+      109.75,
+      -33.86
+     ],
+     "anchor": "1609487363527846095"
+    }
+   ],
+   "Gerudo Training Ground Lobby Sign": [
+    {
+     "file": "Banc/GerudoTrainingGround/GerudoTrainingGround_Static.bcett.byml.zs",
+     "hash": "3503380089493286148",
+     "row": "SignboardCheck_OnlyFront",
+     "pos": [
+      0.78,
+      99.25,
+      -11.1
+     ],
+     "anchor": "4222087610931318184"
+    }
+   ]
+  }
+ },
  "sign_places": {
   "KF Adventurers Guide Board": [
    {
@@ -1549,6 +2782,906 @@
      -208.44,
      41.25,
      -43.65
+    ]
+   }
+  ],
+  "KF Training Grounds Sign": [
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     -60.28,
+     116.54,
+     -10.45
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     -60.28,
+     116.54,
+     -10.45
+    ]
+   }
+  ],
+  "KF Lost Woods Signpost": [
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     -29.29,
+     121.44,
+     -62.93
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     -29.29,
+     121.44,
+     -62.93
+    ]
+   }
+  ],
+  "KF Shop Sign": [
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     -3.61,
+     110.56,
+     -15.44
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     -3.61,
+     110.56,
+     -15.44
+    ]
+   }
+  ],
+  "KF Links House Sign": [
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     -30.38,
+     111.65,
+     13.88
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     -30.38,
+     111.65,
+     13.88
+    ]
+   }
+  ],
+  "KF Forest Exit Sign": [
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     -79.18,
+     115.41,
+     -39.82
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     -79.18,
+     115.41,
+     -39.82
+    ]
+   }
+  ],
+  "KF Crawlspace Sign": [
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     -69.66,
+     118.53,
+     5.79
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     -69.66,
+     118.53,
+     5.79
+    ]
+   }
+  ],
+  "KF Midos House Sign": [
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     -54.42,
+     112.25,
+     -29.98
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     -54.42,
+     112.25,
+     -29.98
+    ]
+   }
+  ],
+  "KF Know It All House Sign": [
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     -71.08,
+     116.97,
+     -12.99
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     -71.08,
+     116.97,
+     -12.99
+    ]
+   }
+  ],
+  "KF House of Twins Sign": [
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     12.57,
+     109.98,
+     9.88
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     12.57,
+     109.98,
+     9.88
+    ]
+   }
+  ],
+  "KF Sarias House Sign": [
+   {
+    "level": "KokiriForest_Adult",
+    "pos": [
+     -12.75,
+     111.6,
+     10.24
+    ]
+   },
+   {
+    "level": "KokiriForest_Child",
+    "pos": [
+     -12.75,
+     111.6,
+     10.24
+    ]
+   }
+  ],
+  "HF Stone Sign": [
+   {
+    "level": "HyruleField_Adult",
+    "pos": [
+     8.19,
+     149.1,
+     92.78
+    ]
+   },
+   {
+    "level": "HyruleField_Child",
+    "pos": [
+     8.19,
+     149.1,
+     92.79
+    ]
+   }
+  ],
+  "HF Zora River Signpost": [
+   {
+    "level": "HyruleField_Adult",
+    "pos": [
+     210.52,
+     158.48,
+     129.65
+    ]
+   },
+   {
+    "level": "HyruleField_Child",
+    "pos": [
+     210.52,
+     158.48,
+     129.65
+    ]
+   }
+  ],
+  "HF Kakariko Signpost": [
+   {
+    "level": "HyruleField_Adult",
+    "pos": [
+     123.08,
+     153.03,
+     37.64
+    ]
+   },
+   {
+    "level": "HyruleField_Child",
+    "pos": [
+     123.08,
+     153.03,
+     37.64
+    ]
+   }
+  ],
+  "HF Gerudo Valley Signpost 1": [
+   {
+    "level": "HyruleField_Adult",
+    "pos": [
+     -307.2,
+     137.67,
+     172.98
+    ]
+   },
+   {
+    "level": "HyruleField_Child",
+    "pos": [
+     -307.2,
+     137.67,
+     172.98
+    ]
+   }
+  ],
+  "HF Gerudo Valley Signpost 2": [
+   {
+    "level": "HyruleField_Adult",
+    "pos": [
+     -100.09,
+     151.7,
+     115.04
+    ]
+   },
+   {
+    "level": "HyruleField_Child",
+    "pos": [
+     -100.09,
+     151.7,
+     115.04
+    ]
+   }
+  ],
+  "HF Gerudo Valley Signpost 3": [
+   {
+    "level": "HyruleField_Adult",
+    "pos": [
+     -66.2,
+     144.91,
+     354.23
+    ]
+   },
+   {
+    "level": "HyruleField_Child",
+    "pos": [
+     -66.2,
+     144.91,
+     354.23
+    ]
+   }
+  ],
+  "HF Lake Hylia Signpost 1": [
+   {
+    "level": "HyruleField_Adult",
+    "pos": [
+     -187.19,
+     138.86,
+     295.9
+    ]
+   },
+   {
+    "level": "HyruleField_Child",
+    "pos": [
+     -187.19,
+     138.86,
+     295.9
+    ]
+   }
+  ],
+  "HF Lake Hylia Signpost 2": [
+   {
+    "level": "HyruleField_Adult",
+    "pos": [
+     -40.36,
+     146.13,
+     366.56
+    ]
+   },
+   {
+    "level": "HyruleField_Child",
+    "pos": [
+     -40.36,
+     146.13,
+     366.56
+    ]
+   }
+  ],
+  "HF Ranch Signpost": [
+   {
+    "level": "HyruleField_Adult",
+    "pos": [
+     -14.99,
+     145.59,
+     133.26
+    ]
+   }
+  ],
+  "HF Ranch Sign": [
+   {
+    "level": "HyruleField_Adult",
+    "pos": [
+     -56.62,
+     149.73,
+     181.38
+    ]
+   },
+   {
+    "level": "HyruleField_Child",
+    "pos": [
+     -56.62,
+     149.73,
+     181.38
+    ]
+   }
+  ],
+  "LH Directions Sign": [
+   {
+    "level": "HyruleField_Adult",
+    "pos": [
+     -121.8,
+     132.44,
+     434.43
+    ]
+   },
+   {
+    "level": "HyruleField_Child",
+    "pos": [
+     -121.8,
+     132.44,
+     434.43
+    ]
+   }
+  ],
+  "LH Sinking Lure Sign": [
+   {
+    "level": "HyruleField_Adult",
+    "pos": [
+     -98.95,
+     133.0,
+     520.77
+    ]
+   },
+   {
+    "level": "HyruleField_Child",
+    "pos": [
+     -98.95,
+     133.0,
+     520.77
+    ]
+   }
+  ],
+  "LH Lab Sign": [
+   {
+    "level": "HyruleField_Adult",
+    "pos": [
+     -166.23,
+     137.67,
+     422.01
+    ]
+   },
+   {
+    "level": "HyruleField_Child",
+    "pos": [
+     -166.23,
+     137.67,
+     422.01
+    ]
+   }
+  ],
+  "Market Shooting Gallery Sign": [
+   {
+    "level": "Market_Child",
+    "pos": [
+     -9.08,
+     102.9,
+     -11.64
+    ]
+   }
+  ],
+  "Kak Shooting Gallery Sign": [
+   {
+    "level": "KakarikoVillage_Adult",
+    "pos": [
+     -59.28,
+     94.47,
+     67.82
+    ]
+   },
+   {
+    "level": "KakarikoVillage_Adult_Alternative",
+    "pos": [
+     -59.28,
+     94.47,
+     67.82
+    ]
+   }
+  ],
+  "Kak Hyrule Field Signpost": [
+   {
+    "level": "KakarikoVillage_Adult",
+    "pos": [
+     -105.22,
+     97.48,
+     57.01
+    ]
+   },
+   {
+    "level": "KakarikoVillage_Adult_Alternative",
+    "pos": [
+     -105.22,
+     97.48,
+     57.01
+    ]
+   },
+   {
+    "level": "KakarikoVillage_Child",
+    "pos": [
+     -105.22,
+     97.48,
+     57.01
+    ]
+   }
+  ],
+  "Kak Death Mountain Gate Sign": [
+   {
+    "level": "KakarikoVillage_Adult",
+    "pos": [
+     -41.02,
+     109.51,
+     -6.14
+    ]
+   },
+   {
+    "level": "KakarikoVillage_Adult_Alternative",
+    "pos": [
+     -41.02,
+     109.51,
+     -6.14
+    ]
+   },
+   {
+    "level": "KakarikoVillage_Child",
+    "pos": [
+     -41.02,
+     109.51,
+     -6.14
+    ]
+   }
+  ],
+  "Kak Graveyard Signpost": [
+   {
+    "level": "KakarikoVillage_Adult",
+    "pos": [
+     -7.46,
+     101.58,
+     71.12
+    ]
+   },
+   {
+    "level": "KakarikoVillage_Adult_Alternative",
+    "pos": [
+     -7.46,
+     101.58,
+     71.12
+    ]
+   },
+   {
+    "level": "KakarikoVillage_Child",
+    "pos": [
+     -7.46,
+     101.58,
+     71.12
+    ]
+   }
+  ],
+  "Kak Granny Shop Sign": [
+   {
+    "level": "KakarikoVillage_Child",
+    "pos": [
+     -21.79,
+     105.19,
+     29.45
+    ]
+   }
+  ],
+  "Kak Broken Lock Sign": [
+   {
+    "level": "KakarikoVillage_Child",
+    "pos": [
+     -31.64,
+     109.16,
+     6.04
+    ]
+   }
+  ],
+  "Kak Well Sign": [
+   {
+    "level": "KakarikoVillage_Child",
+    "pos": [
+     -29.2,
+     99.21,
+     41.74
+    ]
+   }
+  ],
+  "Graveyard Tour Closed Sign": [
+   {
+    "level": "Graveyard_Adult",
+    "pos": [
+     -14.44,
+     99.98,
+     14.53
+    ]
+   }
+  ],
+  "Graveyard Sheikah Monument": [
+   {
+    "level": "Graveyard_Adult",
+    "pos": [
+     -12.88,
+     100.01,
+     8.44
+    ]
+   },
+   {
+    "level": "Graveyard_Child",
+    "pos": [
+     -12.88,
+     100.01,
+     8.44
+    ]
+   }
+  ],
+  "Graveyard Dampe Grave": [
+   {
+    "level": "Graveyard_Adult",
+    "pos": [
+     -4.03,
+     103.0,
+     -11.18
+    ]
+   }
+  ],
+  "DMT Kakariko Signpost": [
+   {
+    "level": "DeathMountainTrail_Adult",
+    "pos": [
+     -58.37,
+     94.03,
+     59.21
+    ]
+   },
+   {
+    "level": "DeathMountainTrail_Child",
+    "pos": [
+     -58.37,
+     94.03,
+     59.21
+    ]
+   }
+  ],
+  "DMT Dodongos Cavern Sign": [
+   {
+    "level": "DeathMountainTrail_Adult",
+    "pos": [
+     -47.01,
+     109.67,
+     -13.19
+    ]
+   },
+   {
+    "level": "DeathMountainTrail_Child",
+    "pos": [
+     -47.01,
+     109.67,
+     -13.19
+    ]
+   }
+  ],
+  "DMT Goron City Signpost": [
+   {
+    "level": "DeathMountainTrail_Adult",
+    "pos": [
+     -27.67,
+     120.84,
+     31.64
+    ]
+   },
+   {
+    "level": "DeathMountainTrail_Child",
+    "pos": [
+     -27.67,
+     120.84,
+     31.64
+    ]
+   }
+  ],
+  "DMT Halfway Signpost": [
+   {
+    "level": "DeathMountainTrail_Adult",
+    "pos": [
+     -25.1,
+     121.14,
+     32.57
+    ]
+   },
+   {
+    "level": "DeathMountainTrail_Child",
+    "pos": [
+     -25.1,
+     121.14,
+     32.57
+    ]
+   }
+  ],
+  "DMT Bomb Flower Sign": [
+   {
+    "level": "DeathMountainTrail_Child",
+    "pos": [
+     -34.22,
+     123.52,
+     -8.58
+    ]
+   }
+  ],
+  "DMT Goron City Sign": [
+   {
+    "level": "DeathMountainTrail_Adult",
+    "pos": [
+     -7.08,
+     119.11,
+     -47.98
+    ]
+   },
+   {
+    "level": "DeathMountainTrail_Child",
+    "pos": [
+     -7.08,
+     119.11,
+     -47.98
+    ]
+   }
+  ],
+  "DMT Summit Sign": [
+   {
+    "level": "DeathMountainTrail_Adult",
+    "pos": [
+     -18.88,
+     147.0,
+     -18.62
+    ]
+   },
+   {
+    "level": "DeathMountainTrail_Child",
+    "pos": [
+     -18.88,
+     147.0,
+     -18.62
+    ]
+   }
+  ],
+  "DMT Crater Signpost": [
+   {
+    "level": "DeathMountainTrail_Adult",
+    "pos": [
+     4.09,
+     208.16,
+     -144.3
+    ]
+   },
+   {
+    "level": "DeathMountainTrail_Child",
+    "pos": [
+     4.09,
+     208.16,
+     -144.3
+    ]
+   }
+  ],
+  "GC Rolling Goron Sign": [
+   {
+    "level": "GoronCity_Child",
+    "pos": [
+     9.04,
+     109.85,
+     -20.16
+    ]
+   }
+  ],
+  "GC Flame Pillar Sign": [
+   {
+    "level": "GoronCity_Child",
+    "pos": [
+     -3.76,
+     97.94,
+     -17.09
+    ]
+   }
+  ],
+  "GC Danger Sign": [
+   {
+    "level": "GoronCity_Adult",
+    "pos": [
+     -14.5,
+     110.16,
+     30.75
+    ]
+   },
+   {
+    "level": "GoronCity_Child",
+    "pos": [
+     -14.5,
+     110.16,
+     30.75
+    ]
+   }
+  ],
+  "DMC Goron City Sign": [
+   {
+    "level": "DeathMountainCrater_Adult",
+    "pos": [
+     -61.65,
+     122.12,
+     -19.0
+    ]
+   },
+   {
+    "level": "DeathMountainCrater_Child",
+    "pos": [
+     -61.65,
+     122.12,
+     -19.0
+    ]
+   }
+  ],
+  "ZD Signpost": [
+   {
+    "level": "ZoraDomain_Adult",
+    "pos": [
+     9.61,
+     103.86,
+     -28.73
+    ]
+   },
+   {
+    "level": "ZoraDomain_Adult_Alternative",
+    "pos": [
+     9.61,
+     103.86,
+     -28.73
+    ]
+   },
+   {
+    "level": "ZoraDomain_Child",
+    "pos": [
+     9.61,
+     103.86,
+     -28.73
+    ]
+   }
+  ],
+  "ZD Audience Chamber Signpost": [
+   {
+    "level": "ZoraDomain_Adult",
+    "pos": [
+     -6.42,
+     104.3,
+     5.54
+    ]
+   },
+   {
+    "level": "ZoraDomain_Adult_Alternative",
+    "pos": [
+     -6.42,
+     104.3,
+     5.54
+    ]
+   },
+   {
+    "level": "ZoraDomain_Child",
+    "pos": [
+     -6.42,
+     104.3,
+     5.54
+    ]
+   }
+  ],
+  "ZF Offering Sign": [
+   {
+    "level": "ZoraFountain_Child",
+    "pos": [
+     1.26,
+     101.58,
+     -20.68
+    ]
+   }
+  ],
+  "GV Hyrule Field Signpost": [
+   {
+    "level": "GerudoValley_Adult",
+    "pos": [
+     40.45,
+     99.55,
+     -6.7
+    ]
+   },
+   {
+    "level": "GerudoValley_Child",
+    "pos": [
+     40.45,
+     99.55,
+     -6.7
+    ]
+   }
+  ],
+  "GV Fortress Sign": [
+   {
+    "level": "GerudoValley_Adult",
+    "pos": [
+     -60.43,
+     102.61,
+     -2.12
+    ]
+   },
+   {
+    "level": "GerudoValley_Child",
+    "pos": [
+     -60.43,
+     102.61,
+     -2.12
+    ]
+   }
+  ],
+  "GF Training Ground Sign": [
+   {
+    "level": "GerudoFortress_Adult",
+    "pos": [
+     4.34,
+     110.03,
+     -4.19
+    ]
+   }
+  ],
+  "GF Horseback Archery Signpost": [
+   {
+    "level": "GerudoFortress_Adult",
+    "pos": [
+     -6.34,
+     109.75,
+     -33.86
+    ]
+   }
+  ],
+  "Gerudo Training Ground Lobby Sign": [
+   {
+    "level": "GerudoTrainingGround",
+    "pos": [
+     0.78,
+     99.25,
+     -11.1
     ]
    }
   ]

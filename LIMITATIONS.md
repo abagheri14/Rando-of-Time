@@ -37,6 +37,19 @@ you unlock by beating Ganon.
 **To lift it:** first a test build that puts an item in the chest before Gohma, to see if you still own it after the
 rush. Then a chest whose contents follow a saved flag, then logic for what unlocks each of the three rushes.
 
+### Four signs aren't checks
+With Shuffle Signs, 89 signs, tablets and graves give an item the first time you read them. These four don't:
+- The Bombchu Shop's "closed" sign on its door in the Market, and Talon's note on the ranch house door. Both are gone
+  for good once the shop opens or Talon is back home, so their item could be missed forever.
+- The sign about the king's audience in Zora's Domain. It's only in another adult layout of the domain, and I don't
+  know yet when the game loads that one.
+- The headstone of the Royal Family's Tomb. It has no scene to read it with, and it's gone once the tomb opens.
+
+**Why:** a check you can miss forever can leave a seed unbeatable.
+**To lift it:** the two door signs and the headstone could hand over their item in the scene that takes them away,
+if you never read them. The audience sign needs its layout's condition first.
+The list is in `data/rando/extras_npcs.json` (`signs`, `left_out`).
+
 ### No wonder items
 OoTR's wonder items (invisible items that drop something when Link touches or hits a spot) aren't in the remake, so
 **Shuffle Wonderitems** and **Wonderitems Shuffled In** change nothing, so the app leaves them out.

@@ -27,9 +27,13 @@ remake_shuffle_big_poes (OoT3DR Shuffle Big Poes): each of the 10 Big Poes gives
   its soul. Dm_SY_InsertBottle gets the poe's fence number in its argument BigPoeFenceId (-1 for any other catch).
   The hook copies it into a scratch number and branches on it. The scratch is SimpleShop_Price, which isn't saved
   and gets set before every vanilla use. The bottled soul still sells, so OoTR's Big Poe rules don't change.
-remake_shuffle_signs (SoH Shuffle Signs; off / dungeons / overworld / all): 35 readable signs, tablets, graves,
-  the plinth-like poem and the Temple of Time altar give an item the first time you read them. Those are the ones
-  with a scene row of their own. Signs on the two shared generic rows aren't built.
+remake_shuffle_signs (SoH Shuffle Signs; off / dungeons / overworld / all): 89 readable signs, tablets, graves,
+  the plinth-like poem and the Temple of Time altar give an item the first time you read them. 35 have a scene row
+  of their own, and the row's scene gives the item. The other 54 are plain signs on the two generic rows every sign
+  shares (SignboardCheck, SignboardCheck_OnlyFront), so each gets an anchor of its own, named after its new saved
+  flag, and links it. SignboardWood asks for every anchor among the sign's links right before the text, the way
+  vanilla talkers find their named anchors. The few shared-row signs left out, and why, are in extras_npcs.json
+  signs.left_out.
 remake_fishsanity (SoH Fishsanity; off / pond / overworld / both), remake_fishsanity_pond_count (SoH Pond Fish
   Count, 0-17) and remake_fishsanity_age_split (SoH Pond Age Split).
   Pond: every catch ends in MiniGame_Fishing:Step01_CatchFish_Child / _Adult, which calls :CatchFish_Sub and then
@@ -563,6 +567,14 @@ def _potion_ops(o, world, items, notes):
 
 
 def verify(patch, plan, romfs):
+    """[problem] for the Potion Shop shuffle and the shared-row signs (_verify_potion, _verify_shared_signs)."""
+    bad = _verify_potion(patch, plan, romfs)
+    if plan.get("_extras_shared_signs"):
+        bad += _verify_shared_signs(patch, plan["_extras_shared_signs"], romfs)
+    return bad
+
+
+def _verify_potion(patch, plan, romfs):
     """[problem] for the Potion Shop shuffle (plan "_extras_potion_shop"): the offer check is reached only through the
     gate, the gate asks for an empty bottle and goes on to the offer with one, without one the keeper says his new
     line (in the patched English text) and the flow ends, and the bug reward's pour is gone."""
@@ -624,6 +636,89 @@ def _reachable(fc):
     return seen
 
 
+def _verify_shared_signs(patch, rb, romfs):
+    """[problem] for the shared-row signs (plan "_extras_shared_signs"). In the patched level files each placement
+    links its own anchor (a DestinationAnchor named after its flag, on the sign) and no other of ours. In the patched
+    SignboardWood each row's read is walked from its entry the way the game answers it for a sign that links that
+    anchor (the anchor query finds only anchors the starter links, the sign is read from the front): it calls that
+    spot's give graph once and then reaches the vanilla text. A sign that links none reaches the text with no call.
+    Each give graph first asks its own flag and sets it before the item."""
+    import math
+    import romtools
+    from evfl import Evfl
+    d = DATA["shared_signs"]
+    fs = romtools.Romfs(romfs, os.path.join(HERE, "original"), [patch])
+    bad, files = [], {}
+    ours = {p["anchor"] for r in rb.values() for p in r["places"]}
+    for flag, r in sorted(rb.items()):
+        for p in r["places"]:
+            if p["file"] not in files:
+                files[p["file"]] = {str(a.get("Hash")): a for a in
+                                    romtools.byml_load(fs.read(p["file"]), allow_big=True)[0].get("Actors") or []}
+            acts = files[p["file"]]
+            sign, anchor = acts.get(p["hash"]), acts.get(p["anchor"])
+            tag = f"{flag} ({p['file'].split('/')[-1]})"
+            if anchor is None or anchor.get("Gyaml") != "DestinationAnchor" or anchor.get("Name") != flag:
+                bad.append(f"{tag}: no DestinationAnchor {p['anchor']} named {flag}")
+            elif math.dist([float(v) for v in anchor["Translate"]], p["pos"]) > 0.05:
+                bad.append(f"{tag}: its anchor stands at {anchor['Translate']}, not on the sign {p['pos']}")
+            linked = [str(ln.get("Dst")) for ln in (sign or {}).get("Links") or [] if str(ln.get("Dst")) in ours]
+            if sign is None or linked != [p["anchor"]]:
+                bad.append(f"{tag}: sign {p['hash']} links {linked} of our anchors, not its own {p['anchor']}")
+    fc = next(f for f in Evfl(fs.read(f"Event/EventFlow/{d['file']}.bfevfl.zs")).flowcharts
+              if f["name"] == d["flowchart"])
+    ev = fc["events"]
+
+    def read(entry, text, linked):
+        """(calls before the text step, reached it) for a sign that links the anchor named `linked` (or none)."""
+        i, calls, n = fc["entry_points"][entry]["main"], [], 0
+        while i is not None and i < len(ev) and n < 500:
+            e, n = ev[i], n + 1
+            if e["name"] == text:
+                return calls, True
+            if e["type"] == "subflow":
+                calls.append(f"{e.get('flowchart') or ''}:{e['entry_point']}")
+                i = e.get("next")
+            elif e["type"] == "switch":
+                a = fc["actors"][e["actor"]]
+                q = a["queries"][e["query"]]
+                pr = {k: v.get("value") for k, v in ((e.get("params") or {}).get("items") or {}).items()}
+                if q == "EventQueryIsDistanceBetweenActorsClose" and pr.get("IsAnchorActorB") is True:
+                    want = ops.YES if pr.get("InstanceNameB") == linked else ops.NO
+                elif q == "EventQueryIsActorInFront":
+                    want = 0  # read from the front
+                else:
+                    return calls + [f"? {a['name']}.{q}"], False
+                i = next((c["next"] for c in e.get("cases") or [] if c["value"] == want), None)
+            elif e["type"] == "action":
+                i = e.get("next")
+            else:
+                return calls + [f"? {e['type']}"], False
+        return calls, False
+    for row, hook in sorted(d["hooks"].items()):
+        on_row = {flag: r["host"] for flag, r in rb.items() if any(p["row"] == row for p in r["places"])}
+        if not on_row:
+            continue
+        for flag, host in sorted(on_row.items()) + [(None, None)]:
+            calls, reached = read(hook["entry"], hook["event"], flag)
+            want = [f"{GET_FILE}:{host}"] if host else []
+            if not reached or calls != want:
+                bad.append(f"{d['file']}:{hook['entry']}: a sign linking {flag or 'no anchor'} calls {calls} "
+                           f"{'and reads' if reached else 'and never reads'}, want {want} and the read")
+    gfc = next(f for f in Evfl(fs.read(f"Event/EventFlow/{GET_FILE}.bfevfl.zs")).flowcharts if f["name"] == GET_FILE)
+    for flag, r in sorted(rb.items()):
+        ep = gfc["entry_points"].get(r["host"])
+        if ep is None:
+            bad.append(f"{GET_FILE}: no entry {r['host']} ({flag})")
+            continue
+        q = gfc["events"][ep["main"]]
+        a = gfc["actors"][q["actor"]] if q["type"] == "switch" else None
+        name = (((q.get("params") or {}).get("items") or {}).get("GameDataName") or {}).get("value")
+        if a is None or a["queries"][q["query"]] != "EventQueryIsGameDataBool" or name != flag:
+            bad.append(f"{GET_FILE}:{r['host']}: doesn't start by asking {flag}")
+    return bad
+
+
 SCRATCH = "SimpleShop_Price"  # a number nothing saves and every vanilla user sets first (the shops' price)
 
 
@@ -634,7 +729,8 @@ def big_poe_flag(fence):
 
 def got_flags(locs):
     """{check: tracker flag} for this seed's checks: the flag each one sets right before its item is given (the
-    claimed flag, a sign's played scene, a Big Poe's fence flag). Only the checks in play ({name: feature})."""
+    claimed flag, a sign's played scene or own flag, a Big Poe's fence flag). Only the checks in play
+    ({name: feature})."""
     by_fence = {n: s["fence"] for n, s in SPEC["big_poes"]["locations"].items()}
     out = {}
     for name, feature in sorted(locs.items()):
@@ -642,7 +738,8 @@ def got_flags(locs):
             flag = big_poe_flag(by_fence[name])
         elif feature == "signs":
             s = SPEC["signs"]["locations"][name]
-            flag = FLAGS[name] if s.get("flag") == "claimed" else "HavePlayedEvent." + s.get("flag_row", s["rows"][0])
+            flag = s.get("own_flag") or (FLAGS[name] if s.get("flag") == "claimed" else
+                                         "HavePlayedEvent." + s.get("flag_row", s["rows"][0]))
         elif name in FLAGS:
             flag = FLAGS[name]
         elif feature == "potion_shop":  # the tutorial's own flags, set right after each gift
@@ -759,6 +856,7 @@ def _fish_ops(o, world, items, notes, settings):
 
 
 def _sign_ops(o, world, items, notes):
+    """The signs with a scene row of their own. Returns the shared-row signs' read-back (_shared_sign_ops)."""
     for k, (name, recs) in enumerate(sorted(DATA["signs"].items())):
         if name not in items:
             continue
@@ -771,6 +869,47 @@ def _sign_ops(o, world, items, notes):
             nodes = {"chk": {"call": f"{GET_FILE}:{host}", "next": ops.at(r["first"]["event"])}}
             o.replace(r["file"], r["flowchart"], r["first"], f"{PREFIX}SignCheck_{k:02d}_{j}", nodes, "chk")
         notes.append(f"{name}: {items[name]} ({', '.join(s['labels'])}; flag {flag})")
+    spots = {n: v for n, v in items.items() if "spot" in SPEC["signs"]["locations"].get(n, {})}
+    return _shared_sign_ops(o, spots, notes) if spots else {}
+
+
+def _shared_sign_ops(o, items, notes):
+    """The signs on the shared rows (data "shared_signs"). Every placement of a spot gets an anchor (a twin of a
+    vanilla DestinationAnchor, on the sign, named after the spot's own flag) and links it. Right before the text,
+    SignboardWood asks for each anchor of the spots on that row among the starter's links (ops.anchor_query): the sign
+    that links one calls that spot's give-once graph, then the text goes on like vanilla. A sign that links none reads
+    like vanilla. Returns the read-back {flag: {"host", "places"}}."""
+    d = DATA["shared_signs"]
+    spots = [n for n in sorted(items) if "spot" in SPEC["signs"]["locations"][n]]
+    src = d["anchor_from"]
+    chains, rb = {row: [] for row in d["hooks"]}, {}
+    for k, name in enumerate(spots):
+        s = SPEC["signs"]["locations"][name]
+        flag = s["own_flag"]
+        host = f"{PREFIX}SharedSign_{k:02d}"
+        n, start = _given_once(o, flag, _target(items[name], name), None, host=True)
+        o.events.append({"file": GET_FILE, "flowchart": GET_FILE, "add_graph": host, "nodes": n, "start": start})
+        places = d["places"][name]
+        for p in places:
+            o.placements.append({"file": p["file"], "hash": src["hash"], "from_file": src["file"], "twin": p["anchor"],
+                                 "join_groups": False,
+                                 "set": {"Name": flag, "Translate": [float(v) for v in p["pos"]]}})
+            o.placements.append({"file": p["file"], "hash": p["hash"], "add_links": [{"dst": p["anchor"]}]})
+        for row in sorted({p["row"] for p in places}):
+            chains[row].append((flag, host))
+        rb[flag] = {"host": host, "places": places}
+        notes.append(f"{name}: {items[name]} ({', '.join(s['labels'])}; anchor and flag {flag})")
+    for row, hook in sorted(d["hooks"].items()):
+        chain = chains[row]
+        if not chain:
+            continue
+        text = ops.at(hook["event"])
+        nodes = {}
+        for i, (flag, host) in enumerate(chain):
+            nodes[f"a{i}"] = ops.anchor_query(flag, f"c{i}", f"a{i + 1}" if i + 1 < len(chain) else text)
+            nodes[f"c{i}"] = {"call": f"{GET_FILE}:{host}", "next": text}
+        o.replace(d["file"], d["flowchart"], hook, f"{PREFIX}SharedSigns_{row}", nodes, "a0")
+    return rb
 
 
 def verify_fish(patch_dir, rec, romfs=None, others=None):
@@ -933,8 +1072,9 @@ def world_plan(settings, world):
     ainb_ops = _fish_ops(o, world, items, notes, settings) if any(f == "fish" for f in locs.values()) else []
     if poes or zd_fish:
         _poe_ops(o, world, items, notes, poes=poes, fish=zd_fish)
+    shared = {}
     if any(f == "signs" for f in locs.values()):
-        _sign_ops(o, world, items, notes)
+        shared = _sign_ops(o, world, items, notes)
     if pole:
         _pole_ops(o, world, notes)
     potion = _potion_ops(o, world, items, notes) if "potion_shop" in locs.values() else None
@@ -948,6 +1088,10 @@ def world_plan(settings, world):
         out["text"] = o.text
     if potion:
         out["_extras_potion_shop"] = potion  # read back by verify (in_game_check, _verify_plugins)
+    if shared:
+        out["_extras_shared_signs"] = shared  # read back by verify too
+        out["gamedata"] = {"add_bools": {f: False for f in sorted(shared)}}  # the spots' own saved flags
+    if potion or shared:
         out["_verify_plugins"] = ["extras_npcs"]
     out["_notes_extras_npcs"] = notes
     got = got_flags(locs)
