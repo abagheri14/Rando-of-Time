@@ -39,6 +39,12 @@ RED_ICE = {
     "11193391832596447117": ("InsideGanonCastle", "Ganons Castle Water Trial", "water-trial wall, room 5 -> 6"),
     "5592929323455584189": ("InsideGanonCastle", "Ganons Castle Water Trial", "over the rusty hammer switch"),
 }
+# Rooms you only get into after a fight, (area, room) -> (rule, why). Room 11 is behind the gate the White Wolfos of
+# room 10 opens, so its stalagmites need the same kill as the room's pots in drops_regions_d2.json.
+ROOM_RULES = {
+    ("IceCavern", 11): ("is_adult or Slingshot or Sticks or Kokiri_Sword or can_use(Dins_Fire)",
+                        "behind the gate the White Wolfos of room 10 opens"),
+}
 
 
 def main():
@@ -58,9 +64,11 @@ def main():
                 if region is None:
                     raise SystemExit(f"{rel}: icicle {a['Hash']} in room {room}, which has no region")
                 falling = a["Gyaml"].startswith("Obj_FallingIcicle")
-                objs[str(a["Hash"])] = {"region": region, "rule": "True", "confidence": "high",
+                rule, after = ROOM_RULES.get((area, room), ("True", None))
+                objs[str(a["Hash"])] = {"region": region, "rule": rule, "confidence": "high",
                                         "why": f"{'stalactite' if falling else 'stalagmite'} in room {room} "
-                                               f"({rel.rsplit('/', 1)[1].split('.')[0]})"}
+                                               f"({rel.rsplit('/', 1)[1].split('.')[0]})"
+                                               + (f", {after}" if after else "")}
                 counts[region] = counts.get(region, 0) + 1
         for h, (ar, region, why) in RED_ICE.items():
             if ar == area:

@@ -1,5 +1,5 @@
 {
- "_about": "Write data/rando/drops_regions_x2.json: OoTR regions for the icicles and red ice (Ship of Harkinian's Shuffle Written by tools/rando/_regions_ice_build.py.",
+ "_about": "Writes data/rando/drops_regions_x2.json, the OoTR regions for the icicles and red ice. Written by tools/rando/_regions_ice_build.py.",
  "IceCavern": {
   "objects": {
    "10036345510171334973": {
@@ -604,9 +604,9 @@
    },
    "2325076621401821286": {
     "region": "Ice Cavern End",
-    "rule": "True",
+    "rule": "is_adult or Slingshot or Sticks or Kokiri_Sword or can_use(Dins_Fire)",
     "confidence": "high",
-    "why": "stalagmite in room 11 (IceCavern_Dynamic)"
+    "why": "stalagmite in room 11 (IceCavern_Dynamic), behind the gate the White Wolfos of room 10 opens"
    },
    "2381129564221305959": {
     "region": "Ice Cavern Beginning",
@@ -628,9 +628,9 @@
    },
    "2780943551868295924": {
     "region": "Ice Cavern End",
-    "rule": "True",
+    "rule": "is_adult or Slingshot or Sticks or Kokiri_Sword or can_use(Dins_Fire)",
     "confidence": "high",
-    "why": "stalagmite in room 11 (IceCavern_Dynamic)"
+    "why": "stalagmite in room 11 (IceCavern_Dynamic), behind the gate the White Wolfos of room 10 opens"
    },
    "2781865107940036577": {
     "region": "Ice Cavern End",
@@ -784,9 +784,9 @@
    },
    "4053977610318978454": {
     "region": "Ice Cavern End",
-    "rule": "True",
+    "rule": "is_adult or Slingshot or Sticks or Kokiri_Sword or can_use(Dins_Fire)",
     "confidence": "high",
-    "why": "stalagmite in room 11 (IceCavern_Dynamic)"
+    "why": "stalagmite in room 11 (IceCavern_Dynamic), behind the gate the White Wolfos of room 10 opens"
    },
    "4075359128391195167": {
     "region": "Ice Cavern End",
@@ -1036,9 +1036,9 @@
    },
    "7337742145497477837": {
     "region": "Ice Cavern End",
-    "rule": "True",
+    "rule": "is_adult or Slingshot or Sticks or Kokiri_Sword or can_use(Dins_Fire)",
     "confidence": "high",
-    "why": "stalagmite in room 11 (IceCavern_Dynamic)"
+    "why": "stalagmite in room 11 (IceCavern_Dynamic), behind the gate the White Wolfos of room 10 opens"
    },
    "7409983092586182730": {
     "region": "Ice Cavern Behind Ice Walls",
@@ -1138,9 +1138,9 @@
    },
    "9169613556907287516": {
     "region": "Ice Cavern End",
-    "rule": "True",
+    "rule": "is_adult or Slingshot or Sticks or Kokiri_Sword or can_use(Dins_Fire)",
     "confidence": "high",
-    "why": "stalagmite in room 11 (IceCavern_Dynamic)"
+    "why": "stalagmite in room 11 (IceCavern_Dynamic), behind the gate the White Wolfos of room 10 opens"
    },
    "9210445307482204523": {
     "region": "Ice Cavern Spinning Scythe Room",
