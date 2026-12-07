@@ -38,7 +38,7 @@ from .worker_client import PlayerLogic, Worker, WorkerError, check_slot
 
 GAME = "Rando of Time"
 FORMAT, VERSION = "rando-of-time-ap", 1
-WORLD_VERSION = "0.9.18"
+WORLD_VERSION = "0.9.19"
 IDS = json.loads(pkgutil.get_data(__name__, "ids.json").decode("utf-8"))
 CLASSIFICATION = {"progression": ItemClassification.progression, "useful": ItemClassification.useful,
                   "filler": ItemClassification.filler, "trap": ItemClassification.trap}
