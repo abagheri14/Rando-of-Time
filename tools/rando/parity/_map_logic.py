@@ -30,6 +30,6 @@ def verify(patch, plan, romfs):
         if [[int(v) for v in s] for s in rows[k]["Values"]] != planned:
             bad.append(f"map logic: {name} isn't the planned expression")
         for x in steps:
-            if x[0] == 10 and at.get(murmur3_32(x[1]), len(rows)) >= k:
+            if x[0] in (10, 13) and at.get(murmur3_32(x[1]), len(rows)) >= k:  # (13: logic_map.MEMO_EXP)
                 bad.append(f"map logic: {name} points at {x[1]}, which doesn't come before it")
     return bad[:20] + ([f"map logic: ... {len(bad) - 20} more"] if len(bad) > 20 else [])

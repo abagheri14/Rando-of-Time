@@ -74,7 +74,8 @@ What the patch does:
   Link's input code (0x804D6EB0 boots, 0x804D7B20 accessories) read PlayerVirtualKeyRelease (input component +0x60)
   instead of PlayerVirtualKey (+0x40). Link's input takes the controller's release edge each frame (0x80594AB0), so
   letting go inside the wheel (the game is paused there) never reaches him, and a hold toggles nothing.
-New code goes in the zero padding after main's code (0x83C661D0..0x83C67000), which the Builder translates as code.
+New code goes in the zero padding after main's code (0x83C661D0..0x83C66F30; the rest of it, to 0x83C67000, is the
+map tracker's and unequip's), which the Builder translates as code.
 
 The patch is for one build of the game's code (MAIN_BUILD_ID); check() refuses when the player's image.bin holds
 other instructions at any site.
@@ -90,7 +91,9 @@ from romtools import murmur3_32  # noqa: E402
 
 MAIN_BUILD_ID = "e0f3ccfaf50065ae4ea01eb5aeb13b1a45da3348"
 IMAGE_BASE, MAIN_BASE = 0x80000000, 0x80020000
-CAVE, CAVE_END = 0x83C661D0, 0x83C66FC0  # (the last 64 bytes of the padding are the unequip patch's: _unequip_code)
+# (the padding's end is the map logic's memory, 0x83C66F30, _native_tracker_code.MEMO_AT, then unequip's last 64
+# bytes, _unequip_code)
+CAVE, CAVE_END = 0x83C661D0, 0x83C66F30
 PATCH_FILE = "rando_of_time_gear_wheel.pchtxt"
 HEAD_ARMOR, BOOT = 0xF1360E06, 0x7741490F  # murmur3 "HeadArmor", "Boot" (the category's value names)
 # the game's own functions the new code calls

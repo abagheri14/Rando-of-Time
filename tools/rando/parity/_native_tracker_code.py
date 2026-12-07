@@ -37,6 +37,18 @@ The patch:
   switch, while on, writes 1 at its IconTypes in HIDE_PENDING every frame, and an always-on cheat after them copies
   HIDE_PENDING into HIDE_TABLE and clears it. So a switch turned off shows its icons again a frame later, and the map
   never reads a table half cleared. Without the file (or with every switch off) the table stays zero.
+- The map logic's memory (MEMO). An icon's expression is worked out by the game's expression reader (EVAL,
+  0x804029E0, (manager, &value, hash)), and its step 10 (another expression) calls EVAL again from scratch, with
+  nothing kept. The map logic (rando/logic_map.py) shares its parts, so on its own the game works the same part out
+  again for every way down to it: over a million steps a frame in the Deku Tree, tens of millions in the Bottom of
+  the Well. Our references to the logic's parts are step 13 instead, which no expression of the game's own uses and
+  which the loader (0x80687360) gives a third value: the part's slot. Step 13 now goes to step 10's handler (its jump table
+  entry, JUMP_13), and that handler's call to EVAL (EVAL_EXP) goes to MEMO. A step with a slot gets the answer kept
+  in MEMO_TABLE when it's from this epoch, else asks EVAL and keeps that. Step 10 has no third value (it stays 0), so
+  the game's own expressions go straight to EVAL as before. MEMO_TABLE is a clock (a tick a lookup, a new epoch
+  every 2**CLOCK_SHIFT ticks: a few frames) and a word a slot, epoch << 1 | value. So each part gets worked out
+  once an epoch, and a part changes on the map a few frames after what it reads does. The icon's own expression
+  (is it got yet) is still read every frame, so an icon goes the moment you get its check.
 
 The patch is for one build of the game's code (MAIN_BUILD_ID, the same as the gear wheel's); check() refuses another.
 """
@@ -73,6 +85,15 @@ HIDE_TABLE = 0x84EBF000           # the map switches: a byte per IconType, set =
 HIDE_PENDING = HIDE_TABLE + 0x100  # what the switches write each frame, copied into HIDE_TABLE by the last cheat
 HIDE_SIZE = 0x100
 CHEATS_FILE = MAIN_BUILD_ID[:16].upper() + ".txt"  # Longshot reads <mod>/cheats/<first 16 of the build id>.txt
+EVAL = 0x804029E0                 # the expression reader: (manager, &value, hash) -> found
+EVAL_EXP = 0x80402D1C             # its step 10's call to itself (the step in x12)
+JUMP = 0x83F8593C                 # its jump table: a halfword a step, the handler at 0x80402AE0 + 4 * entry
+JUMP_13 = JUMP + 2 * 12           # the word holding steps 12 and 13
+MEMO_EXP = 13                     # rando/logic_map.MEMO_EXP
+MEMO_AT, MEMO_END = 0x83C66F30, 0x83C66FC0  # in the padding after main's code, between the gear wheel's and unequip's
+MEMO_TABLE = 0x84EBB000           # the clock, then a word a slot, up to HIDE_TABLE (past main's .bss, unused)
+MEMO_SLOTS = (HIDE_TABLE - MEMO_TABLE) // 4 - 1  # rando/logic_map.MEMO_SLOTS
+CLOCK_SHIFT = 10                  # a new epoch every 1024 lookups
 
 
 def _vanilla_words():
@@ -84,7 +105,8 @@ def _vanilla_words():
            NAMES_FILL - 4: e("cbz", ["x0", NAMES_STORE + 8], NAMES_FILL - 4),
            0x80F9D1EC: e("movz", ["w8", VANILLA_N - 1]), RECORDS: 0xD503237F,
            0x8113F100: e("movz", ["w8", VANILLA_N]), 0x8113EFF8: e("movz", ["w1", VANILLA_N * 0xC0]),
-           0x8113F004: e("bl", [ALLOC], 0x8113F004), RECORDS_END - 4: 0xD65F0FFF}
+           0x8113F004: e("bl", [ALLOC], 0x8113F004), RECORDS_END - 4: 0xD65F0FFF,
+           EVAL_EXP: e("bl", [EVAL], EVAL_EXP), JUMP_13: 0x02B20000}
     out.update({a: e("movz", ["w1", VANILLA_N * 8]) for a in POOL})
     out.update({a: e("movz", ["w1", (VANILLA_N - 1) * 0x50]) for a in NAMES})
     return out
@@ -218,6 +240,53 @@ def _object_check(plain):
     return words
 
 
+def _memo():
+    """The map logic's memory, from MEMO_AT, called in place of EVAL by step 10's handler (x0 manager, x1 &value, w2
+    the expression's hash, x12 the step). A step without a slot (the game's own step 10) goes to EVAL. With one, the
+    slot's word answers when it's from this epoch; else EVAL does and the slot keeps the answer. Only x9-x15 change
+    besides EVAL's own, and the handler sets up what it needs again after the call."""
+    p = a64.Program(MEMO_AT)
+    p.op("ldr", "w9", "x12", 0)                # the step's slot (0: not ours)
+    p.op("cbz", "w9", "m_game")
+    p.op("adrp", "x10", MEMO_TABLE)
+    p.op("ldr", "w11", "x10", 0)               # the clock: a tick a lookup
+    p.op("add", "w13", "w11", 1)
+    p.op("str", "w13", "x10", 0)
+    p.op("lsr", "w11", "w11", CLOCK_SHIFT)
+    p.op("add", "w11", "w11", 1)               # the epoch, never 0, so the table's zeros hold no answer
+    p.op("add", "x13", "x10", "x9", 2)         # the slot's word: epoch << 1 | value
+    p.op("ldr", "w14", "x13", 0)
+    p.op("lsr", "w15", "w14", 1)
+    p.op("cmp", "w15", "w11")
+    p.op("b.ne", "m_ask")
+    p.op("and", "w14", "w14", 1)
+    p.op("strb", "w14", "x1", 0)
+    p.op("movz", "w0", 1)
+    p.op("ret")
+    p.label("m_ask")                           # not this epoch's: EVAL works it out, and the slot keeps it
+    p.op("stp", "x29", "x30", "sp", -0x30, "pre")
+    p.op("mov", "x29", "sp")
+    p.op("stp", "x1", "x13", "sp", 0x10)
+    p.op("str", "w11", "sp", 0x20)
+    p.op("bl", EVAL)
+    p.op("ldp", "x1", "x13", "sp", 0x10)
+    p.op("ldr", "w11", "sp", 0x20)
+    p.op("tbz", "w0", 0, "m_done")
+    p.op("ldrb", "w9", "x1", 0)
+    p.op("and", "w9", "w9", 1)
+    p.op("add", "w9", "w9", "w11", 1)
+    p.op("str", "w9", "x13", 0)
+    p.label("m_done")
+    p.op("ldp", "x29", "x30", "sp", 0x30, "post")
+    p.op("ret")
+    p.label("m_game")
+    p.op("b", EVAL)
+    words = p.assemble()
+    if words[-1][0] + 4 > MEMO_END:
+        raise a64.AsmError("the map logic's memory doesn't fit its padding")
+    return words
+
+
 def _names(n):
     """The name table's fill as a loop for n - 1 names (each: a pointer to its own 0x40-byte buffer, empty)."""
     p = a64.Program(NAMES_FILL)
@@ -251,6 +320,8 @@ def writes(n):
     out += [(a, e("movz", ["w1", n * 8])) for a in POOL] + [(POOL_N, e("movz", ["w8", n]))]
     out += [(a, e("movz", ["w1", (n - 1) * 0x50])) for a in NAMES]
     out += [(SHOWN, e("b", [labels["shown"]], SHOWN)), (BADGE, e("b", [labels["badge"]], BADGE))]
+    # the map logic's memory: step 13 goes to step 10's handler (entry 0x8B, 0x80402D0C), whose call goes to MEMO
+    out += _memo() + [(EVAL_EXP, e("bl", [MEMO_AT], EVAL_EXP)), (JUMP_13, 0x008B0000)]
     return sorted(out)
 
 
@@ -273,6 +344,16 @@ def check(image_path):
         f.seek(HIDE_TABLE - IMAGE_BASE)
         if any(f.read(2 * HIDE_SIZE)):
             bad.append(f"main+{HIDE_TABLE - MAIN_BASE:X}: the map switches' memory isn't empty (another game build?)")
+        f.seek(MEMO_TABLE - IMAGE_BASE)
+        if any(f.read(HIDE_TABLE - MEMO_TABLE)):
+            bad.append(f"main+{MEMO_TABLE - MAIN_BASE:X}: the map logic's memory isn't empty (another game build?)")
+        w = word(EVAL_EXP)
+        off = (w & 0x3FFFFFF) - ((1 << 26) if w & (1 << 25) else 0)
+        memo_ours = w >> 26 == 0x25 and EVAL_EXP + 4 * off == MEMO_AT  # a game built with this part before
+        f.seek(MEMO_AT - IMAGE_BASE)
+        if not memo_ours and any(f.read(MEMO_END - MEMO_AT)):
+            bad.append(f"main+{MEMO_AT - MAIN_BASE:X}: the padding for the map logic's memory isn't empty (another "
+                       "mod's code there?)")
     return bad
 
 

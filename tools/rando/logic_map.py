@@ -34,6 +34,11 @@ INLINE = 6  # a node this short (expression steps) goes into the expressions tha
 AGES = ("child", "adult")
 # BoolExp opcodes (make_patch "add_boolexp")
 BOOL, AND, OR, NOT, ARRAY, EXP, INT_GT, INT_CONST = 0, 3, 4, 5, 8, 10, 19, 16
+# Our references to the logic's parts: an expression like EXP, with its slot in the map code's memory as a third
+# value, so the game works each part out once every few frames instead of once for every way down to it
+# (parity/_native_tracker_code.MEMO). The game's own expressions never use 13.
+MEMO_EXP = 13
+MEMO_SLOTS = 4095  # _native_tracker_code.MEMO_SLOTS
 
 
 class LogicError(Exception):
@@ -786,7 +791,7 @@ def stack_of(steps):
     """The most values an expression's steps hold at once."""
     d = top = 0
     for st in steps:
-        if st[0] in (BOOL, ARRAY, EXP, INT_GT):
+        if st[0] in (BOOL, ARRAY, EXP, MEMO_EXP, INT_GT):
             d += 1
         elif st[0] in (AND, OR):
             d -= 1
@@ -869,12 +874,19 @@ class LogicMap:
                 self.taken.add(h)
                 return name
 
+    @staticmethod
+    def _reading(name):
+        """The step that reads expression `name` of ours: the remembered kind with its slot (MEMO_EXP), while there's
+        a slot for it."""
+        slot = int(name.rsplit("_", 1)[1]) + 1
+        return [[MEMO_EXP, name, slot]] if slot <= MEMO_SLOTS else [[EXP, name]]
+
     def _ref(self, m):
-        """[[EXP, name]] of node m's own expression (added now if it's new: after everything it references)."""
+        """The step reading node m's own expression (added now if it's new: after everything it references)."""
         if m not in self.names:
             name = self.names[m] = self._fresh()
             self.exps[name] = self.body[m]
-        return [[EXP, self.names[m]]]
+        return self._reading(self.names[m])
 
     def _use(self, m, room):
         """Steps for node m in an expression with `room` steps left: its body written out if only one expression
@@ -945,7 +957,7 @@ class LogicMap:
             return steps
         name = self._fresh()
         self.exps[name] = steps
-        return [[EXP, name]]
+        return self._reading(name)
 
     def _terms(self, terms, room):
         """Steps for "any of these (reach, rule) terms", in room steps."""
@@ -1029,7 +1041,7 @@ class Evaluator:
                 stack.append(st[i][1] in self.flags)
             elif op == ARRAY:
                 stack.append(int(st[i][2]) in self.arrays.get(st[i][1], ()))
-            elif op == EXP:
+            elif op in (EXP, MEMO_EXP):
                 stack.append(self.value(st[i][1]))
             elif op == INT_GT:
                 stack.append(self.ints.get(st[i][1], 0) > st[i + 1][1])

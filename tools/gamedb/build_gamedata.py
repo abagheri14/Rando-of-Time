@@ -619,7 +619,7 @@ def decode_exp(values, nm, step_enums, enums):
     while i < len(vals):
         v = vals[i]
         op = v[0]
-        if op in (0, 10):
+        if op in (0, 10, 13):  # 13: the map tracker's remembered expression (rando/logic_map.MEMO_EXP)
             stack.append(f"flag:{nm.key(v[1])}")
         elif op == 8:
             stack.append(f"flag:{nm.key(v[1])}[{v[2] if len(v) > 2 else '?'}]")
