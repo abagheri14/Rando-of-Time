@@ -972,9 +972,9 @@
    },
    "5236788318647646124": {
     "region": "Zora River",
-    "rule": "Kokiri_Sword or Boomerang or has_explosives or can_use(Megaton_Hammer)",
+    "rule": "True",
     "confidence": "high",
-    "why": "Region and pillar rule right (is_child holds). Grass cutting: Obj_Plant_Grass_A_01/A_03 DamageParameters 'Plant_Grass' carry the exception 'デクの棒では刈れない' (Deku Sticks cannot cut it): rule 204148089 (the ignore-damage rule, the same one that makes Din's Fire only ignite grass and beehives) on the Deku Stick's attack attribute 3473086895. OoTR's can_cut_shrubs counts Sticks, so for a child copy the rule is ANDed with 'is_adult or Kokiri_Sword or Boomerang or has_explosives or can_use(Megaton_Hammer)' (better fixed once in drops.py CATEGORY['grass'] / ['grass_always_respawn'])."
+    "why": "Region and pillar rule right (is_child holds). Grass: either age lifts the tuft bare-handed (LiftableParam grade None) and it drops its item when the thrown tuft breaks, so being here is enough."
    },
    "554336807288771355": {
     "region": "Zora River",
@@ -984,9 +984,9 @@
    },
    "8025310784454452781": {
     "region": "Zora River",
-    "rule": "Kokiri_Sword or Boomerang or has_explosives or can_use(Megaton_Hammer)",
+    "rule": "True",
     "confidence": "high",
-    "why": "Region and pillar rule right (is_child holds). Grass cutting: Obj_Plant_Grass_A_01/A_03 DamageParameters 'Plant_Grass' carry the exception 'デクの棒では刈れない' (Deku Sticks cannot cut it): rule 204148089 (the ignore-damage rule, the same one that makes Din's Fire only ignite grass and beehives) on the Deku Stick's attack attribute 3473086895. OoTR's can_cut_shrubs counts Sticks, so for a child copy the rule is ANDed with 'is_adult or Kokiri_Sword or Boomerang or has_explosives or can_use(Megaton_Hammer)' (better fixed once in drops.py CATEGORY['grass'] / ['grass_always_respawn'])."
+    "why": "Region and pillar rule right (is_child holds). Grass: either age lifts the tuft bare-handed (LiftableParam grade None) and it drops its item when the thrown tuft breaks, so being here is enough."
    },
    "10869334366827386783": {
     "region": "ZR Storms Grotto",

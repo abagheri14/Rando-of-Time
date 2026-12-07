@@ -657,12 +657,12 @@ REGION_PARTS = ("d1", "d2", "o1", "o2", "x1", "x2", "x3")  # x1 is trees, respaw
 LOGIC_OUT = os.path.join(HERE, "data", "rando", "logic", "drops.json")
 # category -> (location type, setting that shuffles it, rule to break/collect the object, name word)
 # OoTR types follow OoTR's settings (shuffle_pots...), and Remake* types are the remake's own settings (remake_*).
-# Grass tufts (Obj_Plant_Grass_A_01, _A_03, _A_01_Respawn) also go to a bomb's blast or Din's Fire, since my rule is to
-# count every way the game allows. Their chemistry Obj_Grass has RequestDeathIfExploded and RequestDeathIfBurned,
-# Plant_Grass's damage table has the exception "Din's Fire only ignites it" (same as the beehives, and I've seen Din's
-# Fire break those), and the Default death procedure drops on Exploded and Burned. The Hyrule Field bushes have no
-# chemistry and keep can_cut_shrubs.
-GRASS_RULE = "can_cut_shrubs or has_explosives or can_use(Dins_Fire)"
+# Grass tufts (Obj_Plant_Grass_A_01, _A_03, _A_01_Respawn) need nothing but getting to them. Either age picks one up
+# with bare hands (their LiftableParam asks for lift grade None, same as pots), throws it, and it drops its item when
+# it breaks. I've done it in game with nothing equipped. Cutting, a bomb's blast and Din's Fire take them too, but
+# lifting already covers every tuft you can stand next to. The Hyrule Field bushes have no LiftableParam, so they
+# can't be lifted and keep can_cut_shrubs.
+GRASS_RULE = "True"
 CATEGORY = {
     "pot": ("Pot", "shuffle_pots", "True", "Pot"),
     "crate": ("Crate", "shuffle_crates", "can_break_crate", "Crate"),

@@ -611,6 +611,8 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     Fire, and kills for Armos, Biri, Bari and Flare Dancer.
   - No bottled fairy from gossip stones or bean plants, bronze boulders are hammer-only, and Gerudo decorations need
     the Bow or Hookshot.
+  - Grass tufts need nothing but getting to them (`drops.GRASS_RULE`): either age lifts one bare-handed and throws
+    it, and it drops its item when it breaks.
   - The two adult layouts (`drops.ALT_LAYOUTS`) are Kakariko after the fire and the thawed Zora's Domain. Objects that
     are only in the later layout need its bosses, and objects only in the earlier one keep their vanilla item.
   - Loosenings below high confidence wait for an in-game check.

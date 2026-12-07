@@ -1169,33 +1169,33 @@
    },
    "3210871505869713729": {
     "region": "Lake Hylia",
-    "rule": "Kokiri_Sword or Boomerang or has_explosives or can_use(Megaton_Hammer)",
+    "rule": "True",
     "confidence": "high",
-    "why": "Region right: the child lake is always full (child planes A_05/A_06 at 130.78 have no Presence) and a child swims to both islands. Grass cutting: Obj_Plant_Grass_A_01/A_03 DamageParameters 'Plant_Grass' carry the exception 'デクの棒では刈れない' (Deku Sticks cannot cut it): rule 204148089 (the ignore-damage rule, the same one that makes Din's Fire only ignite grass and beehives) on the Deku Stick's attack attribute 3473086895. OoTR's can_cut_shrubs counts Sticks, so for a child copy the rule is ANDed with 'is_adult or Kokiri_Sword or Boomerang or has_explosives or can_use(Megaton_Hammer)' (better fixed once in drops.py CATEGORY['grass'] / ['grass_always_respawn'])."
+    "why": "Region right: the child lake is always full (child planes A_05/A_06 at 130.78 have no Presence) and a child swims to both islands. Grass: either age lifts the tuft bare-handed (LiftableParam grade None) and it drops its item when the thrown tuft breaks, so being here is enough."
    },
    "4849451237618976647": {
     "region": "Lake Hylia",
-    "rule": "Kokiri_Sword or Boomerang or has_explosives or can_use(Megaton_Hammer)",
+    "rule": "True",
     "confidence": "high",
-    "why": "Region right: the child lake is always full (child planes A_05/A_06 at 130.78 have no Presence) and a child swims to both islands. Grass cutting: Obj_Plant_Grass_A_01/A_03 DamageParameters 'Plant_Grass' carry the exception 'デクの棒では刈れない' (Deku Sticks cannot cut it): rule 204148089 (the ignore-damage rule, the same one that makes Din's Fire only ignite grass and beehives) on the Deku Stick's attack attribute 3473086895. OoTR's can_cut_shrubs counts Sticks, so for a child copy the rule is ANDed with 'is_adult or Kokiri_Sword or Boomerang or has_explosives or can_use(Megaton_Hammer)' (better fixed once in drops.py CATEGORY['grass'] / ['grass_always_respawn'])."
+    "why": "Region right: the child lake is always full (child planes A_05/A_06 at 130.78 have no Presence) and a child swims to both islands. Grass: either age lifts the tuft bare-handed (LiftableParam grade None) and it drops its item when the thrown tuft breaks, so being here is enough."
    },
    "1804603571840151022": {
     "region": "Lake Hylia",
-    "rule": "Kokiri_Sword or Boomerang or has_explosives or can_use(Megaton_Hammer)",
+    "rule": "True",
     "confidence": "high",
-    "why": "Region right: the child lake is always full (child planes A_05/A_06 at 130.78 have no Presence) and a child swims to both islands. Grass cutting: Obj_Plant_Grass_A_01/A_03 DamageParameters 'Plant_Grass' carry the exception 'デクの棒では刈れない' (Deku Sticks cannot cut it): rule 204148089 (the ignore-damage rule, the same one that makes Din's Fire only ignite grass and beehives) on the Deku Stick's attack attribute 3473086895. OoTR's can_cut_shrubs counts Sticks, so for a child copy the rule is ANDed with 'is_adult or Kokiri_Sword or Boomerang or has_explosives or can_use(Megaton_Hammer)' (better fixed once in drops.py CATEGORY['grass'] / ['grass_always_respawn'])."
+    "why": "Region right: the child lake is always full (child planes A_05/A_06 at 130.78 have no Presence) and a child swims to both islands. Grass: either age lifts the tuft bare-handed (LiftableParam grade None) and it drops its item when the thrown tuft breaks, so being here is enough."
    },
    "10016740363687289194": {
     "region": "Lake Hylia",
-    "rule": "Kokiri_Sword or Boomerang or has_explosives or can_use(Megaton_Hammer)",
+    "rule": "True",
     "confidence": "high",
-    "why": "Region right: the child lake is always full (child planes A_05/A_06 at 130.78 have no Presence) and a child swims to both islands. Grass cutting: Obj_Plant_Grass_A_01/A_03 DamageParameters 'Plant_Grass' carry the exception 'デクの棒では刈れない' (Deku Sticks cannot cut it): rule 204148089 (the ignore-damage rule, the same one that makes Din's Fire only ignite grass and beehives) on the Deku Stick's attack attribute 3473086895. OoTR's can_cut_shrubs counts Sticks, so for a child copy the rule is ANDed with 'is_adult or Kokiri_Sword or Boomerang or has_explosives or can_use(Megaton_Hammer)' (better fixed once in drops.py CATEGORY['grass'] / ['grass_always_respawn'])."
+    "why": "Region right: the child lake is always full (child planes A_05/A_06 at 130.78 have no Presence) and a child swims to both islands. Grass: either age lifts the tuft bare-handed (LiftableParam grade None) and it drops its item when the thrown tuft breaks, so being here is enough."
    },
    "4947234326749173851": {
     "region": "Lake Hylia",
-    "rule": "Kokiri_Sword or Boomerang or has_explosives or can_use(Megaton_Hammer)",
+    "rule": "True",
     "confidence": "high",
-    "why": "Region right: the child lake is always full (child planes A_05/A_06 at 130.78 have no Presence) and a child swims to both islands. Grass cutting: Obj_Plant_Grass_A_01/A_03 DamageParameters 'Plant_Grass' carry the exception 'デクの棒では刈れない' (Deku Sticks cannot cut it): rule 204148089 (the ignore-damage rule, the same one that makes Din's Fire only ignite grass and beehives) on the Deku Stick's attack attribute 3473086895. OoTR's can_cut_shrubs counts Sticks, so for a child copy the rule is ANDed with 'is_adult or Kokiri_Sword or Boomerang or has_explosives or can_use(Megaton_Hammer)' (better fixed once in drops.py CATEGORY['grass'] / ['grass_always_respawn'])."
+    "why": "Region right: the child lake is always full (child planes A_05/A_06 at 130.78 have no Presence) and a child swims to both islands. Grass: either age lifts the tuft bare-handed (LiftableParam grade None) and it drops its item when the thrown tuft breaks, so being here is enough."
    },
    "8976284932613239030": {
     "region": "Lake Hylia",

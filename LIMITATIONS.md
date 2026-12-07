@@ -125,6 +125,6 @@ When OoTR and the remake disagree, I follow what the remake actually lets the pl
 - Remake-only content belongs in the shuffle and the logic (the Gerudo Fortress cow, the remake-only chests, the
   objects only the remake has).
 
-Applied so far: the Bow and Din's Fire break beehives, bombs and Din's Fire take grass tufts, and the Bow or the
-Hookshot drop every Gerudo cow skull and sign. Not in the logic yet: lifting grass, bombs and bombchus at the high
-Kakariko beehives, and bombs at the wall webs.
+Applied so far: the Bow and Din's Fire break beehives, a grass tuft only needs getting to (you can pick it up and
+throw it, no sword needed), and the Bow or the Hookshot drop every Gerudo cow skull and sign. Not in the logic yet:
+bombs and bombchus at the high Kakariko beehives, and bombs at the wall webs.
