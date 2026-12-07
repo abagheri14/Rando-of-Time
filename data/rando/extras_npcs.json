@@ -1601,7 +1601,7 @@
      ]
     },
     "region": "Gerudo Fortress",
-    "rule": "is_adult",
+    "rule": "is_adult and Gerudo_Membership_Card",
     "dungeon": false,
     "labels": [
      "GerudoFortress_001"
@@ -1618,7 +1618,7 @@
      ]
     },
     "region": "Gerudo Fortress",
-    "rule": "is_adult",
+    "rule": "is_adult and Gerudo_Membership_Card",
     "dungeon": false,
     "labels": [
      "GerudoFortress_004"
