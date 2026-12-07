@@ -1381,7 +1381,7 @@ def verify(patch, plan, romfs):
             {k: v for k, v in new.items() if k != "Actor"} != {k: v for k, v in old.items() if k != "Actor"}:
         bad.append(f"{POUCH_TABLE}: {TRADE_BUTTON} isn't the vanilla entries in TRADE_ORDER")
     # the rest of the table is the game's: only the trade button's order changes here, and StoneArray's extra rows
-    # are world_settings' Key Items tab fix (read back there)
+    # and MedalArray's trimmed ones are world_settings' Key Items tab fix (read back there)
     old_root, new_root = byml_load(van.raw(POUCH_TABLE))[0], byml_load(fs.raw(POUCH_TABLE))[0]
     for k in sorted(set(old_root) | set(new_root)):
         if k == "ItemArray":
@@ -1392,6 +1392,8 @@ def verify(patch, plan, romfs):
         elif k == "StoneArray":
             if (new_root.get(k) or [])[:len(old_root[k])] != old_root[k]:
                 bad.append(f"{POUCH_TABLE}: StoneArray's own rows changed")
+        elif k == "MedalArray":
+            continue
         elif new_root.get(k) != old_root.get(k):
             bad.append(f"{POUCH_TABLE}: {k} changed")
     bad += verify_cows(fs, plan)

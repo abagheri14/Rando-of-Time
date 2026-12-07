@@ -708,12 +708,6 @@ def adult_market_reveal_ops():
             dict(f, entry=entry, next="Rando_AdultMap_s")]
 
 
-# The pause menu's Key Items tab (the Spiritual Stones and Medallions) stays "???" until Link owns the first actor of
-# a row of the pause menu table's StoneArray, so only a stone opens it, never a Medallion (NX2-ZOOTR found it in game
-# and read the tab bar's check from the game's program, MIT). With the rewards shuffled, a Medallion found first sat
-# in a tab you couldn't open. So StoneArray also gets a row for each Medallion: no button and no pouch display, like
-# the NoDisplayArray rows (NX2-ZOOTR played rows of that shape: nothing extra shows on the page). The Medallions
-# still show from MedalArray, and the tab opens with the first stone or Medallion, whichever comes first.
 LIFT_GRADES = ("Low", "Middle", "High")  # Goron Bracelet, Silver Gauntlets, Golden Gauntlets
 # remake_start_reward (extras_qol): a new file starts holding one Spiritual Stone or Medallion, picked from the seed.
 # It goes in with the starting items and isn't one of OoTR's (a reward among those makes OoTR shuffle all nine as
@@ -733,34 +727,59 @@ def start_reward(settings):
     pool = START_REWARDS["stone"] + START_REWARDS["medal"] if kind == "any" else START_REWARDS[kind]
     import random
     return random.Random(f"{getattr(settings, 'seed', '')}/start reward").choice(pool)
+
+
+# The pause menu's Key Items tab (the Spiritual Stones and Medallions) stays "???" until Link owns the first actor of
+# a row of the pause menu table's StoneArray, so only a stone opens it, never a Medallion (NX2-ZOOTR found it in game
+# and read the tab bar's check from the game's program, MIT). With the rewards shuffled, a Medallion found first sat
+# in a tab you couldn't open. So the Medallions' rows move into StoneArray, right behind the stones, whole: their
+# place on the page (BtnName) and their model (PouchActorShort). The page has nine places and fills them in row
+# order, StoneArray's and then MedalArray's (NX2-ZOOTR saw it in game: rows put between the stones and the Medallions
+# take the Medallions' places, and those Medallions don't show). MedalArray keeps a row for each Medallion with just
+# the item, since the game still asks it whether you own one, and no place or model, so nothing shows twice. The tab
+# opens with the first stone or Medallion, whichever comes first.
 POUCH_TABLE = "UI/Pouch/PouchTable/PouchTable.game__ui__PouchTable.bgyml"
 STONES = ("Item_Stone_Forest", "Item_Stone_Fire", "Item_Stone_Water")
-MEDALS = ("Item_Medal_Light", "Item_Medal_Forest", "Item_Medal_Fire", "Item_Medal_Water", "Item_Medal_Shadow",
-          "Item_Medal_Spirit")
+# each Medallion with its place on the page, in MedalArray's order (the game's own, Shadow's place before Spirit's)
+MEDAL_PLACES = {"Item_Medal_Light": "N_Info_03", "Item_Medal_Forest": "N_Info_04", "Item_Medal_Fire": "N_Info_05",
+                "Item_Medal_Water": "N_Info_06", "Item_Medal_Shadow": "N_Info_08", "Item_Medal_Spirit": "N_Info_07"}
+MEDALS = tuple(MEDAL_PLACES)
 
 
 def key_items_tab_op():
-    return {"file": POUCH_TABLE, "add_entries": {"StoneArray": {
-        "like": "StoneArray", "values": [{"Actor": [{"ActorShort": m}]} for m in MEDALS]}}}
+    rows = [{"BtnName": place,
+             "Actor": [{"ActorShort": m, "IsUsableAdult": True, "PouchActorShort": f"{m}_ImportantMenu"}]}
+            for m, place in MEDAL_PLACES.items()]
+    return {"file": POUCH_TABLE, "add_entries": {"StoneArray": {"like": "MedalArray", "values": rows}},
+            "delete_keys": [f"MedalArray.{k}.{key}" for k in range(len(MEDALS))
+                            for key in ("BtnName", "Actor.0.PouchActorShort")]}
 
 
 def verify_key_items_tab(patch, romfs=None):
-    """The pause table's StoneArray holds the three stones' rows as they were, then one bare row per Medallion."""
+    """The pause table's StoneArray holds the game's three stone rows, then its six Medallion rows as they were, and
+    MedalArray those rows without their place and model."""
     import sys
     here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     if os.path.join(here, "tools") not in sys.path:
         sys.path.insert(0, os.path.join(here, "tools"))
     from romtools import Romfs, byml_load, longshot_romfs
-    fs = Romfs(romfs or longshot_romfs(), os.path.join(here, "original"), [patch])
+    romfs = romfs or longshot_romfs()
     if not os.path.exists(os.path.join(patch, POUCH_TABLE)):
         return [f"{POUCH_TABLE}: not in the patch (the Key Items tab still waits for a stone)"]
-    rows = byml_load(fs.raw(POUCH_TABLE))[0].get("StoneArray") or []
-    got = [[a.get("ActorShort") for a in r.get("Actor") or []] for r in rows]
-    want = [[s] for s in STONES] + [[m] for m in MEDALS]
-    if got != want:
-        return [f"{POUCH_TABLE}: StoneArray is {got}, not {want}"]
-    bare = [r for r in rows[len(STONES):] if set(r) != {"Actor"} or set(r["Actor"][0]) != {"ActorShort"}]
-    return [f"{POUCH_TABLE}: a Medallion row has a button or a display: {bare[0]}"] if bare else []
+    game = byml_load(Romfs(romfs, os.path.join(here, "original")).raw(POUCH_TABLE))[0]
+    got = byml_load(Romfs(romfs, os.path.join(here, "original"), [patch]).raw(POUCH_TABLE))[0]
+    names = [[a.get("ActorShort") for a in r.get("Actor") or []] for r in game["StoneArray"] + game["MedalArray"]]
+    places = [r.get("BtnName") for r in game["MedalArray"]]
+    if names != [[x] for x in STONES + MEDALS] or places != list(MEDAL_PLACES.values()):
+        return [f"{POUCH_TABLE}: the game's StoneArray and MedalArray aren't the ones this was made for: {names}"]
+    bad = []
+    if got.get("StoneArray") != game["StoneArray"] + game["MedalArray"]:
+        bad.append(f"{POUCH_TABLE}: StoneArray isn't the game's stone rows and then its Medallion rows")
+    bare = [{"Actor": [{k: v for k, v in r["Actor"][0].items() if k != "PouchActorShort"}]} for r in game["MedalArray"]]
+    if got.get("MedalArray") != bare:
+        bad.append(f"{POUCH_TABLE}: MedalArray isn't the game's Medallion rows with just their item: "
+                   f"{got.get('MedalArray')}")
+    return bad
 
 
 def world_plan(settings, world):
