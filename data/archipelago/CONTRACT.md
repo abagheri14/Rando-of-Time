@@ -35,7 +35,7 @@ Archipelago's generation writes `AP_<seed>_P<slot>_<name>.aprr` (JSON, UTF-8) in
 ```json
 {
  "format": "rando-of-time-ap", "version": 1,
- "game": "Rando of Time", "world_version": "0.9.22",
+ "game": "Rando of Time", "world_version": "0.9.23",
  "seed_name": "AP seed name",
  "seed": "our generator seed (a string)",
  "settings": {"the settings dict, as settings_used.json \"settings\"": 0},
