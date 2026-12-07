@@ -1278,6 +1278,8 @@ def main():
     for m in mods:  # plugins that finish the whole plan (songs_trade: the Ocarina buttons' labels, recorded in cfg)
         if hasattr(m, "finish_plan"):
             m.finish_plan(settings, plan, cfg)
+    from parity import _file_card_code  # every seed: the file-select card's background follows your Medallions
+    _file_card_code.add_to(plan)
     os.makedirs(a.out, exist_ok=True)
     _write_json(os.path.join(a.out, "plan.json"), plan, indent=1, ensure_ascii=False)
     for m in mods:  # the spoiler shows the value the player chose (glitches: Logic Rules "remake_glitched")

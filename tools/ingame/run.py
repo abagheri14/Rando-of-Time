@@ -177,7 +177,8 @@ def seed_mod(romfs, seed, dest):
     import install
     from romtools import Romfs
     patch = os.path.join(seed, "patch")
-    if install.exefs_files(patch):
+    # the file-select card's code comes with every seed, and no test needs it: the tests play without it
+    if set(install.exefs_files(patch)) - {"rando_of_time_file_card.pchtxt"}:
         sys.exit("Stopped: this seed changes the game's code, and the tests' copy of the game has no mod code in it "
                  "yet. Test a seed without the D-pad wheels, the map tracker in the game's map and unequipping.")
     fs = Romfs(romfs, install.ORIGINAL)

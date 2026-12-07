@@ -51,9 +51,11 @@ patches needs your yes in Longshot once for that code (it asks when you press Pl
 until you say yes). The yes stays for later seeds with the same code and switches. Play builds the game when it has
 to, so there's no separate build step. Longshot keeps your switches in the profile under the mod's id, so they stay
 as you set them from seed to seed.
-The D-pad wheels and unequipping get mods of their own (CODE_MODS), each a switch in Longshot's Mods list: Longshot
-builds a code mod's patch in whether it's on or off and sets its switch when the game starts, so switching one takes
-effect at the next start, with no new build. Their lines keep your switch from seed to seed, just under the seed's.
+The D-pad wheels, unequipping and the file-select card get mods of their own (CODE_MODS), each a switch in Longshot's
+Mods list. The card comes with every seed and its code never changes, so a yes for it once does for every seed after,
+and a no only leaves the card out, not the seed. Longshot builds a code mod's patch in whether it's on or off and
+sets its switch when the game starts, so switching one takes effect at the next start, with no new build. Their
+lines keep your switch from seed to seed, just under the seed's.
 The wheels' mod also carries the D-pad graphs that open them (make_patch's "switched" folder, switched_of), and the
 seed keeps the plain hold graph, so with the wheels off holding the D-pad switches your gear straight away. A seed
 made before that keeps its wheels in its own mod.
@@ -520,6 +522,11 @@ CODE_MODS = {
         "rando-of-time-unequip", "Rando of Time: unequip",
         "In your Rando of Time seed, picking the sword or shield you have on in the Equipment menu takes it off. "
         "Switch it off and the menu works the game's way. Takes effect the next time the game starts.", False),
+    "rando_of_time_file_card.pchtxt": (
+        "rando-of-time-file-card", "Rando of Time: file-select card",
+        "In your Rando of Time seed, the save card on the file-select screen shows the Medallions' background as soon "
+        "as you have one, whatever order you got them in. Switch it off and the card goes by how many stones and "
+        "Medallions you have, the game's way. Takes effect the next time the game starts.", False),
 }
 CODE_MOD_VERSION = "1.0.0"
 

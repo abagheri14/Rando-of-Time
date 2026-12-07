@@ -162,6 +162,7 @@ namespace RandoOfTime
         {
             new[] { "rando_of_time_gear_wheel.pchtxt", "rando-of-time-wheels", "Rando of Time: D-pad wheels" },
             new[] { "rando_of_time_unequip.pchtxt", "rando-of-time-unequip", "Rando of Time: unequip" },
+            new[] { "rando_of_time_file_card.pchtxt", "rando-of-time-file-card", "Rando of Time: file-select card" },
         };
         // those of them in the profile, each holding our record
         public List<string> CodeModDirs()
@@ -2646,8 +2647,8 @@ namespace RandoOfTime
         // seed (mods\local~rando-of-time). "Make the seed" unpacks the game files into
         // DIR\LongshotHome4\rando-of-time\romfs and installs the seed into our own profile, which it makes beside
         // Default (Default's game, upscalers and settings, not its licence), leaving Default as it was (the answer to
-        // "Still playing your older seed?" is keep it), with the D-pad wheels' and unequip's code in mods of their own
-        // under the seed's line when the seed has them. Then mod-status, the seed again answering take it out (the old
+        // "Still playing your older seed?" is keep it), with the D-pad wheels', unequip's and the file-select card's
+        // code in mods of their own under the seed's line when the seed has them. Then mod-status, the seed again answering take it out (the old
         // one and its line leave Default, the other mod stays), and "Restore the original game" (mod-remove), which
         // takes the seed and those mods out of our profile and keeps both profiles. DIR\selftest.log gets OK or
         // FAILED, each check, then the app's log. The junction and the unpacked files are removed at the end.

@@ -857,8 +857,6 @@ def add_to_plan(out_dir, mode, logic=None):
         plan["events"] = plan.get("events", []) + stone_read_ops(stones)
         plan["_native_tracker_reads"] = {s["location"]: s["flag"] for s in stones}
     plan["exefs"] = plan.get("exefs", []) + [{"file": code.PATCH_FILE, "text": code.pchtxt(n)}]
-    from parity import _file_card_code  # (the file-select card's background comes with this code patch)
-    _file_card_code.add_to(plan)
     # the map switches: hide a kind of icon from Longshot's Insert menu (the Mods tab), while playing
     plan["cheats"] = plan.get("cheats", []) + [{"file": code.CHEATS_FILE, "text": code.cheats()}]
     from parity import _map_icons  # our icons, made from the game's art when the patch is built

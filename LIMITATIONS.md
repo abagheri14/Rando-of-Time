@@ -64,16 +64,6 @@ pit kills you there and doesn't here. God mode has the same gap the other way: a
 number for it that I've found.
 **To lift it:** a code patch on the respawn's health change.
 
-### The file-select card's background without the map tracker
-The save card on the file-select screen has two backgrounds behind your stones and medallions, and the game picks
-one by how many you have: 1 to 3 gets the stones-only one. A seed can hand you a Medallion first, so a save with only
-Medallions gets that one. Seeds with the map tracker on carry a small code patch that picks it by whether you have a
-Medallion instead (`tools/rando/parity/_file_card_code.py`).
-
-**Why:** that choice is in the game's code, and without the map tracker a seed has no code patch of its own. Adding
-one just for this picture would make Longshot ask you to allow the seed's code and build the game again.
-**To lift it:** send the card's patch with every seed.
-
 ## Platforms
 
 ### Only Longshot has been played
@@ -104,10 +94,12 @@ The location tables (object IDs, save flags, positions) come from the game versi
 build `e0f3ccfa`). A Longshot update that keeps that game version changes nothing: going from Longshot 3.1.0 to 3.1.1
 rebuilt the same seed byte for byte. A game update that rebuilds levels would mean reading the tables again
 (`tools/catalog.py`, `tools/gamedb`, `data/rando/drop_map.json`). The read-back checks refuse any seed whose spots
-don't match. The D-pad gear wheels' code patch (`exefs/rando_of_time_gear_wheel.pchtxt`) is tied to that build too:
-it checks every place it changes against your game's code and refuses to build otherwise.
+don't match. The code patches (`exefs/*.pchtxt`: the D-pad gear wheels, unequipping, the map tracker and the
+file-select card) are tied to that build too: each one checks every place it changes against your game's code and
+refuses to build otherwise.
 **To lift it:** nothing to do until an update like that. Then rebuild the tables and rerun the checks, and move the
-wheels' patch to the new build's addresses (`tools/rando/parity/_extras_wheel.py`).
+code patches to the new build's addresses (`tools/rando/parity/_extras_wheel.py`, `_unequip_code.py`,
+`_native_tracker_code.py` and `_file_card_code.py`).
 
 ## Tools
 

@@ -54,6 +54,7 @@ checks**.
     too, and the game we build on is 1.1.1)
   - the pause menu's Key Items tab staying shut until you own a Spiritual Stone, so a Medallion found first was
     hidden
+  - the save card on the file-select screen keeping its stones-only background while you already have a Medallion
   - the Lake Hylia owl only showing up once you've met Zelda, though his flight is in logic for any child
   - invisible walls at Zora's River's boulders stopping an adult who gets there before the Water Temple's quest
   - the first walk into the Market setting the castle quest back, which lost Talon and Zelda's Letter
@@ -130,12 +131,14 @@ What the project can't do yet, and why, is in [LIMITATIONS.md](LIMITATIONS.md).
    That profile has its own saves, like any Longshot profile. If an older version put a seed in your Default profile,
    making a seed asks if you're still playing it: keep it and finish it there, or take it out so Default is the plain
    game again.
-3. Start a new save file for every seed. If you picked one of D-pad Gear Switching's **Wheel** choices, build the
-   game again in the Longshot launcher first: those change the game's code, and Longshot only takes code changes
-   when it builds the game. On Longshot 4.0, Play does the building for you, and the first time a seed changes the
-   game's code Longshot asks you to allow it. Say yes, or it leaves that mod out. There the wheels and unequipping
-   are mods of their own, under the seed in Longshot's Mods list, so you can switch them off (from the next start)
-   without making a new seed. With the wheels off you still switch gear by holding the D-pad.
+3. Start a new save file for every seed. Every seed changes a little of the game's code (the file-select card, and
+   more with the D-pad wheels, unequipping or the map tracker), and Longshot only takes code changes when it builds
+   the game, so on Longshot 3.x build the game again in the launcher first. On Longshot 4.0, Play does the building
+   for you, and the first time a seed changes the game's code Longshot asks you to allow it. Say yes, or it leaves
+   that mod out. There the wheels, unequipping and the file-select card are mods of their own, under the seed in
+   Longshot's Mods list, so you can switch them off (from the next start) without making a new seed. The card's code
+   is the same in every seed, so Longshot only asks about it once. With the wheels off you still switch gear by
+   holding the D-pad.
 4. Run `RandoOfTimeTracker.exe` next to the game. It reads your save, marks checks as you do them and shows where
    they are on the game's maps.
 
@@ -356,6 +359,11 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
   a "Bombs (5)" chest gave a full Bomb Bag. So we guard the three pouch-add steps that every non-shop give goes
   through. The item still shows, but the add is skipped. Shop bundles are left alone, because a sale mustn't take
   your rupees for nothing.
+- **The file-select card goes by your Medallions** (`parity/_file_card_code.py`, every seed). The save card picks
+  the background behind your stones and Medallions by how many you have, so a seed that hands you a Medallion first
+  would get the stones-only one. A small code patch makes it pick by whether you have a Medallion, and in the game's own
+  order it looks the same as always. On Longshot 4.0 it's a mod of its own under the seed, with the same code every
+  time, so Longshot asks about it once and saying no only leaves the card out.
 - **Chests plugin** (`parity/chests.py`). It does ice traps in all `junk_ice_traps`
   modes, where the chest plays its own opening and then the ice trap above. The six real trap chests stay traps or
   become plain small chests holding an item. It also does the Treasure Chest Game's prize, Dampe's race heart-piece
@@ -546,10 +554,7 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     gone once you get it (every Gossip Stone with a hint too, until you've read it), and with "compass" a dungeon's
     icons also wait for its compass. `rando/native_tracker.py`
     makes the icons from the seed's tracker data, `rando/logic_map.py` turns the seed's logic into the game's own
-    expression flags, and a code patch, `parity/_native_tracker_code.py`, makes room for them. A second little one,
-    `parity/_file_card_code.py`, comes with it: the save card on the file-select screen picks the background behind
-    your stones and medallions by whether you have a Medallion, not by how many you have, so a seed that hands you
-    a Medallion first looks right there too. If the map gets too busy,
+    expression flags, and a code patch, `parity/_native_tracker_code.py`, makes room for them. If the map gets too busy,
     Longshot's Insert menu has a switch for each kind of icon in the Mods tab, under the mod: Gossip Stones, pots,
     grass, rupees and so on, or the game's own markers. They work any time while you play. On 3.x they come from the
     mod's cheats file. On 4.0 they're the mod's own settings, so they're on its page in the launcher's Mods list too:

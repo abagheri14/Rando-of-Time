@@ -15,9 +15,8 @@ the game has it at every point of the game's own order. It's the loop's last 10 
 the same order) and one word after it, so nothing new goes in the padding after main's code (all of it is taken:
 the gear wheel's code, the map logic's memory, unequip's code).
 
-It only comes with code the seed's own mod carries anyway, the map tracker's (add_to). The gear wheels' and
-unequip's code go in mods of their own on Longshot 4.0 (install.CODE_MODS), and a seed shouldn't start asking for
-your yes to its code just for the card."""
+Every seed gets it (generate.py, add_to). On Longshot 4.0 it's a mod of its own (install.CODE_MODS) with the same
+code every time, so Longshot asks for your yes once and not at every seed, and saying no only leaves the card out."""
 import os
 import struct
 import sys
@@ -118,10 +117,9 @@ def check_here():
 
 
 def add_to(plan):
-    """Adds the card's code patch, and its read-back, to a plan whose seed carries code of its own already."""
-    import install
+    """Adds the card's code patch, and its read-back, to a seed's plan."""
     exefs = plan.get("exefs") or []
-    if all(e["file"] in install.CODE_MODS for e in exefs) or any(e["file"] == PATCH_FILE for e in exefs):
+    if any(e["file"] == PATCH_FILE for e in exefs):
         return
     bad = check_here()
     if bad:
