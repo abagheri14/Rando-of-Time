@@ -67,8 +67,10 @@ Make a seed
   2. Under "Where the seed goes", pick how you play:
      - Longshot (3.1.0 or later, 4.0 too): pick Longshot Launcher's folder (its default game is used) or one game
        folder (the one with romfs and bin inside). The seed goes in as a mod, which Longshot's Mods tab (F1 in game)
-       lists; Longshot's own game files are never changed. On 4.0, the first time a seed changes the game's code,
-       Longshot asks you to allow it when you press Play: say yes, or it leaves the seed out.
+       lists; Longshot's own game files are never changed. Every seed changes a little of the game's code, and
+       Longshot only takes that when it builds the game: on 3.x, build the game again in the launcher after making
+       a seed. On 4.0, Play does it for you and asks you to allow the code the first time: say yes to each of the
+       seed's mods, or Longshot leaves that one out.
      - Rekarina: pick Rekarina's game folder (with Rekarina.exe). Under "Game files", pick a dumped romfs folder
        (or leave it empty if you also have Longshot).
      - Switch emulator or console: pick a folder to write the mod to, and a dumped romfs folder under "Game files".

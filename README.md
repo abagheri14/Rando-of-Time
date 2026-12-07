@@ -249,8 +249,9 @@ your profile, saves or builds. It uses Longshot 4.0's test mode: the game loads 
 
 Everything it needs goes in `<launcher folder>/rando-of-time/tests`: its own build of the game (about 3 GB, once per
 Longshot version, built without upscalers so there's no licence to accept), its own profile with a copy of your save,
-and the last run's files in `run/` (the game's log, `results.json`, `cases.json`). Seeds that change the game's code
-(the D-pad wheels, the map tracker in the game's map, unequipping) can't be tested this way yet.
+and the last run's files in `run/` (the game's log, `results.json`, `cases.json`). Seeds with the D-pad wheels, the
+map tracker in the game's map or unequipping change more of the game's code and can't be tested this way yet. The
+file-select card's code, which every seed has, is just left out of the tests' seed.
 
 **Always install with `tools/install.py` for the workflow above.** Longshot serves its resource size table from
 `<game folder>/prompts/rsizetable.zs`, and the entries for its PC button icons are already raised there. A file
