@@ -281,8 +281,8 @@ async function openAt(i: number, c: Chest, spot: Spot): Promise<Outcome> {
 
 // ---- one sign ----
 
-// Each read starts with an empty wallet. A few dozen signs' rupees fill it, and then a rupee from a sign only says
-// "Your wallet is stuffed", with no item to see.
+// Each read starts with an empty wallet. A few dozen signs' rupees fill it, and then a rupee from a sign only tells
+// you the wallet is full, with no item to see.
 async function emptyWallet(): Promise<void> {
   if ((player.state()?.rupees ?? 0) > 0 && player.set({ rupees: 0 })) await frames(2);
 }

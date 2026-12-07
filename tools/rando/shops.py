@@ -2511,7 +2511,7 @@ def owned_ops():
 
 # A child picking a tunic (DisplayShop Outofstock_SelectCloth) hears it's too big from the Goron or the Zora keeper, in
 # their own lines (Shop_19, then Shop_20). In any other shop the flow just goes on to the sale, and the game calls the
-# tunic sold out (NormalFlow's EventQueryCheckIsSoldOutSelectItem: the Kokiri keeper's "That item's sold out", Shop_21).
+# tunic sold out (NormalFlow's EventQueryCheckIsSoldOutSelectItem: the Kokiri keeper's sold-out line, Shop_21).
 # With the shelves shuffled, a tunic can stand in another shop (OoTR's adult-only "Buy Goron Tunic" in the Kokiri Shop,
 # say). So there the step goes to the Zora keeper's two lines, which name no shop or tunic, as lines every keeper gets.
 CLOTH_ENTRY, CLOTH_TALKING = "Outofstock_SelectCloth", "ZoraDomain_Shop_Talking"
