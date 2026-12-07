@@ -22,9 +22,9 @@ using RemakeUi;
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly: System.Reflection.AssemblyTitle("Rando of Time")]
 [assembly: System.Reflection.AssemblyProduct("Rando of Time")]
-[assembly: System.Reflection.AssemblyVersion("0.9.20.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.9.20.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.9.20")]
+[assembly: System.Reflection.AssemblyVersion("0.9.21.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.9.21.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.9.21")]
 
 namespace RandoOfTime
 {
