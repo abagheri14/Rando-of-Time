@@ -142,7 +142,7 @@ UI = {
                                      "What a shuffled pot or crate gives when the seed leaves it empty."),
     # after OoTR's cows and beehives come the other objects that hold items, in Ship of Harkinian's order
     "remake_shuffle_grass": ("shuffle_beehives", "Shuffle Grass", LEVELS,
-                             "Grass tufts and bushes hold items. A tuft keeps "
+                             "Grass tufts hold items. Cut one, or just pick it up and throw it. A tuft keeps "
                              "growing back with its item until you take it; after that it's normal grass."),
     "remake_shuffle_rocks": ("shuffle_beehives", "Shuffle Small Rocks", LEVELS,
                              "Small rocks you can lift hold items."),

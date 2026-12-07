@@ -3111,7 +3111,7 @@
       {
        "name": "remake_shuffle_grass",
        "label": "Shuffle Grass",
-       "tooltip": "Grass tufts and bushes hold items. A tuft keeps growing back with its item until you take it; after that it's normal grass.",
+       "tooltip": "Grass tufts hold items. Cut one, or just pick it up and throw it. A tuft keeps growing back with its item until you take it; after that it's normal grass.",
        "default": "off",
        "type": "choice",
        "choices": [
@@ -3141,7 +3141,7 @@
          ]
         }
        ],
-       "summary": "Grass tufts and bushes hold items."
+       "summary": "Grass tufts hold items."
       },
       {
        "name": "remake_shuffle_rocks",
