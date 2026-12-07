@@ -9005,7 +9005,9 @@ def plan_ops(assignments, allow=(), drop_map=None, romfs=None, scene=(), empty="
                 place.append(op)
             else:
                 op = {"file": p["file"], "hash": p["hash"], "set": {}}
-                if not (p["drop"] == actor and not p["drop_table"]):
+                # A flagless spot holding junk that drops the same pickup as its vanilla drop still needs its bit, or
+                # nothing records it (the tracker never ticks it) and its object comes and goes as in vanilla.
+                if name in flag_own or not (p["drop"] == actor and not p["drop_table"]):
                     op["set"]["Dynamic.Drop__DropActor"] = actor
                     if name in scene_drops:
                         op["set"][f"Dynamic.{DROP_TAG_KEY}"] = float(scene_drops[name])
@@ -9071,6 +9073,9 @@ def plan_ops(assignments, allow=(), drop_map=None, romfs=None, scene=(), empty="
                     g = groups.setdefault(str(p["ungroup"]), {"targets": set(), "dirs": set()})
                     g["targets"].add(str(p["hash"]))
                     g["dirs"].add(os.path.dirname(p["file"]))
+    lost = sorted(set(flag_own) - set(own_rec))
+    if lost:
+        raise DropPlanError(f"{lost}: flagless pickups with no checked bit on their objects")
     out = {"placements": place + twins}
     if groups:
         ug = ungroup_ops(groups, romfs or DEFAULT_ROMFS)
