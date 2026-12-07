@@ -1142,7 +1142,11 @@ def check(folder, samples=30, seed=7, log=print):
         return {icon for icon in icon_of if ev.value(icon)}
 
     rng = random.Random(seed)
-    names = [n for n, _ in srv.checks]
+    # the checks a set can get anywhere: not a shop's renewable buy (Bugs, a shield, a potion...), which you only get
+    # by meeting its own rule (getting there, an empty bottle for Bugs), so the map counts it from the shop and the
+    # server from having it
+    shop = {loc.name for loc in srv.buyable}
+    names = [n for n, _ in srv.checks if n not in shop]
     bad = 0
     for s in range(samples):
         done = set()
