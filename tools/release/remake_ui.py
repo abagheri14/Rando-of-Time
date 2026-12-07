@@ -168,7 +168,8 @@ UI = {
     "remake_shuffle_misc": ("shuffle_beehives", "Shuffle Palm Fruit and Decorations", LEVELS,
                             "Gerudo Valley palm fruit, cow skulls and sign decorations hold items."),
     "remake_shuffle_signs": ("shuffle_beehives", "Shuffle Signs", LEVELS,
-                             "Reading a sign, tablet or grave the first time gives an item (89 spots)."),
+                             "Every sign, tablet and grave gives an item the first time you read it (89 spots). "
+                             "Notices that come and go, like the Bombchu Shop's door sign, aren't counted."),
     "remake_drop_contents": ("shuffle_beehives", "What Shuffled Objects May Hold",
                              {"all": "Anything (recommended)", "safe": "Junk and harmless items", "junk": "Junk only"},
                              "What shuffled objects can hold. Anything is safe: an object comes back with its item "

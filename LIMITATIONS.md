@@ -37,17 +37,16 @@ you unlock by beating Ganon.
 **To lift it:** first a test build that puts an item in the chest before Gohma, to see if you still own it after the
 rush. Then a chest whose contents follow a saved flag, then logic for what unlocks each of the three rushes.
 
-### Four signs aren't checks
-With Shuffle Signs, 89 signs, tablets and graves give an item the first time you read them. These four don't:
+### Four notices don't count as signs
+With Shuffle Signs, every sign, tablet and grave you can read gives an item the first time you read it: 89 of them.
+Four other things you can read don't count, because they come and go:
 - The Bombchu Shop's "closed" sign on its door in the Market, and Talon's note on the ranch house door. Both are gone
-  for good once the shop opens or Talon is back home, so their item could be missed forever.
+  for good once the shop opens or Talon is back home.
+- The headstone of the Royal Family's Tomb. It's gone once the tomb opens.
 - The sign about the king's audience in Zora's Domain. It's only in another adult layout of the domain, and I don't
-  know yet when the game loads that one.
-- The headstone of the Royal Family's Tomb. It has no scene to read it with, and it's gone once the tomb opens.
+  know when the game loads that one.
 
-**Why:** a check you can miss forever can leave a seed unbeatable.
-**To lift it:** the two door signs and the headstone could hand over their item in the scene that takes them away,
-if you never read them. The audience sign needs its layout's condition first.
+**Why:** an item on something that goes away could be missed forever, and that can leave a seed unbeatable.
 The list is in `data/rando/extras_npcs.json` (`signs`, `left_out`).
 
 ### No wonder items

@@ -3373,7 +3373,7 @@
       {
        "name": "remake_shuffle_signs",
        "label": "Shuffle Signs",
-       "tooltip": "Reading a sign, tablet or grave the first time gives an item (89 spots).",
+       "tooltip": "Every sign, tablet and grave gives an item the first time you read it (89 spots). Notices that come and go, like the Bombchu Shop's door sign, aren't counted.",
        "default": "off",
        "type": "choice",
        "choices": [
@@ -3403,7 +3403,7 @@
          ]
         }
        ],
-       "summary": "Reading a sign, tablet or grave the first time gives an item (89 spots)."
+       "summary": "Every sign, tablet and grave gives an item the first time you read it (89 spots)."
       },
       {
        "name": "remake_drop_contents",

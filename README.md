@@ -458,9 +458,10 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     fire and rupee traps.
   - `parity/extras_npcs.py` has `remake_shuffle_beggar` (6),
     `remake_shuffle_fire_gorons` (9), `remake_shuffle_fishermans_hat`, `remake_shuffle_fishing_pole`,
-    `remake_shuffle_big_poes` (10, given when you bottle each soul) and `remake_shuffle_signs` (89 spots, nearly every
-    sign, tablet and grave you can read). The hints plugin's `remake_extra_hints` adds the static NPC hints in every
-    language, and with `great_fairies` each Great Fairy says what she grants before she asks for her offering.
+    `remake_shuffle_big_poes` (10, given when you bottle each soul) and `remake_shuffle_signs` (89 spots, every sign,
+    tablet and grave you can read; the four notices that come and go don't count, LIMITATIONS.md lists them). The hints
+    plugin's `remake_extra_hints` adds the static NPC hints in every language, and with `great_fairies` each Great Fairy
+    says what she grants before she asks for her offering.
   - Fishsanity is in `parity/extras_npcs.py` too.
     The settings are `remake_fishsanity` (off / pond / overworld / both),
     `remake_fishsanity_pond_count` (0-17) and `remake_fishsanity_age_split`, also as `fishsanity`
