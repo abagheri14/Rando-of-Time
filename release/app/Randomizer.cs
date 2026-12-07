@@ -2888,6 +2888,7 @@ namespace RandoOfTime
                                 check(!afterTake.Contains("NOTE: an older seed is still") && afterTake.Contains("press Play. Your other profiles play the game as it is")
                                       && !afterTake.Contains("play the game as it is, except"),
                                       "and from then on it doesn't say the older seed is still there");
+                                check(!LogText().Contains("other seeds are on"), "the code mods the first seed left don't count as other seeds when the next one goes in");
                                 check(!Directory.Exists(copy) && ours() == null && listed().Count == 1 && Directory.Exists(Path.Combine(mods, "another-mod")),
                                       "Default's older seed and its line are gone, the other mod and its line stay");
                                 var again = oursIn(mine);

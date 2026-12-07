@@ -13,7 +13,7 @@ seed's copy, as far as they don't touch what the seed changed:
 Where the seed and a mod change the same thing, the seed's version stays (it has to, or the seed breaks). Where two
 other mods change the same thing, the one lower in the list wins, like Longshot does. Other mods' files are only
 read, never changed. Mods that are off, and other seeds (ours under another folder, or another randomizer's), are
-left out. Longshot already merges every mod's size table with the game's and raises the entries mod files outgrow,
+left out, and so are the seed's own code mods on Longshot 4.0 (they're part of the seed). Longshot already merges every mod's size table with the game's and raises the entries mod files outgrow,
 and the seed's table gets the merged files' entries raised as well.
 
 Longshot's order: its Mods tab keeps the list in mods.json ({"mods": [{"id": folder, "enabled": ...}]}), in the
@@ -113,6 +113,16 @@ def ids_of(d):
     return {os.path.basename(d), toml_value(d, "id") or mod_id(os.path.basename(d)), mod_id(os.path.basename(d))}
 
 
+def is_code_mod(d):
+    """One of our seed's own code mods on Longshot 4.0 (install.CODE_MODS: the D-pad wheels, unequip, the file-select
+    card). It's part of the seed, not another seed or a mod to merge, so it's left out like the seed's own folder.
+    Its record names its code patch; a seed's record doesn't."""
+    try:
+        return "code" in json.load(open(os.path.join(d, "rando-of-time.json"), encoding="utf-8"))
+    except Exception:
+        return False
+
+
 def is_seed(d):
     if any(os.path.isfile(os.path.join(d, m)) for m in SEED_MARKS):
         return True
@@ -184,7 +194,7 @@ def others(romfs, own):
     mods, seeds = [], []
     for k, n in enumerate(o["order"]):
         d = os.path.join(o["root"], n)
-        if n == own:
+        if n == own or is_code_mod(d):
             continue
         if is_seed(d):
             seeds.append(n)
