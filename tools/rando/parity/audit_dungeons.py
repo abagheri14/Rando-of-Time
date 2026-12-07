@@ -61,10 +61,11 @@ def spot(world, region_name, sec, key):
 
 
 def _as_read(region_name, key, rule):
-    """A rule of this file the way the generator reads it: the boss events, then the extras options' rewrites."""
+    """A rule of this file the way the generator reads it: the boss events, the extras options' rewrites, then the
+    Skeleton Key's (every small-key count also met by it, like in every logic file the world reads)."""
     import world_settings  # tools/rando (the generator's path)
-    from parity import extras_qol
-    return extras_qol.option_rule(region_name, key, world_settings._rule(rule))
+    from parity import extras_qol, extras_souls
+    return extras_souls._key_rewrite(extras_qol.option_rule(region_name, key, world_settings._rule(rule)))
 
 
 def overwritten(world, s, full, region_name="", key=""):
