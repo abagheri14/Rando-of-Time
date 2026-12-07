@@ -546,7 +546,10 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     gone once you get it (every Gossip Stone with a hint too, until you've read it), and with "compass" a dungeon's
     icons also wait for its compass. `rando/native_tracker.py`
     makes the icons from the seed's tracker data, `rando/logic_map.py` turns the seed's logic into the game's own
-    expression flags, and a code patch, `parity/_native_tracker_code.py`, makes room for them. If the map gets too busy,
+    expression flags, and a code patch, `parity/_native_tracker_code.py`, makes room for them. A second little one,
+    `parity/_file_card_code.py`, comes with it: the save card on the file-select screen picks the background behind
+    your stones and medallions by whether you have a Medallion, not by how many you have, so a seed that hands you
+    a Medallion first looks right there too. If the map gets too busy,
     Longshot's Insert menu has a switch for each kind of icon in the Mods tab, under the mod: Gossip Stones, pots,
     grass, rupees and so on, or the game's own markers. They work any time while you play. On 3.x they come from the
     mod's cheats file. On 4.0 they're the mod's own settings, so they're on its page in the launcher's Mods list too:

@@ -151,6 +151,12 @@ def encode(op, args, pc=0):
         if x or a[2] != (1 << k) - 1 or not 1 <= k < 32:
             raise AsmError(f"and: only a w register and a low-bits mask, not {a[2]:#x}")
         return 0x12000000 | ((k - 1) << 10) | (n << 5) | d
+    if op in ("orr", "lslv"):           # orr wd, wn, wm  /  lslv wd, wn, wm (wd = wn << (wm mod 32))
+        d, x = reg(a[0])
+        if {reg(a[1])[1], reg(a[2])[1]} != {x}:
+            raise AsmError(f"{op}: mixed register widths")
+        base = 0x2A000000 if op == "orr" else 0x1AC02000
+        return base | (x << 31) | (reg(a[2])[0] << 16) | (reg(a[1])[0] << 5) | d
     raise AsmError(f"unknown instruction {op}")
 
 
