@@ -956,7 +956,10 @@ def mod_install(romfs, patch_dir, sums, merge=True, take_out_old=False):
     if game and not longshot_game.is_ours(game.profile):  # our own profile, made now that nothing stops the install
         made = longshot_game.make_profile(game.home)
         game = game_of(romfs)
-    state = None if game else load_state(romfs)  # Longshot 4.0 never had a patch in its game files
+    elif game and longshot_game.give_version(game):
+        print(f"  the {longshot_game.PROFILE_NAME} profile now plays your Default's Longshot version, so the launcher "
+              f"won't build a second copy of Longshot for it")
+    state =None if game else load_state(romfs)  # Longshot 4.0 never had a patch in its game files
     if state:  # a patch installed the old way comes off first, so the RomFS under the mod is the original
         problems = restore_problems(romfs, state, sums)
         if problems:

@@ -2800,8 +2800,9 @@ namespace RandoOfTime
                     var made = json(Path.Combine(mine, "profile.json")) ?? new Dictionary<string, object>();
                     object v;
                     check((made.TryGetValue(LongshotGame.ProfileKey, out v) ? v as string : null) == Path.GetFileName(mine) && Equals(made.ContainsKey("game") ? made["game"] : null, prof["game"])
-                          && made.ContainsKey("upscalers") && !made.ContainsKey("licenses") && !made.ContainsKey("copy_of"),
-                          "our profile.json: our key, Default's game and upscalers, not its licence");
+                          && made.ContainsKey("upscalers") && !made.ContainsKey("licenses") && !made.ContainsKey("copy_of")
+                          && made.ContainsKey("version") && (!prof.ContainsKey("version") || Equals(made["version"], prof["version"])),
+                          "our profile.json: our key, Default's game, Longshot version and upscalers, not its licence");
                     check(File.Exists(Path.Combine(mine, "settings", "settings.toml")) && !Directory.Exists(Path.Combine(mine, "saves")) && !File.Exists(Path.Combine(mine, "trust.json")),
                           "our profile has Default's settings, and no saves or trust of its own yet");
                     string list = Path.Combine(ourMod, "randomizer_files.txt"), record = Path.Combine(ourMod, "rando-of-time.json");

@@ -17,7 +17,8 @@ Longshot 4.0 (with Launcher 2.0) moved everything around:
 
 Seeds go into a profile of our own, "Rando of Time" (make_profile: the install makes it the first time), so your
 Default profile stays the plain game and playing it never needs a restore. It's a new profile beside yours, with your
-Default's game, language, upscalers and settings folder, and nothing else of it: no mods but ours, no saves, no trust.
+Default's game, Longshot version, language, upscalers and settings folder, and nothing else of it: no mods but ours, no
+saves, no trust.
 You pick it in the launcher like any profile. Its profile.json has our key PROFILE_KEY holding its own id, which is
 how we find it again (every writer of profile.json keeps keys it doesn't know, and a copy the launcher makes of it
 gets another id, so it isn't ours).
@@ -232,6 +233,32 @@ def planned_profile(home):
                 if not os.path.lexists(os.path.join(root, f"p-{h}")))
 
 
+def _version_for(home, base_prof):
+    """The Longshot version our profile plays: Default's, else the launcher's default. It has to name one. To the
+    launcher a profile without a version hasn't been set up yet, so it offers to build the game for it, and that
+    installs a whole second copy of the same Longshot version instead of using the one you have."""
+    lib = _json(os.path.join(home, "library.json")) or {}
+    for vid in ((base_prof or {}).get("version"), lib.get("default")):
+        if isinstance(vid, str) and vid and os.path.isdir(os.path.join(home, "versions", vid)):
+            return vid
+    return None
+
+
+def give_version(game):
+    """Our profile, made before it got a version of its own and not opened in the launcher since: it gets Default's
+    (see _version_for). One that has a version keeps it. True when it got one."""
+    prof = _json(os.path.join(game.profile, "profile.json"))
+    if not isinstance(prof, dict) or prof.get("version"):
+        return False
+    base = base_profile(game.home)
+    vid = _version_for(game.home, _json(os.path.join(base, "profile.json")) if base else None)
+    if not vid:
+        return False
+    prof["version"] = vid
+    _save_profile(game, prof)
+    return True
+
+
 def make_profile(home):
     """Our own profile, made the first time (see the top of this file), and its folder returned. It's put together in
     our folder beside the profiles and moved in whole, so the launcher never sees half of it."""
@@ -246,9 +273,9 @@ def make_profile(home):
     root = os.path.join(home, "profiles")
     pid = os.path.basename(planned_profile(home))
     prof = {"v": 1, "name": PROFILE_NAME, "color": PROFILE_COLOR}
-    lib = _json(os.path.join(home, "library.json")) or {}
-    if bp.get("version") and bp.get("version") != lib.get("default"):
-        prof["version"] = bp["version"]  # a version they chose for Default (else the launcher's, as it changes)
+    vid = _version_for(home, bp)
+    if vid:
+        prof["version"] = vid
     for k in ("game", "language", "upscalers", "prepare_shaders"):  # not its licences: those are the player's to give
         if k in bp:
             prof[k] = bp[k]
