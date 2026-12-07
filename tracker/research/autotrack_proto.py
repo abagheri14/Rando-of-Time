@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import savefile  # noqa: E402
 
-LOG = "E:/LongshotLauncher-data/builds/rc/logs/longshot_log.txt"
+LOG = os.path.join(savefile.LONGSHOT_HOME, "builds", "rc", "logs", "longshot_log.txt")
 MAP_RE = re.compile(r"\] map: (\S+) \((child|adult)\)")
 STATUS_RE = re.compile(r"discord: the status: (.*?) / \S+ ([\d.]+)/(\d+) · \S+ (\d+) · \S+ (\d+)")
 PROBE_RE = re.compile(r"cheats: inventory probe: (.*)")

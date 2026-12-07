@@ -4,7 +4,13 @@ param([int]$Seconds = 40, [string]$Build = '')
 # Longshot's newest build folder unless -Build names one, and its game program: longshot-game.exe in builds from
 # Longshot's newer builder, longshot.exe before that.
 if (-not $Build) {
-    $Build = (Get-ChildItem "E:\LongshotLauncher-data\builds\stable" -Directory |
+    # Longshot's folder where the app looks for one: your user folder, then the root of each fixed drive.
+    $stable = @(Join-Path $env:USERPROFILE "LongshotLauncher-data") +
+        @([IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq "Fixed" -and $_.IsReady } |
+            ForEach-Object { Join-Path $_.RootDirectory.FullName "LongshotLauncher-data" }) |
+        ForEach-Object { Join-Path $_ "builds\stable" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $stable) { throw "No Longshot builds\stable folder found: name a build with -Build" }
+    $Build = (Get-ChildItem $stable -Directory |
         Sort-Object { [version]($_.Name.TrimStart('v')) } | Select-Object -Last 1).FullName
 }
 $rc = $Build

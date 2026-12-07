@@ -41,7 +41,18 @@ def game_side_dir(root):
     return None
 
 
-LONGSHOT_HOMES = ("E:/LongshotLauncher-data", os.path.join(os.path.expanduser("~"), "LongshotLauncher-data"))
+def longshot_homes():
+    """Where a Longshot launcher folder usually is, in the order the randomizer app looks (Randomizer.cs Hint): its
+    installed folder, a portable one in your user folder, then one at the root of each fixed drive."""
+    homes = [os.path.join(os.environ["LOCALAPPDATA"], "LongshotLauncher")] if os.environ.get("LOCALAPPDATA") else []
+    homes.append(os.path.join(os.path.expanduser("~"), "LongshotLauncher-data"))
+    if os.name == "nt":
+        import ctypes
+        kernel = ctypes.windll.kernel32
+        mask = kernel.GetLogicalDrives()
+        roots = [chr(65 + i) + ":\\" for i in range(26) if mask >> i & 1]
+        homes += [r + "LongshotLauncher-data" for r in roots if kernel.GetDriveTypeW(r) == 3]  # 3: a fixed drive
+    return homes
 
 
 def longshot_romfs():
@@ -65,7 +76,9 @@ def _find_longshot_romfs():
     import json
     import sys
     import longshot_game
-    for home in LONGSHOT_HOMES:
+    for home in longshot_homes():
+        if not os.path.isdir(home):
+            continue
         game = longshot_game.find(home) if longshot_game.is_home(home) else None
         if game and game.index and os.path.exists(game.index):
             return longshot_game.export(game, log=lambda s: print(s, file=sys.stderr)).replace("\\", "/")
@@ -84,7 +97,7 @@ def _find_longshot_romfs():
         found = sorted(glob.glob(os.path.join(home, "builds", "*", "*", "romfs", "Pack")), key=os.path.getmtime)
         if found:
             return os.path.dirname(found[-1]).replace("\\", "/")
-    return LONGSHOT_HOMES[0] + "/builds/(no Longshot build with game files: set REMAKE_ROMFS)/romfs"
+    return "LongshotLauncher-data/builds/(no Longshot build with game files: set REMAKE_ROMFS)/romfs"
 
 
 def _from_nup(root):

@@ -2056,7 +2056,7 @@ def build(romfs=DEFAULT_ROMFS, write=True):
 
     actor_keys = {t: sorted(params.allowed(t)) for t in FREESTANDING_TARGETS}
     counts = summarize(drops, extras, new)
-    out = {"_about": __doc__.strip().splitlines()[0], "romfs": romfs, "counts": counts,
+    out = {"_about": __doc__.strip().splitlines()[0], "counts": counts,
            "drops": dict(sorted(drops.items())), "new": dict(sorted(new.items())), "extras": extras,
            "actor_keys": actor_keys, "warnings": warnings,
            "key_spots": key_spots, "scene_gifts": scene_gifts, "disguise": disguise, "dropper_tables": tables,

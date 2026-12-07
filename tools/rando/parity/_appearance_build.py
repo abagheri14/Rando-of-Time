@@ -252,7 +252,6 @@ def build(romfs=DEFAULT_ROMFS, write=True):
                   "types per level; chest types per level and every retypable chest spot (types its settings "
                   "allow, pedestal, nearest object for the room check, appear settings). Read by "
                   "tools/rando/parity/appearance.py.",
-        "romfs": romfs,
         "tint_keys": KEYS,
         "tint_graphs": {g: sorted(a) for g, a in sorted(proven.items())},
         "actors": actors,

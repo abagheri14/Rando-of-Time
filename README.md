@@ -189,9 +189,9 @@ logic onto the remake's checks. The project ships the tools only. Any unpatched 
 the local `original/` folder, and both the patch builder and the restore command use those copies.
 
 Run the commands from the project folder. `ROMFS` means the game's `romfs` folder, for example
-`E:/LongshotLauncher-data/builds/stable/v3.1.1/romfs`. If `REMAKE_ROMFS` is set the tools use it, and the app sets
-it for each step. If it isn't set, `romtools.longshot_romfs` finds Longshot's default build from `builds.json`, the
-same way the app does. So a Longshot update that renames the build folder doesn't need a path change here.
+`builds/stable/v3.2.0/romfs` in Longshot's folder. If `REMAKE_ROMFS` is set the tools use it, and the app sets it
+for each step. If it isn't set, `romtools.longshot_romfs` looks for Longshot where the app does and finds its
+default build from `builds.json`. So a Longshot update that renames the build folder doesn't need a path change here.
 
 Longshot 4.0 doesn't unpack the game anymore: it reads it straight from your `.nup`. So the tools get a folder of
 their own next to it, `<launcher folder>/rando-of-time/romfs`, made by `python tools/longshot_game.py export

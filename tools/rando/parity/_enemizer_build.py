@@ -185,7 +185,6 @@ def main(romfs):
                      "in the level watches it (watched: twins only). placed: enemy types each level places. types: "
                      "twin = character controller + AI + damage parameters + logic node + save-data setting "
                      "fingerprint; habitat and body extent for free slots.",
-           "romfs": romfs.replace("\\", "/"),
            "placed": {k: sorted(v) for k, v in sorted(placed.items())},
            "types": dict(sorted(types.items())),
            "levels": {k: v for k, v in sorted(slots.items())}}

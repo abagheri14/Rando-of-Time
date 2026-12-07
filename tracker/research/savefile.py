@@ -28,7 +28,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-SAVE_ROOT = "E:/LongshotLauncher-data/user/save"
+import romtools  # noqa: E402
+
+# The first Longshot folder holding saves, looked for where the app looks (Longshot 3.x keeps them in user/save).
+LONGSHOT_HOME = next((h for h in romtools.longshot_homes() if os.path.isdir(os.path.join(h, "user", "save"))),
+                     "LongshotLauncher-data")
+SAVE_ROOT = os.path.join(LONGSHOT_HOME, "user", "save")
 MAGIC = 0x01020304
 INLINE = {0: "Bool", 2: "Int", 4: "Float", 6: "Enum", 20: "UInt"}
 

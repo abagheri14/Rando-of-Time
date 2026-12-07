@@ -1,6 +1,5 @@
 {
  "_about": "Built by tools/rando/parity/_appearance_build.py from the game files. Which item holders can show a look per placement (tint), with the evidence; chest pedestals with the chest on them; pot types per level; chest types per level and every retypable chest spot (types its settings allow, pedestal, nearest object for the room check, appear settings). Read by tools/rando/parity/appearance.py.",
- "romfs": "E:/LongshotLauncher-data/builds/rc/romfs",
  "tint_keys": [
   "GameModelController_GeneralInstanceParam0",
   "GameModelController_GeneralInstanceParam1",
