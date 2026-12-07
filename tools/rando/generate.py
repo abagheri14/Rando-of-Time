@@ -1086,8 +1086,10 @@ def generate(seed, settings_path, preset=None, settings_string=None, cfg=None):
     Main, Goals, ShuffleError, settings, mods, keep = ctx.Main, ctx.Goals, ctx.ShuffleError, ctx.settings, ctx.mods, \
         ctx.keep
     chest_map, modes, rewards, scene_locs = ctx.chest_map, ctx.modes, ctx.rewards, ctx.scene_locs
-    last, relaxed = None, set()
-    for attempt in range(1, 21):
+    last, relaxed, fails = None, set(), []
+    attempt, attempts = 0, 20
+    while attempt < attempts:
+        attempt += 1
         try:
             worlds, world, extra, made, guarded = build_unfilled(ctx, attempt)
             logic_map.snapshot(world)  # (the map tracker's logic is the world's as it is now, before the fill)
@@ -1132,6 +1134,11 @@ def generate(seed, settings_path, preset=None, settings_string=None, cfg=None):
                 relaxed.add(stuck.group(1))
             if os.environ.get("RANDO_DEBUG"):
                 print(f"attempt {attempt} failed: {e}", file=sys.stderr)
+            fails.append(str(e))
+            # a second round when a plugin fills differently for it (extras_pool: Link's Pocket gets its item first)
+            if attempt == attempts == 20 and [m for m in mods if hasattr(m, "fill_retry") and m.fill_retry(settings,
+                                                                                                          fails)]:
+                attempts = 40
     why = [w for m in mods if hasattr(m, "fill_failed") for w in [m.fill_failed(settings, last)] if w]
     stuck = re.search(r"No more spots to place (.+?) \[World", str(last))
     if settings.one_item_per_dungeon and stuck:  # (install_unique_item_order: area-bound items had their area left)
@@ -1141,7 +1148,7 @@ def generate(seed, settings_path, preset=None, settings_string=None, cfg=None):
             why.append(f"Dungeons Have One Major Item keeps other major items out of a dungeon once it has its one, so "
                        f"{stuck.group(1)} ran out of places in its area. Turn Dungeons Have One Major Item off, or let "
                        f"those items go further")
-    raise SeedError(f"no beatable fill in 20 attempts: {last}" + "".join(f" {w}." for w in why))
+    raise SeedError(f"no beatable fill in {attempts} attempts: {last}" + "".join(f" {w}." for w in why))
 
 
 def write_settings_used(out, seed, cfg, settings_string=None):

@@ -227,7 +227,70 @@ def _pocket(world, settings):
         _junk_out(world)
         _lock(world, loc, ItemFactory(get_junk_item()[0], world), lock=False)
         note.append(f"{RAURU}: {loc.item.name} (nothing)")
+    if pocket in PICKY_POCKETS and _first["settings"] is settings:
+        _install_first()
+        _first_spot[id(world)] = loc
     return note
+
+
+# The pocket first (generate's second round of fill attempts, fill_retry)
+PICKY_POCKETS = ("reward", "advancement")
+_first = {"settings": None}  # the generation whose second round fills the pocket first
+_first_spot = {}  # id(world) -> its pocket, until OoTR's fill starts
+
+
+def fill_retry(settings, errors):
+    """generate's second round of fill attempts, once the first 20 all failed. A pocket that only takes some items
+    gets one from OoTR's main fill only when the fill happens to put one there, and when it doesn't, nothing that's
+    left fits. That stops about half the attempts with "advancement" and nearly all with "reward". If it stopped
+    any of them, the second round gives the pocket its item before anything else is placed. The first round stays
+    OoTR's fill, so every seed that built before is still the same seed."""
+    if value(settings, "remake_links_pocket") not in PICKY_POCKETS:
+        return False
+    if not any(f"{RAURU}: no remaining item fits" in e for e in errors):  # (generate.install_rule_fill's message)
+        return False
+    _first["settings"] = settings
+    return True
+
+
+def _install_first():
+    """Runs right after OoTR's Distribution.fill (the plando step), on the pools and spots its fill goes on with,
+    like generate.install_overworld_first."""
+    import Plandomizer
+    fill = Plandomizer.Distribution.fill
+    if getattr(fill, "remake_pocket_first", False):
+        return
+
+    def dist_fill(self, worlds, location_pools, item_pools, _original=fill):
+        out = _original(self, worlds, location_pools, item_pools)
+        for w in worlds:
+            spot = _first_spot.pop(id(w), None)
+            if spot is not None and spot.item is None:
+                _fill_first(worlds, spot, location_pools[2], item_pools)
+        return out
+    dist_fill.__dict__.update(fill.__dict__)  # (another wrapper's mark that its hook is in stays visible)
+    dist_fill.remake_pocket_first = True
+    Plandomizer.Distribution.fill = dist_fill
+
+
+def _fill_first(worlds, spot, fill_locations, item_pools):
+    """item_pools: OoTR's [shop items, dungeon-bound items, songs, progression, priority, the rest]. One item for the
+    spot the way OoTR's fill places each item: the spot has to be reachable with every other item in hand. Shop items
+    and songs on song spots have spots of their own."""
+    import Fill
+    from Search import Search
+    fits = [it for k in (1, 3, 4, 5) for it in item_pools[k] if spot.can_fill_fast(it)]
+    if not fits:
+        return
+    random.shuffle(fits)
+    picked = {id(it) for it in fits}
+    search = Search([w.state for w in worlds])
+    search.collect_all([it for pool in item_pools for it in pool if id(it) not in picked])
+    search.collect_locations()
+    Fill.fill_restrictive(worlds, search, [spot], fits, count=1)  # (FillError when none of them can go there)
+    for pool in item_pools:
+        pool[:] = [it for it in pool if it is not spot.item]
+    fill_locations[:] = [loc for loc in fill_locations if loc is not spot]
 
 
 def _vanilla_songs(world):
