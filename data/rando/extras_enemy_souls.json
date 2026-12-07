@@ -37,6 +37,9 @@
      "mechanical": true,
      "counters": [
       "ForestTemple/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Forest Temple First Stalfos Chest"
      ]
     },
     {
@@ -55,6 +58,9 @@
      "mechanical": true,
      "counters": [
       "ForestTemple/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Forest Temple First Stalfos Chest"
      ]
     },
     {
@@ -69,7 +75,8 @@
      "effects": [
       "module:Gimmick_AutoSave"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": []
     },
     {
      "file": "Banc/ForestTemple/ForestTemple_Static.bcett.byml.zs",
@@ -81,7 +88,10 @@
       "11082303891540711688"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Forest Temple Bow Chest"
+     ]
     },
     {
      "file": "Banc/ForestTemple/ForestTemple_Static.bcett.byml.zs",
@@ -93,7 +103,10 @@
       "11082303891540711688"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Forest Temple Bow Chest"
+     ]
     },
     {
      "file": "Banc/GerudoTrainingGround/GerudoTrainingGround_Static.bcett.byml.zs",
@@ -116,6 +129,9 @@
      "counters": [
       "GerudoTrainingGround/Obj_EnemyCounter_A_01",
       "GerudoTrainingGround/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Gerudo Training Ground Stalfos Chest"
      ]
     },
     {
@@ -139,6 +155,9 @@
      "counters": [
       "GerudoTrainingGround/Obj_EnemyCounter_A_01",
       "GerudoTrainingGround/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Gerudo Training Ground Stalfos Chest"
      ]
     },
     {
@@ -162,6 +181,9 @@
      "counters": [
       "GerudoTrainingGround/Obj_EnemyCounter_A_01",
       "GerudoTrainingGround/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Gerudo Training Ground Stalfos Chest"
      ]
     },
     {
@@ -185,6 +207,9 @@
      "counters": [
       "GerudoTrainingGround/Obj_EnemyCounter_A_01",
       "GerudoTrainingGround/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Gerudo Training Ground Stalfos Chest"
      ]
     },
     {
@@ -208,7 +233,8 @@
      "counters": [
       "InsideGanonCastle/Obj_EnemyCounter_A_01",
       "InsideGanonCastle/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/InsideGanonCastle/InsideGanonCastle_Static.bcett.byml.zs",
@@ -231,7 +257,8 @@
      "counters": [
       "InsideGanonCastle/Obj_EnemyCounter_A_01",
       "InsideGanonCastle/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs",
@@ -273,11 +300,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "ForestTemple",
-    "GerudoTrainingGround",
-    "InsideGanonCastle"
    ]
   },
   "Octorok": {
@@ -712,8 +734,7 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": []
+   ]
   },
   "BigOcto": {
    "name": "Big Octo",
@@ -746,11 +767,11 @@
       "always:BigOcto",
       "param:IsIntendedForEventAppear"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Jabu Jabus Belly Depths -> Jabu Jabus Belly Past Big Octo"
+     ]
     }
-   ],
-   "dungeons": [
-    "InsideJabuJabuBelly"
    ]
   },
   "Wallmaster": {
@@ -883,8 +904,7 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": []
+   ]
   },
   "Floormaster": {
    "name": "Floormaster",
@@ -922,6 +942,9 @@
      "mechanical": true,
      "counters": [
       "ForestTemple/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Forest Temple Floormaster Chest"
      ]
     },
     {
@@ -1049,6 +1072,9 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Shadow Temple Invisible Floormaster Chest"
      ]
     },
     {
@@ -1061,10 +1087,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "ForestTemple",
-    "ShadowTemple"
    ]
   },
   "Dodongo": {
@@ -1137,8 +1159,7 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": []
+   ]
   },
   "BabyDodongo": {
    "name": "Baby Dodongo",
@@ -1380,8 +1401,7 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": []
+   ]
   },
   "Keese": {
    "name": "Keese",
@@ -1884,7 +1904,6 @@
       "15440364066181580650"
      ],
      "chests": [
-      "4372363658229299619",
       "4961588221597286817"
      ],
      "effects": [
@@ -1894,6 +1913,9 @@
      "mechanical": true,
      "counters": [
       "GerudoTrainingGround/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Gerudo Training Ground Hammer Room Clear Chest"
      ]
     },
     {
@@ -1907,7 +1929,6 @@
       "15440364066181580650"
      ],
      "chests": [
-      "4372363658229299619",
       "4961588221597286817"
      ],
      "effects": [
@@ -1917,6 +1938,9 @@
      "mechanical": true,
      "counters": [
       "GerudoTrainingGround/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Gerudo Training Ground Hammer Room Clear Chest"
      ]
     },
     {
@@ -2234,6 +2258,9 @@
      "counters": [
       "InsideGanonCastle/Obj_EnemyCounter_A_01",
       "InsideGanonCastle/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Ganons Castle Light Trial Invisible Enemies Chest"
      ]
     },
     {
@@ -2253,6 +2280,9 @@
      "counters": [
       "InsideGanonCastle/Obj_EnemyCounter_A_01",
       "InsideGanonCastle/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Ganons Castle Light Trial Invisible Enemies Chest"
      ]
     },
     {
@@ -2272,6 +2302,9 @@
      "counters": [
       "InsideGanonCastle/Obj_EnemyCounter_A_01",
       "InsideGanonCastle/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Ganons Castle Light Trial Invisible Enemies Chest"
      ]
     },
     {
@@ -2289,6 +2322,9 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Shadow Temple Map Chest"
      ]
     },
     {
@@ -2306,6 +2342,9 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Shadow Temple Map Chest"
      ]
     },
     {
@@ -2323,7 +2362,8 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs",
@@ -2340,7 +2380,8 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs",
@@ -2357,7 +2398,8 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs",
@@ -2374,7 +2416,8 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs",
@@ -2391,7 +2434,8 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs",
@@ -2408,7 +2452,8 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs",
@@ -2425,7 +2470,8 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/SpiritTemple/SpiritTemple_Dynamic.bcett.byml.zs",
@@ -2499,7 +2545,8 @@
      "counters": [
       "SpiritTemple/Obj_EnemyCounter_A_09",
       "SpiritTemple/Obj_EnemyCounter_A_09"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/SpiritTemple/SpiritTemple_Static.bcett.byml.zs",
@@ -2523,7 +2570,8 @@
      "counters": [
       "SpiritTemple/Obj_EnemyCounter_A_09",
       "SpiritTemple/Obj_EnemyCounter_A_09"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/SpiritTemple/SpiritTemple_Static.bcett.byml.zs",
@@ -2547,7 +2595,8 @@
      "counters": [
       "SpiritTemple/Obj_EnemyCounter_A_09",
       "SpiritTemple/Obj_EnemyCounter_A_09"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/SpiritTemple/SpiritTemple_Static.bcett.byml.zs",
@@ -2571,7 +2620,8 @@
      "counters": [
       "SpiritTemple/Obj_EnemyCounter_A_09",
       "SpiritTemple/Obj_EnemyCounter_A_09"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/WaterTemple/WaterTemple_Dynamic.bcett.byml.zs",
@@ -2593,12 +2643,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "GerudoTrainingGround",
-    "InsideGanonCastle",
-    "ShadowTemple",
-    "SpiritTemple"
    ]
   },
   "Tektite": {
@@ -3408,7 +3452,8 @@
      "effects": [
       "EventProxyRequestActor"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": []
     },
     {
      "file": "Banc/WaterTemple/WaterTemple_Static.bcett.byml.zs",
@@ -3420,7 +3465,8 @@
      "effects": [
       "EventProxyRequestActor"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": []
     },
     {
      "file": "Banc/WaterTemple/WaterTemple_Static.bcett.byml.zs",
@@ -3576,9 +3622,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "WaterTemple"
    ]
   },
   "Peahat": {
@@ -3811,8 +3854,7 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": []
+   ]
   },
   "Lizalfos": {
    "name": "Lizalfos and Dinolfos",
@@ -3917,6 +3959,9 @@
      "counters": [
       "DodongoCavern/Obj_EnemyCounter_A_09",
       "DodongoCavern/Obj_EnemyCounter_A_09"
+     ],
+     "checks": [
+      "Dodongos Cavern Lower Lizalfos Chest"
      ]
     },
     {
@@ -3940,6 +3985,9 @@
      "counters": [
       "DodongoCavern/Obj_EnemyCounter_A_09",
       "DodongoCavern/Obj_EnemyCounter_A_09"
+     ],
+     "checks": [
+      "Dodongos Cavern Lower Lizalfos Chest"
      ]
     },
     {
@@ -3962,6 +4010,9 @@
      "counters": [
       "DodongoCavern/Obj_EnemyCounter_A_09",
       "DodongoCavern/Obj_EnemyCounter_A_09"
+     ],
+     "checks": [
+      "Dodongos Cavern Upper Lizalfos Chest"
      ]
     },
     {
@@ -3984,6 +4035,9 @@
      "counters": [
       "DodongoCavern/Obj_EnemyCounter_A_09",
       "DodongoCavern/Obj_EnemyCounter_A_09"
+     ],
+     "checks": [
+      "Dodongos Cavern Upper Lizalfos Chest"
      ]
     },
     {
@@ -4011,6 +4065,9 @@
      "counters": [
       "GerudoTrainingGround/Obj_EnemyCounter_A_01",
       "GerudoTrainingGround/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Gerudo Training Ground Beamos Chest"
      ]
     },
     {
@@ -4038,6 +4095,9 @@
      "counters": [
       "GerudoTrainingGround/Obj_EnemyCounter_A_01",
       "GerudoTrainingGround/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Gerudo Training Ground Beamos Chest"
      ]
     },
     {
@@ -4061,7 +4121,8 @@
      "counters": [
       "InsideGanonCastle/Obj_EnemyCounter_A_01",
       "InsideGanonCastle/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/InsideGanonCastle/InsideGanonCastle_Static.bcett.byml.zs",
@@ -4084,7 +4145,8 @@
      "counters": [
       "InsideGanonCastle/Obj_EnemyCounter_A_01",
       "InsideGanonCastle/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/SpiritTemple/SpiritTemple_Static.bcett.byml.zs",
@@ -4146,11 +4208,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "DodongoCavern",
-    "GerudoTrainingGround",
-    "InsideGanonCastle"
    ]
   },
   "GohmaLarva": {
@@ -4204,8 +4261,7 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": []
+   ]
   },
   "Shabom": {
    "name": "Shabom",
@@ -4243,6 +4299,9 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
+     ],
+     "checks": [
+      "Jabu Jabus Belly Compass Chest"
      ]
     },
     {
@@ -4261,6 +4320,9 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
+     ],
+     "checks": [
+      "Jabu Jabus Belly Compass Chest"
      ]
     },
     {
@@ -4279,6 +4341,9 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
+     ],
+     "checks": [
+      "Jabu Jabus Belly Compass Chest"
      ]
     },
     {
@@ -4297,6 +4362,9 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
+     ],
+     "checks": [
+      "Jabu Jabus Belly Compass Chest"
      ]
     },
     {
@@ -4315,6 +4383,9 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
+     ],
+     "checks": [
+      "Jabu Jabus Belly Compass Chest"
      ]
     },
     {
@@ -4333,6 +4404,9 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
+     ],
+     "checks": [
+      "Jabu Jabus Belly Compass Chest"
      ]
     },
     {
@@ -4351,6 +4425,9 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
+     ],
+     "checks": [
+      "Jabu Jabus Belly Compass Chest"
      ]
     },
     {
@@ -4369,6 +4446,9 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
+     ],
+     "checks": [
+      "Jabu Jabus Belly Compass Chest"
      ]
     },
     {
@@ -4387,6 +4467,9 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
+     ],
+     "checks": [
+      "Jabu Jabus Belly Compass Chest"
      ]
     },
     {
@@ -4429,9 +4512,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "InsideJabuJabuBelly"
    ]
   },
   "BiriBari": {
@@ -4658,7 +4738,8 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/InsideJabuJabuBelly/InsideJabuJabuBelly_Static.bcett.byml.zs",
@@ -4673,7 +4754,8 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/InsideJabuJabuBelly/InsideJabuJabuBelly_Static.bcett.byml.zs",
@@ -4688,7 +4770,8 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/InsideJabuJabuBelly/InsideJabuJabuBelly_Static.bcett.byml.zs",
@@ -4703,7 +4786,8 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/InsideJabuJabuBelly/InsideJabuJabuBelly_Static.bcett.byml.zs",
@@ -4715,9 +4799,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "InsideJabuJabuBelly"
    ]
   },
   "Tailpasaran": {
@@ -4790,8 +4871,7 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": []
+   ]
   },
   "TorchSlug": {
    "name": "Torch Slug",
@@ -4900,7 +4980,8 @@
      "mechanical": true,
      "counters": [
       "FireTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/FireTemple/FireTemple_Static.bcett.byml.zs",
@@ -4919,7 +5000,8 @@
      "mechanical": true,
      "counters": [
       "FireTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/FireTemple/FireTemple_Static.bcett.byml.zs",
@@ -4938,7 +5020,8 @@
      "mechanical": true,
      "counters": [
       "FireTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/FireTemple/FireTemple_Static.bcett.byml.zs",
@@ -4957,7 +5040,8 @@
      "mechanical": true,
      "counters": [
       "FireTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/FireTemple/FireTemple_Static.bcett.byml.zs",
@@ -4976,7 +5060,8 @@
      "mechanical": true,
      "counters": [
       "FireTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/FireTemple/FireTemple_Static.bcett.byml.zs",
@@ -4995,7 +5080,8 @@
      "mechanical": true,
      "counters": [
       "FireTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/GerudoTrainingGround/GerudoTrainingGround_Static.bcett.byml.zs",
@@ -5008,7 +5094,6 @@
       "15440364066181580650"
      ],
      "chests": [
-      "4372363658229299619",
       "4961588221597286817"
      ],
      "effects": [
@@ -5018,6 +5103,9 @@
      "mechanical": true,
      "counters": [
       "GerudoTrainingGround/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Gerudo Training Ground Hammer Room Clear Chest"
      ]
     },
     {
@@ -5031,7 +5119,6 @@
       "15440364066181580650"
      ],
      "chests": [
-      "4372363658229299619",
       "4961588221597286817"
      ],
      "effects": [
@@ -5041,6 +5128,9 @@
      "mechanical": true,
      "counters": [
       "GerudoTrainingGround/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Gerudo Training Ground Hammer Room Clear Chest"
      ]
     },
     {
@@ -5063,7 +5153,10 @@
       "7899179288432849355"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Ganons Castle Spirit Trial Crystal Switch Chest"
+     ]
     },
     {
      "file": "Banc/InsideGanonCastle/InsideGanonCastle_Static.bcett.byml.zs",
@@ -5075,7 +5168,10 @@
       "7899179288432849355"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Ganons Castle Spirit Trial Crystal Switch Chest"
+     ]
     },
     {
      "file": "Banc/SpiritTemple/SpiritTemple_Static.bcett.byml.zs",
@@ -5117,11 +5213,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "FireTemple",
-    "GerudoTrainingGround",
-    "InsideGanonCastle"
    ]
   },
   "Skulltula": {
@@ -5301,6 +5392,9 @@
      "counters": [
       "InsideGanonCastle/Obj_EnemyCounter_A_01",
       "InsideGanonCastle/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Ganons Castle Light Trial Invisible Enemies Chest"
      ]
     },
     {
@@ -5363,7 +5457,8 @@
      "effects": [
       "module:Gimmick_AutoSave"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": []
     },
     {
      "file": "Banc/InsideTheDekuTree/InsideTheDekuTree_Static.bcett.byml.zs",
@@ -5375,7 +5470,8 @@
      "effects": [
       "Obj_MovableBox_A_01"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": []
     },
     {
      "file": "Banc/KokiriForest/KokiriForest_Adult_Dynamic.bcett.byml.zs",
@@ -5623,10 +5719,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "InsideGanonCastle",
-    "InsideTheDekuTree"
    ]
   },
   "Skullwalltula": {
@@ -6019,8 +6111,7 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": []
+   ]
   },
   "Moblin": {
    "name": "Moblin",
@@ -6124,8 +6215,7 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": []
+   ]
   },
   "Armos": {
    "name": "Armos",
@@ -6249,7 +6339,8 @@
      "counters": [
       "SpiritTemple/Obj_EnemyCounter_A_09",
       "SpiritTemple/Obj_EnemyCounter_A_09"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/SpiritTemple/SpiritTemple_Static.bcett.byml.zs",
@@ -6262,7 +6353,12 @@
       "Obj_Stepswitch_A_03_Amos",
       "module:DungeonSwitchShutterLargeWithLockSet_5539.logic.module"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Spirit Temple Hallway Left Invisible Chest",
+      "Spirit Temple Hallway Right Invisible Chest",
+      "Spirit Temple Mirror Shield Chest"
+     ]
     },
     {
      "file": "Banc/SpiritTemple/SpiritTemple_Static.bcett.byml.zs",
@@ -6275,7 +6371,12 @@
       "Obj_Stepswitch_A_03_Amos",
       "module:DungeonSwitchShutterLargeWithLockSet_5539.logic.module"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Spirit Temple Hallway Left Invisible Chest",
+      "Spirit Temple Hallway Right Invisible Chest",
+      "Spirit Temple Mirror Shield Chest"
+     ]
     },
     {
      "file": "Banc/SpiritTemple/SpiritTemple_Static.bcett.byml.zs",
@@ -6288,11 +6389,13 @@
       "Obj_Stepswitch_A_03_Amos",
       "module:DungeonSwitchShutterLargeWithLockSet_5539.logic.module"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Spirit Temple Hallway Left Invisible Chest",
+      "Spirit Temple Hallway Right Invisible Chest",
+      "Spirit Temple Mirror Shield Chest"
+     ]
     }
-   ],
-   "dungeons": [
-    "SpiritTemple"
    ]
   },
   "Beamos": {
@@ -6411,6 +6514,9 @@
      "counters": [
       "GerudoTrainingGround/Obj_EnemyCounter_A_01",
       "GerudoTrainingGround/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Gerudo Training Ground Beamos Chest"
      ]
     },
     {
@@ -6567,12 +6673,9 @@
      "counters": [
       "SpiritTemple/Obj_EnemyCounter_A_09",
       "SpiritTemple/Obj_EnemyCounter_A_09"
-     ]
+     ],
+     "checks": []
     }
-   ],
-   "dungeons": [
-    "GerudoTrainingGround",
-    "SpiritTemple"
    ]
   },
   "DekuBaba": {
@@ -7109,8 +7212,7 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": []
+   ]
   },
   "DekuScrub": {
    "name": "Deku Scrub",
@@ -7297,7 +7399,11 @@
       "Obj_Heart",
       "Obj_Rupee_Green"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Deku Tree Slingshot Room Green Rupee 1",
+      "Deku Tree Slingshot Room Recovery Heart 1"
+     ]
     },
     {
      "file": "Banc/InsideTheDekuTree/InsideTheDekuTree_Static.bcett.byml.zs",
@@ -7322,7 +7428,8 @@
       "param:ShootOrder",
       "param:TalkEventName"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": []
     },
     {
      "file": "Banc/InsideTheDekuTree/InsideTheDekuTree_Static.bcett.byml.zs",
@@ -7341,7 +7448,11 @@
       "param:DefeatedOrder",
       "param:TalkEventName"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Deku Tree Before Boss Green Rupee 1",
+      "Deku Tree Before Boss Recovery Heart 1"
+     ]
     },
     {
      "file": "Banc/InsideTheDekuTree/InsideTheDekuTree_Static.bcett.byml.zs",
@@ -7353,7 +7464,8 @@
      "effects": [
       "Scrub_Deku_Brothers_Manager"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": []
     },
     {
      "file": "Banc/InsideTheDekuTree/InsideTheDekuTree_Static.bcett.byml.zs",
@@ -7367,7 +7479,8 @@
       "param:ShootOrder",
       "param:TalkEventName"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": []
     },
     {
      "file": "Banc/InsideTheDekuTree/InsideTheDekuTree_Static.bcett.byml.zs",
@@ -7379,7 +7492,8 @@
      "effects": [
       "Scrub_Deku_Brothers_Manager"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": []
     },
     {
      "file": "Banc/InsideTheDekuTree/InsideTheDekuTree_Static.bcett.byml.zs",
@@ -7404,7 +7518,11 @@
       "flag:InsideTheDekuTree_Dungeon_EnemyScrubDekuDestroy_002",
       "param:TalkEventName"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Deku Tree Basement Green Rupee 1",
+      "Deku Tree Basement Recovery Heart 4"
+     ]
     },
     {
      "file": "Banc/InsideTheDekuTree/InsideTheDekuTree_Static.bcett.byml.zs",
@@ -7441,9 +7559,6 @@
      ],
      "mechanical": true,
      "checks": [
-      "KF Storms Grotto Chest",
-      "KF Storms Grotto Chest",
-      "KF Storms Grotto Chest",
       "KF Storms Grotto Chest"
      ]
     },
@@ -7461,8 +7576,6 @@
      ],
      "mechanical": true,
      "checks": [
-      "KF Storms Grotto Chest",
-      "KF Storms Grotto Chest",
       "KF Storms Grotto Chest"
      ]
     },
@@ -7482,9 +7595,6 @@
      ],
      "mechanical": true,
      "checks": [
-      "KF Storms Grotto Chest",
-      "KF Storms Grotto Chest",
-      "KF Storms Grotto Chest",
       "KF Storms Grotto Chest"
      ]
     },
@@ -7703,9 +7813,6 @@
      ],
      "mechanical": true,
      "checks": [
-      "KF Storms Grotto Chest",
-      "KF Storms Grotto Chest",
-      "KF Storms Grotto Chest",
       "KF Storms Grotto Chest"
      ]
     },
@@ -7723,8 +7830,6 @@
      ],
      "mechanical": true,
      "checks": [
-      "KF Storms Grotto Chest",
-      "KF Storms Grotto Chest",
       "KF Storms Grotto Chest"
      ]
     },
@@ -7744,9 +7849,6 @@
      ],
      "mechanical": true,
      "checks": [
-      "KF Storms Grotto Chest",
-      "KF Storms Grotto Chest",
-      "KF Storms Grotto Chest",
       "KF Storms Grotto Chest"
      ]
     },
@@ -8020,9 +8122,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "InsideTheDekuTree"
    ]
   },
   "Bubble": {
@@ -8565,8 +8664,7 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": []
+   ]
   },
   "ReDead": {
    "name": "ReDead and Gibdo",
@@ -8974,6 +9072,9 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Shadow Temple Map Chest"
      ]
     },
     {
@@ -8991,6 +9092,9 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Shadow Temple Compass Chest"
      ]
     },
     {
@@ -9008,6 +9112,9 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Shadow Temple Compass Chest"
      ]
     },
     {
@@ -9026,7 +9133,8 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs",
@@ -9044,7 +9152,8 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs",
@@ -9053,11 +9162,13 @@
      "folder": "ShadowTemple",
      "doors": [],
      "chests": [
-      "169081039115821925",
       "5681107746948738726"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Shadow Temple After Wind Enemy Chest"
+     ]
     },
     {
      "file": "Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs",
@@ -9066,11 +9177,13 @@
      "folder": "ShadowTemple",
      "doors": [],
      "chests": [
-      "169081039115821925",
       "5681107746948738726"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Shadow Temple After Wind Enemy Chest"
+     ]
     },
     {
      "file": "Banc/ShadowTemple/ShadowTemple_Static.bcett.byml.zs",
@@ -9092,9 +9205,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "ShadowTemple"
    ]
   },
   "DeadHand": {
@@ -9132,6 +9242,9 @@
      "mechanical": true,
      "counters": [
       "BottomOfTheWell/Obj_EnemyCounter_A_09"
+     ],
+     "checks": [
+      "Bottom of the Well Lens of Truth Chest"
      ]
     },
     {
@@ -9192,6 +9305,9 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Shadow Temple Hover Boots Chest"
      ]
     },
     {
@@ -9254,10 +9370,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "BottomOfTheWell",
-    "ShadowTemple"
    ]
   },
   "FlareDancer": {
@@ -9301,6 +9413,9 @@
      "counters": [
       "FireTemple/Obj_EnemyCounter_A_01",
       "FireTemple/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Fire Temple Flare Dancer Chest"
      ]
     },
     {
@@ -9321,11 +9436,15 @@
      "mechanical": true,
      "counters": [
       "FireTemple/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Fire Temple Megaton Hammer Chest",
+      "Fire Temple Sun Fairy",
+      "Fire Temple Upper -> Fire Temple Before Boss",
+      "Fire Temple Upper Boulder 1",
+      "Fire Temple Upper Boulder 2"
      ]
     }
-   ],
-   "dungeons": [
-    "FireTemple"
    ]
   },
   "ShellBlade": {
@@ -9466,8 +9585,7 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": []
+   ]
   },
   "LikeLike": {
    "name": "Like Like",
@@ -9526,13 +9644,15 @@
      "folder": "GerudoTrainingGround",
      "doors": [],
      "chests": [
-      "3750231902048775592",
-      "5329807728555596183",
       "6897789835137994741",
       "7881496104962067240"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Gerudo Training Ground Heavy Block First Chest",
+      "Gerudo Training Ground Heavy Block Fourth Chest"
+     ]
     },
     {
      "file": "Banc/GerudoTrainingGround/GerudoTrainingGround_Static.bcett.byml.zs",
@@ -9541,13 +9661,15 @@
      "folder": "GerudoTrainingGround",
      "doors": [],
      "chests": [
-      "3750231902048775592",
-      "5329807728555596183",
       "6897789835137994741",
       "7881496104962067240"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Gerudo Training Ground Heavy Block First Chest",
+      "Gerudo Training Ground Heavy Block Fourth Chest"
+     ]
     },
     {
      "file": "Banc/GerudoTrainingGround/GerudoTrainingGround_Static.bcett.byml.zs",
@@ -9556,13 +9678,15 @@
      "folder": "GerudoTrainingGround",
      "doors": [],
      "chests": [
-      "3750231902048775592",
-      "5329807728555596183",
       "6897789835137994741",
       "7881496104962067240"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Gerudo Training Ground Heavy Block First Chest",
+      "Gerudo Training Ground Heavy Block Fourth Chest"
+     ]
     },
     {
      "file": "Banc/InsideGanonCastle/InsideGanonCastle_Dynamic.bcett.byml.zs",
@@ -9589,7 +9713,8 @@
      "mechanical": true,
      "counters": [
       "ShadowTemple/Obj_EnemyCounter_A_01"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/SpiritTemple/SpiritTemple_Dynamic.bcett.byml.zs",
@@ -9621,10 +9746,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "GerudoTrainingGround",
-    "ShadowTemple"
    ]
   },
   "Spike": {
@@ -9682,6 +9803,9 @@
      "mechanical": true,
      "counters": [
       "WaterTemple/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Water Temple Torches Chest"
      ]
     },
     {
@@ -9699,6 +9823,9 @@
      "mechanical": true,
      "counters": [
       "WaterTemple/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Water Temple Torches Chest"
      ]
     },
     {
@@ -9711,7 +9838,10 @@
       "18099019250896853049"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Water Temple Torches Chest"
+     ]
     },
     {
      "file": "Banc/WaterTemple/WaterTemple_Static.bcett.byml.zs",
@@ -9743,9 +9873,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "WaterTemple"
    ]
   },
   "Anubis": {
@@ -9840,11 +9967,9 @@
      "mechanical": true,
      "counters": [
       "SpiritTemple/Obj_EnemyCounter_A_09"
-     ]
+     ],
+     "checks": []
     }
-   ],
-   "dungeons": [
-    "SpiritTemple"
    ]
   },
   "IronKnuckle": {
@@ -9891,6 +10016,9 @@
      "counters": [
       "InsideGanonCastle/Obj_EnemyCounter_A_01",
       "InsideGanonCastle/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Ganons Tower Boss Key Chest"
      ]
     },
     {
@@ -9917,6 +10045,9 @@
      "counters": [
       "InsideGanonCastle/Obj_EnemyCounter_A_01",
       "InsideGanonCastle/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Ganons Tower Boss Key Chest"
      ]
     },
     {
@@ -9941,7 +10072,8 @@
      "counters": [
       "SpiritTemple/Obj_EnemyCounter_A_09",
       "SpiritTemple/Obj_EnemyCounter_A_09"
-     ]
+     ],
+     "checks": []
     },
     {
      "file": "Banc/SpiritTemple/SpiritTemple_Static.bcett.byml.zs",
@@ -9965,12 +10097,9 @@
      "counters": [
       "SpiritTemple/Obj_EnemyCounter_A_09",
       "SpiritTemple/Obj_EnemyCounter_A_09"
-     ]
+     ],
+     "checks": []
     }
-   ],
-   "dungeons": [
-    "InsideGanonCastle",
-    "SpiritTemple"
    ]
   },
   "FlyingPot": {
@@ -10223,8 +10352,7 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": []
+   ]
   },
   "Freezard": {
    "name": "Freezard",
@@ -10340,6 +10468,9 @@
      "mechanical": true,
      "counters": [
       "IceCavern/Obj_EnemyCounter_A_06"
+     ],
+     "checks": [
+      "Ice Cavern Beginning -> Ice Cavern Spinning Scythe Room"
      ]
     },
     {
@@ -10356,6 +10487,9 @@
      "mechanical": true,
      "counters": [
       "IceCavern/Obj_EnemyCounter_A_06"
+     ],
+     "checks": [
+      "Ice Cavern Beginning -> Ice Cavern Spinning Scythe Room"
      ]
     },
     {
@@ -10372,6 +10506,9 @@
      "mechanical": true,
      "counters": [
       "IceCavern/Obj_EnemyCounter_A_06"
+     ],
+     "checks": [
+      "Ice Cavern Beginning -> Ice Cavern Spinning Scythe Room"
      ]
     },
     {
@@ -10394,9 +10531,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "IceCavern"
    ]
   },
   "Stinger": {
@@ -10485,6 +10619,9 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
+     ],
+     "checks": [
+      "Jabu Jabus Belly Boomerang Chest"
      ]
     },
     {
@@ -10503,6 +10640,9 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
+     ],
+     "checks": [
+      "Jabu Jabus Belly Boomerang Chest"
      ]
     },
     {
@@ -10521,6 +10661,9 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
+     ],
+     "checks": [
+      "Jabu Jabus Belly Boomerang Chest"
      ]
     },
     {
@@ -10539,6 +10682,9 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
+     ],
+     "checks": [
+      "Jabu Jabus Belly Boomerang Chest"
      ]
     },
     {
@@ -10631,9 +10777,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "InsideJabuJabuBelly"
    ]
   },
   "Wolfos": {
@@ -10706,7 +10849,10 @@
       "4519534997122863169"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Gerudo Training Ground Before Heavy Block Chest"
+     ]
     },
     {
      "file": "Banc/GerudoTrainingGround/GerudoTrainingGround_Static.bcett.byml.zs",
@@ -10718,7 +10864,10 @@
       "4519534997122863169"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Gerudo Training Ground Before Heavy Block Chest"
+     ]
     },
     {
      "file": "Banc/GerudoTrainingGround/GerudoTrainingGround_Static.bcett.byml.zs",
@@ -10730,7 +10879,10 @@
       "4519534997122863169"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Gerudo Training Ground Before Heavy Block Chest"
+     ]
     },
     {
      "file": "Banc/GerudoTrainingGround/GerudoTrainingGround_Static.bcett.byml.zs",
@@ -10742,7 +10894,10 @@
       "4519534997122863169"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Gerudo Training Ground Before Heavy Block Chest"
+     ]
     },
     {
      "file": "Banc/GerudoTrainingGround/GerudoTrainingGround_Static.bcett.byml.zs",
@@ -10754,7 +10909,10 @@
       "4519534997122863169"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Gerudo Training Ground Before Heavy Block Chest"
+     ]
     },
     {
      "file": "Banc/GerudoTrainingGround/GerudoTrainingGround_Static.bcett.byml.zs",
@@ -10766,7 +10924,10 @@
       "4519534997122863169"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Gerudo Training Ground Before Heavy Block Chest"
+     ]
     },
     {
      "file": "Banc/GerudoTrainingGround/GerudoTrainingGround_Static.bcett.byml.zs",
@@ -10778,7 +10939,10 @@
       "4519534997122863169"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Gerudo Training Ground Before Heavy Block Chest"
+     ]
     },
     {
      "file": "Banc/GerudoTrainingGround/GerudoTrainingGround_Static.bcett.byml.zs",
@@ -10790,7 +10954,10 @@
       "4519534997122863169"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Gerudo Training Ground Before Heavy Block Chest"
+     ]
     },
     {
      "file": "Banc/IceCavern/IceCavern_Static.bcett.byml.zs",
@@ -10811,6 +10978,17 @@
      "counters": [
       "IceCavern/Obj_EnemyCounter_A_01",
       "IceCavern/Obj_EnemyCounter_A_06"
+     ],
+     "checks": [
+      "Ice Cavern End Icicle 13",
+      "Ice Cavern End Icicle 14",
+      "Ice Cavern End Icicle 15",
+      "Ice Cavern End Icicle 16",
+      "Ice Cavern End Icicle 17",
+      "Ice Cavern End Pot 1",
+      "Ice Cavern End Pot 2",
+      "Ice Cavern Iron Boots Chest",
+      "Sheik in Ice Cavern"
      ]
     },
     {
@@ -10823,7 +11001,10 @@
       "16913531450403950487"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Ganons Castle Forest Trial Chest"
+     ]
     },
     {
      "file": "Banc/InsideGanonCastle/InsideGanonCastle_Static.bcett.byml.zs",
@@ -10835,7 +11016,10 @@
       "16913531450403950487"
      ],
      "effects": [],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Ganons Castle Forest Trial Chest"
+     ]
     },
     {
      "file": "Banc/SacredForestMeadow/SacredForestMeadow_Adult_Static.bcett.byml.zs",
@@ -10925,11 +11109,6 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": [
-    "GerudoTrainingGround",
-    "IceCavern",
-    "InsideGanonCastle"
    ]
   },
   "Guay": {
@@ -11233,8 +11412,7 @@
      "effects": [],
      "mechanical": false
     }
-   ],
-   "dungeons": []
+   ]
   },
   "JabuTentacle": {
    "name": "Jabu-Jabu Tentacle",
@@ -11276,6 +11454,9 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
+     ],
+     "checks": [
+      "Jabu Jabus Belly Main -> Jabu Jabus Belly Depths"
      ]
     },
     {
@@ -11293,7 +11474,10 @@
       "flag:InsideJabuJabuBelly_TentacleRed_Obj00",
       "flag:Insidejabujabu_Room10_Cleared"
      ],
-     "mechanical": true
+     "mechanical": true,
+     "checks": [
+      "Jabu Jabus Belly Main -> Jabu Jabus Belly Depths"
+     ]
     },
     {
      "file": "Banc/InsideJabuJabuBelly/InsideJabuJabuBelly_Static.bcett.byml.zs",
@@ -11315,11 +11499,11 @@
      "mechanical": true,
      "counters": [
       "InsideJabuJabuBelly/Obj_EnemyCounter_A_05"
+     ],
+     "checks": [
+      "Jabu Jabus Belly Main -> Jabu Jabus Belly Depths"
      ]
     }
-   ],
-   "dungeons": [
-    "InsideJabuJabuBelly"
    ]
   },
   "DarkLink": {
@@ -11373,11 +11557,12 @@
      "counters": [
       "WaterTemple/Obj_EnemyCounter_A_01",
       "WaterTemple/Obj_EnemyCounter_A_01"
+     ],
+     "checks": [
+      "Water Temple Dark Link Region -> Water Temple River",
+      "Water Temple Longshot Chest"
      ]
     }
-   ],
-   "dungeons": [
-    "WaterTemple"
    ]
   }
  },
@@ -12456,7 +12641,7 @@
    ]
   }
  ],
- "overworld": [
+ "checks": [
   {
    "exit": [
     "SFM Entryway",
@@ -12468,6 +12653,75 @@
    ],
    "folders": [
     "SacredForestMeadow"
+   ]
+  },
+  {
+   "exit": [
+    "Fire Temple Upper",
+    "Fire Temple Before Boss"
+   ],
+   "families": [
+    "FlareDancer"
+   ],
+   "folders": [
+    "FireTemple"
+   ]
+  },
+  {
+   "exit": [
+    "Ice Cavern Beginning",
+    "Ice Cavern Spinning Scythe Room"
+   ],
+   "families": [
+    "Freezard"
+   ],
+   "folders": [
+    "IceCavern"
+   ]
+  },
+  {
+   "exit": [
+    "Jabu Jabus Belly Depths",
+    "Jabu Jabus Belly Past Big Octo"
+   ],
+   "families": [
+    "BigOcto"
+   ],
+   "folders": [
+    "InsideJabuJabuBelly"
+   ]
+  },
+  {
+   "exit": [
+    "Jabu Jabus Belly Main",
+    "Jabu Jabus Belly Depths"
+   ],
+   "families": [
+    "JabuTentacle"
+   ],
+   "folders": [
+    "InsideJabuJabuBelly"
+   ]
+  },
+  {
+   "exit": [
+    "Water Temple Dark Link Region",
+    "Water Temple River"
+   ],
+   "families": [
+    "DarkLink"
+   ],
+   "folders": [
+    "WaterTemple"
+   ]
+  },
+  {
+   "location": "Bottom of the Well Lens of Truth Chest",
+   "families": [
+    "DeadHand"
+   ],
+   "folders": [
+    "BottomOfTheWell"
    ]
   },
   {
@@ -12490,12 +12744,339 @@
    ]
   },
   {
+   "location": "Deku Tree Basement Green Rupee 1",
+   "families": [
+    "DekuScrub"
+   ],
+   "folders": [
+    "InsideTheDekuTree"
+   ]
+  },
+  {
+   "location": "Deku Tree Basement Recovery Heart 4",
+   "families": [
+    "DekuScrub"
+   ],
+   "folders": [
+    "InsideTheDekuTree"
+   ]
+  },
+  {
+   "location": "Deku Tree Before Boss Green Rupee 1",
+   "families": [
+    "DekuScrub"
+   ],
+   "folders": [
+    "InsideTheDekuTree"
+   ]
+  },
+  {
+   "location": "Deku Tree Before Boss Recovery Heart 1",
+   "families": [
+    "DekuScrub"
+   ],
+   "folders": [
+    "InsideTheDekuTree"
+   ]
+  },
+  {
+   "location": "Deku Tree Slingshot Room Green Rupee 1",
+   "families": [
+    "DekuScrub"
+   ],
+   "folders": [
+    "InsideTheDekuTree"
+   ]
+  },
+  {
+   "location": "Deku Tree Slingshot Room Recovery Heart 1",
+   "families": [
+    "DekuScrub"
+   ],
+   "folders": [
+    "InsideTheDekuTree"
+   ]
+  },
+  {
+   "location": "Dodongos Cavern Lower Lizalfos Chest",
+   "families": [
+    "Lizalfos"
+   ],
+   "folders": [
+    "DodongoCavern"
+   ]
+  },
+  {
+   "location": "Dodongos Cavern Upper Lizalfos Chest",
+   "families": [
+    "Lizalfos"
+   ],
+   "folders": [
+    "DodongoCavern"
+   ]
+  },
+  {
+   "location": "Fire Temple Flare Dancer Chest",
+   "families": [
+    "FlareDancer"
+   ],
+   "folders": [
+    "FireTemple"
+   ]
+  },
+  {
+   "location": "Fire Temple Megaton Hammer Chest",
+   "families": [
+    "FlareDancer"
+   ],
+   "folders": [
+    "FireTemple"
+   ]
+  },
+  {
+   "location": "Fire Temple Sun Fairy",
+   "families": [
+    "FlareDancer"
+   ],
+   "folders": [
+    "FireTemple"
+   ]
+  },
+  {
+   "location": "Fire Temple Upper Boulder 1",
+   "families": [
+    "FlareDancer"
+   ],
+   "folders": [
+    "FireTemple"
+   ]
+  },
+  {
+   "location": "Fire Temple Upper Boulder 2",
+   "families": [
+    "FlareDancer"
+   ],
+   "folders": [
+    "FireTemple"
+   ]
+  },
+  {
+   "location": "Forest Temple Bow Chest",
+   "families": [
+    "Stalfos"
+   ],
+   "folders": [
+    "ForestTemple"
+   ]
+  },
+  {
+   "location": "Forest Temple First Stalfos Chest",
+   "families": [
+    "Stalfos"
+   ],
+   "folders": [
+    "ForestTemple"
+   ]
+  },
+  {
+   "location": "Forest Temple Floormaster Chest",
+   "families": [
+    "Floormaster"
+   ],
+   "folders": [
+    "ForestTemple"
+   ]
+  },
+  {
+   "location": "Ganons Castle Forest Trial Chest",
+   "families": [
+    "Wolfos"
+   ],
+   "folders": [
+    "InsideGanonCastle"
+   ]
+  },
+  {
+   "location": "Ganons Castle Light Trial Invisible Enemies Chest",
+   "families": [
+    "Keese",
+    "Skulltula"
+   ],
+   "folders": [
+    "InsideGanonCastle"
+   ]
+  },
+  {
+   "location": "Ganons Castle Spirit Trial Crystal Switch Chest",
+   "families": [
+    "TorchSlug"
+   ],
+   "folders": [
+    "InsideGanonCastle"
+   ]
+  },
+  {
+   "location": "Ganons Tower Boss Key Chest",
+   "families": [
+    "IronKnuckle"
+   ],
+   "folders": [
+    "InsideGanonCastle"
+   ]
+  },
+  {
+   "location": "Gerudo Training Ground Beamos Chest",
+   "families": [
+    "Beamos",
+    "Lizalfos"
+   ],
+   "folders": [
+    "GerudoTrainingGround"
+   ]
+  },
+  {
+   "location": "Gerudo Training Ground Before Heavy Block Chest",
+   "families": [
+    "Wolfos"
+   ],
+   "folders": [
+    "GerudoTrainingGround"
+   ]
+  },
+  {
+   "location": "Gerudo Training Ground Hammer Room Clear Chest",
+   "families": [
+    "Keese",
+    "TorchSlug"
+   ],
+   "folders": [
+    "GerudoTrainingGround"
+   ]
+  },
+  {
+   "location": "Gerudo Training Ground Heavy Block First Chest",
+   "families": [
+    "LikeLike"
+   ],
+   "folders": [
+    "GerudoTrainingGround"
+   ]
+  },
+  {
+   "location": "Gerudo Training Ground Heavy Block Fourth Chest",
+   "families": [
+    "LikeLike"
+   ],
+   "folders": [
+    "GerudoTrainingGround"
+   ]
+  },
+  {
+   "location": "Gerudo Training Ground Stalfos Chest",
+   "families": [
+    "Stalfos"
+   ],
+   "folders": [
+    "GerudoTrainingGround"
+   ]
+  },
+  {
    "location": "HF Redead Grotto Chest",
    "families": [
     "ReDead"
    ],
    "folders": [
     "HyruleField"
+   ]
+  },
+  {
+   "location": "Ice Cavern End Icicle 13",
+   "families": [
+    "Wolfos"
+   ],
+   "folders": [
+    "IceCavern"
+   ]
+  },
+  {
+   "location": "Ice Cavern End Icicle 14",
+   "families": [
+    "Wolfos"
+   ],
+   "folders": [
+    "IceCavern"
+   ]
+  },
+  {
+   "location": "Ice Cavern End Icicle 15",
+   "families": [
+    "Wolfos"
+   ],
+   "folders": [
+    "IceCavern"
+   ]
+  },
+  {
+   "location": "Ice Cavern End Icicle 16",
+   "families": [
+    "Wolfos"
+   ],
+   "folders": [
+    "IceCavern"
+   ]
+  },
+  {
+   "location": "Ice Cavern End Icicle 17",
+   "families": [
+    "Wolfos"
+   ],
+   "folders": [
+    "IceCavern"
+   ]
+  },
+  {
+   "location": "Ice Cavern End Pot 1",
+   "families": [
+    "Wolfos"
+   ],
+   "folders": [
+    "IceCavern"
+   ]
+  },
+  {
+   "location": "Ice Cavern End Pot 2",
+   "families": [
+    "Wolfos"
+   ],
+   "folders": [
+    "IceCavern"
+   ]
+  },
+  {
+   "location": "Ice Cavern Iron Boots Chest",
+   "families": [
+    "Wolfos"
+   ],
+   "folders": [
+    "IceCavern"
+   ]
+  },
+  {
+   "location": "Jabu Jabus Belly Boomerang Chest",
+   "families": [
+    "Stinger"
+   ],
+   "folders": [
+    "InsideJabuJabuBelly"
+   ]
+  },
+  {
+   "location": "Jabu Jabus Belly Compass Chest",
+   "families": [
+    "Shabom"
+   ],
+   "folders": [
+    "InsideJabuJabuBelly"
    ]
   },
   {
@@ -12515,6 +13096,106 @@
    "folders": [
     "SacredForestMeadow"
    ]
+  },
+  {
+   "location": "Shadow Temple After Wind Enemy Chest",
+   "families": [
+    "ReDead"
+   ],
+   "folders": [
+    "ShadowTemple"
+   ]
+  },
+  {
+   "location": "Shadow Temple Compass Chest",
+   "families": [
+    "ReDead"
+   ],
+   "folders": [
+    "ShadowTemple"
+   ]
+  },
+  {
+   "location": "Shadow Temple Hover Boots Chest",
+   "families": [
+    "DeadHand"
+   ],
+   "folders": [
+    "ShadowTemple"
+   ]
+  },
+  {
+   "location": "Shadow Temple Invisible Floormaster Chest",
+   "families": [
+    "Floormaster"
+   ],
+   "folders": [
+    "ShadowTemple"
+   ]
+  },
+  {
+   "location": "Shadow Temple Map Chest",
+   "families": [
+    "Keese",
+    "ReDead"
+   ],
+   "folders": [
+    "ShadowTemple"
+   ]
+  },
+  {
+   "location": "Sheik in Ice Cavern",
+   "families": [
+    "Wolfos"
+   ],
+   "folders": [
+    "IceCavern"
+   ]
+  },
+  {
+   "location": "Spirit Temple Hallway Left Invisible Chest",
+   "families": [
+    "Armos"
+   ],
+   "folders": [
+    "SpiritTemple"
+   ]
+  },
+  {
+   "location": "Spirit Temple Hallway Right Invisible Chest",
+   "families": [
+    "Armos"
+   ],
+   "folders": [
+    "SpiritTemple"
+   ]
+  },
+  {
+   "location": "Spirit Temple Mirror Shield Chest",
+   "families": [
+    "Armos"
+   ],
+   "folders": [
+    "SpiritTemple"
+   ]
+  },
+  {
+   "location": "Water Temple Longshot Chest",
+   "families": [
+    "DarkLink"
+   ],
+   "folders": [
+    "WaterTemple"
+   ]
+  },
+  {
+   "location": "Water Temple Torches Chest",
+   "families": [
+    "Spike"
+   ],
+   "folders": [
+    "WaterTemple"
+   ]
   }
  ],
  "regions": {
@@ -12527,8 +13208,7 @@
    "display": "Rando_Show_SoulRWell",
    "figure_of": "enemy_Keese",
    "dungeon": "Bottom of the Well",
-   "boss": null,
-   "mechanical": true
+   "boss": null
   },
   "DeathMountainCrater": {
    "name": "Death Mountain Crater Soul",
@@ -12539,8 +13219,7 @@
    "display": "Rando_Show_SoulRDMCrater",
    "figure_of": "enemy_Bubble",
    "dungeon": null,
-   "boss": null,
-   "mechanical": false
+   "boss": null
   },
   "DeathMountainTrail": {
    "name": "Death Mountain Trail Soul",
@@ -12551,8 +13230,7 @@
    "display": "Rando_Show_SoulRDMTrail",
    "figure_of": "enemy_Tektite",
    "dungeon": null,
-   "boss": null,
-   "mechanical": false
+   "boss": null
   },
   "DesertColossus": {
    "name": "Desert Colossus Soul",
@@ -12563,8 +13241,7 @@
    "display": "Rando_Show_SoulRColossus",
    "figure_of": "enemy_Skullwalltula",
    "dungeon": null,
-   "boss": null,
-   "mechanical": false
+   "boss": null
   },
   "DodongoCavern": {
    "name": "Dodongos Cavern Soul",
@@ -12575,8 +13252,7 @@
    "display": "Rando_Show_SoulRDodongoCv",
    "figure_of": "king_dodongo",
    "dungeon": "Dodongos Cavern",
-   "boss": "king_dodongo",
-   "mechanical": true
+   "boss": "king_dodongo"
   },
   "FireTemple": {
    "name": "Fire Temple Soul",
@@ -12587,8 +13263,7 @@
    "display": "Rando_Show_SoulRFireTmp",
    "figure_of": "volvagia",
    "dungeon": "Fire Temple",
-   "boss": "volvagia",
-   "mechanical": true
+   "boss": "volvagia"
   },
   "ForestTemple": {
    "name": "Forest Temple Soul",
@@ -12599,8 +13274,7 @@
    "display": "Rando_Show_SoulRForestTmp",
    "figure_of": "phantom_ganon",
    "dungeon": "Forest Temple",
-   "boss": "phantom_ganon",
-   "mechanical": true
+   "boss": "phantom_ganon"
   },
   "GerudoFortress": {
    "name": "Gerudo Fortress Soul",
@@ -12611,8 +13285,7 @@
    "display": "Rando_Show_SoulRGFortress",
    "figure_of": "enemy_FlyingPot",
    "dungeon": null,
-   "boss": null,
-   "mechanical": false
+   "boss": null
   },
   "GerudoTrainingGround": {
    "name": "Gerudo Training Ground Soul",
@@ -12623,8 +13296,7 @@
    "display": "Rando_Show_SoulRGTG",
    "figure_of": "enemy_Wolfos",
    "dungeon": "Gerudo Training Ground",
-   "boss": null,
-   "mechanical": true
+   "boss": null
   },
   "GerudoValley": {
    "name": "Gerudo Valley Soul",
@@ -12635,8 +13307,7 @@
    "display": "Rando_Show_SoulRGValley",
    "figure_of": "enemy_Octorok",
    "dungeon": null,
-   "boss": null,
-   "mechanical": false
+   "boss": null
   },
   "Graveyard": {
    "name": "Graveyard Soul",
@@ -12647,8 +13318,7 @@
    "display": "Rando_Show_SoulRGraveyard",
    "figure_of": "enemy_ReDead",
    "dungeon": null,
-   "boss": null,
-   "mechanical": false
+   "boss": null
   },
   "HyruleCastle": {
    "name": "Hyrule Castle Soul",
@@ -12659,8 +13329,7 @@
    "display": "Rando_Show_SoulRHCastle",
    "figure_of": "enemy_Skullwalltula",
    "dungeon": null,
-   "boss": null,
-   "mechanical": false
+   "boss": null
   },
   "HyruleField": {
    "name": "Hyrule Field Soul",
@@ -12671,8 +13340,7 @@
    "display": "Rando_Show_SoulRHField",
    "figure_of": "enemy_Tektite",
    "dungeon": null,
-   "boss": null,
-   "mechanical": false
+   "boss": null
   },
   "IceCavern": {
    "name": "Ice Cavern Soul",
@@ -12683,8 +13351,7 @@
    "display": "Rando_Show_SoulRIceCavern",
    "figure_of": "enemy_Freezard",
    "dungeon": "Ice Cavern",
-   "boss": null,
-   "mechanical": true
+   "boss": null
   },
   "InsideGanonCastle": {
    "name": "Ganons Castle Soul",
@@ -12695,8 +13362,7 @@
    "display": "Rando_Show_SoulRGanonCast",
    "figure_of": "enemy_Floormaster",
    "dungeon": "Ganons Castle",
-   "boss": null,
-   "mechanical": true
+   "boss": null
   },
   "InsideJabuJabuBelly": {
    "name": "Jabu Jabus Belly Soul",
@@ -12707,8 +13373,7 @@
    "display": "Rando_Show_SoulRJabuJabu",
    "figure_of": "barinade",
    "dungeon": "Jabu Jabus Belly",
-   "boss": "barinade",
-   "mechanical": true
+   "boss": "barinade"
   },
   "InsideTheDekuTree": {
    "name": "Deku Tree Soul",
@@ -12719,8 +13384,7 @@
    "display": "Rando_Show_SoulRDekuTree",
    "figure_of": "gohma",
    "dungeon": "Deku Tree",
-   "boss": "gohma",
-   "mechanical": true
+   "boss": "gohma"
   },
   "KokiriForest": {
    "name": "Kokiri Forest Soul",
@@ -12731,8 +13395,7 @@
    "display": "Rando_Show_SoulRKokiri",
    "figure_of": "enemy_DekuScrub",
    "dungeon": null,
-   "boss": null,
-   "mechanical": false
+   "boss": null
   },
   "Market": {
    "name": "Market Soul",
@@ -12743,8 +13406,7 @@
    "display": "Rando_Show_SoulRMarket",
    "figure_of": "enemy_ReDead",
    "dungeon": null,
-   "boss": null,
-   "mechanical": false
+   "boss": null
   },
   "SacredForestMeadow": {
    "name": "Sacred Forest Meadow Soul",
@@ -12755,8 +13417,7 @@
    "display": "Rando_Show_SoulRSFMeadow",
    "figure_of": "enemy_DekuScrub",
    "dungeon": null,
-   "boss": null,
-   "mechanical": false
+   "boss": null
   },
   "ShadowTemple": {
    "name": "Shadow Temple Soul",
@@ -12767,8 +13428,7 @@
    "display": "Rando_Show_SoulRShadowTmp",
    "figure_of": "bongo_bongo",
    "dungeon": "Shadow Temple",
-   "boss": "bongo_bongo",
-   "mechanical": true
+   "boss": "bongo_bongo"
   },
   "SpiritTemple": {
    "name": "Spirit Temple Soul",
@@ -12779,8 +13439,7 @@
    "display": "Rando_Show_SoulRSpiritTmp",
    "figure_of": "twinrova",
    "dungeon": "Spirit Temple",
-   "boss": "twinrova",
-   "mechanical": true
+   "boss": "twinrova"
   },
   "WaterTemple": {
    "name": "Water Temple Soul",
@@ -12791,8 +13450,7 @@
    "display": "Rando_Show_SoulRWaterTmp",
    "figure_of": "morpha",
    "dungeon": "Water Temple",
-   "boss": "morpha",
-   "mechanical": true
+   "boss": "morpha"
   },
   "ZoraFountain": {
    "name": "Zoras Fountain Soul",
@@ -12803,8 +13461,7 @@
    "display": "Rando_Show_SoulRZFountain",
    "figure_of": "enemy_Skulltula",
    "dungeon": null,
-   "boss": null,
-   "mechanical": false
+   "boss": null
   },
   "ZoraRiver": {
    "name": "Zoras River Soul",
@@ -12815,8 +13472,7 @@
    "display": "Rando_Show_SoulRZRiver",
    "figure_of": "enemy_Octorok",
    "dungeon": null,
-   "boss": null,
-   "mechanical": false
+   "boss": null
   }
  },
  "dungeons": {

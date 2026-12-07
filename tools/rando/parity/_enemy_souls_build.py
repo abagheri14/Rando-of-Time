@@ -14,18 +14,20 @@ What the souls have to get right:
   around its event requester; shutters linked to or from the enemy itself) get Presence on the soul, so without it
   the shutters are absent (an open passage) and with it the room works like in the game.
 - an enemy is mechanical when its defeat drives something besides those doors (a chest, a platform, a fuse...:
-  ALWAYS_MECHANICAL). Entering a dungeon then needs its mechanical families' souls.
+  ALWAYS_MECHANICAL). Each check that waits on it then needs its soul, and nothing else does.
 What we do: every family has a soul, and every placement of a family takes its soul. The room locks and the
 mechanical facts are read from the links AND from the room logic modules (the downstream of the enemy's and its
 counter's outputs: shutters and shutter modules, chests and the TreasureBoxAppear modules, other actors, flags read
 anywhere else), which the links alone miss (the Gerudo Training Ground's lattice doors and air walls, the meadow's
 gate counter). A door gets Presence "its own AND every soul of the enemies whose defeat opens it", with no
 exception, so every family of a room is gated.
-An overworld enemy's effect has to name its OoTR check (a chest from data/rando/chest_map.json or the chests
-plugin's locations, else OVERWORLD_EFFECTS), and that check needs its soul.
+A mechanical enemy's effects have to name their OoTR checks: a chest from data/rando/chest_map.json or the chests
+plugin's locations, the drop spots it drives (data/rando/drop_map.json), else EFFECTS, read from the room modules
+(an exit, a location, or nothing a player needs). Those checks need its soul, so a dungeon's other rooms don't.
 Left unbound, with why: an enemy that's part of an NPC (linked to one, like the Lost Woods target practice's scrub
 leaf), one a scene not started by its defeat acts on (the Water Temple's water-rise scene pausing its three
-Tektites, the Shell Blade a focus scene drops), and an overworld effect with no check named (none today).
+Tektites, the Shell Blade a focus scene drops), and an overworld effect with no check named (none today). A dungeon
+effect with no check named stops the build.
 The regional mode uses the same placements with one soul per map folder ("regions"). A dungeon's boss takes its
 region's soul.
 
@@ -94,8 +96,7 @@ EXCLUDED_MARKERS = ("_Dictionary", "Haribote", "ClimaxOnly", "GhostPicturePerfor
                     "Stalchild", "Leever", "GerudoThief", "Ganon", "CrazyFloorTile", "TrickyDoor")
 EXCLUDED_FOLDERS = ("DreamWorld", "GanonCastle")
 ANCHORS = ("DestinationAnchor",)
-# Banc folder -> OoTR dungeon (Region.dungeon). Entering it needs the souls of its mechanical enemies (every
-# family patched in that dungeon whose enemies drive something).
+# Banc folder -> OoTR dungeon (Region.dungeon): which map an OoTR region is in (extras_souls._folder_of_region).
 DUNGEONS = {"InsideTheDekuTree": "Deku Tree", "DodongoCavern": "Dodongos Cavern",
             "InsideJabuJabuBelly": "Jabu Jabus Belly", "ForestTemple": "Forest Temple", "FireTemple": "Fire Temple",
             "WaterTemple": "Water Temple", "ShadowTemple": "Shadow Temple", "SpiritTemple": "Spirit Temple",
@@ -116,20 +117,110 @@ INERT_FLAG_PREFIXES = ("HaveReadHrlField_Note", "HavePlayedNaviBalloonMessage") 
 INERT_FLAG_MARKERS = ("_NaviHelp_",)
 CHEST_PREFIX = "Obj_TBox_"
 NPC_PREFIXES = ("NPC_", "Npc_")
-# Overworld enemies whose defeat drives something that isn't a door or a chest, mapped to the OoTR exit or location
-# that needs them by what their defeat sets. Checked against the game files when the data is built, and an unknown
-# one stops the build.
-OVERWORLD_EFFECTS = {
+# What a defeat opens besides its room's doors (absent without the soul), the chests that appear (data/rando/
+# chest_map.json, the chests plugin's locations) and the drop spots it drives (data/rando/drop_map.json): the OoTR
+# locations and exits that wait on it, read from the room logic modules. Keyed "<folder>/<effect>" (a counter: its
+# "<folder>/<gyaml>"), or "<folder>/<placement hash>" when one effect means different things in one map; a placement
+# key covers all of that placement's effects. [] means nothing a player needs waits on it. An effect missing here
+# leaves an overworld enemy unbound and stops the build for a dungeon one.
+EFFECTS = {
     # Sacred Forest Meadow, child: the Wolfos at the maze's gate (Gimmick_DefeatEnemy_Open_03, the room counter
     # Obj_EnemyCounter_A_08 and SacredForestMeadow_Gimmick_OpenShutter). The adult's meadow has no such Wolfos.
-    "SacredForestMeadow/Obj_EnemyCounter_A_08": {"exit": ["SFM Entryway", "Sacred Forest Meadow"], "age": "child"},
+    "SacredForestMeadow/Obj_EnemyCounter_A_08": [{"exit": ["SFM Entryway", "Sacred Forest Meadow"], "age": "child"}],
     # Kokiri Forest's grotto (HidingHole_01). The Deku Scrub brothers' order puzzle (Scrub_Deku_Brothers_Manager, their
     # DefeatedOrder / ShootOrder / TalkEventName) makes the grotto's chest appear, KF Storms Grotto Chest
     # (chest_map: KokiriForest/chest/14818888396401495482).
-    "KokiriForest/Scrub_Deku_Brothers_Manager": {"location": "KF Storms Grotto Chest"},
-    "KokiriForest/param:DefeatedOrder": {"location": "KF Storms Grotto Chest"},
-    "KokiriForest/param:ShootOrder": {"location": "KF Storms Grotto Chest"},
-    "KokiriForest/param:TalkEventName": {"location": "KF Storms Grotto Chest"},
+    "KokiriForest/Scrub_Deku_Brothers_Manager": [{"location": "KF Storms Grotto Chest"}],
+    "KokiriForest/param:DefeatedOrder": [{"location": "KF Storms Grotto Chest"}],
+    "KokiriForest/param:ShootOrder": [{"location": "KF Storms Grotto Chest"}],
+    "KokiriForest/param:TalkEventName": [{"location": "KF Storms Grotto Chest"}],
+    # Deku Tree: the scrub brothers before Gohma only open the boss room's door (soul-gated like a room lock), the
+    # crate a Skulltula guards and the autosaves hold nothing up.
+    "InsideTheDekuTree/Scrub_Deku_Brothers_Manager": [],
+    "InsideTheDekuTree/param:DefeatedOrder": [],
+    "InsideTheDekuTree/param:ShootOrder": [],
+    "InsideTheDekuTree/param:TalkEventName": [],
+    "InsideTheDekuTree/flag:InsideTheDekuTree_Dungeon_EnemyScrubDekuDestroy_002": [],
+    "InsideTheDekuTree/Obj_MovableBox_A_01": [],
+    "InsideTheDekuTree/module:Gimmick_AutoSave": [],
+    # Dodongo's Cavern: the Lizalfos pairs come in through a scene and only lock their rooms.
+    "DodongoCavern/param:IsIntendedForEventAppear": [],
+    # Jabu-Jabu: each tentacle's fuse holds the way down to Big Octo, and Big Octo's defeat lowers the way on.
+    "InsideJabuJabuBelly/13944968928138401": [{"exit": ["Jabu Jabus Belly Main", "Jabu Jabus Belly Depths"]}],
+    "InsideJabuJabuBelly/1577986366063525219": [{"exit": ["Jabu Jabus Belly Main", "Jabu Jabus Belly Depths"]}],
+    "InsideJabuJabuBelly/16419709370073321592": [{"exit": ["Jabu Jabus Belly Main", "Jabu Jabus Belly Depths"]}],
+    "InsideJabuJabuBelly/always:BigOcto": [{"exit": ["Jabu Jabus Belly Depths", "Jabu Jabus Belly Past Big Octo"]}],
+    "InsideJabuJabuBelly/param:IsIntendedForEventAppear": [
+        {"exit": ["Jabu Jabus Belly Depths", "Jabu Jabus Belly Past Big Octo"]}],
+    "InsideJabuJabuBelly/Obj_EnemyCounter_A_05": [],  # the Biri room's counter only locks its room
+    # Forest Temple: an autosave.
+    "ForestTemple/module:Gimmick_AutoSave": [],
+    # Fire Temple: the Torch Slugs only open their room. The first Flare Dancer's fire walls close its arena (its
+    # chest appears); the second one's defeat raises the floor up to the Megaton Hammer chest, the upper boulders,
+    # the sun fairy's spot and the way to Volvagia.
+    "FireTemple/flag:Gimmick_DefeatEnemy_Open_FireTemple_02": [],
+    "FireTemple/module:DungeonSwitchShutterWithLockSet_3b94.logic.module": [],
+    "FireTemple/16988850121550021009": [],
+    "FireTemple/17630461387392231276": [
+        {"location": "Fire Temple Megaton Hammer Chest"}, {"location": "Fire Temple Sun Fairy"},
+        {"location": "Fire Temple Upper Boulder 1"}, {"location": "Fire Temple Upper Boulder 2"},
+        {"exit": ["Fire Temple Upper", "Fire Temple Before Boss"]}],
+    # Water Temple: the Tektites' proxy only passes a scene on. Dark Link's defeat opens the room with the Longshot
+    # chest and the way to the river.
+    "WaterTemple/EventProxyRequestActor": [],
+    "WaterTemple/5292890785803316934": [{"location": "Water Temple Longshot Chest"},
+                                        {"exit": ["Water Temple Dark Link Region", "Water Temple River"]}],
+    # Shadow Temple: room counters, flags and a shutter set that only lock their rooms.
+    "ShadowTemple/Obj_EnemyCounter_A_01": [],
+    "ShadowTemple/flag:ShadowTemple_Level_Room_B1F_D_Defeat_DeadHand": [],
+    "ShadowTemple/flag:ShadowTemple_RoomB3FB4FF_DefeatKeith": [],
+    "ShadowTemple/module:DungeonSwitchShutterWithLockSet_3b94.logic.module": [],
+    # Spirit Temple. The child side's Anubis dies in the fire its eye switch sets (the switch works without it) and
+    # only opens its door; the first room's Armos and Keese, the Beamos room (with its Anubis) and both Iron
+    # Knuckles (their chairs and pillars) only open doors too. The step switch in room 22 only goes down under an
+    # Armos (Obj_Stepswitch_A_03_Amos), and it opens the big shutter to the invisible-chest hallway, the Iron
+    # Knuckle and the Mirror Shield hand.
+    "SpiritTemple/Obj_EyeSwitch_A_02": [],
+    "SpiritTemple/Obj_FireWall_AnubisGimmick": [],
+    "SpiritTemple/flag:SpiritTemple_Room02_Unlocked": [],
+    "SpiritTemple/module:Gimmick_FocusOnGimmick": [],
+    "SpiritTemple/flag:SpiritTemple_Room22_BeamosDead": [],
+    "SpiritTemple/flag:SpiritTemple_Room22_Unlocked_01": [],
+    "SpiritTemple/module:Enemy_Anubis": [],
+    "SpiritTemple/Obj_IronKnuckle_Chair_A_02": [],
+    "SpiritTemple/Obj_IronKnuckle_Pillar_A_01": [],
+    "SpiritTemple/flag:SpiritTemple_Room12_ChairBroken": [],
+    "SpiritTemple/flag:SpiritTemple_Room25_ChairBroken": [],
+    "SpiritTemple/Obj_Stepswitch_A_03_Amos": [
+        {"location": "Spirit Temple Hallway Left Invisible Chest"},
+        {"location": "Spirit Temple Hallway Right Invisible Chest"}, {"location": "Spirit Temple Mirror Shield Chest"}],
+    "SpiritTemple/module:DungeonSwitchShutterLargeWithLockSet_5539.logic.module": [
+        {"location": "Spirit Temple Hallway Left Invisible Chest"},
+        {"location": "Spirit Temple Hallway Right Invisible Chest"}, {"location": "Spirit Temple Mirror Shield Chest"}],
+    # Bottom of the Well: Dead Hand's counter has no door (its chest appears).
+    "BottomOfTheWell/Obj_EnemyCounter_A_09": [],
+    # Ice Cavern: the first room's Freezards hold the gate counter on the way in, and the White Wolfos holds the gate
+    # to the last room (its pots and stalagmites). Sheik is the Iron Boots chest's get scene, and that chest appears
+    # when the Wolfos dies.
+    "IceCavern/4350068369424404996": [{"exit": ["Ice Cavern Beginning", "Ice Cavern Spinning Scythe Room"]}],
+    "IceCavern/9123353740107412760": [{"exit": ["Ice Cavern Beginning", "Ice Cavern Spinning Scythe Room"]}],
+    "IceCavern/977775272737165598": [{"exit": ["Ice Cavern Beginning", "Ice Cavern Spinning Scythe Room"]}],
+    "IceCavern/15472048667451368083": [{"location": "Sheik in Ice Cavern"}] + [
+        {"location": f"Ice Cavern End {n}"} for n in ("Pot 1", "Pot 2", "Icicle 13", "Icicle 14", "Icicle 15",
+                                                       "Icicle 16", "Icicle 17")],
+    # Gerudo Training Ground: the Beamos room's fire walls ring its middle (not either door), the hammer room's fire
+    # wall goes with the switch, not the enemies, and the flags are autosaves and pots that respawn.
+    "GerudoTrainingGround/FldObj_AirWall_Player": [],
+    "GerudoTrainingGround/Obj_FireWallPlane_A_08": [],
+    "GerudoTrainingGround/flag:GerudoTrainingGround_Dungeon_Room07_DefeatEnemy": [],
+    "GerudoTrainingGround/flag:GerudoTrainingGround_Room07__BeamosDead": [],
+    "GerudoTrainingGround/Obj_FireWall_A_01": [],
+    "GerudoTrainingGround/flag:GerudoTrainingGround_Dungeon_Room05_DefeatEnemy": [],
+    # Ganon's Castle (the tower): autosaves, and the Iron Knuckles' chairs.
+    "InsideGanonCastle/Obj_InsideGanonCastle_IronKnuckle_Chair_A_01": [],
+    "InsideGanonCastle/flag:InsideGanonCastle_Dungeon_Room20_Cleared": [],
+    "InsideGanonCastle/flag:InsideGanonCastle_Dungeon_Room22_Cleared": [],
+    "InsideGanonCastle/flag:InsideGanonCastle_Dungeon_Room24_Cleared": [],
 }
 
 
@@ -317,8 +408,10 @@ def scan(cache):
                     elif kind == "module":
                         pre = subs.get(inst)
                         own = [str(v) for kk, v in refs.items() if pre and kk.startswith(pre + "/")]
-                        if "TreasureBoxAppear" in extra:  # its chest: the room's own chest(s)
-                            own += [str(v) for kk, v in refs.items() if "/" not in kk
+                        if "TreasureBoxAppear" in extra:  # its chest: the room's own chest(s), not one the
+                            # room module drives itself (the Gerudo Training Ground hammer room's switch chest)
+                            driven = {(n.get("props") or {}).get("InstanceName") for n in mod["nodes"]}
+                            own += [str(v) for kk, v in refs.items() if "/" not in kk and kk not in driven
                                     and byh.get(str(v), {}).get("gyaml", "").startswith(CHEST_PREFIX)]
                         out.append(("module", extra, own))
                     else:
@@ -336,7 +429,7 @@ def scan(cache):
             if any(o.get("gyaml", "").startswith(NPC_PREFIXES) for o in nb(a)):
                 unbound[fam].append(dict(p, why="part of an NPC (linked to one)"))
                 continue
-            lock_doors, chests, effects = set(), set(), set()
+            lock_doors, chests, effects, targets = set(), set(), set(), {}
             # The room locks. A counter linking it and the shutters linking to that counter or around its event
             # requester, or a shutter linked to or from the enemy itself.
             counters = [c for c in incoming[h] if c.get("gyaml", "").startswith("Obj_EnemyCounter")]
@@ -371,10 +464,12 @@ def scan(cache):
                             elif not (gx.startswith("Enemy_") or "Shutter" in gx or gx.startswith(INERT_TARGETS)
                                       or gx == "EventRequestActor" or gx.startswith("Obj_EnemyCounter")):
                                 effects.add(gx)
+                                targets[str(x["hash"])] = gx
                 elif g2.startswith(CHEST_PREFIX):
                     chests.add(str(o["hash"]))
                 elif not (g2.startswith("Enemy_") or "Shutter" in g2 or g2.startswith(INERT_TARGETS)):
                     effects.add(g2)
+                    targets[str(o["hash"])] = g2
             # We trace the room module from the enemy and its counters. A counter can block the route by itself even
             # when we found no actor it drives, like the gate counter in Sacred Forest Meadow.
             triggered = set()
@@ -399,6 +494,7 @@ def scan(cache):
                             chests.add(tgt)
                         elif not _inert(gy):
                             effects.add(gy)
+                            targets[tgt] = gy
                     elif e[0] == "module":
                         own = e[2]
                         ds = [x for x in own if is_door(byh.get(x, {}))]
@@ -438,6 +534,8 @@ def scan(cache):
                       "mechanical": bool(chests or effects)})
             if counters:
                 p["counters"] = sorted(f"{folder}/{c['gyaml']}" for c in counters)
+            if targets:
+                p["targets"] = dict(sorted(targets.items()))  # (only for checks(); not written out)
             bound[fam].append(p)
     for rec in doors.values():
         rec["families"] = sorted(rec["families"])
@@ -539,11 +637,12 @@ BOSS_OF = {"InsideTheDekuTree": "gohma", "DodongoCavern": "king_dodongo", "Insid
            "ShadowTemple": "bongo_bongo", "SpiritTemple": "twinrova"}
 
 
-def overworld(bound, unbound):
-    """Each overworld placement whose defeat drives something gets the OoTR check that needs it. That's a chest that
-    appears (its OoTR location from data/rando/chest_map.json) or a known effect (OVERWORLD_EFFECTS). One with an
-    effect we can't name a check for is left unbound, so it's never a lockout. Returns [{"location" | "exit", "age"?,
-    "families", "folders"}]. Dungeon placements need nothing here, since entering the dungeon asks for their souls."""
+def checks(bound, unbound):
+    """Each placement whose defeat drives something gets the OoTR checks that need it: the chests that appear (their
+    OoTR locations from data/rando/chest_map.json and the chests plugin's), the drop spots it drives (an object whose
+    every placement there is a drop spot, like the hearts and rupees a Deku Tree scrub leaves) and the rest from
+    EFFECTS. An overworld one with an effect EFFECTS doesn't name is left unbound, so it's never a lockout; a dungeon
+    one stops the build. Returns [{"location" | "exit", "age"?, "families", "folders"}]."""
     cm = json.load(open(os.path.join(HERE, "data", "rando", "chest_map.json"), encoding="utf-8"))["chests"]
     chest_loc = collections.defaultdict(list)
     for loc, v in cm.items():
@@ -558,24 +657,46 @@ def overworld(bound, unbound):
                 for rid in [v.get("remake")] + list(v.get("also") or []):
                     if isinstance(rid, str) and loc not in chest_loc[rid]:
                         chest_loc[rid].append(loc)
-    rules = {}
+    dm = json.load(open(os.path.join(HERE, "data", "rando", "drop_map.json"), encoding="utf-8"))
+    drop_loc = collections.defaultdict(list)
+    for sec in ("drops", "new"):
+        for loc, e in dm.get(sec, {}).items():
+            for dp in e.get("placements") or []:
+                drop_loc[(dp["file"], str(dp["hash"]))].append(loc)
+    rules, missing = {}, []
     for fam in list(bound):
         keep = []
         for p in bound[fam]:
-            if p["folder"] in DUNGEONS or not p.get("mechanical"):
+            tg = p.pop("targets", {})
+            if not p.get("mechanical"):
                 keep.append(p)
                 continue
             targets, unknown = [], []
             for c in p["chests"]:
                 locs = chest_loc.get(f"{p['folder']}/chest/{c}")
                 (targets.extend({"location": l} for l in locs) if locs else unknown.append(f"chest {c}"))
-            for e in p["effects"]:
-                hit = OVERWORLD_EFFECTS.get(e.split(":", 1)[1] if e.startswith("counter:") else f"{p['folder']}/{e}")
-                (targets.append(dict(hit)) if hit else unknown.append(e))
+            dropped = collections.defaultdict(list)  # target type -> [its drop spots, or None]
+            for h, gy in sorted(tg.items()):
+                dropped[gy].append(drop_loc.get((p["file"], h)))
+            covered = {gy for gy, v in dropped.items() if all(v)}
+            for gy in sorted(covered):
+                targets.extend({"location": l} for ls in dropped[gy] for l in ls)
+            own = EFFECTS.get(f"{p['folder']}/{p['hash']}")
+            if own is not None:
+                targets.extend(dict(t) for t in own)
+            else:
+                for e in p["effects"]:
+                    if e in covered:
+                        continue
+                    hit = EFFECTS.get(e.split(":", 1)[1] if e.startswith("counter:") else f"{p['folder']}/{e}")
+                    (targets.extend(dict(t) for t in hit) if hit is not None else unknown.append(e))
             if unknown:
-                unbound[fam].append(dict(p, why=f"overworld effect with no OoTR check named for it: {unknown}"))
+                if p["folder"] in DUNGEONS:
+                    missing.append(f"{p['folder']} {fam} {p['hash']}: {unknown}")
+                else:
+                    unbound[fam].append(dict(p, why=f"overworld effect with no OoTR check named for it: {unknown}"))
                 continue
-            p["checks"] = [t.get("location") or " -> ".join(t["exit"]) for t in targets]
+            p["checks"] = sorted({t.get("location") or " -> ".join(t["exit"]) for t in targets})
             for t in targets:
                 k = json.dumps(t, sort_keys=True)
                 r = rules.setdefault(k, dict(t, families=set(), folders=set()))
@@ -583,6 +704,9 @@ def overworld(bound, unbound):
                 r["folders"].add(p["folder"])
             keep.append(p)
         bound[fam] = keep
+    if missing:
+        raise SystemExit("dungeon enemies whose effect EFFECTS doesn't place (read the room modules, then add it):"
+                         + "".join("\n  " + m for m in missing))
     return [dict(r, families=sorted(r["families"]), folders=sorted(r["folders"])) for _, r in sorted(rules.items())]
 
 
@@ -592,7 +716,7 @@ def main():
         cache = os.path.dirname(cache)
     romfs = sys.argv[2] if len(sys.argv) > 2 else ROMFS
     bound, unbound, doors = scan(cache)
-    rules = overworld(bound, unbound)
+    rules = checks(bound, unbound)
     figs = figures(bound, romfs)
     # a family that had a soul keeps its figure's name (the displays and built seeds name it); new ones take the rest
     old = {}
@@ -614,8 +738,7 @@ def main():
             ps = bound[key]
             e.update({"item": f"{name} Soul", "flag": f"Rando_EnemySoul_{key}", "display": display,
                       "figure": {"actor": actor, "project": project, "fmdb": fmdb, "figure_fmdb": fig},
-                      "placements": ps,
-                      "dungeons": sorted({p["folder"] for p in ps if p["folder"] in DUNGEONS and p["mechanical"]})})
+                      "placements": ps})
         fams[key] = e
     # the regional mode (one soul per map folder): the same placements, by folder
     by_folder = collections.defaultdict(list)
@@ -636,20 +759,19 @@ def main():
             raise SystemExit(f"{folder}: display {display} is over 25 characters")
         regions[folder] = {"name": f"{name} Soul", "words": words, "code": code, "item": f"{name} Soul",
                            "flag": f"Rando_EnemySoul_R_{code}", "display": display, "figure_of": rep,
-                           "dungeon": DUNGEONS.get(folder), "boss": BOSS_OF.get(folder),
-                           "mechanical": folder in DUNGEONS and any(p["mechanical"] for p in ps)}
+                           "dungeon": DUNGEONS.get(folder), "boss": BOSS_OF.get(folder)}
     data = {"_about": __doc__.strip().splitlines()[0] + " Built by tools/rando/parity/_enemy_souls_build.py.",
-            "families": fams, "doors": doors, "overworld": rules, "regions": regions, "dungeons": DUNGEONS}
+            "families": fams, "doors": doors, "checks": rules, "regions": regions, "dungeons": DUNGEONS}
     json.dump(data, open(OUT, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     n = sum(len(e.get("placements", [])) for e in fams.values())
     print(f"{sum(1 for e in fams.values() if e.get('item'))} souls ({len(regions)} regions); {n} placements take "
-          f"one; {sum(len(v) for v in unbound.values())} left unbound; {len(doors)} doors; {len(rules)} overworld "
-          f"checks; written {OUT}")
+          f"one; {sum(len(v) for v in unbound.values())} left unbound; {len(doors)} doors; {len(rules)} checks a "
+          f"defeat opens; written {OUT}")
     for fam, us in sorted(unbound.items()):
         for u in us:
             print(f"  unbound {fam} {u['file'].split('/', 1)[1]} {u['hash']}: {u['why']}")
     for r in rules:
-        print(f"  overworld {r.get('location') or r.get('exit')}: {r['families']}")
+        print(f"  check {r.get('location') or ' -> '.join(r['exit'])}: {r['families']}")
 
 
 if __name__ == "__main__":

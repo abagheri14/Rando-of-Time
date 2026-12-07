@@ -34,10 +34,11 @@ Settings (value: default first):
   read from the links and the room logic modules), so without them it's an open passage.
   Logic: with "all", OoTR's has_soul(<Enemy>) asks for the soul (_install_has_soul), and with "regional" it's the
   region's soul. Either way (_enemy_logic) a spot whose item an enemy holds needs that enemy's soul, and the Deku
-  Baba stick/nut events need the soul of the Deku Babas there. Entering a dungeon needs the souls of its
-  mechanical enemies, the ones whose defeat drives a chest, a platform, a fuse or a story step. Each overworld
-  check a defeat opens (the meadow's gate, five grotto chests) needs its enemies' souls. 8 placements are left
-  unbound (data "unbound" says why).
+  Baba stick/nut events need the soul of the Deku Babas there. Each check a defeat opens needs its enemies' souls
+  (data "checks", 59): a chest that appears, the drop spots a defeat drives, and the exits and spots behind a gate,
+  a fuse or a platform that waits on it (the meadow's gate, Jabu-Jabu's tentacles, the Ice Cavern's gates, the
+  Armos step switch in the Spirit Temple...). The rest of a dungeon doesn't wait on its enemies. 8 placements are
+  left unbound (data "unbound" says why).
   With the enemizer (remake_enemizer), an enemy it swaps takes its NEW family's soul in its Presence, its room
   locks, held items and the logic (seed_view gets enemizer.swaps from the seed, before the fill). A type with no
   soul (a Poe in a Guay's place) is always there, like every Poe (verify: _verify_retyped). Same for any other plugin
@@ -129,16 +130,15 @@ def enemy_data():
             out["R_" + r["code"]] = {"name": r["words"], "tokens": [], "item": r["item"], "flag": r["flag"],
                                      "display": r["display"], "figure_of": r["figure_of"], "region": folder,
                                      "dungeon": r.get("dungeon"), "boss": r.get("boss"),
-                                     "placements": folder_ps.get(folder, []),
-                                     "dungeons": [folder] if r.get("mechanical") else []}
+                                     "placements": folder_ps.get(folder, [])}
         _enemy = out
     return _enemy
 
 
 def enemy_extra():
-    """The room-lock doors, the overworld checks and the dungeon folders of data/rando/extras_enemy_souls.json."""
+    """The room-lock doors, the checks a defeat opens and the dungeon folders of data/rando/extras_enemy_souls.json."""
     d = json.load(open(ENEMY_DATA, encoding="utf-8"))
-    return {"doors": d.get("doors") or [], "overworld": d.get("overworld") or [], "dungeons": d.get("dungeons") or {}}
+    return {"doors": d.get("doors") or [], "checks": d.get("checks") or [], "dungeons": d.get("dungeons") or {}}
 
 
 def _family_of(gyaml):
@@ -171,9 +171,8 @@ def _view_of(d, sw):
     one's. A place of a type with no soul, like a Poe's, joins when it becomes a Keese or a Guay. The enemizer only
     swaps free slots across families, with nothing linking either way, no logic module and no name, so its absence
     holds nothing up.
-    The room locks' families, each family's mechanical dungeons and each overworld check's families are read again
-    from the placements, so the doors, the dungeon entries and the checks follow the new family. Regions go by
-    folder, so only a soulless swap moves in or out of one.
+    The room locks' families and each check's families are read again from the placements, so the doors and the
+    checks follow the new family. Regions go by folder, so only a soulless swap moves in or out of one.
     These stay ungated, with the reason in swapped[i]["why"]: one of the 8 unbound (a scene acts on it), a place
     outside the soul folders (the boss rush and Ganon's tower), and a placement that becomes a type with no soul,
     like a Guay that becomes a Poe. Poes have no soul, so a Poe is always there."""
@@ -216,12 +215,7 @@ def _view_of(d, sw):
                  "effects": [], "mechanical": False, "joined": slot["actor"]}  # finalize handles its vanilla Presence
         ps[fam].append(dict(p, gyaml=new))
     dungeons = d.get("dungeons") or {}
-    fams = {}
-    for k, e in raw.items():
-        e = dict(e, placements=ps[k])
-        if e.get("item"):
-            e["dungeons"] = sorted({p["folder"] for p in ps[k] if p["folder"] in dungeons and p.get("mechanical")})
-        fams[k] = e
+    fams = {k: dict(e, placements=ps[k]) for k, e in raw.items()}
     opens, checks = {}, {}  # (door file, door hash) / check name -> families, folders
     for k, e in fams.items():
         for p in e["placements"]:
@@ -231,10 +225,10 @@ def _view_of(d, sw):
                 checks.setdefault(c, (set(), set()))[0].add(k)
                 checks[c][1].add(p["folder"])
     doors = [dict(dr, families=sorted(opens.get((dr["file"], str(dr["hash"])), ()))) for dr in d.get("doors") or []]
-    ow = []
-    for r in d.get("overworld") or []:
+    opened = []
+    for r in d.get("checks") or []:
         fs_, folders = checks.get(r.get("location") or " -> ".join(r["exit"]), ((), ()))
-        ow.append(dict(r, families=sorted(fs_), folders=sorted(folders)))
+        opened.append(dict(r, families=sorted(fs_), folders=sorted(folders)))
     folder_ps = {}  # the regional souls, as enemy_data() makes them, from these placements
     for k, e in fams.items():
         for p in e["placements"]:
@@ -243,10 +237,8 @@ def _view_of(d, sw):
         here = folder_ps.get(folder, [])
         fams["R_" + r["code"]] = {"name": r["words"], "tokens": [], "item": r["item"], "flag": r["flag"],
                                   "display": r["display"], "figure_of": r["figure_of"], "region": folder,
-                                  "dungeon": r.get("dungeon"), "boss": r.get("boss"), "placements": here,
-                                  "dungeons": [folder] if folder in dungeons and any(p.get("mechanical")
-                                                                                     for p in here) else []}
-    return fams, {"doors": doors, "overworld": ow, "dungeons": dungeons}, swapped
+                                  "dungeon": r.get("dungeon"), "boss": r.get("boss"), "placements": here}
+    return fams, {"doors": doors, "checks": opened, "dungeons": dungeons}, swapped
 
 
 def _vanilla_presence(ps):
@@ -725,10 +717,9 @@ def _enemy_logic(world, new):
     always true and we ask for the region's soul where its enemies matter. Either way:
     - a spot whose item an enemy holds (a drops-plugin spot on a gated placement) needs that enemy's soul
     - the Deku Baba stick and nut events need the soul of the Deku Babas there
-    - entering a dungeon needs the souls of its mechanical enemies, the ones whose defeat drives something besides a
-      room's door: a chest that appears, a platform, a fuse, a story step. Doors are just absent without their soul.
-    - each overworld check a defeat opens (data "overworld", the meadow's gate and the grotto chests that appear)
-      needs the soul of the enemies there
+    - each check a defeat opens (data "checks": a chest that appears, the drop spots it drives, the exits and spots
+      behind a gate, a fuse or a platform that waits on it) needs the souls of the enemies there, and only those.
+      A room's doors are just absent without their soul, so nothing else in a dungeon waits on its enemies.
     With the enemizer it all comes from the seed's swapped placements (seed_view gives a swapped enemy its new
     family). Returns the changed spots' names."""
     fams, extra, _ = seed_view(world.settings)
@@ -780,21 +771,8 @@ def _enemy_logic(world, new):
                     reqs.append(r)
         for r in reqs:
             add(loc, r)
-    # Require the mechanical enemies' souls at every entrance from outside the dungeon.
-    for folder, dungeon in sorted(extra["dungeons"].items()):
-        reqs = sorted({req_of(k, folder) for k, e in fams.items() if not e.get("region") and e.get("item")
-                       and folder in (e.get("dungeons") or [])} - {None})
-        if not reqs:
-            continue
-        ways = [x for x in world.get_entrances()
-                if getattr(getattr(x.connected_region, "dungeon", None), "name", None) == dungeon
-                and getattr(getattr(x.parent_region, "dungeon", None), "name", None) != dungeon]
-        if not ways:
-            raise RuntimeError(f"extras_souls: no way into {dungeon} (OoTR's logic changed)")
-        for x in ways:
-            add(x, " and ".join(reqs))
-    # the overworld checks a defeat opens
-    for r in extra["overworld"]:
+    # the checks a defeat opens
+    for r in extra["checks"]:
         reqs = sorted({req_of(f, d) for f in r["families"] for d in r["folders"]} - {None})
         if not reqs:
             continue
@@ -855,8 +833,10 @@ def apply_logic(world, settings):
                 changed.append(e.name)
     if any(k == "enemy" for k, _ in new.values()):
         changed += _enemy_logic(world, new)
-    if any(k == "bean" for k, _ in new.values()):
-        world.parser.create_delayed_rules()  # here(...) with a new inner rule made new subrule events
+    if any(k in ("bean", "enemy") for k, _ in new.values()):
+        # here(...) with a new inner rule makes new subrule events (an enemy check's exit can be a here() one, like
+        # the Ice Cavern's first gate; the same inner rule reuses its event)
+        world.parser.create_delayed_rules()
     world.remake_extras_souls_rules = changed
     return changed
 
