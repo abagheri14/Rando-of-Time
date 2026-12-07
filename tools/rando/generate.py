@@ -1323,7 +1323,9 @@ def main():
         if got:  # tracker.json again with them
             build_data.seed(a.out)
     if mode != "off":  # the tracker in the game's own map, made from tracker.json (rando/native_tracker.py)
-        logic = logic_map.for_seed(a.out, settings, world) if logic_map.wanted(settings, cfg) else None
+        stones = [s["location"] for s in native_tracker.hint_stones(  # (their icons need the logic too)
+            json.load(open(os.path.join(a.out, "plan.json"), encoding="utf-8")))]
+        logic = logic_map.for_seed(a.out, settings, world, stones) if logic_map.wanted(settings, cfg) else None
         rb = native_tracker.add_to_plan(a.out, mode, logic)
         print(f"map tracker: {sum(rb['lists'].values())} icons, up to {rb['pool']} on one map")
     if not settings.create_spoiler:

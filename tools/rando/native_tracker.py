@@ -18,6 +18,8 @@ IsTreasureBoxOpen.<hash>, a borrowed flag) or a RandoChecked bit, which an expre
 placed pickups only have their object's own row (b64), which an expression can't read, so they get a RandoChecked
 bit of their own first (parity/_tracker_bits.py). The code patch still hides any icon left on a row (OBJECT_MARK).
 A check with no flag the game keeps (NPC gifts, shop items, silver rupees, scrubs, songs) has no icon yet.
+Gossip Stones aren't checks, but each one with a hint gets the stone's icon while you can reach it and read it, until
+you've read it (hint_stones).
 The game makes room for 10 icons a map; the code patch (parity/_native_tracker_code.py) makes it the seed's busiest
 map's count (pool_size).
 
@@ -270,7 +272,8 @@ def verify_got(patch, plan, romfs=None):
     file that an entry point reaches, and its save row exists."""
     import romtools
     from evfl import Evfl
-    want = set((plan.get("_native_tracker_got") or {}).values())
+    want = set((plan.get("_native_tracker_got") or {}).values()) | \
+        set((plan.get("_native_tracker_reads") or {}).values())
     if not want:
         return []
     zs = romtools.Romfs(romfs or _romfs(), os.path.join(HERE, "original")).zs
@@ -302,6 +305,83 @@ def verify_got(patch, plan, romfs=None):
     bad = [f"got flag {f}: no reachable step sets it in the patched scenes" for f in sorted(want - found)]
     added = {k for op in (plan.get("gamedata") or []) if isinstance(op, dict) for k in (op.get("add_bools") or {})}
     bad += [f"got flag {f}: no save row added" for f in sorted(want - added)]
+    return bad + verify_reads(patch, plan, romfs)
+
+
+# Gossip Stones. A stone isn't a check, but its hint is worth the trip, so every stone the seed put a hint on gets an
+# icon while you can get there and read it (logic_map works the stones out too, with OoTR's guarantee_hint) and you
+# haven't read it yet. Reading it sets a saved Bool of ours (READ_PREFIX): the stone's talk shows its hint
+# (STONE_HINT_STEP) and then asks the stone's own number, the query the stone fairies use (data/rando/fairy_map.json
+# "stones", read from the stone's event AI), and sets that stone's flag before its reaction line (STONE_HINT_NEXT).
+READ_PREFIX = "RandoRead_"
+HINT_EXP = "RandoMapHint_{:02d}"
+STONE_TEXT = "EventFlowMsg/GossipStone.msbt"
+STONE_HINT_STEP, STONE_HINT_NEXT = "Event18", "Event255"  # GossipStone: the stone's own message, then its reaction
+STONE_READ_GRAPH = "RandoHintRead"
+
+
+def _stone_map():
+    return json.load(open(os.path.join(HERE, "data", "rando", "fairy_map.json"), encoding="utf-8"))
+
+
+def hint_stones(plan):
+    """[{location, value, label, flag}] of every Gossip Stone the seed puts a hint on (plan text on its label), by the
+    number the stone answers its query with."""
+    labels = {op.get("label") for op in plan.get("text") or [] if op.get("file") == STONE_TEXT}
+    out = {}
+    for sp in _stone_map()["spots"].values():
+        if sp.get("kind") == "stone" and sp["label"] in labels:
+            out[sp["stone"]] = {"location": sp["stone"], "value": int(sp["value"]), "label": sp["label"],
+                                "flag": READ_PREFIX + got_name(sp["stone"])[len(GOT_PREFIX):]}
+    return sorted(out.values(), key=lambda x: x["value"])
+
+
+def stone_read_ops(stones):
+    """The plan's event ops: after a stone shows its hint, its number picks the step setting its flag."""
+    st = _stone_map()["stones"]
+    f, on = st["flow"], "@" + STONE_HINT_NEXT
+    by = {x["value"]: x for x in stones}
+    nodes = {"q": {"actor": st["actor"], "query": st["query"], "params": {},
+                   "cases": {v: (f"r{v}" if v in by else on) for v in range(41)}}}
+    for v, x in sorted(by.items()):
+        nodes[f"r{v}"] = {"actor": "GameDataActor", "action": "EventTriggerSetGameDataBool",
+                          "params": {"GameDataName": x["flag"], "Value": True, "Index": -1}, "next": on}
+    return [{"file": f, "flowchart": f, "add_graph": STONE_READ_GRAPH, "start": "q", "nodes": nodes},
+            {"file": f, "flowchart": f, "event": STONE_HINT_STEP, "next": f"{STONE_READ_GRAPH}_q"}]
+
+
+def verify_reads(patch, plan, romfs=None):
+    """[problem, ...] for the stones' read flags (plan "_native_tracker_reads"): in the patched stone flow the hint step
+    goes to the stone query, and each stone's number sets its own flag and goes on to the reaction line."""
+    import romtools
+    from evfl import Evfl
+    reads = plan.get("_native_tracker_reads") or {}
+    if not reads:
+        return []
+    st = _stone_map()["stones"]
+    path = os.path.join(patch, "Event", "EventFlow", st["flow"] + ".bfevfl.zs")
+    if not os.path.exists(path):
+        return [f"stone read flags: {st['flow']} isn't in the patch"]
+    zs = romtools.Romfs(romfs or _romfs(), os.path.join(HERE, "original")).zs
+    fc = Evfl(zs.decompress(open(path, "rb").read())).flowcharts[0]
+    ev, acts = fc["events"], fc["actors"]
+    by = {e["name"]: i for i, e in enumerate(ev)}
+    hint, after = by.get(STONE_HINT_STEP), by.get(STONE_HINT_NEXT)
+    q = ev[ev[hint]["next"]] if hint is not None and ev[hint].get("next") is not None else None
+    if q is None or q["type"] != "switch" or acts[q["actor"]]["queries"][q["query"]] != st["query"]:
+        return [f"stone read flags: {STONE_HINT_STEP} doesn't go on to the stone's {st['query']}"]
+    want = {x["value"]: x["flag"] for x in hint_stones(plan) if x["location"] in reads}
+    bad = []
+    for c in q["cases"]:
+        e = ev[c["next"]]
+        flag = (((e.get("params") or {}).get("items") or {}).get("GameDataName") or {}).get("value")
+        if c["value"] in want:
+            sets = e["type"] == "action" and acts[e["actor"]]["actions"][e["action"]] == "EventTriggerSetGameDataBool"
+            if not sets or flag != want.pop(c["value"]) or e.get("next") != after:
+                bad.append(f"stone read flags: stone {c['value']} doesn't set its flag and go on to {STONE_HINT_NEXT}")
+        elif c["next"] != after:
+            bad.append(f"stone read flags: stone {c['value']} doesn't go on to {STONE_HINT_NEXT}")
+    bad += [f"stone read flags: no case for stone {v}" for v in sorted(want)]
     return bad
 
 
@@ -591,6 +671,7 @@ def _names_taken(plan, checks, mapparam):
             elif key.startswith("add_") and key != "add_seeded_ints" and isinstance(rows, dict):
                 taken |= {murmur3_32(name) for name in rows}
     taken |= {murmur3_32(EXP_NAME.format(n)) for n in range(checks)}
+    taken |= {murmur3_32(HINT_EXP.format(v)) for v in range(41)}  # the Gossip Stones' icons
     return taken | {murmur3_32(OBJECT_EXP.format(lv)) for lv in list(mapparam) + ["Field"]}
 
 
@@ -689,6 +770,37 @@ def plan_sections(out_dir, compass=False, mapparam=None, logic=None):
                                   "InstanceID": int(r["hash"]), "Trans": [float(x) for x in (way or r["pos"])]})
             per_level[r["level"]] += 1
             report["icons"] += 1
+    from parity import _map_icons
+    stone = _map_icons.icon_type("gossip_stone")
+    for s in hint_stones(plan):  # each hinted Gossip Stone, where its fairy's spot is, while unread (and in logic)
+        placed = [r for r in recs.get(f"{s['location']} Fairy", []) if r.get("level") in mapparam and r.get("pos")]
+        placed = [dict(r, level=m) for r in placed for m in sub_maps(r, mapparam)]
+        placed += [dict(r, level=r["level"] + "_Alternative") for r in placed
+                   if r["level"] + "_Alternative" in mapparam]
+        placed = own_maps(placed)
+        if not placed:
+            report["Gossip Stones with no spot on a map"] += 1
+            continue
+        in_logic = True if logic is None else logic.terms_of([s["location"]])
+        if not in_logic:
+            report["Gossip Stones never in logic"] += 1
+            continue
+        gate = [[0, f"DungeonInfo.{placed[0]['level']}.IsGetCompass"]] if compass and placed[0]["level"] in COMPASS \
+            else []  # a dungeon's stone waits for its compass too, like its checks
+        name, got = HINT_EXP.format(s["value"]), [[0, s["flag"]]]
+        exps[name] = (got + [[5]], gate + [[3]] if gate else [])  # not read yet (and in logic: its steps go at the end)
+        if in_logic is not True:
+            pending[name] = (in_logic, logic_map.MAX_STEPS - len(got) - 3 - len(exps[name][1]))
+        for r in placed:
+            fi = _floor_index(mapparam[r["level"]], r)
+            path = f"{r['level']}.Floor.{fi}.Facility" if fi is not None else f"{r['level']}.Facility"
+            way = (r.get("entrance") or {}).get("pos") if fi is None else None  # a grotto's stone: its way in
+            entries[path].append({"GameDataHashName": name, "IconType": stone, "HeartPieceHash0": 0,
+                                  "HeartPieceHash1": 0, "InstanceID": int(r["hash"]),
+                                  "Trans": [float(x) for x in (way or r["pos"])]})
+            per_level[r["level"]] += 1
+            report["icons"] += 1
+            report["Gossip Stone icons"] += 1
     for path, values in entries.items():  # field maps: spread shared spots, keep every icon on the drawing
         if ".Floor." not in path:
             arrange(path.split(".")[0], values)
@@ -737,8 +849,13 @@ def add_to_plan(out_dir, mode, logic=None):
     plan = json.load(open(p, encoding="utf-8"))
     plan["byml"] = plan.get("byml", []) + ops
     old = plan.get("gamedata")
-    plan["gamedata"] = ([] if old is None else [old] if isinstance(old, dict) else list(old)) + [
-        {"add_boolexp": exps}]
+    stones = [s for s in hint_stones(plan) if HINT_EXP.format(s["value"]) in exps]
+    # the stones' read flags (set once their hint shows) go in before the expressions that read them
+    plan["gamedata"] = ([] if old is None else [old] if isinstance(old, dict) else list(old)) + (
+        [{"add_bools": {s["flag"]: False for s in stones}}] if stones else []) + [{"add_boolexp": exps}]
+    if stones:
+        plan["events"] = plan.get("events", []) + stone_read_ops(stones)
+        plan["_native_tracker_reads"] = {s["location"]: s["flag"] for s in stones}
     plan["exefs"] = plan.get("exefs", []) + [{"file": code.PATCH_FILE, "text": code.pchtxt(n)}]
     # the map switches: hide a kind of icon from Longshot's Insert menu (the Mods tab), while playing
     plan["cheats"] = plan.get("cheats", []) + [{"file": code.CHEATS_FILE, "text": code.cheats()}]

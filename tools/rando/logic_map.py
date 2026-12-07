@@ -269,9 +269,10 @@ class Compiler:
     its own rule (nodes of self.g; any term true means in logic). Kept apart so a room's reach is one formula that
     all its checks share instead of being written into each one. And per drop atom the formulas use, its formula
     (self.fixdefs[atom], a node). srv is a tools/tracker/logic_server.LogicServer: its world, starting items, placed
-    items and fixed contents."""
+    items and fixed contents. extra: names of other spots to work out too, the Gossip Stones the map shows (their
+    hint needs reading, OoTR's guarantee_hint, on top of their own rule)."""
 
-    def __init__(self, srv):
+    def __init__(self, srv, extra=()):
         import RuleParser
         import State
         import world_settings
@@ -301,6 +302,11 @@ class Compiler:
         self.check = {}
         for name, loc in srv.checks:
             self.check[name] = [(1, 1)] if loc is None else self._terms(loc)
+        if extra:
+            locs = {loc.name: loc for loc in self.world.get_locations()}
+            readable = self.call(self.guarantee, None, None, 0)
+            for name in extra:
+                self.check[name] = [] if name not in locs else self._terms(locs[name], readable)
         self._definitions()
 
     # formulas
@@ -522,12 +528,13 @@ class Compiler:
         self.ev[key] = (f, [(d, self.ver[d]) for d in deps])
         return f
 
-    def _terms(self, loc):
+    def _terms(self, loc, also=True):
         out = []
         for a in AGES:
             r = self.node(self.norm(self.reach_r.get((loc.parent_region.name, a), False)))
             if r:
-                s = self.node(self.norm(self.spot(loc, a)))
+                rule = self.spot(loc, a)
+                s = self.node(self.norm(rule if also is True else self.f_and(rule, also)))
                 if s:
                     out.append((r, s))
         return out
@@ -1010,14 +1017,14 @@ class LogicMap:
         return out
 
 
-def for_seed(out_dir, settings, world):
+def for_seed(out_dir, settings, world, extra=()):
     """A LogicMap for the seed being generated into out_dir (its tracker.json, spoiler.json and settings_used.json
-    written, the filled world in memory)."""
+    written, the filled world in memory). extra: Compiler's other spots (the map's Gossip Stones)."""
     sys.path.insert(0, os.path.join(HERE, "tools", "tracker"))
     import logic_server
     with contextlib.redirect_stdout(sys.stderr):
         srv = logic_server.LogicServer(out_dir, log=lambda m: None, built=(settings, world))
-    return LogicMap(Compiler(srv))
+    return LogicMap(Compiler(srv, extra))
 
 
 # Checking a seed's map logic

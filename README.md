@@ -543,7 +543,8 @@ playthrough, hints and spoiler log. The copy in `vendor/ootr/` is pinned, MIT an
     opening and credits movies can be skipped), `remake_fishing_any_fish` (the pond owner's prizes for any fish),
     `remake_faster_skull_kid` (one 6-note turn of the Skull Kids' ocarina game) and `remake_native_tracker` (the tracker in the game's own map: every check
     you can get right now is an icon on the pause map and the minimap, there as soon as you have what it needs and
-    gone once you get it, and with "compass" a dungeon's icons also wait for its compass. `rando/native_tracker.py`
+    gone once you get it (every Gossip Stone with a hint too, until you've read it), and with "compass" a dungeon's
+    icons also wait for its compass. `rando/native_tracker.py`
     makes the icons from the seed's tracker data, `rando/logic_map.py` turns the seed's logic into the game's own
     expression flags, and a code patch, `parity/_native_tracker_code.py`, makes room for them. If the map gets too busy,
     Longshot's Insert menu has a switch for each kind of icon in the Mods tab, under the mod: Gossip Stones, pots,

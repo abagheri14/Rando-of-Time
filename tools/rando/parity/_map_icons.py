@@ -197,6 +197,8 @@ BY_NAME = [
     (r"\bStorms Grotto\b", "song_storms"),            # everything in a grotto the Song of Storms opens
     (r"\b(Storms|Oasis) Fairy\b", "song_storms"),     # fairies the Song of Storms calls
     (r"\bSun Fairy\b", "song_sun"),                   # fairies the Sun's Song calls
+    (r"\bGossip Stone Big Fairy$", "song_storms"),    # a stone's big fairy, the Song of Storms calls it
+    (r"\bGossip Stone Fairy$", "fairy"),              # a stone's fairy (the stone's own picture is its hint)
     (r"\bButterfly Fairy\b", "butterfly"),
     (r"\b(Fairy Grotto|Scrubs) Fairy\b", FOUNTAIN),     # a fairy fountain (the Shield Grave's are free fairies)
     (r"^LH Underwater Item$", "ruto_letter"),           # Ruto's Letter, in its bottle
