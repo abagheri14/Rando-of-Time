@@ -54,7 +54,7 @@ PY_CHECK = ("import numpy, numpy.linalg, PIL.Image, PIL.ImageFont, PIL.features,
 SKIP_DIRS = {"__pycache__", ".git", "site-packages", "test", "tests", "idlelib", "turtledemo", "ensurepip",
              "Doc", "include", "Scripts", "libs", "lib2to3", "pydoc_data"}  # venv stays in, OoTR's Utils imports it
 
-README = """Rando of Time 0.9.21
+README = """Rando of Time 0.9.22
 ====================
 A randomizer for the Ocarina of Time remake.
 
