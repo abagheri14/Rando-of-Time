@@ -513,9 +513,13 @@ def _potion_spec(o, item, name, world, pour):
     """The reward spec for OoTR item `item` at Potion Shop location `name`. Ice traps, other players' items, dungeon
     items and progressive items go the way our other checks give them (_target), the rest the way core NPC gifts do
     (generate.plugin_item: the trade items, Recovery Hearts). With `pour` (the bug reward, whose vanilla step pours
-    into the bottle) the spec is always a call."""
+    into the bottle) the spec is always a call. A soul or the Skeleton Key calls its own give entry, like it does
+    everywhere that isn't a core scene location (plugin_item only knows those)."""
     d = DATA["potion_shop"]
     t = _target(item, name)
+    so = sys.modules.get("parity.extras_souls")
+    if t is None and so is not None and so.call_target(item):
+        return {"item": "Obj_Rupee_Blue", "call": so.call_target(item)}  # ("item" is never given, as below)
     if t is None:
         import generate
         got = generate.plugin_item(generate.plugins(), item, name, world)
