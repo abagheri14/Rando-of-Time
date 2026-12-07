@@ -21,3 +21,19 @@ export interface Chest {
 }
 
 export const chests: readonly Chest[] = [];
+
+export interface SignSpot extends Spot {
+  front: boolean;         // it reads from the front only (the back gets Navi's line)
+}
+
+export interface Sign {
+  name: string;           // the place's name in the spoiler log
+  id: string;             // its own flag (and its anchor's name)
+  spots: SignSpot[];      // where it is: the child's map first when both ages' maps have it
+  expect: string;         // the spoiler's item
+  accept: string[];       // the item names the game may hand over for it
+  note: string;
+  ammo?: { owners: string[]; without: string[] }; // like a chest's: what it gives with no container for it
+}
+
+export const signs: readonly Sign[] = [];

@@ -1,8 +1,8 @@
 """In-game tests on Longshot 4.0: the game plays a seed by itself and checks it. No window, and nothing of yours is
 touched.
 
-  python tools/ingame/run.py SEED [--chests N|all] [--shots] [--save SLOT_FOLDER] [--timeout SECONDS]
-                             [--longshot FOLDER]
+  python tools/ingame/run.py SEED [--chests N|all] [--signs N|all|MAP] [--shots] [--save SLOT_FOLDER]
+                             [--timeout SECONDS] [--longshot FOLDER]
 
 SEED is a folder generate.py made, with make_patch's patch in it (plan.json and patch/). Longshot's test mode does the
 playing: it loads a save, runs the tests in tools/ingame/mod/test (TypeScript, Longshot's own test API), writes the
@@ -11,6 +11,9 @@ results and quits. What the tests check:
 - chests: Link goes to some of the seed's chests (6 unless --chests says otherwise, `all` for every one), opens each
   one, and the item the game hands him has to be the one the plan put there. The test mod walks him there itself
   (mod/src/driver.ts) and the tests read how each one went from its log.
+- signs (with --signs): Link reads the seed's plain signs (the ones on the game's shared sign scene, Shuffle Signs)
+  from the front, and each has to give its own item, and nothing when he reads it again. --signs takes a number, all,
+  or a map's name (KokiriForest_Child) for that map's signs.
 
 It all lives in <launcher folder>/rando-of-time/tests, away from your own profile and builds:
 - game/: a copy of the game Longshot builds just for the tests (about 3 GB, once per Longshot version). It's built
@@ -275,9 +278,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("seed", help="a folder generate.py made, with its patch built")
     ap.add_argument("--chests", default="6", help="how many of the seed's chests to open, or all")
+    ap.add_argument("--signs", default="0", help="how many of the seed's plain signs to read, all, or a map's name")
     ap.add_argument("--save", help="the slot folder to copy as the tests' save (default: your newest save)")
     ap.add_argument("--timeout", type=int,
-                    help="seconds before the run is stopped (default: 10 min, plus 40 s a chest)")
+                    help="seconds before the run is stopped (default: 10 min, plus 40 s a chest, 60 s a sign)")
     ap.add_argument("--longshot", help="Longshot's launcher folder (default: the one the tools find)")
     ap.add_argument("--shots", action="store_true", help="a screenshot of each item Link gets (run/shots/)")
     a = ap.parse_args()
@@ -301,13 +305,16 @@ def main():
     mods = os.path.join(run, "mods")
     seed_mod(romfs, seed, os.path.join(mods, longshot_game.MOD_FOLDER))
     limit = None if a.chests == "all" else int(a.chests)
-    cases = {"chests": casemod.chests(romfs, seed, limit)}
+    sign_pick = None if a.signs == "all" else int(a.signs) if a.signs.isdigit() else a.signs
+    cases = {"chests": casemod.chests(romfs, seed, limit) if limit != 0 else [],
+             "signs": casemod.signs(romfs, seed, sign_pick) if sign_pick != 0 else []}
     test_mod(os.path.join(mods, TEST_MOD), cases)
     with open(os.path.join(run, "cases.json"), "w", encoding="utf-8") as f:
         json.dump(cases, f, indent=1)
 
-    timeout = a.timeout or 600 + 40 * len(cases["chests"])
-    say(f"playing seed {os.path.basename(seed)} from a copy of {save}: {len(cases['chests'])} chest(s)")
+    timeout = a.timeout or 600 + 40 * len(cases["chests"]) + 60 * len(cases["signs"])
+    say(f"playing seed {os.path.basename(seed)} from a copy of {save}: {len(cases['chests'])} chest(s), "
+        f"{len(cases['signs'])} sign(s)")
     start = time.time()
     exe = os.path.join(gdir, "longshot-game.exe")
     env = {"LONGSHOT_PROFILE": prof, "HOS_MOD_TESTS_TIMEOUT": str(timeout)}

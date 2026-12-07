@@ -1,8 +1,9 @@
 """What the in-game tests check for a seed (tools/ingame/run.py), and how a run went.
 
 chests(): the seed's chests, each with the map that places it, where it stands and which way it faces (from the
-game's own map files), and the item the plan put in it. report(): the game's results.json plus what the test mod
-wrote to the log, as lines for people.
+game's own map files), and the item the plan put in it. signs(): the same for the signs that share the game's plain
+sign scene (Shuffle Signs). report(): the game's results.json plus what the test mod wrote to the log, as lines for
+people.
 """
 import json
 import math
@@ -116,6 +117,61 @@ def chests(romfs, seed, limit=None):
     always = lambda c: not all(s["later"] for s in c["spots"])
     order = sorted(order, key=lambda m: not any(always(c) for c in by_map[m]))  # (stable: keeps the age order)
     return [next((c for c in by_map[m] if always(c)), by_map[m][0]) for m in order[:limit]]
+
+
+def _ootr_accepted(item):
+    """accepted() for an OoTR item name (the spoiler's), or None for one the game hands over as no item (an ice trap,
+    another player's item)."""
+    import progressive
+    if item in progressive.PROGRESSIVE:
+        return accepted(item)
+    names = json.load(open(os.path.join(REPO, "config", "item_map.json"), encoding="utf-8"))["items"]
+    return accepted(names[item]) if names.get(item) else None
+
+
+def signs(romfs, seed, which=None):
+    """The seed's signs on the plain shared sign scene (plan "_extras_shared_signs") as test cases, grouped by map
+    like the chests. Each has where it stands and which way it faces, whether it reads from the front only, and the
+    item the spoiler puts there. `which`: None for all, a number for the first that many, or a map's name
+    (KokiriForest_Child) for the ones there. Signs whose item isn't an item of this game (an ice trap) are left out.
+    Ammo with no container for it gives what the seed's remake_ammo_without_container says (a Blue Rupee or nothing),
+    like a chest's."""
+    from romtools import Romfs, byml_load
+    sys.path.insert(0, os.path.join(TOOLS, "rando"))
+    from parity import _ammo
+    plan = json.load(open(os.path.join(seed, "plan.json"), encoding="utf-8"))
+    names = json.load(open(os.path.join(REPO, "config", "item_map.json"), encoding="utf-8"))["items"]
+    rupee = plan.get("_ammo_no_container", _ammo.DEFAULT) == "blue_rupee"
+    rb = plan.get("_extras_shared_signs") or {}
+    spec = json.load(open(os.path.join(REPO, "data", "rando", "extras_npcs.json"), encoding="utf-8"))
+    by_flag = {s["own_flag"]: n for n, s in spec["signs"]["locations"].items() if "own_flag" in s}
+    placed = json.load(open(os.path.join(seed, "spoiler.json"), encoding="utf-8")).get("locations") or {}
+    fs, files, by_map = Romfs(romfs), {}, {}
+    for flag, r in sorted(rb.items()):
+        name = by_flag.get(flag, flag)
+        item = placed.get(name)
+        item = item.get("item") if isinstance(item, dict) else item
+        accept = _ootr_accepted(item)
+        if not accept:
+            continue
+        spots = []
+        for p in r["places"]:
+            if p["file"] not in files:
+                files[p["file"]] = {str(a.get("Hash")): a for a in byml_load(fs.read(p["file"]))[0].get("Actors") or []}
+            level = _level_of(p["file"])
+            spots.append({"map": level, "age": _age_of(level), "pos": p["pos"],
+                          "yaw": facing((files[p["file"]].get(p["hash"]) or {}).get("Rotate")), "later": False,
+                          "front": p["row"].endswith("OnlyFront")})
+        spots.sort(key=lambda s: (s["age"] != "child", s["map"]))
+        owners = _ammo.owners_of(names.get(item) or "")
+        ammo = {"ammo": {"owners": owners, "without": accepted(_ammo.RUPEE) if rupee else []}} if owners else {}
+        by_map.setdefault(spots[0]["map"], []).append({"name": name, "id": flag, "spots": spots, "expect": item,
+                                                       "accept": accept, "note": f"{name}: {item} ({flag})", **ammo})
+    order = sorted(by_map, key=lambda m: ({"child": 0, "adult": 1}.get(_age_of(m), 2), m))
+    out = [c for m in order for c in by_map[m]]
+    if isinstance(which, str):
+        return [c for c in out if c["spots"][0]["map"] == which]
+    return out if which is None else out[:which]
 
 
 def _log_lines(path):

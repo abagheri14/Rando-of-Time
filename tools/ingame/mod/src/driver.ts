@@ -1,5 +1,5 @@
-// The driver: takes Link to each chest of the seed (src/cases.ts) and opens it, one after another, and writes how each
-// one went to the log for test/2-chests.test.ts to check.
+// The driver: takes Link to each chest of the seed (src/cases.ts) and opens it, one after another, then to each sign
+// and reads it twice, and writes how each one went to the log for test/2-chests.test.ts and test/3-signs.test.ts.
 //
 // Why the mod does this and not the tests: Longshot's test mode runs the tests' code on its own, and the moves it
 // makes from there (setPosition, setRotation) never reach Link. The same calls from the mod itself work.
@@ -11,8 +11,8 @@ import { pad } from "longshot/input";
 import type { PadButton } from "longshot/input";
 import { flags, frame, state } from "longshot/game";
 import { destinations, travel } from "longshot/world";
-import { chests } from "./cases.ts";
-import type { Chest, Spot } from "./cases.ts";
+import { chests, signs } from "./cases.ts";
+import type { Chest, Sign, SignSpot, Spot } from "./cases.ts";
 
 export interface Outcome {
   i: number;
@@ -24,7 +24,22 @@ export interface Outcome {
   done: boolean | null;    // flags.placement afterwards (this game build doesn't keep chests there: for the record)
 }
 
+export interface SignOutcome {
+  i: number;
+  status: "read" | "skipped" | "failed";
+  why: string;
+  granted: string[];       // what reached Link's inventory from the first read
+  again: string[];         // and from the second
+  side: number | null;     // which way round the sign he read it from (0: straight in front)
+  owned: boolean | null;   // for ammo: whether Link had its container when he read it
+}
+
 const STAND = 1.1;               // metres from the chest's middle, where a player stands to open it
+// Where Link tries to read a sign from: [degrees round from its front, metres from it]. Straight in front first, then a
+// little to each side (a sign beside a door: there A may take the door), then behind and beside it in case its front
+// is the other way. A read from anywhere but the front gives nothing and leaves the item there.
+const READ_AT: [number, number][] = [[0, 1.0], [0, 1.6], [0, 2.3], [35, 1.3], [-35, 1.3], [180, 1.0], [180, 1.6],
+  [90, 1.2], [-90, 1.2]];
 const SIDES = [0, 90, 180, -90]; // which side of the chest to try: the one that worked most so far goes first
 const wins: Record<number, number> = {};
 
@@ -183,7 +198,8 @@ async function arrive(i: number, c: Spot): Promise<string | null> {
       await frames(60 * 4); // the game takes one travel every 8 s
     }
   }
-  return state().map === c.map ? null : `Link couldn't get to ${c.map} (he's in ${state().map})`;
+  if (state().map !== c.map) return `Link couldn't get to ${c.map} (he's in ${state().map})`;
+  return (await settle()) ? null : `a scene in ${c.map} didn't end (${state().mode})`;
 }
 
 async function open(i: number, c: Chest): Promise<Outcome> {
@@ -197,13 +213,14 @@ async function open(i: number, c: Chest): Promise<Outcome> {
 
 async function openAt(i: number, c: Chest, spot: Spot): Promise<Outcome> {
   const out: Outcome = { i, status: "failed", why: "", granted: [], side: null, owned: null, done: null };
-  const from = tick;
+  let from = tick;
   const since = () => seen.filter((s) => s.tick >= from);
   // (a chest's opening sends no items.checked in this game build: what it gives, or its flag, says it opened)
   const opened = () => since().some((s) => s.granted || s.checked === c.id) || flags.placement(c.id) === true;
   try {
     const away = await arrive(i, spot);
     if (away) return { ...out, why: away };
+    from = tick; // (not what a scene on the way gave)
     if (flags.placement(c.id) === true) {
       return { ...out, status: "skipped", why: "the test save has it opened already" };
     }
@@ -225,6 +242,7 @@ async function openAt(i: number, c: Chest, spot: Spot): Promise<Outcome> {
           : `no chest there in ${spot.map}` };
       }
       if (c.ammo) out.owned = c.ammo.owners.some((o) => (items.held(o) ?? 0) > 0);
+      await emptyWallet();
       // A every 40 frames for up to 12 s: it opens the chest, then moves the item's scene and text along (a big
       // item counts as given only once its text goes)
       look(i, `side-${side}`);
@@ -261,10 +279,103 @@ async function openAt(i: number, c: Chest, spot: Spot): Promise<Outcome> {
   }
 }
 
+// ---- one sign ----
+
+// Each read starts with an empty wallet. A few dozen signs' rupees fill it, and then a rupee from a sign only says
+// "Your wallet is stuffed", with no item to see.
+async function emptyWallet(): Promise<void> {
+  if ((player.state()?.rupees ?? 0) > 0 && player.set({ rupees: 0 })) await frames(2);
+}
+
+// Play has to hold for a moment first. Arriving can start a scene of its own (Saria on the Kokiri Forest bridge), and
+// A pressed for a sign would only move that scene along.
+async function settle(seconds = 90): Promise<boolean> {
+  const end = tick + seconds * 60;
+  let steady = 0;
+  while (steady < 90 && tick < end) {
+    if (inPlay()) {
+      steady++;
+      await frames(1);
+    } else {
+      steady = 0;
+      await unstick(5);
+    }
+  }
+  return steady >= 90;
+}
+
+// When the last readFrom pressed A: what was granted from then on came from the sign.
+let pressedAt = 0;
+
+/** Puts Link `dist` m from the sign on `side` (0: in front), facing it, and presses A until a scene starts. Then A
+ * through the text and any item's scene until he's back in play. False when no scene started. */
+async function readFrom(spot: SignSpot, side: number, dist: number): Promise<boolean> {
+  const [x, y, z] = spot.pos;
+  const a = ((spot.yaw + side) * Math.PI) / 180;
+  if (!(await place({ x: x + Math.sin(a) * dist, y: y + 0.15, z: z + Math.cos(a) * dist }))) return false;
+  turn(spot.yaw + side + 180);
+  await frames(8);
+  if (!(await settle())) return false;
+  pressedAt = tick;
+  for (let k = 0; k < 4 && inPlay(); k++) {
+    await tap("a");
+    await until(() => !inPlay(), 30);
+  }
+  if (inPlay()) return false;
+  for (let k = 0; k < 40 && !inPlay(); k++) {
+    await tap("a");
+    await frames(20);
+  }
+  await unstick(20);
+  await frames(30);
+  return true;
+}
+
+async function read(i: number, s: Sign): Promise<SignOutcome> {
+  let last: SignOutcome = { i, status: "skipped", why: "", granted: [], again: [], side: null, owned: null };
+  for (const spot of s.spots) {
+    last = await readAt(i, s, spot);
+    if (last.status !== "skipped") break;
+  }
+  return last;
+}
+
+async function readAt(i: number, s: Sign, spot: SignSpot): Promise<SignOutcome> {
+  const out: SignOutcome = { i, status: "failed", why: "", granted: [], again: [], side: null, owned: null };
+  const got = (from: number) => seen.filter((e) => e.tick >= from && e.granted).map((e) => e.granted!).slice(0, 8);
+  try {
+    let at: [number, number] | null = null;
+    for (const [side, dist] of READ_AT) {
+      const away = await arrive(i, spot); // (again after each try: a door beside the sign may have taken him in)
+      if (away) return { ...out, why: away };
+      if (s.ammo && out.owned === null) out.owned = s.ammo.owners.some((o) => (items.held(o) ?? 0) > 0);
+      await emptyWallet();
+      if (!(await readFrom(spot, side, dist))) continue;
+      look(i, `read-${side}-${dist}`);
+      at = [side, dist];
+      out.side = side;
+      out.granted = got(pressedAt);
+      if (out.granted.length) break;
+    }
+    if (at === null) {
+      look(i, "not-read");
+      log.info(`rot near ${JSON.stringify({ i, map: spot.map, near: around(...spot.pos) })}`);
+      return { ...out, why: "pressing A all round it didn't start a scene" };
+    }
+    if (await arrive(i, spot)) return { ...out, why: "Link couldn't get back for the second read" };
+    await emptyWallet();
+    if (!(await readFrom(spot, at[0], at[1]))) return { ...out, why: "it didn't read a second time" };
+    out.again = got(pressedAt);
+    return { ...out, status: "read" };
+  } catch (e) {
+    return { ...out, why: `the driver threw: ${e}` };
+  }
+}
+
 // ---- the run ----
 
 async function run() {
-  if (!chests.length) return;
+  if (!chests.length && !signs.length) return;
   // the save loads, and the test mode's own start settles first
   let steady = 0;
   while (steady < 240) {
@@ -278,8 +389,13 @@ async function run() {
     o.why = o.why.slice(0, 110); // (the tests read a log line's first 200 characters or so)
     log.info(`rot case ${JSON.stringify(o)}`);
   }
+  for (let i = 0; i < signs.length; i++) {
+    const o = await read(i, signs[i]);
+    o.why = o.why.slice(0, 110);
+    log.info(`rot sign ${JSON.stringify(o)}`);
+  }
   padFilter?.off();
-  log.info(`rot done ${chests.length}`);
+  log.info(`rot done ${chests.length + signs.length}`);
 }
 
 export function start() {
