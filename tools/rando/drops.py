@@ -3178,19 +3178,17 @@ def fall_ops(actors, romfs=DEFAULT_ROMFS):
 # renamed and has IsEnableAttention true from the start, since nothing in the carrier's AI would raise it. Junk given by
 # the carrier (QUIET_JUNK) then skips the hold-up and the window in the hook (parity/_songs_trade_lake.py quiet give).
 TOUCH_TYPES = (DISGUISE_ACTOR,)
-# The heart pieces placed in levels (vanilla ones, and the freestanding rupees made heart pieces, the "get_scene" spots)
-# are taken by touch too, like OoTR's freestanding items. Otherwise ammo at such a spot asks for a button and gets held
-# up. Obj_Heart_Piece's ActorParam is in three packs (its own, the carrier's and Dampe's digging hole's), so
-# heart_touch_ops gives each of them the touch attention and blackboard (_touch_ops) and sets the ActorParam the same
-# everywhere (packpaths rule). A heart piece still plays the get scene on touch (no DefaultAutoGet). A real item is held
-# up as before, and junk is given quietly (parity/drops.py "quiet").
-HEART_TOUCH_TYPES = ("Obj_Heart_Piece",)
-# Where a level places no heart piece (the Deku Tree and the other dungeons), a freestanding rupee or heart that gets
-# another item becomes the level's heart container instead ("as"). That one asks for the button too
-# (Item_Catch_Heart_Container), so it gets taken by touch the same way (heart_touch_ops). Its blackboard has the
-# DropItem table already, with IsEnableAttention off until its drop AI turns it on. Our copy of the table takes its
-# place with the key on from the start (_touch_ops), like the heart pieces', so the touch never waits on that AI.
-TURNED_TOUCH_TYPES = HEART_TOUCH_TYPES + ("Obj_Heart_Container",)
+# The heart pieces and heart containers placed in levels (vanilla ones, the bosses' hearts, and the freestanding rupees
+# and hearts made hearts, the "get_scene" spots) are taken by touch too, like OoTR's freestanding items. Otherwise ammo
+# at such a spot asks for a button and gets held up. Where a level places no heart piece (the Deku Tree and the other
+# dungeons), a freestanding spot that gets another item becomes the level's heart container ("as"). Obj_Heart_Piece's
+# ActorParam is in three packs (its own, the carrier's and Dampe's digging hole's), so heart_touch_ops gives each of
+# them the touch attention and blackboard (_touch_ops) and sets the ActorParam the same everywhere (packpaths rule).
+# Obj_Heart_Container's blackboard has the DropItem table already, with IsEnableAttention off until its drop AI turns
+# it on: our copy of the table takes its place with the key on from the start, so the touch never waits on that AI. A
+# heart still plays the get scene on touch (no DefaultAutoGet). A real item is held up as before, and junk is given
+# quietly (parity/drops.py "quiet").
+HEART_TOUCH_TYPES = ("Obj_Heart_Piece", "Obj_Heart_Container")
 TOUCH_ATTENTION = "Component/AttentionSenderParam/AutoPickUpItem.game__component__AttentionSenderParam.bgyml"
 TOUCH_CLIENTS = ("Attention/ClientParam/Auto_Item_Catch.game__attention__ClientParam.bgyml",
                  "Attention/ClientParam/LookOnly_Middle_Small.game__attention__ClientParam.bgyml")
@@ -9189,15 +9187,15 @@ def plan_ops(assignments, allow=(), drop_map=None, romfs=None, scene=(), empty="
         out["ainb"] = out.get("ainb", []) + gs["ainb"]
     touch = sorted({(e["get_scene"].get("as") or p["actor"]) for e in scene_spots for p in e["placements"]}
                    & set(HEART_TOUCH_TYPES))
-    for actor in touch:  # the heart spots' heart pieces are taken by touch (HEART_TOUCH_TYPES)
+    for actor in touch:  # the heart spots' hearts are taken by touch (HEART_TOUCH_TYPES)
         out["packs"] = out.get("packs", []) + heart_touch_ops(actor, romfs or DEFAULT_ROMFS)
-    # A rupee or heart turned into a heart, as the get scene's carrier ("as") or by a type swap (a Piece of Heart or a
-    # Heart Container at a freestanding rupee), was a touch pickup in the game, so the heart is taken by touch too.
+    # So is every other heart a freestanding spot ends as: a get scene's carrier ("as"), a type swap (a Piece of Heart or
+    # a Heart Container at a freestanding rupee), or a boss's heart keeping its Heart Container.
     ends_as |= {(e["get_scene"]["as"], p["actor"]) for e in scene_spots if e["get_scene"].get("as") for p in e["placements"]}
-    turned = {t for t, was in ends_as if t != was}
-    for actor in sorted(turned & set(TURNED_TOUCH_TYPES) - set(touch)):  # (TURNED_TOUCH_TYPES)
+    ends = {t for t, _ in ends_as}
+    for actor in sorted(ends & set(HEART_TOUCH_TYPES) - set(touch)):
         out["packs"] = out.get("packs", []) + heart_touch_ops(actor, romfs or DEFAULT_ROMFS)
-    touch = sorted(set(touch) | (turned & set(TURNED_TOUCH_TYPES)))
+    touch = sorted(set(touch) | (ends & set(HEART_TOUCH_TYPES)))
     if touch:
         out["_drops_heart_touch"] = touch
     if fallthrough:  # the disguised trap's freeze creates the ice-trap attacker (generate.py adds it once)
