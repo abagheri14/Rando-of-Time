@@ -7469,8 +7469,10 @@ def item_display(item, romfs=DEFAULT_ROMFS, ammo_switch=False):
 
 # Items config/item_map.json has no chest actor for, matched by the start of their OoTR name. The dungeons plugin
 # gives them through scene calls (our own shuffles). Each gets the model the remake's pickups, chests or weapon show.
+# The Skeleton Key shows the small key, as it does in a chest (parity/dungeons.py SKELETON_CARRIER) and on a shelf.
 # More come from config/hold_up.json "displays" 'look_for' (silver rupees, recovery hearts, the Ocarina buttons).
 DISPLAY_BY_NAME = (("Small Key Ring (", "Item_Dungeon_SmallKey"), ("Small Key (", "Item_Dungeon_SmallKey"),
+                   ("Skeleton Key", "Item_Dungeon_SmallKey"),
                    ("Boss Key (", "Item_Dungeon_BossKey"), ("Map (", "Item_Dungeon_Map"),
                    ("Compass (", "Item_Dungeon_Compass"), ("Master Sword", "Weapon_Sword_Master"),
                    ("Magic Bean Pack", "Item_MagicBean"))
