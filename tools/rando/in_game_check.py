@@ -283,7 +283,7 @@ def main(out_dir, romfs=D.DEFAULT_ROMFS):
         problems += [f"patch: landing: {x}" for x in bad_l + bad_a]
     n_touch = None
     if os.path.isdir(patch):  # the carrier is taken by touch, and junk it brings skips the hold-up and the window
-        bad_t, n_touch = D.verify_touch(patch, plan, item, romfs)  # (drops.verify_touch)
+        bad_t, n_touch = D.verify_touch(patch, plan, item, romfs, named)  # (drops.verify_touch)
         problems += [f"patch: touch: {x}" for x in bad_t]
     n_ammo = None
     if os.path.isdir(patch):  # junk ammo at a checked drop spot drops as its own touch pickup, saved when taken
@@ -474,6 +474,7 @@ def main(out_dir, romfs=D.DEFAULT_ROMFS):
           + (f"; drops resolved like the game: {n_resolve} spots read back" if n_falls is not None and n_resolve else "")
           + (f"; carrier taken by touch, {n_touch['quiet']} junk tags with no hold-up, {n_touch['held']} held up"
              if n_touch and n_touch.get("carrier") else "")
+          + (f"; {n_touch['spots']} get-scene spots taken by touch" if n_touch and n_touch.get("spots") else "")
           + (f"; ammo as its own touch pickup at {n_ammo['own']} drop spots ({', '.join(n_ammo['types'])})"
              + (f", {n_ammo['flagless']} of them flagless" if n_ammo['flagless'] else "")
              if n_ammo and (n_ammo['own'] or n_ammo['flagless']) else "")

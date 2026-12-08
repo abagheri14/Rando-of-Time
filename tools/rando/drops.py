@@ -3185,6 +3185,12 @@ TOUCH_TYPES = (DISGUISE_ACTOR,)
 # everywhere (packpaths rule). A heart piece still plays the get scene on touch (no DefaultAutoGet). A real item is held
 # up as before, and junk is given quietly (parity/drops.py "quiet").
 HEART_TOUCH_TYPES = ("Obj_Heart_Piece",)
+# Where a level places no heart piece (the Deku Tree and the other dungeons), a freestanding rupee or heart that gets
+# another item becomes the level's heart container instead ("as"). That one asks for the button too
+# (Item_Catch_Heart_Container), so it gets taken by touch the same way (heart_touch_ops). Its blackboard has the
+# DropItem table already, with IsEnableAttention off until its drop AI turns it on. Our copy of the table takes its
+# place with the key on from the start (_touch_ops), like the heart pieces', so the touch never waits on that AI.
+TURNED_TOUCH_TYPES = HEART_TOUCH_TYPES + ("Obj_Heart_Container",)
 TOUCH_ATTENTION = "Component/AttentionSenderParam/AutoPickUpItem.game__component__AttentionSenderParam.bgyml"
 TOUCH_CLIENTS = ("Attention/ClientParam/Auto_Item_Catch.game__attention__ClientParam.bgyml",
                  "Attention/ClientParam/LookOnly_Middle_Small.game__attention__ClientParam.bgyml")
@@ -3223,7 +3229,12 @@ def _touch_ops(fs, pack, files, comp, actor, src):
         raise DropPlanError(f"touch: {TOUCH_TABLE_SRC} has no {TOUCH_KEY}")
     info = _inner(comp["BlackboardRef"])
     tables = list(byml_load(files[info])[0].get("BlackboardParamTables", []))
-    have = {r.get("BBKey") for t in tables if _inner(t) in files
+    # A type with the DropItem table already (Obj_Heart_Container) gets ours in its place: the same keys, with only
+    # TOUCH_KEY true from the start. Any other type gets ours added.
+    own = [t for t in tables if _inner(t) == TOUCH_TABLE_SRC]
+    if own and files[TOUCH_TABLE_SRC] != src[TOUCH_TABLE_SRC]:
+        raise DropPlanError(f"touch: {actor}'s {TOUCH_TABLE_SRC} isn't {FALL_SRC}'s")
+    have = {r.get("BBKey") for t in tables if _inner(t) in files and t not in own
             for arr in byml_load(files[_inner(t)])[0].values() if isinstance(arr, list) for r in arr}
     new = {r.get("BBKey") for arr in table.values() if isinstance(arr, list) for r in arr}
     if have & new:
@@ -3235,7 +3246,8 @@ def _touch_ops(fs, pack, files, comp, actor, src):
     ops.append({"pack": pack, "file": new_table, "from_pack": FALL_SRC, "new_from": TOUCH_TABLE_SRC,
                 "set": {f"BlackboardParamBoolArray.{idx}.InitVal": True}})
     ops.append({"pack": pack, "file": new_info, "new_from": info,
-                "set": {"BlackboardParamTables": tables + [_work(new_table)]}})
+                "set": {"BlackboardParamTables": [_work(new_table) if t in own else t for t in tables]
+                        + ([] if own else [_work(new_table)])}})
     auto, asets = _autoget_ops(pack, files, comp, actor)
     return ops + auto, {"Components.AttentionSenderRef": "?" + TOUCH_ATTENTION, "Components.BlackboardRef": "?" + new_info,
                         **asets}
@@ -3451,14 +3463,18 @@ def _walk_scene(fc, start, flowcharts, follow=None):
     return out
 
 
-def verify_touch(patch_dir, plan, items, romfs=DEFAULT_ROMFS):
+def verify_touch(patch_dir, plan, items, romfs=DEFAULT_ROMFS, scene_spots=()):
     """Reads a built patch back (Pickup by touch) and returns [problem], {"carrier": bool, "quiet": n tags, "held": n
-    tags}.
+    tags, "spots": n get-scene spots taken by touch}.
     - The carrier, if the plan drops it. Its attention has to be a touch client (Auto_Item_Catch) whose blackboard check
       reads a key that one of its blackboard tables sets true from the start. Its pouch content needs DefaultAutoGet
       (taken by itself, no button), a GetType and PlayGetEventManyTimes, so every touch plays the get scene and the hook
-      gives the real item. The same goes for the heart spots' heart pieces in every pack holding their ActorParam, and
-      for the Lake Hylia Fire Arrows pickup when the patch makes it a touch pickup.
+      gives the real item. The same goes for the heart spots' heart pieces and heart containers in every pack holding
+      their ActorParam, and for the Lake Hylia Fire Arrows pickup when the patch makes it a touch pickup.
+    - `scene_spots`, the get-scene spots (drop-map entries with "get_scene", as in_game_check names them): the type
+      every placement has in the patch (verify_get_scene reads it) has to be taken by touch in every pack holding it,
+      so no spot is left on the button. A type the game already takes by touch (the small keys) only needs the touch
+      client, DefaultAutoGet, a GetType and PlayGetEventManyTimes.
     - Every scene-drop tag whose item is QUIET_JUNK, in both get scenes. Its branch has to hand the item over with
       PouchSystemActor.EventTriggerAddOrRemovePouchContent and no get event, and call no hold-up, window or other scene
       (no call at all, no UISystemActor step).
@@ -3467,7 +3483,7 @@ def verify_touch(patch_dir, plan, items, romfs=DEFAULT_ROMFS):
     from romtools import Romfs, sarc_files, byml_load
     import evfl
     new = Romfs(romfs, os.path.join(HERE, "original"), [patch_dir])
-    bad, stats = [], {"carrier": False, "quiet": 0, "held": 0}
+    bad, stats = [], {"carrier": False, "quiet": 0, "held": 0, "spots": 0}
     used = any((op.get("set") or {}).get("Dynamic.Drop__DropActor") == DISGUISE_ACTOR for op in plan.get("placements", []))
     import packpaths
     touch_checks = ([(DISGUISE_ACTOR, DISGUISE_PACK)] if used else []) + [
@@ -3477,6 +3493,11 @@ def verify_touch(patch_dir, plan, items, romfs=DEFAULT_ROMFS):
     fire_pack = f"Pack/Actor/{fire}.pack.zs"
     if os.path.exists(os.path.join(patch_dir, *fire_pack.split("/"))) and _inner(_components(sarc_files(new.read(fire_pack)), fire).get("AttentionSenderRef") or "") == TOUCH_ATTENTION:
         touch_checks.append((fire, fire_pack))
+    ours = {a for a, _ in touch_checks}
+    spot_types = sorted({e["get_scene"].get("as") or p["actor"] for e in scene_spots for p in e["placements"]})
+    touch_checks += [(a, p) for a in spot_types if a not in ours
+                     for p in sorted(packpaths.carriers(f"Actor/{a}.engine__actor__ActorParam.bgyml", romfs))]
+    stats["spots"] = len(scene_spots)
     for actor, pack in touch_checks:
         stats["carrier"] = stats["carrier"] or actor == DISGUISE_ACTOR
         files = sarc_files(new.read(pack))
@@ -3519,7 +3540,7 @@ def verify_touch(patch_dir, plan, items, romfs=DEFAULT_ROMFS):
         if pc.get("PlayGetEventManyTimes") is not True:
             bad.append(f"{who}: no PlayGetEventManyTimes: the get scene (and the hook giving the real item) would "
                        f"play only the first time")
-        if pc.get("IsPlayGetEventPouchMax") is not True:
+        if pc.get("IsPlayGetEventPouchMax") is not True and actor in ours:
             bad.append(f"{who}: no IsPlayGetEventPouchMax: a full pouch of the carrier's own kind would skip the get "
                        f"scene (and the hook giving the real item)")
     quiet = {t for n, t in (plan.get("_drops_scene_drops") or {}).items() if items.get(n) in QUIET_JUNK}
@@ -8879,6 +8900,7 @@ def plan_ops(assignments, allow=(), drop_map=None, romfs=None, scene=(), empty="
     switch_ai = set()  # Ammo container check: root AI files of droppers holding container ammo
     drop_at_types = set()  # dropper types some placement of which makes its drop elsewhere (DROP_AT_*)
     scene_spots, scene_names = [], []
+    ends_as = set()  # (type, vanilla type) of every freestanding placement the plan swaps or keeps (Pickup by touch)
     for name, item in assignments.items():
         e = lookup(name, m, overrides)
         if e is None:
@@ -8995,6 +9017,7 @@ def plan_ops(assignments, allow=(), drop_map=None, romfs=None, scene=(), empty="
                 if actor not in e.get("allowed_actors", []):
                     raise DropPlanError(f"{name}: {actor} is not placed in {p['file']} yet (allowed: "
                                         f"{', '.join(e.get('allowed_actors', []))}); a type new to a level broke it before")
+                ends_as.add((actor, p["actor"]))
                 if actor == p["actor"]:
                     continue
                 accepts = set(m["actor_keys"].get(actor, []))
@@ -9168,6 +9191,13 @@ def plan_ops(assignments, allow=(), drop_map=None, romfs=None, scene=(), empty="
                    & set(HEART_TOUCH_TYPES))
     for actor in touch:  # the heart spots' heart pieces are taken by touch (HEART_TOUCH_TYPES)
         out["packs"] = out.get("packs", []) + heart_touch_ops(actor, romfs or DEFAULT_ROMFS)
+    # A rupee or heart turned into a heart, as the get scene's carrier ("as") or by a type swap (a Piece of Heart or a
+    # Heart Container at a freestanding rupee), was a touch pickup in the game, so the heart is taken by touch too.
+    ends_as |= {(e["get_scene"]["as"], p["actor"]) for e in scene_spots if e["get_scene"].get("as") for p in e["placements"]}
+    turned = {t for t, was in ends_as if t != was}
+    for actor in sorted(turned & set(TURNED_TOUCH_TYPES) - set(touch)):  # (TURNED_TOUCH_TYPES)
+        out["packs"] = out.get("packs", []) + heart_touch_ops(actor, romfs or DEFAULT_ROMFS)
+    touch = sorted(set(touch) | (turned & set(TURNED_TOUCH_TYPES)))
     if touch:
         out["_drops_heart_touch"] = touch
     if fallthrough:  # the disguised trap's freeze creates the ice-trap attacker (generate.py adds it once)
