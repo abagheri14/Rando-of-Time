@@ -879,12 +879,15 @@ _TILE_RX = re.compile(r"^(?P<area>[A-Za-z]+?)(?:_(?P<age>Child|Adult))?(?:_(?P<v
 def area_tiles(fs, area, age, variant=None):
     """[(tile rel, (xmin, zmin, xmax, zmax) or None)] of one area and age (variant e.g. 'Alternative').
     Bounds come from the tile grid, which is 250 m tiles centred on 0, so an area with n tiles a side starts at
-    -n * 125. A one-file area (dungeons) has None."""
-    d = os.path.join(fs.root, TILE_DIR, area)
-    if not os.path.isdir(d):
+    -n * 125. A one-file area (dungeons) has None. The tiles are listed with game_listdir: Longshot 4.0's game folder
+    only holds the files something has read so far, the rest are still in its .nup."""
+    from romtools import game_listdir
+    try:
+        names = game_listdir(fs.root, f"{TILE_DIR}/{area}")
+    except (FileNotFoundError, NotADirectoryError):
         return []
     rows = []
-    for f in sorted(os.listdir(d)):
+    for f in names:
         m = _TILE_RX.match(f)
         if not m or m.group("area") != area:
             continue
