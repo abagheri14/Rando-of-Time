@@ -30,7 +30,10 @@ The patch:
 - At 0x802232DC: a record with no HeartPieceHash0, or the mark there, skips the heart badge walk, the way a map
   without hearts does (s8 = 0 and w22 = 0xC0 are set by then). Every facility the game has with a badge has a real
   HeartPieceHash0; the walk copies each record's name, so with a few hundred icons it would cost the most per frame.
-- The map switches: before anything else a shown record whose IconType has a byte set in HIDE_TABLE is hidden. That's
+- At 0x80222ECC too, first: on a dungeon map a record whose floor (+0x14, the parser's MinFloor + Floor[] index) isn't
+  the floor on show (+0x388) is hidden. The game's chest (0x802276F0), door and pickup updaters do that test (when
+  +0x458 is 1), but the facility updater has none, so without it every floor's icons showed on every floor.
+- The map switches: next, a shown record whose IconType has a byte set in HIDE_TABLE is hidden. That's
   256 bytes in memory nothing uses: main ends at 0x84EC0000, its .bss at 0x84EBA4C8, and the pages between are zero in
   the image (check() reads them). Our mod's cheats file (cheats(): Longshot's cheat engine, host/cheats.c, runs a mod's
   cheats/<build id>.txt, and each cheat is a switch in the Insert menu's Mods tab, kept in mods.json) fills it: each
@@ -75,6 +78,8 @@ NAMES_FILL, NAMES_STORE = 0x80F9D144, 0x80F9D204  # the hand-made fill, then str
 SHOWN = 0x80222ECC                # ldr w8, [x8, #0x18]
 SHOWN_NEXT = SHOWN + 4
 HIDE = 0x802230A0
+MAP_IS_DUNGEON = 0x458            # the map screen's byte: 1 on a dungeon map (its chest, door and pickup updaters read it)
+MAP_FLOOR = 0x388                 # the floor on show (MinFloor + index), what those updaters hold a record's +0x14 to
 BADGE = 0x802232DC                # ldr w8, [x19, #0x368]
 BADGE_SKIP = 0x802239EC
 ROW = 0x83781680
@@ -149,6 +154,15 @@ def _records(n):
     # a shown record (x8): the tracker's object icons hide once their object's row is set (object_check, in the
     # name table's block)
     p.label("shown")
+    p.op("ldrb", "w9", "x19", MAP_IS_DUNGEON)  # a dungeon map: only the floor on show, the way chests do it
+    p.op("cmp", "w9", 1)
+    p.op("b.ne", "s_types")
+    p.op("ldr", "w9", "x19", MAP_FLOOR)
+    p.op("ldr", "w10", "x8", 0x14)
+    p.op("cmp", "w9", "w10")
+    p.op("b.eq", "s_types")
+    p.op("b", HIDE)
+    p.label("s_types")
     p.op("ldr", "w9", "x8", 0x18)              # the map switches: its IconType's byte in HIDE_TABLE set = hidden
     p.op("cmp", "w9", HIDE_SIZE - 1)
     p.op("b.hi", "s_mark")
