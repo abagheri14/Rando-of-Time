@@ -269,7 +269,7 @@ def records(fs, plan, names, proto=None):
             rooms, b = base.get("Room") or [], base.get("BossRoomId", -1)
             if 0 <= b < len(rooms) and rooms[b].get("CenterTrans"):
                 fl = (rooms[b].get("Floor") or [base.get("MinFloor", 0)])[0] - base.get("MinFloor", 0)
-                add(name, _rec(name, dungeon, rooms[b]["CenterTrans"], "boss", "npc", floor_index=fl))
+                add(name, dict(_rec(name, dungeon, rooms[b]["CenterTrans"], "boss", "npc", floor_index=fl), room=b))
     # NPCs and markers
     for name, (level, gyaml, icon) in ACTOR.items():
         if name in names and name not in out:

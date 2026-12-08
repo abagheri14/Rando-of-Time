@@ -18,6 +18,10 @@ IsTreasureBoxOpen.<hash>, a borrowed flag) or a RandoChecked bit, which an expre
 placed pickups only have their object's own row (b64), which an expression can't read, so they get a RandoChecked
 bit of their own first (parity/_tracker_bits.py). The code patch still hides any icon left on a row (OBJECT_MARK).
 A check with no flag the game keeps (NPC gifts, shop items, silver rupees, scrubs, songs) has no icon yet.
+A dungeon's icon goes on its own floor (tools/tracker/dungeon_maps.py: the game's floor lists and rooms), inside its
+room's part of that floor's drawing, and the code patch shows only the floor on screen. Gerudo Training Ground and
+Ganon's Castle have no map of their own: the game opens Gerudo Fortress's and Ganon's Castle's there, so their checks
+show on those, at the door (way_in_maps).
 Gossip Stones aren't checks, but each one with a hint gets the stone's icon while you can reach it and read it, until
 you've read it (hint_stones).
 The game makes room for 10 icons a map; the code patch (parity/_native_tracker_code.py) makes it the seed's busiest
@@ -43,6 +47,7 @@ def _romfs():
 
 sys.path.insert(0, os.path.join(HERE, "tools"))
 sys.path.insert(0, os.path.join(HERE, "tools", "rando"))
+sys.path.insert(0, os.path.join(HERE, "tools", "tracker"))
 MAPPARAM = "Banc/BancBasedResource/MapParam.byml.zs"
 FACILITY_LIKE = "KokiriForest_Child.Facility"  # a vanilla facility list to type new entries like
 EXP_NAME = "RandoMap_{:04d}"
@@ -86,23 +91,34 @@ def _floor_number(name):
     return -int(name[1:]) if name[0] == "B" else int(name[:-1]) - 1
 
 
-def _floor_index(param, rec, chest_floor=None):
-    """The Floor[] index a check goes on, or None on a map without floors. Its floor name less MinFloor (that matches
-    every vanilla chest's list); a dungeon whose map research has no floors (Gerudo Training Ground, Ganon's Castle)
-    goes by the vanilla chest list (chest_floor) or the floor heights (TransY, a floor starts a bit below it)."""
-    floors = param.get("Floor") or []
-    if not floors:
+def _dungeon_spot(param, rec, chest_floor=None):
+    """Where a record goes on its dungeon's map: (Floor[] index, position, room), None on a map without floors, or
+    False when the game draws no floor for it (a place with no map of its own whose door no field map marks:
+    way_in_maps moves the others onto the field map first).
+    The floor is the game's own when it lists the spot (a chest's TBox list, the map research's "game" floors, a
+    boss door), else its room's floor at its height (tools/tracker/dungeon_maps.py); a spot in the boss room or a room
+    the map hides goes to the doorway you enter it from."""
+    if not param.get("Floor"):
         return None
+    import dungeon_maps
+    d = dungeon_maps.dungeon(rec["level"])
+    if d is None or not d.has_art():
+        return False
+    floor = None
     if rec.get("floor_index") is not None:  # a spot that knows its floor (tools/tracker/spots.py: a boss door)
-        i = int(rec["floor_index"])
-    elif rec.get("floor"):
-        i = _floor_number(rec["floor"]) - int(param.get("MinFloor", 0))
+        floor = int(rec["floor_index"])
+    elif rec.get("floor") and rec.get("floor_from") == "game":
+        floor = _floor_number(rec["floor"]) - int(param.get("MinFloor", 0))
     elif chest_floor is not None:
-        i = chest_floor
-    else:
-        y = float(rec["pos"][1])
-        i = max([n for n, f in enumerate(floors) if y >= float(f["TransY"]) - 3] or [0])
-    return min(max(i, 0), len(floors) - 1)
+        floor = chest_floor
+    room = d.room_of(rec.get("hash"))
+    if room is None:
+        room = rec.get("room")
+    pos = rec["pos"]
+    way = rec.get("entrance") or {}
+    if room is None and way.get("texture") and way.get("floor"):  # a room the research found by its nearest centre
+        pos, floor = way["pos"], _floor_number(way["floor"]) - int(param.get("MinFloor", 0))
+    return d.place(pos, room, floor)
 
 
 def _got_steps(flags):
@@ -547,6 +563,18 @@ def _on_drawing(rec):
     return 0 <= px <= mi.TEX_W and 0 <= py <= mi.TEX_H and _drawn(tex, px, py)
 
 
+def way_in_maps(rec, mapparam):
+    """The records of a spot: itself, or for a place the game draws no map of (Gerudo Training Ground, Ganon's Castle)
+    one on each field map the game opens there, at that map's marker for the place's door (dungeon_maps.way_in), the
+    way a grotto's checks show at its hole."""
+    import dungeon_maps
+    d = dungeon_maps.dungeon(rec["level"])
+    if d is None or d.has_art():
+        return [rec]
+    return [dict(rec, level=f, entrance={"pos": p}) for f, p in dungeon_maps.way_in(rec["level"])
+            if f in mapparam] or [rec]
+
+
 def own_maps(placed):
     """The records a check shows on, less any whose spot is off its map's drawing while the check is on another
     area's drawing at the same age. A level can hold a bit of its neighbour (Kokiri Forest's has the Lost Woods
@@ -598,11 +626,49 @@ def arrange(level, values):
     icon stays near its own spot. An icon off the map's drawing (an NPC past the drawn edge, the Temple of Time's door)
     moves to the nearest spot well inside it, every round, so the push never leaves one outside. Changes each entry's
     Trans (x and z; y stays)."""
-    import numpy as np
-    mi = _mapinfo()
+    _mapinfo()
     if level not in _cams or not values:
         return
     cap, tex = _cams[level]
+    _arrange(cap, _grid(tex), values)
+
+
+DUNGEON_INSET = 2  # mask cells: an icon pulled onto a dungeon floor lands this far inside its drawing
+
+
+def arrange_floor(level, i, values, rooms):
+    """On dungeon floor i: arrange() with the floor's drawing (drawn in every state of the floor). An icon whose room
+    has a part of that drawing ends up in that part (rooms: each entry's room, or None)."""
+    import dungeon_maps
+    d = dungeon_maps.dungeon(level)
+    m = d.masks(i) if d is not None else None
+    if m is None or not values:
+        return
+    on = m[0]
+    inner = on.copy()
+    for _ in range(DUNGEON_INSET):
+        inner[1:] &= on[:-1]
+        inner[:-1] &= on[1:]
+        inner[:, 1:] &= on[:, :-1]
+        inner[:, :-1] &= on[:, 1:]
+        on = inner.copy()
+    areas = {}
+    for r in set(rooms):
+        a = d.room_area(i, r)
+        if a is not None and (a & inner).any():
+            areas[r] = a & inner
+        elif a is not None and (a & m[0]).any():  # a room too thin for the inset: all of its part
+            areas[r] = a & m[0]
+    _arrange(d.cap, (dungeon_maps.CELL, m[0], inner if inner.any() else m[0]), values,
+             [areas.get(r) for r in rooms])
+
+
+def _arrange(cap, grid, values, own=None):
+    """arrange() on any map: cap its capture camera, grid (cell size, drawn cells, cells well inside the drawing) or
+    None, own: for each entry, the cells it has to end up in (its room's part of a dungeon floor; None: anywhere on
+    the drawing)."""
+    import numpy as np
+    mi = _mapinfo()
     scale = mi.TEX_W / cap["Height"]
     cx0, cz0 = cap.get("CameraPos", {}).get("X", 0.0), cap.get("CameraPos", {}).get("Z", 0.0)
     pts = np.array([mi.project(cap, v["Trans"][0], v["Trans"][2]) for v in values], dtype=np.float64)
@@ -613,10 +679,13 @@ def arrange(level, values):
         if len(g) > 1:
             mx, my = pts[g].mean(axis=0)
             pts[g] = np.array([mx, my]) + np.array(_slots(len(g), ICON_GAP))
-    grid = _grid(tex)
     if grid is not None:
         cell, on, inner = grid
         targets = (np.argwhere(inner)[:, ::-1] + 0.5) * cell  # (x, y) of each inner cell's middle
+        own_targets = {}
+        for i, a in enumerate(own or []):
+            if a is not None:
+                own_targets.setdefault(id(a), (np.argwhere(a)[:, ::-1] + 0.5) * cell)
 
     def pull():
         if grid is None:
@@ -624,9 +693,14 @@ def arrange(level, values):
         ix, iy = np.floor(pts[:, 0] / cell).astype(int), np.floor(pts[:, 1] / cell).astype(int)
         ok = (ix >= 0) & (iy >= 0) & (ix < on.shape[1]) & (iy < on.shape[0])
         ok[ok] = on[iy[ok], ix[ok]]
+        for i in (np.flatnonzero(ok) if own else []):  # a dungeon icon stays in its own room's part of the floor
+            if own[i] is not None and not own[i][iy[i], ix[i]]:
+                ok[i] = False
         off = np.flatnonzero(~ok)
         for i in off:
-            pts[i] = targets[((targets - pts[i]) ** 2).sum(axis=1).argmin()]
+            t = own_targets.get(id(own[i])) if own and own[i] is not None else None
+            t = targets if t is None else t
+            pts[i] = t[((t - pts[i]) ** 2).sum(axis=1).argmin()]
         return len(off)
     # icons pulled to one spot separate along a direction of their own (golden angle steps), the same every build
     turn = np.arange(len(pts)) * 2.399963
@@ -675,36 +749,48 @@ def _names_taken(plan, checks, mapparam):
     return taken | {murmur3_32(OBJECT_EXP.format(lv)) for lv in list(mapparam) + ["Field"]}
 
 
-def plan_sections(out_dir, compass=False, mapparam=None, logic=None):
-    """(byml ops, add_boolexp dict, report, {list path: entries}, {level: icons}) for a generated seed's map icons.
-    logic: the seed's logic_map.LogicMap, so an icon only shows while its check is in logic."""
+def check_records(tracker, plan, mapparam):
+    """{check name: [spot records]} of a seed's checks: the outside tracker's, and for checks the map research has no
+    spot for (NPC gifts, shops, scrubs, songs, bosses, silver rupees...) the game's own placements and map icons
+    (tools/tracker/spots.py)."""
     import romtools
-    tracker = json.load(open(os.path.join(out_dir, "tracker.json"), encoding="utf-8"))
-    proto = json.load(open(os.path.join(HERE, "tracker", "research", "checks_proto.json"), encoding="utf-8"))
-    if mapparam is None:
-        fs = romtools.Romfs(_romfs(), os.path.join(HERE, "original"))
-        mapparam = romtools.byml_load(fs.read(MAPPARAM), allow_big=True)[0]
-    sys.path.insert(0, os.path.join(HERE, "tools", "tracker"))
     import build_data  # the outside tracker's records: the same spots and names
+    import spots
+    proto = json.load(open(os.path.join(HERE, "tracker", "research", "checks_proto.json"), encoding="utf-8"))
     recs = build_data.location_records(proto)
     for name, rows in build_data._cow_records(proto)[0].items():
         recs.setdefault(name, rows)
-    # checks the map research has no spot for (NPC gifts, shops, scrubs, songs, bosses, silver rupees...) get one from
-    # the game's own placements and map icons (tools/tracker/spots.py)
-    import romtools
-    import spots
-    plan = json.load(open(os.path.join(out_dir, "plan.json"), encoding="utf-8"))
     bare = {c["name"] for c in tracker["checks"]
             if not any(r.get("level") in mapparam and r.get("pos") for r in recs.get(c["name"], []))}
     fs = romtools.Romfs(_romfs(), os.path.join(HERE, "original"))
     for name, rows in spots.records(fs, plan, bare, proto).items():
         recs[name] = rows
+    return recs
+
+
+def plan_sections(out_dir, compass=False, mapparam=None, logic=None, left_out=None):
+    """(byml ops, add_boolexp dict, report, {list path: entries}, {level: icons}) for a generated seed's map icons.
+    logic: the seed's logic_map.LogicMap, so an icon only shows while its check is in logic. left_out: a dict to fill
+    with {why: [names of the checks that got no icon]}."""
+    import romtools
+    tracker = json.load(open(os.path.join(out_dir, "tracker.json"), encoding="utf-8"))
+    if mapparam is None:
+        fs = romtools.Romfs(_romfs(), os.path.join(HERE, "original"))
+        mapparam = romtools.byml_load(fs.read(MAPPARAM), allow_big=True)[0]
+    plan = json.load(open(os.path.join(out_dir, "plan.json"), encoding="utf-8"))
+    recs = check_records(tracker, plan, mapparam)
     chest_floor = _chest_floors(mapparam)
     import seed_files  # also for a seed made without a spoiler log
     placed_items = seed_files.spoiler(out_dir, plan).get("locations", {})
     import logic_map
     entries, exps, given, pending = collections.defaultdict(list), {}, {}, {}
+    rooms = collections.defaultdict(list)  # each dungeon icon's room (None: not known), in its list's order
     report, per_level = collections.Counter(), collections.Counter()
+
+    def skip(why, c):
+        report[why] += 1
+        if left_out is not None:
+            left_out.setdefault(why, []).append(c["name"])
     same = collections.defaultdict(list)  # checks given together (the same flags): one icon, in logic if any is
     for c in tracker["checks"]:
         same[json.dumps(c.get("flags"), sort_keys=True)].append(c["name"])
@@ -715,11 +801,11 @@ def plan_sections(out_dir, compass=False, mapparam=None, logic=None):
         item = placed_items.get(c["name"])
         item = item.get("item") if isinstance(item, dict) else item
         if str(item or "").startswith("Buy "):  # a shop's own stock (OoTR's "Buy ..." items): sold any time, no check
-            report["shop stock, no check"] += 1
+            skip("shop stock, no check", c)
             continue
         got, keys = _got_steps(c.get("flags")), _object_keys(c.get("flags"))
         if got is None and keys is None:
-            report["no flag yet (" + (c.get("kind") or "?") + ")"] += 1
+            skip("no flag yet (" + (c.get("kind") or "?") + ")", c)
             continue
         placed = [r for r in recs.get(c["name"], []) if r.get("level") in mapparam and r.get("pos")]
         if keys:  # each of its spots is the object whose row it is
@@ -727,22 +813,32 @@ def plan_sections(out_dir, compass=False, mapparam=None, logic=None):
         # Hyrule Field's level holds Lake Hylia's and Lon Lon Ranch's maps too: a check goes on every map whose
         # drawing holds it (sub_maps)
         placed = [dict(r, level=m) for r in placed for m in sub_maps(r, mapparam)]
+        placed = [w for r in placed for w in way_in_maps(r, mapparam)]
         # Kakariko's and Zora's Domain's second map (_Alternative) shows the same checks
         placed += [dict(r, level=r["level"] + "_Alternative") for r in placed
                    if r["level"] + "_Alternative" in mapparam]
         placed = own_maps(placed)
+        # where each one goes on its dungeon's map (its floor, at its spot or its room's doorway)
+        spot = [_dungeon_spot(mapparam[r["level"]], r, chest_floor.get((r["level"], int(r["hash"]))))
+                for r in placed]
+        if placed and not any(s is not False for s in spot):
+            skip("the game has no map there (" + placed[0]["level"] + ")", c)
+            continue
+        placed, spot = [r for r, s in zip(placed, spot) if s is not False], [s for s in spot if s is not False]
         if not placed:
-            report["no spot on a map (" + (c.get("kind") or "?") + ")"] += 1
+            skip("no spot on a map (" + (c.get("kind") or "?") + ")", c)
             continue
         in_logic = True  # when it's in logic: True always, [] never, else terms of the logic's graph
         if logic is not None:
             in_logic = logic.terms_of(same[json.dumps(c.get("flags"), sort_keys=True)])
             if not in_logic:
-                report["never in logic"] += 1
+                skip("never in logic", c)
                 continue
-        placed = together(placed, given.setdefault(json.dumps(c.get("flags"), sort_keys=True), []))
+        kept = together(placed, given.setdefault(json.dumps(c.get("flags"), sort_keys=True), []))
+        spot = [s for r, s in zip(placed, spot) if any(r is k for k in kept)]
+        placed = kept
         if not placed:
-            report["given with another check (one icon)"] += 1
+            skip("given with another check (one icon)", c)
             continue
         gate = [[0, f"DungeonInfo.{placed[0]['level']}.IsGetCompass"]] if compass and placed[0]["level"] in COMPASS \
             else []
@@ -759,15 +855,15 @@ def plan_sections(out_dir, compass=False, mapparam=None, logic=None):
         else:  # the code hook hides it once its object's row is set (OBJECT_MARK)
             name = OBJECT_EXP.format(placed[0]["level"] if gate else "Field")
             exps[name] = gate[:1] if gate else _always(ALWAYS_BOOL)
-        for r in placed:
-            param = mapparam[r["level"]]
-            fi = _floor_index(param, r, chest_floor.get((r["level"], int(r["hash"]))))
+        for r, s in zip(placed, spot):
+            fi, at, room = s if s else (None, None, None)
             path = f"{r['level']}.Floor.{fi}.Facility" if fi is not None else f"{r['level']}.Facility"
             # a field map shows a grotto's or a grave's check at its way in, like the outside tracker
-            way = (r.get("entrance") or {}).get("pos") if fi is None else None
+            way = (r.get("entrance") or {}).get("pos") if fi is None else at
             entries[path].append({"GameDataHashName": name, "IconType": icon_type(r, c["name"]),
                                   "HeartPieceHash0": OBJECT_MARK if got is None else 0, "HeartPieceHash1": 0,
                                   "InstanceID": int(r["hash"]), "Trans": [float(x) for x in (way or r["pos"])]})
+            rooms[path].append(room)
             per_level[r["level"]] += 1
             report["icons"] += 1
     from parity import _map_icons
@@ -775,9 +871,12 @@ def plan_sections(out_dir, compass=False, mapparam=None, logic=None):
     for s in hint_stones(plan):  # each hinted Gossip Stone, where its fairy's spot is, while unread (and in logic)
         placed = [r for r in recs.get(f"{s['location']} Fairy", []) if r.get("level") in mapparam and r.get("pos")]
         placed = [dict(r, level=m) for r in placed for m in sub_maps(r, mapparam)]
+        placed = [w for r in placed for w in way_in_maps(r, mapparam)]
         placed += [dict(r, level=r["level"] + "_Alternative") for r in placed
                    if r["level"] + "_Alternative" in mapparam]
         placed = own_maps(placed)
+        spot = [_dungeon_spot(mapparam[r["level"]], r) for r in placed]
+        placed, spot = [r for r, s in zip(placed, spot) if s is not False], [s for s in spot if s is not False]
         if not placed:
             report["Gossip Stones with no spot on a map"] += 1
             continue
@@ -791,19 +890,22 @@ def plan_sections(out_dir, compass=False, mapparam=None, logic=None):
         exps[name] = (got + [[5]], gate + [[3]] if gate else [])  # not read yet (and in logic: its steps go at the end)
         if in_logic is not True:
             pending[name] = (in_logic, logic_map.MAX_STEPS - len(got) - 3 - len(exps[name][1]))
-        for r in placed:
-            fi = _floor_index(mapparam[r["level"]], r)
+        for r, s in zip(placed, spot):
+            fi, at, room = s if s else (None, None, None)
             path = f"{r['level']}.Floor.{fi}.Facility" if fi is not None else f"{r['level']}.Facility"
-            way = (r.get("entrance") or {}).get("pos") if fi is None else None  # a grotto's stone: its way in
+            way = (r.get("entrance") or {}).get("pos") if fi is None else at  # a grotto's stone: its way in
             entries[path].append({"GameDataHashName": name, "IconType": stone, "HeartPieceHash0": 0,
                                   "HeartPieceHash1": 0, "InstanceID": int(r["hash"]),
                                   "Trans": [float(x) for x in (way or r["pos"])]})
+            rooms[path].append(room)
             per_level[r["level"]] += 1
             report["icons"] += 1
             report["Gossip Stone icons"] += 1
-    for path, values in entries.items():  # field maps: spread shared spots, keep every icon on the drawing
+    for path, values in entries.items():  # spread shared spots, keep every icon on the drawing (a dungeon's: its floor's)
         if ".Floor." not in path:
             arrange(path.split(".")[0], values)
+        else:
+            arrange_floor(path.split(".")[0], int(path.split(".")[2]), values, rooms[path])
     ops = [{"file": MAPPARAM, "note": "native tracker",
             "add_entries": {p: {"like": FACILITY_LIKE, "values": v} for p, v in sorted(entries.items())}}]
     steps = logic.finish(pending) if logic is not None else {}
@@ -842,8 +944,9 @@ def add_to_plan(out_dir, mode, logic=None):
         raise RuntimeError("remake_native_tracker: the code patch doesn't fit this game: " + "; ".join(bad[:3]))
     fs = romtools.Romfs(_romfs(), os.path.join(HERE, "original"))
     mapparam = romtools.byml_load(fs.read(MAPPARAM), allow_big=True)[0]
+    left_out = {}
     ops, exps, report, entries, per_level = plan_sections(out_dir, compass=mode == "compass", mapparam=mapparam,
-                                                          logic=logic)
+                                                          logic=logic, left_out=left_out)
     n = pool_size(mapparam, per_level)
     p = os.path.join(out_dir, "plan.json")
     plan = json.load(open(p, encoding="utf-8"))
@@ -864,7 +967,8 @@ def add_to_plan(out_dir, mode, logic=None):
     cos["map_icons"] = list(_map_icons.KEYS)
     plan["_native_tracker"] = {"mode": mode, "pool": n, "lists": {k: len(v) for k, v in entries.items()},
                                "expressions": len(exps), "logic": None if logic is None else len(logic.exps),
-                               "left_out": {k: v for k, v in report.items() if k != "icons"}}
+                               "left_out": {k: v for k, v in report.items() if k != "icons"},
+                               "left_out_checks": left_out}  # tools/tracker/dungeon_map_audit.py reads it
     plan["_verify_plugins"] = sorted(set(plan.get("_verify_plugins") or []) | {"_native_tracker_code"} |
                                      ({"_tracker_bits"} if plan.get("_tracker_bits") else set()) |
                                      ({"_map_logic"} if logic is not None and logic.exps else set()))
