@@ -308,6 +308,36 @@ def seed(out_dir):
         own = next((b for pre, b in own_area if name.startswith(pre)), None)
         _, tex, px, py, _ = min([f for f in found if f[4] == own] or found)
         return tex, px, py
+    # Gerudo Training Ground and Ganon's Castle have no map of their own. The game opens Gerudo Fortress's and Ganon's
+    # Castle's map in there, so their checks go on that map at its marker for the door, all together like a grotto's
+    # at its hole (dungeon_maps.way_in). The game's own map shows them there too.
+    doors = {}
+
+    def at_door(r, name):
+        level = r.get("level")
+        if r.get("texture") or not level:
+            return [r]
+        if level not in doors:
+            doors[level] = []
+            try:
+                import dungeon_maps
+                d = dungeon_maps.dungeon(level)
+                if d is not None and not d.has_art():
+                    doors[level] = dungeon_maps.way_in(level)
+            except Exception as e:  # noqa: BLE001 - without the game files their checks stay in "Other checks"
+                print(f"tracker: no way in for {level} ({e})")
+        out = []
+        for field, pos in doors[level]:
+            tex, px, py = best_map(dict(r, map="field", level=field, pos=pos), name)
+            if tex and px is not None:
+                way = {"room": level, "why": "door", "pos": pos, "texture": tex, "px": round(px, 1),
+                       "py": round(py, 1)}
+                out.append(dict(r, map="field", level=field, pos=pos, texture=tex, px=way["px"], py=way["py"],
+                                entrance=way))
+        return out or [r]
+    for name, recs in by_loc.items():
+        if any(not r.get("texture") for r in recs):
+            by_loc[name] = [x for r in recs for x in at_door(r, name)]
     # Cows, including the remake-only GF Cow. The map research has no cow record, so each cow holding a check gets one
     # here, at the cow (a grotto cow at the grotto's way in). It's done when its give flag is set (_cow_records).
     cow_recs, cow_flag = _cow_records(proto)
@@ -326,7 +356,7 @@ def seed(out_dir):
         bare = {n for n in spoiler.get("locations", {}) if n not in by_loc}
         fs_ = Romfs(DEFAULT_ROMFS, os.path.join(HERE, "original"))
         for name, rows in spots.records(fs_, plan, bare, proto).items():
-            for r in rows:
+            for r in (x for row in rows for x in at_door(row, name)):
                 tex, px, py = best_map(r, name)
                 if tex and px is not None:
                     by_loc.setdefault(name, []).append(dict(r, texture=tex, px=round(px, 1), py=round(py, 1)))
@@ -444,7 +474,8 @@ def seed(out_dir):
 # tracker's fit zoom. MapView pins are 13 px across, so they just touch. It's side by side, a triangle, a square, a
 # ring up to 6 and a honeycomb from 7, in kind and name order. The cluster sits on the way in, or as close beside it
 # as it fits without covering another check's pin (the rocks or grass over a grotto's mouth). At a doorway it goes on
-# the drawn side of the door.
+# the drawn side of the door. A room with more checks than the art there has room for (Gerudo Training Ground's and
+# Ganon's Castle's, on the field map at their door) fills the drawn art nearest its way in instead.
 # When the map art is there (assets), it also keeps the cluster on the drawn art, and any other pin that's off the
 # art (on the dark frame or the soft glow around the art) moves to the nearest drawn art. Only the spots change, every
 # check keeps its name, kind and flags.
@@ -520,6 +551,43 @@ def _room_honeycomb(n, s, taken=()):
         mx, my = sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n
         pts = [(x - mx, y - my) for x, y in pts]
     return sorted(pts, key=lambda p: (round(p[1] / h), p[0]))
+
+
+def _room_spread(mask, m, cx, cy, n, s, taken):
+    """n spots of a honeycomb s apart on the drawn art, clear of the pins in taken, read row by row: a room with more
+    checks than the art around its way in has room for (Ganon's Castle's 100-odd at the castle door). They fill the art
+    outward from the way in, along it, so they stay one patch and don't jump to another path that's only near as the
+    crow flies. None if the whole map hasn't room."""
+    import collections
+    import math
+    _, _, (w, h_), cell = m
+    h = s * math.sqrt(3) / 2
+
+    def at(i, j):
+        return cx + i * s + (j % 2) * s / 2, cy + j * h
+    nodes = [(i, j) for j in range(int(-cy // h) - 1, int((h_ * cell - cy) // h) + 2)
+             for i in range(int(-cx // s) - 1, int((w * cell - cx) // s) + 2)]
+    for need in (0.5 * s, 0.0):
+        art = {q for q in nodes if mask.on(m, *at(*q), need)}
+        pts, seen = [], set()
+        while len(seen) < len(art):  # from the art nearest the way in, then on to the next nearest bit of art
+            start = min(art - seen, key=lambda q: math.dist(at(*q), (cx, cy)))
+            seen.add(start)
+            todo = collections.deque([start])
+            while todo:
+                i, j = todo.popleft()
+                x, y = at(i, j)
+                if all(math.hypot(x - u, y - v) >= s for u, v in taken):
+                    pts.append((x, y))
+                    if len(pts) == n:
+                        return sorted(pts, key=lambda p: (round((p[1] - cy) / h), p[0]))
+                d = j % 2  # odd rows sit half a step right
+                for nb in ((i - 1, j), (i + 1, j), (i - 1 + d, j - 1), (i + d, j - 1), (i - 1 + d, j + 1),
+                           (i + d, j + 1)):
+                    if nb in art and nb not in seen:
+                        seen.add(nb)
+                        todo.append(nb)
+    return None
 
 
 def _room_steps(s, reach=5.0):
@@ -636,6 +704,7 @@ def _place_rooms(checks):
             c["x"], c["y"] = round(c["x"] + dx, 1), round(c["y"] + dy, 1)
             moved += 1
     fixed = {}  # each map's pins that are already where they go, the others first, then each room's as it's laid out
+    spread = 0
     for c in checks:
         if "map" in c and id(c) not in placed:
             fixed.setdefault(c["map"], []).append((c["x"], c["y"]))
@@ -662,11 +731,15 @@ def _place_rooms(checks):
             p = [(cx + ox, cy + oy) for ox, oy in _room_honeycomb(len(cs), s, [(x - cx, y - cy) for x, y in near])]
             dx, dy = mask.shift(map_id, p, 0.5 * s, 6 * s)
             pts = [(x + dx, y + dy) for x, y in p]
+            if m is not None and not all(mask.on(m, x, y) for x, y in pts):  # more pins than the art has room for
+                pts = _room_spread(mask, m, cx, cy, len(cs), s, fixed.get(map_id, [])) or pts  # there: over it
+                spread += 1
         cs.sort(key=_room_order)
         for c, (x, y) in zip(cs, pts):
             c["x"], c["y"] = round(x, 1), round(y, 1)
             fixed.setdefault(map_id, []).append((c["x"], c["y"]))
-    print(f"rooms: {len(placed)} checks of {len(rooms)} rooms at their way in; {moved} other pins moved onto the art")
+    print(f"rooms: {len(placed)} checks of {len(rooms)} rooms at their way in ({spread} spread over the art there); "
+          f"{moved} other pins moved onto the art")
 
 
 def _cow_records(proto):
