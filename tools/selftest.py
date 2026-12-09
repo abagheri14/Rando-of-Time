@@ -35,7 +35,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(__file__))
-from romtools import Romfs, byml_load, byml_dump, sarc_files, sarc_write  # noqa: E402
+from romtools import Romfs, byml_load, byml_dump, game_listdir, sarc_files, sarc_write  # noqa: E402
 from evfl import Evfl  # noqa: E402
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -625,7 +625,9 @@ def native_agrees(romfs):
             counts[3] += 1
     counts += [0, 0]
     icons = sorted(f"UI/Tex/Icon/{f}" for f in os.listdir(os.path.join(romfs, "UI", "Tex", "Icon")))[::8]
-    models = sorted(f"Tex/{f}" for f in os.listdir(os.path.join(romfs, "Tex")) if f.endswith(".bntx.zs"))[::1500]
+    # Every texture of the game, not only the ones on disk: Longshot 4.0's game folder only holds what something has
+    # read so far (game_listdir lists the rest from its .nup).
+    models = sorted(f"Tex/{f}" for f in game_listdir(romfs, "Tex") if f.endswith(".bntx.zs"))[::1500]
     for rel in icons + models:
         for t in bntx.textures(fs.read(rel))[:1]:
             if t["fmt"] not in bntx.ASTC_BLOCKS:
