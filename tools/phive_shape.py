@@ -120,6 +120,8 @@ import os
 import re
 import struct
 import sys
+import threading
+import zipfile
 
 import numpy as np
 
@@ -1146,21 +1148,38 @@ def _ensure_cache_dir():
 
 
 def _load_cache(npz, js, rebuild):
+    """The cached Collision, or None to build it again: none there, an older version, or one this run can't read
+    right now (Windows refuses a file for a moment while another tool moves its copy into place)."""
     if rebuild or not (os.path.exists(npz) and os.path.exists(js)):
         return None
-    with open(js, encoding="utf-8") as f:
-        doc = json.load(f)
-    if doc.get("meta", {}).get("version") != CACHE_VERSION:
+    try:
+        with open(js, encoding="utf-8") as f:
+            doc = json.load(f)
+        if doc.get("meta", {}).get("version") != CACHE_VERSION:
+            return None
+        with np.load(npz) as z:  # closed again right away, so another tool can put its copy in place
+            return Collision(z["tri"], z["part"], doc["parts"], doc["meta"], z["mat"], z["sub"], z["utag"])
+    except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile):
         return None
-    z = np.load(npz)
-    return Collision(z["tri"], z["part"], doc["parts"], doc["meta"], z["mat"], z["sub"], z["utag"])
 
 
 def _save_cache(col, npz, js):
+    """Writes the cache whole and then moves it into place, the arrays first and the json (with the version) last.
+    Several tools at once (two checks side by side) may build the same tile: a reader never sees half a file, and
+    if one is holding the file the others' copy is left out, since it's the same."""
     _ensure_cache_dir()
-    np.savez_compressed(npz, tri=col.tri, part=col.part, mat=col.mat, sub=col.sub, utag=col.utag)
-    with open(js, "w", encoding="utf-8") as f:
-        json.dump({"meta": _json_safe(col.meta), "parts": _json_safe(col.parts)}, f, separators=(",", ":"))
+    tag = f".{os.getpid()}.{threading.get_ident()}.tmp"
+    try:
+        with open(npz + tag, "wb") as f:
+            np.savez_compressed(f, tri=col.tri, part=col.part, mat=col.mat, sub=col.sub, utag=col.utag)
+        with open(js + tag, "w", encoding="utf-8") as f:
+            json.dump({"meta": _json_safe(col.meta), "parts": _json_safe(col.parts)}, f, separators=(",", ":"))
+        os.replace(npz + tag, npz)
+        os.replace(js + tag, js)
+    except OSError:
+        for p in (npz + tag, js + tag):
+            if os.path.exists(p):
+                os.remove(p)
 
 
 def area_collision(fs, area, age, variant=None, center=None, radius=None, rebuild=False, progress=False):

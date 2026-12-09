@@ -98,7 +98,11 @@ def vanilla_shapes(romfs):
     {"names": [...], "params": {name: [[kind, type, name]]}, "bbtype": {name: [values]}, "instance": [keys]}."""
     stamp = [os.path.abspath(romfs), os.path.getmtime(os.path.join(romfs, GLOBAL_AI))]
     if os.path.exists(CACHE):
-        c = json.load(open(CACHE, encoding="utf-8"))
+        try:
+            with open(CACHE, encoding="utf-8") as f:
+                c = json.load(f)
+        except (OSError, ValueError):  # another check moving its copy into place right now: build it here too
+            c = {}
         if c.get("stamp") == stamp:
             return c
     import ainb
@@ -128,7 +132,14 @@ def vanilla_shapes(romfs):
          "bbtype": {k: sorted(v) for k, v in sorted(bbtype.items())},
          "instance": sorted(k for k, v in inst.items() if v)}
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
-    json.dump(c, open(CACHE, "w", encoding="utf-8"))
+    tmp = f"{CACHE}.{os.getpid()}.tmp"
+    try:  # whole, then moved into place: a check running beside this one may be reading it
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(c, f)
+        os.replace(tmp, CACHE)
+    except OSError:  # that other check is holding it: its copy is the same
+        if os.path.exists(tmp):
+            os.remove(tmp)
     return c
 
 
