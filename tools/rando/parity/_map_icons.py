@@ -324,9 +324,13 @@ def stored(fs, key, common=None):
     pic, glow = art.style(_picture(fs, spec, common), outline=spec.get("outline", True))
     out = art.encode_picture(pic), art.encode_glow(glow)
     os.makedirs(CACHE, exist_ok=True)
-    tmp = path + ".tmp"
-    open(tmp, "wb").write(out[0] + out[1])
-    os.replace(tmp, path)
+    tmp = f"{path}.{os.getpid()}.tmp"  # its own name, so two builds at once don't share one
+    with open(tmp, "wb") as f:
+        f.write(out[0] + out[1])
+    try:
+        os.replace(tmp, path)
+    except PermissionError:  # another build just put the same icon there and Windows still holds it: keep theirs
+        os.remove(tmp)
     return out
 
 
