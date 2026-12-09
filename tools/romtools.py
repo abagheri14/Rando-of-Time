@@ -9,6 +9,7 @@ import collections
 import os
 import struct
 import threading
+import time
 import zlib
 from compression import zstd
 
@@ -116,13 +117,26 @@ def in_game(root, rel):
     return bool(src and src[0].name(rel))
 
 
+def read_file(path, n=None):
+    """open(path, "rb").read() (its first n bytes when given). A game file another tool has just unpacked can answer
+    "Permission denied" for a few ms on Windows while that tool still holds it (longshot_game.fetch), so a read of one
+    that's there waits that out, for up to about a second, before it gives up."""
+    for wait in (0.005, 0.02, 0.05, 0.1, 0.25, 0.5, None):
+        try:
+            with open(path, "rb") as f:
+                return f.read() if n is None else f.read(n)
+        except PermissionError:
+            if wait is None or not os.path.exists(path):
+                raise
+            time.sleep(wait)
+
+
 def game_head(root, rel, n):
     """The first n bytes of game file `rel`, or None when the game has none. A file an exported Longshot 4.0 folder
     left in the .nup is read in place (a music stream's header without unpacking the whole stream)."""
     path = os.path.join(root, rel)
     if os.path.exists(path):
-        with open(path, "rb") as f:
-            return f.read(n)
+        return read_file(path, n)
     src = _from_nup(root)
     if not src or not src[0].name(rel):
         return None
@@ -236,32 +250,32 @@ class Romfs:
             return
         import hashlib
         live = os.path.join(self.root, rel)
-        if os.path.exists(live) and hashlib.sha256(open(live, "rb").read()).hexdigest() != want:
+        if os.path.exists(live) and hashlib.sha256(read_file(live)).hexdigest() != want:
             raise FileNotFoundError(
                 f"{key} in {self.root} is not the game's original file: this game folder already holds another seed or "
                 f"mod (put it back first: tools/install.py restore, or Longshot's own repair), or it is another game "
                 f"version than the randomizer supports")
 
     def raw(self, rel):
-        return open(self.path(rel), "rb").read()
+        return read_file(self.path(rel))
 
     def read(self, rel):
         global _unpacked_size
         p = self.path(rel)
         src = getattr(self, "zs_src", None)
         if src is None or any(p == os.path.join(o, rel) for o in self.overlays):
-            return self.zs.decompress(open(p, "rb").read())
+            return self.zs.decompress(read_file(p))
         try:
             st = os.stat(p)
         except OSError:  # (open raises it the way it always did)
-            return self.zs.decompress(open(p, "rb").read())
+            return self.zs.decompress(read_file(p))
         key = (p, st.st_size, st.st_mtime_ns, src)
         with _UNPACKED_LOCK:
             hit = _UNPACKED.get(key)
             if hit is not None:
                 _UNPACKED.move_to_end(key)
                 return hit
-        data = self.zs.decompress(open(p, "rb").read())
+        data = self.zs.decompress(read_file(p))
         with _UNPACKED_LOCK:
             if key not in _UNPACKED_SEEN:
                 _UNPACKED_SEEN.add(key)
@@ -358,7 +372,7 @@ class Zs:
     """zstd codec using the game's dictionaries, loaded from a ZsDic.pack.zs."""
 
     def __init__(self, zsdic_path):
-        raw = zstd.decompress(open(zsdic_path, "rb").read())
+        raw = zstd.decompress(read_file(zsdic_path))
         self.dicts = {}
         for name, blob in sarc_files(raw).items():
             did = struct.unpack_from("<I", blob, 4)[0]

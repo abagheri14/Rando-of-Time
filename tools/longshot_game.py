@@ -47,6 +47,7 @@ import json
 import os
 import struct
 import sys
+import threading
 
 STAMP = ".rando-of-time-game.json"  # in an exported game files folder: which game it was made from
 SKIPPED = ("TerrainArc/", "Bake/", "Tex/", "Model/", "Event/Movie/", "Sound/Resource/", "Phive/",
@@ -449,15 +450,17 @@ def fetch(root, rel):
         return True
     data = idx.read(name, nup)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    tmp = f"{dst}.{os.getpid()}.part"
+    tmp = f"{dst}.{os.getpid()}.{threading.get_ident()}.part"
     with open(tmp, "wb") as f:
         f.write(data)
+    # Several tools at once may unpack the same file, so it goes in whole, and never over one that's there already:
+    # Windows refuses to open a file while another process replaces it, so a check running beside another one read
+    # "Permission denied" for files it had right there. os.rename won't replace on Windows (elsewhere a reader keeps
+    # the file it opened, so os.replace is fine).
     try:
-        os.replace(tmp, dst)  # several tools at once may unpack the same file: whole files only
-    except OSError:
+        (os.rename if os.name == "nt" else os.replace)(tmp, dst)
+    except FileExistsError:  # another one got there first: theirs is the same file
         os.remove(tmp)
-        if not os.path.exists(dst):  # another one got there first (and may be reading it): theirs is the same file
-            raise
     return True
 
 
