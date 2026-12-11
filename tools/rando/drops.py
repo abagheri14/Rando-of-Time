@@ -3501,6 +3501,10 @@ def verify_touch(patch_dir, plan, items, romfs=DEFAULT_ROMFS, scene_spots=()):
         files = sarc_files(new.read(pack))
         comp = _components(files, actor)
         who = f"{actor} ({os.path.basename(pack)})"
+        if os.path.basename(pack) != f"{actor}.pack.zs" and _inner(comp.get("PouchContentRef") or "") not in files:
+            # Another actor's pack that carries this ActorParam only as its parent (Obj_MiniGame_SmallKey's copy of the
+            # small key's), with none of its pouch or AI files. The game never loads our actor from there.
+            continue
 
         def load(ref):
             k = _inner(ref or "")
